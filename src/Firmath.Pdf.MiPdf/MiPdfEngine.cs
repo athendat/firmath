@@ -20,7 +20,37 @@ public sealed class MiPdfEngine : IPdfEngine
     private const int ReservaSinSello = 16 * 1024;
     private const int ReservaConSello = 32 * 1024;
 
-    public DocumentoPdf Abrir(string ruta, string? contrasenaPdf = null) => throw new NotImplementedException();
+    public DocumentoPdf Abrir(string ruta, string? contrasenaPdf = null) => Traducir(() =>
+    {
+        using var doc = PdfDocument.Open(ruta, contrasenaPdf);
+        var paginas = doc.Pages.ToList(); // la contraseña se comprueba al tocar el contenido
+        var resultado = new List<PaginaPdf>(paginas.Count);
+        for (int i = 0; i < paginas.Count; i++)
+            resultado.Add(new PaginaPdf(i + 1, Caja(paginas[i].MediaBox), Caja(paginas[i].CropBox), paginas[i].Rotation));
+        return new DocumentoPdf(resultado, Campos(doc, paginas), NivelDocMdp.SinCertificacion);
+    }, contrasenaPdf);
+
+    private static List<CampoDeFirmaPdf> Campos(PdfDocument doc, List<PdfPage> paginas)
+    {
+        var campos = new List<CampoDeFirmaPdf>();
+        var formulario = doc.GetForm();
+        if (formulario is null) return campos;
+        foreach (var f in formulario.Fields.OfType<global::MiPdf.Forms.PdfSignatureField>())
+        {
+            var w = f.Widgets.FirstOrDefault();
+            if (w is null || w.Rect.Width <= 0 || w.Rect.Height <= 0)
+            {
+                campos.Add(new CampoDeFirmaPdf(f.FullName, 0, null, f.IsSigned));
+                continue;
+            }
+            int pagina = w.Page is null ? 0 : paginas.FindIndex(p => ReferenceEquals(p.Dictionary, w.Page.Dictionary) || p.Reference.Equals(w.Page.Reference)) + 1;
+            campos.Add(new CampoDeFirmaPdf(f.FullName, pagina, pagina > 0 ? Caja(w.Rect) : null, f.IsSigned));
+        }
+        return campos;
+    }
+
+    private static CajaPdf Caja(PdfRectangle r) =>
+        new(Math.Min(r.Left, r.Right), Math.Min(r.Bottom, r.Top), Math.Max(r.Left, r.Right), Math.Max(r.Bottom, r.Top));
 
     public ResultadoDeFirmaPdf Firmar(PeticionDeFirmaPdf peticion)
     {
