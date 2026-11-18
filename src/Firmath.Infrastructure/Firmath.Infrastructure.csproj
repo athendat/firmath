@@ -6,7 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
-    <!-- Lectura de .p12 con RC2 en Android, donde .NET no admite RC2. -->
+    <!-- OCSP y CRL (no hay API en .NET), y lectura de .p12 con RC2 en Android, donde .NET no admite RC2. -->
     <PackageReference Include="BouncyCastle.Cryptography" />
   </ItemGroup>
 

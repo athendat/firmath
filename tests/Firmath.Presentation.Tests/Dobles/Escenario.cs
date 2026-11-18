@@ -19,16 +19,21 @@ internal sealed class Escenario : IDisposable
     private readonly ServiceProvider _proveedor;
 
     /// <param name="plataforma">Servicios de plataforma que sustituyen a los de escritorio (por ejemplo, Android).</param>
-    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null, Action<IServiceCollection>? plataforma = null)
+    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null, ICertificateStore? almacen = null, Action<IServiceCollection>? plataforma = null)
     {
         Carpeta = carpetaDeFirmados?.Invoke(Entorno) ?? Entorno.Ruta("Firmados");
         Picker = new FilePickerSimulado();
         Dispatcher = new DispatcherSimulado();
         Lanzador = new LanzadorSimulado();
 
-        var servicios = new ServiceCollection();
+        var servicios = new ServiceCollection().AddFirmath<MiPdfEngine>();
+        if (almacen is not null)
+        {
+            // El de la plataforma (aquí, uno de la prueba) reemplaza al de memoria de la composición.
+            servicios.AddSingleton(almacen);
+        }
+
         servicios
-            .AddFirmath<MiPdfEngine>()
             .AddSingleton<IFilePicker>(Picker)
             .AddSingleton<IDispatcher>(Dispatcher)
             .AddSingleton<ILanzadorDeArchivos>(Lanzador)
@@ -50,6 +55,8 @@ internal sealed class Escenario : IDisposable
     public LanzadorSimulado Lanzador { get; }
 
     public NavegacionSimulada Navegacion { get; }
+
+    public ICertificateStore Almacen => _proveedor.GetRequiredService<ICertificateStore>();
 
     public CertificadoEnSesion Sesion => _proveedor.GetRequiredService<CertificadoEnSesion>();
 

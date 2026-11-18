@@ -21,6 +21,9 @@ public sealed partial class MesaPage : Page
     {
         ArgumentNullException.ThrowIfNull(e);
         ViewModel = (MesaViewModel)e.Parameter;
+
+        // Al volver de Mis certificados o de Importar, la etiqueta y el aviso pueden haber cambiado.
+        ViewModel.Actualizar();
         base.OnNavigatedTo(e);
     }
 

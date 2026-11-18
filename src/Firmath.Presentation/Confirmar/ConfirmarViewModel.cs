@@ -41,6 +41,7 @@ public enum GravedadDeError
 /// </summary>
 public sealed partial class ConfirmarViewModel(
     ImportarCertificado importar,
+    GestionarCertificados gestion,
     FirmarDocumento firmar,
     CertificadoEnSesion sesion,
     IRutasDeUsuario rutas,
@@ -398,9 +399,14 @@ public sealed partial class ConfirmarViewModel(
         EnfocarContrasena = true;
     }
 
-    /// <summary>"Elegir otro" en la tarjeta del certificado.</summary>
+    /// <summary>
+    /// "Elegir otro" en la tarjeta del certificado: con varios recordados, los muestra para elegir uno;
+    /// si no, lleva a importar otro.
+    /// </summary>
     [RelayCommand]
-    private Task ElegirOtroCertificadoAsync() => navegacion.NavigateTo<ImportarCertificadoViewModel>(_rutaPdf);
+    private Task ElegirOtroCertificadoAsync() => gestion.Listar().Count > 1
+        ? navegacion.NavigateTo<CertificadosViewModel>(_rutaPdf)
+        : navegacion.NavigateTo<ImportarCertificadoViewModel>(_rutaPdf);
 
     [RelayCommand]
     private Task AtrasAsync() => navegacion.VolverAsync();
