@@ -494,6 +494,7 @@
   </data>
   <data name="Certificados_TipoYEmisor" xml:space="preserve">
     <value>{0} · {1}</value>
+  </data>
   <data name="Movil_CarpetaDeFirmados" xml:space="preserve">
     <value>Archivos › FIRMATH › Firmados</value>
   </data>
