@@ -5,8 +5,10 @@ using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
+using Firmath.Windows.Common;
 using Firmath.Windows.Common.Certificados;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -50,6 +52,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IDispatcher>(_ => new WinUiDispatcher(DispatcherQueue));
         builder.Services.AddSingleton<ILanzadorDeArchivos, LanzadorDeArchivos>();
         builder.Services.AddSingleton<IRutasDeUsuario, RutasDeUsuario>();
+        builder.Services.AddSingleton<IRecentDocumentsStore>(_ => AlmacenDeRecientesWindows.ParaLocalState());
 
         // Los certificados recordados, cifrados con DPAPI de la cuenta (reemplaza al almacén en memoria).
         builder.Services.AddSingleton<ICertificateStore>(_ => new AlmacenDeCertificadosDpapi(Path.Combine(CarpetaDeDatos.Ruta, "certificados")));

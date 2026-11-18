@@ -5,6 +5,7 @@ using Firmath.Core.Verificacion;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Pdf.MiPdf;
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
 using Firmath.Pruebas.Comun;
 
@@ -30,6 +31,7 @@ internal sealed class EscenarioDeVerificacion : IDisposable
             .AddSingleton(new AnclasDeConfianza([Confiable.Raiz]))
             .AddSingleton<IRevocationChecker>(Revocacion)
             .AddSingleton<IFilePicker>(Picker)
+            .AddSingleton<IRecentDocumentsStore>(AlmacenDeRecientes)
             .AddSingleton<IDispatcher>(new DispatcherSimulado())
             .AddSingleton<ILanzadorDeArchivos>(new LanzadorSimulado())
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Entorno.Ruta("Firmados")))
@@ -43,6 +45,8 @@ internal sealed class EscenarioDeVerificacion : IDisposable
     public PkiDePrueba Confiable { get; }
 
     public FilePickerSimulado Picker { get; }
+
+    public AlmacenDeRecientesEnMemoria AlmacenDeRecientes { get; } = new();
 
     public RevocacionSimulada Revocacion { get; }
 

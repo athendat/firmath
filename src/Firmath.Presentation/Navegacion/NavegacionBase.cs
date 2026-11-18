@@ -33,6 +33,7 @@ public abstract class NavegacionBase : INavigationService
         _pila.Clear();
         var mesa = _crearViewModel(typeof(MesaViewModel));
         _pila.Add(mesa);
+        RecargarSiEsLaMesa(mesa);
         await MostrarAsync(new CambioDeNavegacion(retiradas, Nueva: true, mesa)).ConfigureAwait(true);
     }
 
@@ -81,6 +82,7 @@ public abstract class NavegacionBase : INavigationService
         }
 
         _pila.RemoveAt(_pila.Count - 1);
+        RecargarSiEsLaMesa(_pila[^1]);
         await MostrarAsync(new CambioDeNavegacion(1, Nueva: false, _pila[^1])).ConfigureAwait(true);
     }
 
@@ -94,7 +96,20 @@ public abstract class NavegacionBase : INavigationService
 
         var retiradas = _pila.Count - 1;
         _pila.RemoveRange(1, retiradas);
+        RecargarSiEsLaMesa(_pila[0]);
         await MostrarAsync(new CambioDeNavegacion(retiradas, Nueva: false, _pila[0])).ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// La Mesa es una instancia única: sus recientes pueden haber cambiado mientras estaba en segundo plano
+    /// (un firmado nuevo, un archivo que ya no existe), así que se relee cada vez que vuelve a mostrarse.
+    /// </summary>
+    private static void RecargarSiEsLaMesa(object viewModel)
+    {
+        if (viewModel is MesaViewModel mesa)
+        {
+            mesa.RecargarRecientes();
+        }
     }
 
     /// <summary>Aplica el cambio a las páginas de la plataforma.</summary>

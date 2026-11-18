@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
 
 namespace Firmath.Presentation.Firmado;
@@ -11,12 +12,17 @@ namespace Firmath.Presentation.Firmado;
 /// <param name="Titular">El titular del certificado con el que se firmó.</param>
 /// <param name="Hora">La hora del equipo al firmar.</param>
 /// <param name="Carpeta">La carpeta tal como se le muestra al usuario.</param>
-public sealed record ResumenDeFirmado(string RutaDelFirmado, string Titular, DateTimeOffset Hora, string Carpeta);
+/// <param name="Pagina">La página de la firma visible, o null si la firma es invisible.</param>
+public sealed record ResumenDeFirmado(string RutaDelFirmado, string Titular, DateTimeOffset Hora, string Carpeta, int? Pagina);
 
 /// <summary>
 /// Firmado: cierra el flujo. Al llegar, la pila se vacía hasta la Mesa, así que Atrás no vuelve a Confirmar.
+/// Al llegar, el firmado entra en "Firmados hace poco".
 /// </summary>
-public sealed partial class FirmadoViewModel(ILanzadorDeArchivos lanzador, INavigationService navegacion)
+public sealed partial class FirmadoViewModel(
+    ILanzadorDeArchivos lanzador,
+    INavigationService navegacion,
+    IRecentDocumentsStore almacenDeRecientes)
     : ObservableObject, INavegable, IVaciaLaPila
 {
     private string _ruta = string.Empty;
@@ -54,6 +60,9 @@ public sealed partial class FirmadoViewModel(ILanzadorDeArchivos lanzador, INavi
             resumen.Carpeta,
             resumen.Titular,
             resumen.Hora.ToString("dd/MM/yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture));
+        almacenDeRecientes.Guardar(PoliticaDeRecientes.Anadir(
+            almacenDeRecientes.Leer(),
+            new RecienteDeFirmado(resumen.RutaDelFirmado, NombreDelArchivo, resumen.Pagina, resumen.Hora)));
         return Task.CompletedTask;
     }
 

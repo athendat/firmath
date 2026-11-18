@@ -3,6 +3,7 @@ using Firmath.Pdf.MiPdf;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
 using Firmath.Pruebas.Comun;
 
@@ -34,6 +35,7 @@ internal sealed class Escenario : IDisposable
 
         _proveedor = servicios
             .AddSingleton<IFilePicker>(Picker)
+            .AddSingleton<IRecentDocumentsStore>(AlmacenDeRecientes)
             .AddSingleton<IDispatcher>(Dispatcher)
             .AddSingleton<ILanzadorDeArchivos>(Lanzador)
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
@@ -47,6 +49,8 @@ internal sealed class Escenario : IDisposable
     public string Carpeta { get; }
 
     public FilePickerSimulado Picker { get; }
+
+    public AlmacenDeRecientesEnMemoria AlmacenDeRecientes { get; } = new();
 
     public DispatcherSimulado Dispatcher { get; }
 

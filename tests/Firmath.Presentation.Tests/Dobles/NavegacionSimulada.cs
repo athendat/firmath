@@ -5,6 +5,7 @@ using Firmath.Pdf.MiPdf;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Recientes;
 
 namespace Firmath.Presentation.Tests.Dobles;
 
@@ -56,6 +57,8 @@ internal sealed class NavegacionSimulada : NavegacionBase
                     new MiPdfEngine(),
                     new CertificadoEnSesion(),
                     Navegacion!,
+                    new AlmacenDeRecientesEnMemoria(),
+                    new RelojDelSistema(),
                     new GestionarCertificados(new AlmacenDeCertificadosEnMemoria(), new RelojDelSistema()))
                 : Activator.CreateInstance(tipo)!;
     }
