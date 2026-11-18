@@ -16,8 +16,12 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- S1: los casos de uso de Core con el motor y la criptografía reales; solo se simula el reloj. -->
   <ItemGroup>
     <ProjectReference Include="..\..\src\Firmath.Core\Firmath.Core.csproj" />
+    <ProjectReference Include="..\..\src\Firmath.Infrastructure\Firmath.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Firmath.Pdf.MiPdf\Firmath.Pdf.MiPdf.csproj" />
+    <ProjectReference Include="..\Firmath.Pruebas.Comun\Firmath.Pruebas.Comun.csproj" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
 

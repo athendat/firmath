@@ -14,6 +14,8 @@
   </ItemGroup>
   <ItemGroup Label="PDF y criptografía">
     <PackageVersion Include="miPDFlib" Version="1.5.0" />
+    <!-- miPDFlib pide >= 10.0.14; Infrastructure lo usa para el CMS. -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
   <ItemGroup Label="Apps">
     <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.0" />

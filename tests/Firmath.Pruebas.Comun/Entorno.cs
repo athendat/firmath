@@ -1,0 +1,171 @@
+using System.Globalization;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+
+namespace Firmath.Pruebas.Comun;
+
+public enum TipoClave { Rsa2048, P256, P384, P521 }
+
+/// <summary>Carpeta temporal por prueba, PDF mínimos escritos a mano y PNG (sin ninguna biblioteca PDF).</summary>
+public sealed class Entorno : IDisposable
+{
+    public const string Marcador = "MARCADOR-ORIGINAL";
+
+    public string Carpeta { get; } = Path.Combine(Path.GetTempPath(), "firmath-pruebas", Guid.NewGuid().ToString("N"));
+
+    public Entorno() => Directory.CreateDirectory(Carpeta);
+
+    public string Ruta(string nombre) => Path.Combine(Carpeta, nombre);
+
+    public void Dispose()
+    {
+        try { Directory.Delete(Carpeta, true); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    public string Pdf(string nombre = "original.pdf", int paginas = 2, int rotacion = 0, (double, double, double, double)? cropBox = null)
+    {
+        var ruta = Ruta(nombre);
+        File.WriteAllBytes(ruta, PdfMinimo(paginas, rotacion, cropBox));
+        return ruta;
+    }
+
+    /// <summary>
+    /// PDF 1.7 mínimo escrito a mano: xref clásica, Helvetica, título <see cref="Marcador"/> en /Info y un texto por página.
+    /// MediaBox 612×792; opcionalmente /Rotate y un /CropBox distinto.
+    /// </summary>
+    public static byte[] PdfMinimo(int paginas = 2, int rotacion = 0, (double X1, double Y1, double X2, double Y2)? cropBox = null)
+    {
+        var inv = CultureInfo.InvariantCulture;
+        var objetos = new List<string>();
+        var kids = string.Join(" ", Enumerable.Range(0, paginas).Select(i => $"{5 + (2 * i)} 0 R"));
+        objetos.Add("<< /Type /Catalog /Pages 2 0 R >>");
+        objetos.Add($"<< /Type /Pages /Kids [{kids}] /Count {paginas} >>");
+        objetos.Add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+        objetos.Add($"<< /Title ({Marcador}) /Producer (PDF minimo a mano) >>");
+        for (int i = 0; i < paginas; i++)
+        {
+            var extra = rotacion != 0 ? $" /Rotate {rotacion}" : "";
+            if (cropBox is { } cb) extra += string.Format(inv, " /CropBox [{0} {1} {2} {3}]", cb.X1, cb.Y1, cb.X2, cb.Y2);
+            objetos.Add($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792]{extra} /Resources << /Font << /F1 3 0 R >> >> /Contents {6 + (2 * i)} 0 R >>");
+            var contenido = $"BT /F1 18 Tf 72 700 Td (Pagina {i + 1} de prueba de FIRMATH) Tj ET";
+            objetos.Add($"<< /Length {contenido.Length} >>\nstream\n{contenido}\nendstream");
+        }
+        var sb = new StringBuilder("%PDF-1.7\n%âãÏÓ\n");
+        var offsets = new List<int>();
+        for (int i = 0; i < objetos.Count; i++)
+        {
+            offsets.Add(Encoding.Latin1.GetByteCount(sb.ToString()));
+            sb.Append(inv, $"{i + 1} 0 obj\n{objetos[i]}\nendobj\n");
+        }
+        int xref = Encoding.Latin1.GetByteCount(sb.ToString());
+        sb.Append(inv, $"xref\n0 {objetos.Count + 1}\n0000000000 65535 f \n");
+        foreach (var o in offsets) sb.Append(inv, $"{o:D10} 00000 n \n");
+        sb.Append(inv, $"trailer\n<< /Size {objetos.Count + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        return Encoding.Latin1.GetBytes(sb.ToString());
+    }
+
+    /// <summary>PNG RGBA de 2×1: píxel izquierdo azul opaco y derecho transparente.</summary>
+    public static byte[] Png() => Png(2, 1, [0x17, 0x40, 0x7E, 0xFF, 0x17, 0x40, 0x7E, 0x00]);
+
+    public static byte[] Png(int ancho, int alto, byte[] rgba)
+    {
+        static byte[] Trozo(string tipo, byte[] datos)
+        {
+            var t = Encoding.ASCII.GetBytes(tipo);
+            uint crc = 0xFFFFFFFF;
+            foreach (var by in t.Concat(datos))
+            {
+                crc ^= by;
+                for (int k = 0; k < 8; k++) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
+            }
+            crc ^= 0xFFFFFFFF;
+            return [.. GranEndian(datos.Length), .. t, .. datos, .. GranEndian((int)crc)];
+        }
+        static byte[] GranEndian(int v) => [(byte)(v >> 24), (byte)(v >> 16), (byte)(v >> 8), (byte)v];
+
+        byte[] ihdr = [.. GranEndian(ancho), .. GranEndian(alto), 8, 6, 0, 0, 0];
+        var crudo = new List<byte>();
+        for (int y = 0; y < alto; y++)
+        {
+            crudo.Add(0);
+            crudo.AddRange(rgba.Skip(y * ancho * 4).Take(ancho * 4));
+        }
+        using var ms = new MemoryStream();
+        using (var z = new ZLibStream(ms, CompressionLevel.Optimal, true)) z.Write(crudo.ToArray());
+        return [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, .. Trozo("IHDR", ihdr), .. Trozo("IDAT", ms.ToArray()), .. Trozo("IEND", [])];
+    }
+}
+
+/// <summary>Certificados autofirmados generados en la prueba. Nunca certificados reales.</summary>
+public static class CertificadosDePrueba
+{
+    /// <summary>Contraseña de los PKCS#12 de prueba: solo existe en memoria durante la prueba.</summary>
+    public const string Contrasena = "clave-de-prueba";
+
+    /// <summary>Genera un PKCS#12 autofirmado (con un intermedio si se pide, emitido por una AC de prueba).</summary>
+    public static byte[] Pkcs12(
+        TipoClave tipo = TipoClave.Rsa2048,
+        string sujeto = "CN=Prueba FIRMATH, O=Pruebas FIRMATH, C=CU",
+        X509KeyUsageFlags? uso = X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.NonRepudiation,
+        DateTimeOffset? desde = null,
+        DateTimeOffset? hasta = null,
+        bool conIntermedio = false)
+    {
+        var d = desde ?? DateTimeOffset.UtcNow.AddDays(-1);
+        var h = hasta ?? DateTimeOffset.UtcNow.AddYears(1);
+        using var clave = CrearClave(tipo);
+        var req = Peticion(sujeto, clave, tipo);
+        if (uso is { } u) req.CertificateExtensions.Add(new X509KeyUsageExtension(u, true));
+
+        if (!conIntermedio)
+        {
+            using var auto = req.CreateSelfSigned(d, h);
+            return auto.Export(X509ContentType.Pfx, Contrasena);
+        }
+
+        using var rsaAc = RSA.Create(2048);
+        var reqAc = new CertificateRequest("CN=AC de prueba FIRMATH, O=Pruebas FIRMATH, C=CU", rsaAc, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        reqAc.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
+        reqAc.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.KeyCertSign | X509KeyUsageFlags.CrlSign, true));
+        using var ac = reqAc.CreateSelfSigned(d.AddDays(-1), h.AddDays(1));
+        using var emitido = req.Create(ac.SubjectName, X509SignatureGenerator.CreateForRSA(rsaAc, RSASignaturePadding.Pkcs1), d, h, RandomNumberGenerator.GetBytes(8));
+        using var conClave = AnadirClave(emitido, clave);
+        var coleccion = new X509Certificate2Collection { conClave, X509CertificateLoader.LoadCertificate(ac.RawData) };
+        return coleccion.Export(X509ContentType.Pfx, Contrasena)!;
+    }
+
+    /// <summary>Carga un PKCS#12 de prueba como lo haría la app (clave efímera en memoria).</summary>
+    public static X509Certificate2 Cargar(byte[] pkcs12) =>
+        X509CertificateLoader.LoadPkcs12(pkcs12, Contrasena, X509KeyStorageFlags.EphemeralKeySet);
+
+    static AsymmetricAlgorithm CrearClave(TipoClave tipo) => tipo switch
+    {
+        TipoClave.P256 => ECDsa.Create(ECCurve.NamedCurves.nistP256),
+        TipoClave.P384 => ECDsa.Create(ECCurve.NamedCurves.nistP384),
+        TipoClave.P521 => ECDsa.Create(ECCurve.NamedCurves.nistP521),
+        _ => RSA.Create(2048),
+    };
+
+    static CertificateRequest Peticion(string sujeto, AsymmetricAlgorithm clave, TipoClave tipo) => clave switch
+    {
+        RSA rsa => new CertificateRequest(sujeto, rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1),
+        ECDsa ec => new CertificateRequest(sujeto, ec, tipo switch
+        {
+            TipoClave.P384 => HashAlgorithmName.SHA384,
+            TipoClave.P521 => HashAlgorithmName.SHA512,
+            _ => HashAlgorithmName.SHA256,
+        }),
+        _ => throw new NotSupportedException(),
+    };
+
+    static X509Certificate2 AnadirClave(X509Certificate2 c, AsymmetricAlgorithm clave) => clave switch
+    {
+        RSA rsa => c.CopyWithPrivateKey(rsa),
+        ECDsa ec => c.CopyWithPrivateKey(ec),
+        _ => throw new NotSupportedException(),
+    };
+}
