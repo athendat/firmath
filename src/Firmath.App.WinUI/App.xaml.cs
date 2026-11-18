@@ -1,7 +1,8 @@
 using Firmath.App.WinUI.Servicios;
+using Firmath.Core.Firma;
+using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
-using Firmath.Presentation.Certificados;
-using Firmath.Presentation.Importar;
+using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
@@ -47,6 +48,10 @@ public partial class App : Application
         builder.Services.AddSingleton<IDispatcher>(_ => new WinUiDispatcher(DispatcherQueue));
         builder.Services.AddSingleton<ILanzadorDeArchivos, LanzadorDeArchivos>();
         builder.Services.AddSingleton<IRutasDeUsuario, RutasDeUsuario>();
+        builder.Services.AddSingleton<ISelectorDeImagenes, WinUiSelectorDeImagenes>();
+        builder.Services.AddSingleton<IAppearanceRenderer, RenderizadorDeApariencia>();
+        builder.Services.AddSingleton<IAparienciaStore>(_ => new AparienciaEnArchivo(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FIRMATH", "apariencia.json")));
         _host = builder.Build();
     }
 
@@ -64,13 +69,8 @@ public partial class App : Application
 
         // Del sistema hasta que los Ajustes guarden el tema elegido.
         _host.Services.GetRequiredService<IThemeService>().Aplicar(Tema.DelSistema);
-        var navegacion = _host.Services.GetRequiredService<INavigationService>();
-        await navegacion.IniciarAsync().ConfigureAwait(true);
 
-        // Sin certificado en esta sesión (aún no se recuerda ninguno), se empieza importando uno.
-        if (!_host.Services.GetRequiredService<CertificadoEnSesion>().HayCertificado)
-        {
-            await navegacion.NavigateTo<ImportarCertificadoViewModel>().ConfigureAwait(true);
-        }
+        // La Mesa; encima, la Bienvenida la primera vez o Importar si falta el certificado.
+        await _host.Services.GetRequiredService<Arranque>().IniciarAsync().ConfigureAwait(true);
     }
 }

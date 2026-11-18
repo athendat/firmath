@@ -94,6 +94,11 @@ public sealed partial class CrearFirmaViewModel(
 
     public string AyudaLugar { get; } = Textos.CrearFirma_AyudaLugar;
 
+    public string AyudaLogo { get; } = Textos.CrearFirma_AyudaLogo;
+
+    /// <summary>Lo que se ve a la derecha de Logo: "Imagen PNG" o el nombre del archivo elegido.</summary>
+    public string AyudaDelLogo => NombreDelLogo ?? AyudaLogo;
+
     public string AtrasTexto { get; } = Textos.CrearFirma_Atras;
 
     public string GuardarTexto { get; } = Textos.CrearFirma_Guardar;
@@ -137,6 +142,7 @@ public sealed partial class CrearFirmaViewModel(
     private string? _nombreDeLaImagen;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AyudaDelLogo))]
     private string? _nombreDelLogo;
 
     [ObservableProperty]

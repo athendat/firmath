@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Crear mi firma: pestañas Dibujar, Escribir e Imagen a la izquierda; vista previa y datos a la derecha. -->
+<Page
+    x:Class="Firmath.App.WinUI.Vistas.CrearFirmaPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Firmath.App.WinUI.Vistas"
+    Background="Transparent"
+    Loaded="Page_Loaded">
+
+    <Page.Resources>
+        <!-- Una pestaña: texto con subrayado en tinta cuando está elegida. -->
+        <Style x:Key="PestanaRadio" TargetType="RadioButton">
+            <Setter Property="UseSystemFocusVisuals" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid MinHeight="40" Padding="16,0" Background="Transparent">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CheckStates">
+                                    <VisualState x:Name="Unchecked" />
+                                    <VisualState x:Name="Checked">
+                                        <VisualState.Setters>
+                                            <Setter Target="Subrayado.Visibility" Value="Visible" />
+                                            <Setter Target="Texto.Foreground" Value="{ThemeResource tinta}" />
+                                            <Setter Target="Texto.FontWeight" Value="SemiBold" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Indeterminate" />
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <ContentPresenter
+                                x:Name="Texto"
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource grafito}" />
+                            <Rectangle
+                                x:Name="Subrayado"
+                                Height="2"
+                                VerticalAlignment="Bottom"
+                                Fill="{ThemeResource tinta}"
+                                Visibility="Collapsed" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Una tarjeta de estilo de letra: borde fino y, al elegirla, borde de 2 en tinta. -->
+        <Style x:Key="EstiloRadio" TargetType="RadioButton">
+            <Setter Property="UseSystemFocusVisuals" Value="True" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border
+                            x:Name="Tarjeta"
+                            Height="112"
+                            Background="{ThemeResource papel-hoja}"
+                            BorderBrush="{ThemeResource pliegue}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CheckStates">
+                                    <VisualState x:Name="Unchecked" />
+                                    <VisualState x:Name="Checked">
+                                        <VisualState.Setters>
+                                            <Setter Target="Tarjeta.BorderBrush" Value="{ThemeResource tinta}" />
+                                            <Setter Target="Tarjeta.BorderThickness" Value="2" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Indeterminate" />
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Tarjeta.BorderBrush" Value="{ThemeResource tinta}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed" />
+                                    <VisualState x:Name="Disabled" />
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer>
+        <Grid
+            MaxWidth="1180"
+            Padding="{StaticResource esp-8-margen}"
+            RowSpacing="{StaticResource esp-6}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Spacing="{StaticResource esp-2}">
+                <TextBlock
+                    Style="{StaticResource nota}"
+                    Text="{x:Bind ViewModel.Etapa}"
+                    Visibility="{x:Bind ViewModel.MuestraEtapa, Mode=OneWay}" />
+                <TextBlock Style="{StaticResource display}" Text="{x:Bind ViewModel.Titulo}" />
+                <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Indicacion}" />
+            </StackPanel>
+
+            <!-- Errores en la propia pantalla: la imagen no se lee, no se pudo guardar... -->
+            <InfoBar
+                Grid.Row="1"
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.HayError, Mode=OneWay}"
+                Message="{x:Bind ViewModel.Error, Mode=OneWay}"
+                Severity="Error" />
+
+            <Grid Grid.Row="2" ColumnSpacing="{StaticResource esp-8}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.35*" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Izquierda: cómo se crea la firma -->
+                <StackPanel Spacing="{StaticResource esp-4}">
+                    <Border BorderBrush="{ThemeResource pliegue}" BorderThickness="0,0,0,1">
+                        <StackPanel
+                            AutomationProperties.Name="{x:Bind ViewModel.PestanasAccesible}"
+                            Orientation="Horizontal"
+                            Spacing="{StaticResource esp-1}">
+                            <RadioButton
+                                Content="{x:Bind ViewModel.DibujarTexto}"
+                                GroupName="Pestana"
+                                IsChecked="{x:Bind ViewModel.EsDibujar, Mode=TwoWay}"
+                                Style="{StaticResource PestanaRadio}" />
+                            <RadioButton
+                                Content="{x:Bind ViewModel.EscribirTexto}"
+                                GroupName="Pestana"
+                                IsChecked="{x:Bind ViewModel.EsEscribir, Mode=TwoWay}"
+                                Style="{StaticResource PestanaRadio}" />
+                            <RadioButton
+                                Content="{x:Bind ViewModel.ImagenTexto}"
+                                GroupName="Pestana"
+                                IsChecked="{x:Bind ViewModel.EsImagen, Mode=TwoWay}"
+                                Style="{StaticResource PestanaRadio}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Dibujar: el trazo se captura con el puntero (ratón, lápiz o dedo). -->
+                    <StackPanel Spacing="{StaticResource esp-2}" Visibility="{x:Bind ViewModel.EsDibujar, Mode=OneWay}">
+                        <Viewbox
+                            HorizontalAlignment="Left"
+                            Stretch="Uniform"
+                            StretchDirection="DownOnly">
+                            <!-- 480 × 240: el mismo lienzo que usa el ViewModel. -->
+                            <Border
+                                x:Name="Lienzo"
+                                Width="480"
+                                Height="240"
+                                AutomationProperties.Name="{x:Bind ViewModel.LienzoAccesible}"
+                                Background="{ThemeResource papel-hoja}"
+                                BorderBrush="{ThemeResource grafito-suave}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                PointerCanceled="Lienzo_PointerFinalizado"
+                                PointerCaptureLost="Lienzo_PointerFinalizado"
+                                PointerMoved="Lienzo_PointerMoved"
+                                PointerPressed="Lienzo_PointerPressed"
+                                PointerReleased="Lienzo_PointerFinalizado"
+                                ManipulationMode="None">
+                                <Grid>
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        IsHitTestVisible="False"
+                                        Style="{StaticResource cuerpo}"
+                                        Foreground="{ThemeResource grafito-suave}"
+                                        Text="{x:Bind ViewModel.LienzoVacio}"
+                                        Visibility="{x:Bind local:Vista.Oculto(ViewModel.HayTrazo), Mode=OneWay}" />
+                                    <Rectangle
+                                        Height="1"
+                                        Margin="32,0,32,48"
+                                        VerticalAlignment="Bottom"
+                                        IsHitTestVisible="False"
+                                        Stroke="{ThemeResource pliegue}"
+                                        StrokeDashArray="4 3" />
+                                    <Canvas x:Name="Tinta" IsHitTestVisible="False" />
+                                    <!-- Solo para usar su pincel de tinta (con el tema) en los trazos. -->
+                                    <Rectangle
+                                        x:Name="MuestraDeTinta"
+                                        Width="0"
+                                        Height="0"
+                                        Fill="{ThemeResource tinta}" />
+                                </Grid>
+                            </Border>
+                        </Viewbox>
+                        <Grid ColumnSpacing="{StaticResource esp-4}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.LienzoAyuda}" />
+                            <HyperlinkButton
+                                Grid.Column="1"
+                                Padding="0"
+                                Command="{x:Bind ViewModel.BorrarCommand}"
+                                Content="{x:Bind ViewModel.BorrarTexto}" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Escribir: el nombre y tres letras manuscritas. -->
+                    <StackPanel Spacing="{StaticResource esp-3}" Visibility="{x:Bind ViewModel.EsEscribir, Mode=OneWay}">
+                        <TextBox
+                            Header="{x:Bind ViewModel.NombreEtiqueta}"
+                            Text="{x:Bind ViewModel.Nombre, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <Grid
+                            AutomationProperties.Name="{x:Bind ViewModel.EstiloDeLetraAccesible}"
+                            ColumnSpacing="{StaticResource esp-3}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <RadioButton
+                                GroupName="Estilo"
+                                IsChecked="{x:Bind ViewModel.EsCaveat, Mode=TwoWay}"
+                                Style="{StaticResource EstiloRadio}">
+                                <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        FontFamily="{StaticResource fuente-caveat}"
+                                        FontSize="34"
+                                        Foreground="{ThemeResource tinta}"
+                                        Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource nota}"
+                                        Text="{x:Bind ViewModel.NombreCaveat}" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton
+                                Grid.Column="1"
+                                GroupName="Estilo"
+                                IsChecked="{x:Bind ViewModel.EsNothingYouCouldDo, Mode=TwoWay}"
+                                Style="{StaticResource EstiloRadio}">
+                                <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        FontFamily="{StaticResource fuente-nothing-you-could-do}"
+                                        FontSize="24"
+                                        Foreground="{ThemeResource tinta}"
+                                        Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource nota}"
+                                        Text="{x:Bind ViewModel.NombreNothingYouCouldDo}" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton
+                                Grid.Column="2"
+                                GroupName="Estilo"
+                                IsChecked="{x:Bind ViewModel.EsReenieBeanie, Mode=TwoWay}"
+                                Style="{StaticResource EstiloRadio}">
+                                <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        FontFamily="{StaticResource fuente-reenie-beanie}"
+                                        FontSize="38"
+                                        Foreground="{ThemeResource tinta}"
+                                        Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource nota}"
+                                        Text="{x:Bind ViewModel.NombreReenieBeanie}" />
+                                </StackPanel>
+                            </RadioButton>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Imagen: una foto o un escaneo, y el aviso de que no es una firma digital. -->
+                    <StackPanel Spacing="{StaticResource esp-3}" Visibility="{x:Bind ViewModel.EsImagen, Mode=OneWay}">
+                        <Grid
+                            x:Name="ZonaImagen"
+                            Height="180"
+                            AllowDrop="True"
+                            Background="{ThemeResource papel-hoja}"
+                            CornerRadius="8"
+                            DragOver="ZonaImagen_DragOver"
+                            Drop="ZonaImagen_Drop">
+                            <Rectangle
+                                RadiusX="8"
+                                RadiusY="8"
+                                Stroke="{ThemeResource grafito-suave}"
+                                StrokeDashArray="4 3"
+                                StrokeThickness="1.5" />
+                            <Button
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Command="{x:Bind ViewModel.ElegirImagenCommand}">
+                                <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
+                                    <FontIcon
+                                        HorizontalAlignment="Center"
+                                        FontSize="32"
+                                        Foreground="{ThemeResource tinta}"
+                                        Glyph="&#xEB9F;" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource cuerpo-fuerte}"
+                                        Text="{x:Bind ViewModel.ImagenZona}" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource nota}"
+                                        Text="{x:Bind ViewModel.ImagenFormatos}" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource cuerpo-fuerte}"
+                                        Foreground="{ThemeResource tinta}"
+                                        Text="{x:Bind ViewModel.NombreDeLaImagen, Mode=OneWay}" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                        <Border Padding="14,12" Style="{StaticResource superficie}">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
+                                <FontIcon
+                                    VerticalAlignment="Top"
+                                    FontSize="18"
+                                    Foreground="{ThemeResource tinta}"
+                                    Glyph="&#xE946;" />
+                                <TextBlock
+                                    MaxWidth="520"
+                                    Style="{StaticResource cuerpo}"
+                                    Text="{x:Bind ViewModel.ImagenAviso}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Derecha: vista previa y datos que acompañan a la firma -->
+                <StackPanel Grid.Column="1" Spacing="{StaticResource esp-4}">
+                    <Border
+                        Padding="{StaticResource esp-6-margen}"
+                        Shadow="{StaticResource sombra-hoja}"
+                        Style="{StaticResource superficie}"
+                        Translation="0,0,16">
+                        <StackPanel Spacing="{StaticResource esp-2}">
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.VistaPreviaTitulo}" />
+                            <Grid MinHeight="92" Padding="12">
+                                <Rectangle
+                                    RadiusX="6"
+                                    RadiusY="6"
+                                    Stroke="{ThemeResource tinta-lavada}"
+                                    StrokeDashArray="4 3"
+                                    StrokeThickness="1" />
+                                <Image
+                                    x:Name="Previa"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Stretch="Uniform" />
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource nota}"
+                                    Text="{x:Bind ViewModel.TuTrazo}"
+                                    Visibility="{x:Bind ViewModel.MuestraVistaPreviaVacia, Mode=OneWay}" />
+                                <!-- Un velo del color de la hoja que se retira de izquierda a derecha: el trazo "se escribe". -->
+                                <Rectangle
+                                    x:Name="Velo"
+                                    Fill="{ThemeResource papel-hoja}"
+                                    IsHitTestVisible="False"
+                                    RenderTransformOrigin="1,0.5"
+                                    Visibility="Collapsed">
+                                    <Rectangle.RenderTransform>
+                                        <ScaleTransform x:Name="EscalaDelVelo" />
+                                    </Rectangle.RenderTransform>
+                                </Rectangle>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Spacing="{StaticResource esp-1}">
+                        <TextBlock
+                            Margin="0,0,0,8"
+                            Style="{StaticResource cuerpo-fuerte}"
+                            Text="{x:Bind ViewModel.AcompanaTitulo}" />
+
+                        <Grid MinHeight="36" ColumnSpacing="{StaticResource esp-3}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Content="{x:Bind ViewModel.OpcionNombreTexto}" IsChecked="{x:Bind ViewModel.OpcionNombre, Mode=TwoWay}" />
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource nota}"
+                                Text="{x:Bind ViewModel.AyudaNombre, Mode=OneWay}" />
+                        </Grid>
+
+                        <Grid MinHeight="36" ColumnSpacing="{StaticResource esp-3}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Content="{x:Bind ViewModel.OpcionFechaTexto}" IsChecked="{x:Bind ViewModel.OpcionFecha, Mode=TwoWay}" />
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource nota}"
+                                Text="{x:Bind ViewModel.AyudaFecha}" />
+                        </Grid>
+
+                        <CheckBox
+                            MinHeight="36"
+                            Content="{x:Bind ViewModel.OpcionMotivoTexto}"
+                            IsChecked="{x:Bind ViewModel.OpcionMotivo, Mode=TwoWay}" />
+                        <TextBox
+                            Margin="32,0,0,0"
+                            PlaceholderText="{x:Bind ViewModel.AyudaMotivo}"
+                            Text="{x:Bind ViewModel.Motivo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            Visibility="{x:Bind ViewModel.OpcionMotivo, Mode=OneWay}" />
+
+                        <CheckBox
+                            MinHeight="36"
+                            Content="{x:Bind ViewModel.OpcionLugarTexto}"
+                            IsChecked="{x:Bind ViewModel.OpcionLugar, Mode=TwoWay}" />
+                        <TextBox
+                            Margin="32,0,0,0"
+                            PlaceholderText="{x:Bind ViewModel.AyudaLugar}"
+                            Text="{x:Bind ViewModel.Lugar, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            Visibility="{x:Bind ViewModel.OpcionLugar, Mode=OneWay}" />
+
+                        <Grid MinHeight="36" ColumnSpacing="{StaticResource esp-3}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Content="{x:Bind ViewModel.OpcionLogoTexto}" IsChecked="{x:Bind ViewModel.OpcionLogo, Mode=TwoWay}" />
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource nota}"
+                                Text="{x:Bind ViewModel.AyudaDelLogo, Mode=OneWay}" />
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel
+                Grid.Row="3"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal"
+                Spacing="{StaticResource esp-3}">
+                <Button Command="{x:Bind ViewModel.AtrasCommand}" Content="{x:Bind ViewModel.AtrasTexto}" />
+                <Button
+                    Command="{x:Bind ViewModel.GuardarCommand}"
+                    Content="{x:Bind ViewModel.GuardarTexto}"
+                    Style="{StaticResource AccentButtonStyle}" />
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>
