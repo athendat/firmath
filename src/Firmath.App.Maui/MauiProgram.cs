@@ -1,3 +1,5 @@
+using Firmath.Pdf.MiPdf;
+
 using Microsoft.Extensions.Logging;
 
 namespace Firmath.App.Maui;
@@ -14,6 +16,8 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
+
+		builder.Services.AddFirmath<MiPdfEngine>();
 
 #if DEBUG
 		builder.Logging.AddDebug();
