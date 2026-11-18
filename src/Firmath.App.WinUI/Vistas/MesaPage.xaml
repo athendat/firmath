@@ -13,6 +13,68 @@
             Padding="{StaticResource esp-8-margen}"
             Spacing="{StaticResource esp-6}">
 
+            <!-- Cabecera: la etiqueta del certificado (ámbar si vence pronto) lleva a Mis certificados. -->
+            <Grid HorizontalAlignment="Right" Visibility="{x:Bind ViewModel.HayEtiquetaDeCertificado, Mode=OneWay}">
+            <Button
+                Padding="14,0"
+                Background="{ThemeResource papel-hoja}"
+                BorderBrush="{ThemeResource pliegue}"
+                Command="{x:Bind ViewModel.AbrirMisCertificadosCommand}"
+                CornerRadius="18"
+                Height="36"
+                AutomationProperties.Name="{x:Bind ViewModel.EtiquetaDeCertificadoAccesible, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                    <FontIcon
+                        FontSize="14"
+                        Foreground="{ThemeResource sello-valido}"
+                        Glyph="&#xE73E;"
+                        Visibility="{x:Bind local:Vista.Oculto(ViewModel.EtiquetaDeCertificadoAmbar), Mode=OneWay}" />
+                    <FontIcon
+                        FontSize="14"
+                        Foreground="{ThemeResource ambar}"
+                        Glyph="&#xE7BA;"
+                        Visibility="{x:Bind ViewModel.EtiquetaDeCertificadoAmbar, Mode=OneWay}" />
+                    <TextBlock
+                        FontSize="13"
+                        Foreground="{ThemeResource grafito}"
+                        Text="{x:Bind ViewModel.EtiquetaDeCertificado, Mode=OneWay}" />
+                </StackPanel>
+            </Button>
+            <Border
+                BorderBrush="{ThemeResource ambar}"
+                BorderThickness="1"
+                CornerRadius="18"
+                IsHitTestVisible="False"
+                Visibility="{x:Bind ViewModel.EtiquetaDeCertificadoAmbar, Mode=OneWay}" />
+            </Grid>
+
+            <!-- Aviso: el certificado vence en 30 días o menos. Lleva a Mis certificados. -->
+            <Button
+                Padding="16,12"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Left"
+                Background="{ThemeResource papel-hoja}"
+                BorderBrush="{ThemeResource ambar}"
+                BorderThickness="1.5"
+                Command="{x:Bind ViewModel.AbrirMisCertificadosCommand}"
+                CornerRadius="8"
+                Visibility="{x:Bind ViewModel.HayAviso, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
+                    <FontIcon
+                        VerticalAlignment="Top"
+                        FontSize="18"
+                        Foreground="{ThemeResource ambar}"
+                        Glyph="&#xE7BA;" />
+                    <TextBlock
+                        MaxWidth="660"
+                        Foreground="{ThemeResource grafito}"
+                        Style="{StaticResource cuerpo}">
+                        <Run FontWeight="SemiBold" Text="{x:Bind ViewModel.AvisoFrase, Mode=OneWay}" />
+                        <Run Text="{x:Bind ViewModel.AvisoResto, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+            </Button>
+
             <Border
                 Shadow="{StaticResource sombra-hoja}"
                 Style="{StaticResource superficie}"

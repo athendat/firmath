@@ -9,6 +9,7 @@ using Firmath.Infrastructure.Revocacion;
 using Firmath.Infrastructure.SelloDeTiempo;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Firmath.Infrastructure;
 
@@ -21,6 +22,7 @@ public static class InfrastructureServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         services.AddSingleton<IClock, RelojDelSistema>();
         services.AddSingleton<ILectorPkcs12, LectorPkcs12>();
+        services.TryAddSingleton<ICertificateStore, AlmacenDeCertificadosEnMemoria>();
         services.AddSingleton<IFirmanteCms, FirmanteCmsCades>();
         services.AddSingleton<ISignatureVerifier, VerificadorDeCms>();
         services.AddSingleton<IRevocationChecker>(_ => new RevocacionEnLinea(ClienteHttp(TimeSpan.FromSeconds(10))));
