@@ -1,13 +1,8 @@
-﻿using System.Configuration;
-using System.Data;
 using System.Windows;
 
 namespace Firmath.App.Wpf;
 
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
+/// <summary>Esqueleto de la app WPF (fase 2).</summary>
 public partial class App : Application
 {
 }
-

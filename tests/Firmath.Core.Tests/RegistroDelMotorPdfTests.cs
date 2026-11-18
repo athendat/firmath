@@ -1,0 +1,24 @@
+using Firmath.Core;
+using Firmath.Core.Pdf;
+
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Firmath.Core.Tests;
+
+public sealed class RegistroDelMotorPdfTests
+{
+    [Fact]
+    public void El_motor_elegido_al_compilar_es_el_que_se_resuelve_como_IPdfEngine()
+    {
+        using var proveedor = new ServiceCollection()
+            .AddFirmathPdf<MotorDePrueba>()
+            .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+
+        var motor = proveedor.GetRequiredService<IPdfEngine>();
+
+        Assert.IsType<MotorDePrueba>(motor);
+        Assert.Same(motor, proveedor.GetRequiredService<IPdfEngine>());
+    }
+
+    private sealed class MotorDePrueba : IPdfEngine;
+}

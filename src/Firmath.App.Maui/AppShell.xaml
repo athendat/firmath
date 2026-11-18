@@ -1,10 +1,10 @@
 <Shell
     x:Class="Firmath.App.Maui.AppShell"
     xmlns:local="clr-namespace:Firmath.App.Maui"
-    Title="Firmath.App.Maui">
+    Title="FIRMATH">
 
     <ShellContent
-        Title="Home"
+        Title="FIRMATH"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
 
