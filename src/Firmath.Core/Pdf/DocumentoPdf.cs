@@ -36,7 +36,76 @@ public enum NivelDocMdp
 }
 
 /// <summary>Los hechos que el motor sabe de un PDF abierto.</summary>
-public sealed record DocumentoPdf(IReadOnlyList<PaginaPdf> Paginas, IReadOnlyList<CampoDeFirmaPdf> CamposDeFirma, NivelDocMdp DocMdp);
+public sealed record DocumentoPdf(IReadOnlyList<PaginaPdf> Paginas, IReadOnlyList<CampoDeFirmaPdf> CamposDeFirma, NivelDocMdp DocMdp)
+{
+    /// <summary>El PDF tiene contraseña de apertura (se abrió con la de usuario).</summary>
+    public bool Cifrado { get; init; }
+
+    /// <summary>
+    /// La biblioteca tuvo que reconstruir la estructura (xref) para abrirlo. Core lo trata como PDF dañado y no verifica
+    /// ni firma: un PDF truncado puede parecer un PDF sin firmas.
+    /// </summary>
+    public bool Reparado { get; init; }
+
+    /// <summary>Las revisiones del archivo en orden, de la primera a la última.</summary>
+    public IReadOnlyList<RevisionPdf> Revisiones { get; init; } = [];
+}
+
+/// <summary>Qué cambió en una revisión del archivo, visto desde la primera firma anterior a ella.</summary>
+public enum TipoDeRevision
+{
+    /// <summary>Anterior a cualquier firma: forma parte del documento que se firmó.</summary>
+    Original,
+
+    /// <summary>Añade una firma.</summary>
+    Firma,
+
+    /// <summary>Añade un sello de tiempo de documento (/SubFilter /ETSI.RFC3161).</summary>
+    SelloDeDocumento,
+
+    /// <summary>Añade o amplía los datos de validación (/DSS).</summary>
+    Dss,
+
+    /// <summary>Cambia los metadatos (/Info o /Metadata).</summary>
+    Metadatos,
+
+    /// <summary>Cualquier otro cambio: contenido de páginas, anotaciones, formularios, estructura…</summary>
+    Otro,
+}
+
+/// <summary>Una revisión (1..n) que termina en el byte <see cref="Fin"/> (exclusivo) del archivo.</summary>
+public sealed record RevisionPdf(int Numero, long Fin, TipoDeRevision Tipo);
+
+/// <summary>
+/// Lo que el motor lee de una firma: el /ByteRange [a b c d], los bytes de /Contents (el CMS, que puede traer ceros de
+/// relleno al final) y el /SubFilter. No dice si la firma es buena: eso lo decide Core con <c>ISignatureVerifier</c>.
+/// </summary>
+public sealed record FirmaPdfLeida(IReadOnlyList<long> RangoDeBytes, byte[] Cms, string SubFilter)
+{
+    public const string SubFilterPades = "ETSI.CAdES.detached";
+    public const string SubFilterPkcs7 = "adbe.pkcs7.detached";
+    public const string SubFilterSelloDeDocumento = "ETSI.RFC3161";
+
+    /// <summary>La hora declarada en el diccionario de la firma (/M), si la hay y se entiende.</summary>
+    public DateTimeOffset? HoraDeclarada { get; init; }
+
+    /// <summary>Byte en el que termina la parte firmada del archivo (c + d).</summary>
+    public long FinFirmado => RangoDeBytes.Count == 4 ? RangoDeBytes[2] + RangoDeBytes[3] : 0;
+
+    /// <summary>
+    /// Los bytes que cubre la firma, [a, a+b) + [c, c+d), o null si el rango no tiene la forma de una firma PDF:
+    /// empieza en 0, el hueco entre los dos tramos es exactamente <c>&lt;…&gt;</c> (/Contents) y no se sale del archivo.
+    /// </summary>
+    public byte[]? BytesFirmados(byte[] pdf)
+    {
+        ArgumentNullException.ThrowIfNull(pdf);
+        if (RangoDeBytes.Count != 4) return null;
+        long a = RangoDeBytes[0], b = RangoDeBytes[1], c = RangoDeBytes[2], d = RangoDeBytes[3];
+        if (a != 0 || b <= 0 || d < 0 || c <= b + 1 || c + d > pdf.Length) return null;
+        if (pdf[b] != (byte)'<' || pdf[c - 1] != (byte)'>') return null;
+        return [.. pdf.AsSpan(0, (int)b), .. pdf.AsSpan((int)c, (int)d)];
+    }
+}
 
 /// <summary>Algoritmo de resumen de la firma; lo elige Core según la clave del certificado.</summary>
 public enum AlgoritmoHash { Sha256, Sha384, Sha512 }
@@ -63,6 +132,9 @@ public sealed record PeticionDeFirmaPdf(string RutaOrigen, string RutaDestino, A
 
     /// <summary>Certificado del firmante en DER (sin clave), para el nombre de la firma.</summary>
     public byte[]? CertificadoFirmante { get; init; }
+
+    /// <summary>La hora que se declara en la firma (/M). Null: la que ponga el motor (la del equipo).</summary>
+    public DateTimeOffset? HoraDeclarada { get; init; }
 
     /// <summary>Opcional: si falla, el motor firma sin sello e indica <see cref="ResultadoDeFirmaPdf.ConSello"/> = false.</summary>
     public SelloDeTiempoExterno? SellarTiempo { get; init; }

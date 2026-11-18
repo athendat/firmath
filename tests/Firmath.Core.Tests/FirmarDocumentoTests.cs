@@ -16,7 +16,7 @@ public sealed class FirmarDocumentoTests : IDisposable
 
     public void Dispose() => e.Dispose();
 
-    private FirmarDocumento CasoDeUso() => new(motor, new FirmanteCmsCades(), reloj);
+    private FirmarDocumento CasoDeUso() => new(motor, new FirmanteCmsCades(), new VerificadorDeCms(), reloj);
 
     private static CertificadoAbierto Abrir(byte[] p12) =>
         new LectorPkcs12().Leer(p12, CertificadosDePrueba.Contrasena).Certificado!;

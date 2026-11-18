@@ -11,6 +11,8 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <!-- Solo para fabricar PDF de partida (DocMDP), nunca para comprobar resultados. -->
     <PackageReference Include="miPDFlib" />
+    <!-- Solo para la TSA local de las pruebas (sellos de tiempo B-T y de documento). -->
+    <PackageReference Include="BouncyCastle.Cryptography" />
   </ItemGroup>
 
 </Project>

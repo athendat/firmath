@@ -1,6 +1,6 @@
 # Anclas de confianza
 
-Certificados públicos (DER, `.cer`, sin clave privada) de la Infraestructura de Llave Pública de la República de Cuba que Firmath usa para validar cadenas de firma. Ver `docs/adr/0002-*.md` y el ticket `.scratch/firmath-fase-1/issues/03-verificar-en-core.md` (que se encargará de embeberlos como recurso).
+Certificados públicos (DER, `.cer`, sin clave privada) de la Infraestructura de Llave Pública de la República de Cuba que Firmath usa para validar cadenas de firma. Ver `docs/adr/0002-*.md` y el ticket `.scratch/firmath-fase-1/issues/03-verificar-en-core.md` (`AnclasIncluidas` los incrusta como recurso al compilar: todo `.cer` de esta carpeta entra solo; los autofirmados son anclas y el resto, intermedios).
 
 Exportados el 2026-11-18 desde el almacén `Cert:\CurrentUser\Root` de un equipo de desarrollo.
 
