@@ -23,6 +23,30 @@
                         <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Indicacion}" />
                     </StackPanel>
 
+                    <!-- Errores al abrir el PDF, con su frase y su salida. Nunca una ventana emergente. -->
+                    <InfoBar
+                        IsClosable="False"
+                        IsOpen="{x:Bind ViewModel.HayError, Mode=OneWay}"
+                        Message="{x:Bind ViewModel.ErrorFrase, Mode=OneWay}"
+                        Severity="{x:Bind local:Vista.SeveridadDe(ViewModel.ErrorGravedad), Mode=OneWay}"
+                        Title="{x:Bind ViewModel.ErrorPalabra, Mode=OneWay}">
+                        <InfoBar.ActionButton>
+                            <Button Command="{x:Bind ViewModel.SalidaCommand}" Content="{x:Bind ViewModel.ErrorSalida, Mode=OneWay}" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+
+                    <StackPanel
+                        Spacing="{StaticResource esp-2}"
+                        Visibility="{x:Bind ViewModel.PideContrasenaPdf, Mode=OneWay}">
+                        <PasswordBox
+                            Header="{x:Bind ViewModel.ContrasenaPdfEtiqueta}"
+                            Password="{x:Bind ViewModel.ContrasenaPdf, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button
+                            HorizontalAlignment="Left"
+                            Command="{x:Bind ViewModel.AbrirConContrasenaCommand}"
+                            Content="{x:Bind ViewModel.AbrirPdfTexto}" />
+                    </StackPanel>
+
                     <!-- Zona de arrastre: discontinua; al arrastrar, borde de 2 px en tinta y fondo lavado. -->
                     <Grid
                         x:Name="Zona"
