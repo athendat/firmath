@@ -22,6 +22,9 @@ public enum ErrorDeFirma
     ComprobacionFallida,
 
     SinPermisoParaGuardar,
+
+    /// <summary>No queda espacio en el disco para guardar el firmado.</summary>
+    SinEspacio,
 }
 
 /// <summary>
@@ -95,10 +98,27 @@ public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, 
         {
             return new(null, hash, ErrorDeFirma.SinPermisoParaGuardar);
         }
+        catch (IOException ex)
+        {
+            return new(null, hash, ClasificarErrorDeEscritura(ex));
+        }
         finally
         {
             if (File.Exists(temporal)) File.Delete(temporal);
         }
+    }
+
+    /// <summary>
+    /// Distingue el disco lleno (Windows: ERROR_DISK_FULL / ERROR_HANDLE_DISK_FULL; Android: ENOSPC) del resto de
+    /// fallos de escritura.
+    /// </summary>
+    internal static ErrorDeFirma ClasificarErrorDeEscritura(IOException ex)
+    {
+        const int ErrorDiskFull = unchecked((int)0x80070070);
+        const int ErrorHandleDiskFull = unchecked((int)0x80070027);
+        if (ex.HResult is ErrorDiskFull or ErrorHandleDiskFull || ex.Message.Contains("No space left on device", StringComparison.Ordinal))
+            return ErrorDeFirma.SinEspacio;
+        return ErrorDeFirma.SinPermisoParaGuardar;
     }
 
     /// <summary>Mueve el temporal al destino; si ya existe, prueba «nombre (2).pdf», «nombre (3).pdf»…</summary>
