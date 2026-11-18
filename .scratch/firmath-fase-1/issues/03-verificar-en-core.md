@@ -8,7 +8,7 @@
 
 - [ ] `IPdfEngine.Abrir` informa además de si el PDF está cifrado, si se reparó al abrirlo y de la lista de revisiones con el tipo de cada cambio: firma, sello de documento, DSS, metadatos u otro. Hay que deducirla en `MiPdfEngine`, porque miPDFlib no la ofrece.
 - [ ] `IPdfEngine.LeerFirma(campo)` → ByteRange, bytes del CMS y SubFilter.
-- [ ] Anclas de confianza cargadas desde una carpeta de recursos, para añadir intermedios sin cambiar código. Primera versión: la raíz nacional «Autoridad de Certificación Servicio Central Cifrado», «Autoridad de Certificación de la Empresa XETID» y «Autoridad Certificadora XETID» (vencida, se conserva). Son solo certificados públicos, exportados de CurrentUser\Root. No se usa el almacén del sistema.
+- [ ] Certificados de confianza cargados desde una carpeta de recursos (`src/Firmath.Infrastructure/Anclas/`, ya en la rama de integración, con README de huellas), para añadir intermedios sin cambiar código. La única **ancla** es la raíz nacional autofirmada «Autoridad de Certificación Servicio Central Cifrado». «Autoridad de Certificación de la Empresa XETID» y «Autoridad Certificadora XETID» (vencida, se conserva para firmas antiguas) son **intermedios** que cuelgan de ella: se usan para completar la cadena, no como anclas. No se usa el almacén del sistema.
 - [ ] VerificarDocumento:
   1. Si el PDF se reparó al abrirlo → PDF dañado.
   2. Comprueba la integridad por su cuenta (ByteRange más CMS con `ISignatureVerifier`), sin fiarse del veredicto del motor.
