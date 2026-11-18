@@ -495,4 +495,10 @@
   <data name="Certificados_TipoYEmisor" xml:space="preserve">
     <value>{0} · {1}</value>
   </data>
+  <data name="Abrir_ErrorNoEsPdf" xml:space="preserve">
+    <value>Conviértelo a PDF y ábrelo aquí</value>
+  </data>
+  <data name="Abrir_AbrirPdf" xml:space="preserve">
+    <value>Abrir PDF</value>
+  </data>
 </root>

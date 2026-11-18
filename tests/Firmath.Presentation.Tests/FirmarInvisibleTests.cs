@@ -187,9 +187,13 @@ public sealed partial class FirmarInvisibleTests : IDisposable
     [Fact]
     public async Task Un_PDF_danado_se_explica_en_Confirmar_y_la_salida_lleva_a_la_Mesa()
     {
+        // La Mesa ya comprueba que el PDF se abre; aquí se llega a Confirmar directamente para el error de firma.
         var malo = _e.Entorno.Ruta("malo.pdf");
         File.WriteAllText(malo, "esto no es un PDF");
-        var vm = await LlegarAConfirmarAsync(pdf: malo);
+        await _e.Navegacion.IniciarAsync();
+        await _e.ElegirCertificadoAsync();
+        await _e.Navegacion.NavigateTo<ConfirmarViewModel>(malo);
+        var vm = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
         vm.Contrasena = CertificadosDePrueba.Contrasena;
 
         await vm.FirmarCommand.ExecuteAsync(null);
