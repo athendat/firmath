@@ -35,15 +35,23 @@ public sealed class AlmacenDeCertificadosDpapi : ICertificateStore
             return [];
         }
 
+        byte[]? claro = null;
         try
         {
-            var claro = ProtectedData.Unprotect(File.ReadAllBytes(_ruta), Entropia, DataProtectionScope.CurrentUser);
+            claro = ProtectedData.Unprotect(File.ReadAllBytes(_ruta), Entropia, DataProtectionScope.CurrentUser);
             return JsonSerializer.Deserialize<List<CertificadoGuardado>>(claro) ?? [];
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException)
         {
             // Otra cuenta, otro equipo o un archivo dañado: no se puede abrir y se empieza de cero.
             return [];
+        }
+        finally
+        {
+            if (claro is not null)
+            {
+                CryptographicOperations.ZeroMemory(claro);
+            }
         }
     }
 
@@ -65,7 +73,17 @@ public sealed class AlmacenDeCertificadosDpapi : ICertificateStore
 
     private void Escribir(List<CertificadoGuardado> lista)
     {
-        var protegido = ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(lista), Entropia, DataProtectionScope.CurrentUser);
+        var claro = JsonSerializer.SerializeToUtf8Bytes(lista);
+        byte[] protegido;
+        try
+        {
+            protegido = ProtectedData.Protect(claro, Entropia, DataProtectionScope.CurrentUser);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(claro);
+        }
+
         Directory.CreateDirectory(Path.GetDirectoryName(_ruta)!);
 
         // Se escribe en un temporal y se renombra: un corte a medias no deja el archivo roto.

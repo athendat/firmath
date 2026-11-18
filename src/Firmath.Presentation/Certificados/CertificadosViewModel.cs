@@ -59,6 +59,12 @@ public sealed class CertificadoItem(
     /// <summary>«Usar por defecto» solo se ofrece si sirve para firmar y aún no es el predeterminado.</summary>
     public bool PuedeUsarPorDefecto { get; } = certificado.Estado != EstadoDeCertificado.Vencido && !certificado.Predeterminado;
 
+    public string PredeterminadoTexto { get; } = Textos.Certificados_Predeterminado;
+
+    public string UsarPorDefectoTexto { get; } = Textos.Certificados_UsarPorDefecto;
+
+    public string QuitarTexto { get; } = Textos.Certificados_Quitar;
+
     public IRelayCommand UsarPorDefectoCommand { get; } = usarPorDefecto;
 
     public IRelayCommand QuitarCommand { get; } = quitar;
