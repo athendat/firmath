@@ -1,5 +1,6 @@
 using Firmath.Core.Certificados;
 using Firmath.Core.Pdf;
+using Firmath.Core.Verificacion;
 using Firmath.Infrastructure.Cms;
 using Firmath.Pruebas.Comun;
 
@@ -14,6 +15,7 @@ public abstract class ContratoDelMotorPdf : IDisposable
 {
     private readonly Entorno e = new();
     private readonly FirmanteCmsCades cms = new();
+    private readonly VerificadorDeCms verificador = new();
 
     protected abstract IPdfEngine CrearMotor();
 
@@ -227,6 +229,148 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.Equal(new FileInfo(ruta).Length, revisiones[^1].Fin);
         Assert.Equal(revisiones.Select(r => r.Fin).Order(), revisiones.Select(r => r.Fin));
     }
+
+    [Fact]
+    public void LeerFirma_devuelve_el_ByteRange_el_CMS_y_el_SubFilter_de_una_firma_PAdES()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12(TipoClave.P384));
+        var destino = e.Ruta("firmado.pdf");
+        var hora = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
+        CrearMotor().Firmar(Peticion(e.Pdf(), destino, c, AlgoritmoHash.Sha384) with { HoraDeclarada = hora });
+        var campo = Assert.Single(CrearMotor().Abrir(destino).CamposDeFirma);
+
+        var firma = CrearMotor().LeerFirma(destino, campo.Nombre);
+
+        Assert.Equal(FirmaPdfLeida.SubFilterPades, firma.SubFilter);
+        Assert.Equal(0, firma.RangoDeBytes[0]);
+        Assert.Equal(new FileInfo(destino).Length, firma.FinFirmado);
+        Assert.Equal(hora, firma.HoraDeclarada);
+        var comprobacion = Comprobar(destino, firma);
+        Assert.True(comprobacion.Integra);
+        Assert.Equal(AlgoritmoHash.Sha384, comprobacion.Hash);
+        Assert.Equal(c.Certificado.Thumbprint, comprobacion.Firmante!.Thumbprint);
+    }
+
+    [Fact]
+    public void LeerFirma_reconoce_una_firma_PKCS7_de_otra_herramienta()
+    {
+        using var xetid = CertificadosDePrueba.Cargar(CertificadosDePrueba.Pkcs12(TipoClave.Rsa2048, "CN=Firmante XETID, C=CU"));
+        var destino = e.Ruta("pkcs7.pdf");
+        var hora = new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero);
+        Fixtures.FirmarPkcs7(e.Pdf(), destino, xetid, hora);
+
+        var firma = CrearMotor().LeerFirma(destino, Assert.Single(CrearMotor().Abrir(destino).CamposDeFirma).Nombre);
+
+        Assert.Equal(FirmaPdfLeida.SubFilterPkcs7, firma.SubFilter);
+        Assert.Equal(hora, firma.HoraDeclarada);
+        var comprobacion = Comprobar(destino, firma);
+        Assert.True(comprobacion.Integra);
+        Assert.Equal(hora, comprobacion.HoraFirmada);
+    }
+
+    [Theory]
+    [InlineData(AlgoritmoDeCifrado.Aes256)]
+    [InlineData(AlgoritmoDeCifrado.Aes128)]
+    [InlineData(AlgoritmoDeCifrado.Rc4)]
+    public void Firma_y_lee_la_firma_de_un_PDF_cifrado_con_la_contrasena_de_usuario(AlgoritmoDeCifrado algoritmo)
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var cifrado = e.Ruta("cifrado.pdf");
+        var destino = e.Ruta("cifrado-firmado.pdf");
+        Fixtures.Cifrar(e.Pdf(), cifrado, algoritmo);
+
+        CrearMotor().Firmar(Peticion(cifrado, destino, c) with { ContrasenaPdf = Fixtures.ContrasenaDeUsuario });
+
+        var doc = CrearMotor().Abrir(destino, Fixtures.ContrasenaDeUsuario);
+        Assert.True(doc.Cifrado);
+        Assert.Equal([TipoDeRevision.Original, TipoDeRevision.Firma], doc.Revisiones.Select(r => r.Tipo));
+        var firma = CrearMotor().LeerFirma(destino, Assert.Single(doc.CamposDeFirma).Nombre, Fixtures.ContrasenaDeUsuario);
+        Assert.True(Comprobar(destino, firma).Integra);
+        Assert.Equal(FalloPdf.Protegido, Assert.Throws<PdfEngineException>(() => CrearMotor().Abrir(destino)).Fallo);
+    }
+
+    [Fact]
+    public void Un_byte_cambiado_dentro_del_ByteRange_no_cambia_lo_que_se_lee_pero_la_firma_deja_de_ser_integra()
+    {
+        var firmado = FirmadoSencillo();
+        var bytes = File.ReadAllBytes(firmado);
+        var antes = CrearMotor().LeerFirma(firmado, CampoUnico(firmado));
+        int i = System.Text.Encoding.Latin1.GetString(bytes).IndexOf(Entorno.Marcador, StringComparison.Ordinal);
+        bytes[i] = (byte)'X';
+        var manipulado = e.Ruta("manipulado.pdf");
+        File.WriteAllBytes(manipulado, bytes);
+
+        var despues = CrearMotor().LeerFirma(manipulado, CampoUnico(manipulado));
+
+        Assert.Equal(antes.RangoDeBytes, despues.RangoDeBytes);
+        Assert.Equal(antes.Cms, despues.Cms);
+        Assert.False(Comprobar(manipulado, despues).Integra);
+    }
+
+    [Fact]
+    public void Cambiar_el_relleno_de_Contents_no_rompe_la_firma()
+    {
+        var firmado = FirmadoSencillo();
+        var bytes = File.ReadAllBytes(firmado);
+        var firma = CrearMotor().LeerFirma(firmado, CampoUnico(firmado));
+        int ultimoHex = (int)firma.RangoDeBytes[2] - 2;
+        Assert.Equal((byte)'0', bytes[ultimoHex]);
+        bytes[ultimoHex] = (byte)'F';
+        var relleno = e.Ruta("relleno.pdf");
+        File.WriteAllBytes(relleno, bytes);
+
+        var leida = CrearMotor().LeerFirma(relleno, CampoUnico(relleno));
+
+        Assert.True(Comprobar(relleno, leida).Integra);
+    }
+
+    [Fact]
+    public void Con_una_revision_anadida_la_firma_sigue_integra_pero_no_cubre_todo_el_archivo()
+    {
+        var firmado = FirmadoSencillo();
+        var conRevision = e.Ruta("con-revision.pdf");
+        File.WriteAllBytes(conRevision, Entorno.AnadirRevisionDeMetadatos(File.ReadAllBytes(firmado)));
+
+        var firma = CrearMotor().LeerFirma(conRevision, CampoUnico(conRevision));
+
+        Assert.Equal(new FileInfo(firmado).Length, firma.FinFirmado);
+        Assert.True(firma.FinFirmado < new FileInfo(conRevision).Length);
+        Assert.True(Comprobar(conRevision, firma).Integra);
+        Assert.Equal(TipoDeRevision.Metadatos, CrearMotor().Abrir(conRevision).Revisiones[^1].Tipo);
+    }
+
+    [Fact]
+    public void Una_firma_sobre_una_certificacion_P2_es_otra_revision_de_firma_y_las_dos_se_leen()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var certificado = e.Ruta("p2.pdf");
+        var destino = e.Ruta("p2-firmado.pdf");
+        Fixtures.CertificarRellenarFormularios(e.Pdf(), certificado);
+
+        CrearMotor().Firmar(Peticion(certificado, destino, c));
+
+        var doc = CrearMotor().Abrir(destino);
+        Assert.Equal(NivelDocMdp.RellenarFormularios, doc.DocMdp);
+        Assert.Equal([TipoDeRevision.Original, TipoDeRevision.Firma, TipoDeRevision.Firma], doc.Revisiones.Select(r => r.Tipo));
+        Assert.Equal(2, doc.CamposDeFirma.Count);
+        Assert.All(doc.CamposDeFirma, campo => Assert.True(Comprobar(destino, CrearMotor().LeerFirma(destino, campo.Nombre)).Integra));
+    }
+
+    private ComprobacionDeCms Comprobar(string ruta, FirmaPdfLeida firma)
+    {
+        var firmados = firma.BytesFirmados(File.ReadAllBytes(ruta));
+        return firmados is null ? ComprobacionDeCms.NoIntegra : verificador.Comprobar(firmados, firma.Cms);
+    }
+
+    private string FirmadoSencillo()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var destino = e.Ruta("sencillo.pdf");
+        CrearMotor().Firmar(Peticion(e.Pdf(), destino, c));
+        return destino;
+    }
+
+    private string CampoUnico(string ruta) => Assert.Single(CrearMotor().Abrir(ruta).CamposDeFirma).Nombre;
 
     /// <summary>Aplica en orden los pasos («firma», «metadatos», «dss», «sello», «pagina») y devuelve la ruta final.</summary>
     private string Aplicar(string origen, string pasos)
