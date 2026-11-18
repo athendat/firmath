@@ -17,7 +17,7 @@
   <mp:PhoneIdentity PhoneProductId="05b84b88-70bb-4a5a-ac94-4dc4afb1537e" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>Firmath.App.WinUI</DisplayName>
+    <DisplayName>FIRMATH</DisplayName>
     <PublisherDisplayName>lazaro</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <uap10:PackageIntegrity>
@@ -39,7 +39,7 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="Firmath.App.WinUI"
+        DisplayName="FIRMATH"
         Description="Firmath.App.WinUI"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
