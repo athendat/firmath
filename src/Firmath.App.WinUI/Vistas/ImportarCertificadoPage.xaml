@@ -108,17 +108,26 @@
                     KeyDown="CampoContrasena_KeyDown"
                     Password="{x:Bind ViewModel.Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 <StackPanel
-                    Orientation="Horizontal"
                     Spacing="{StaticResource esp-2}"
                     Visibility="{x:Bind ViewModel.HayErrorDeContrasena, Mode=OneWay}">
-                    <FontIcon
-                        FontSize="14"
-                        Foreground="{ThemeResource lacre}"
-                        Glyph="&#xE783;" />
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                        <FontIcon
+                            FontSize="14"
+                            Foreground="{ThemeResource lacre}"
+                            Glyph="&#xE783;" />
+                        <TextBlock
+                            Foreground="{ThemeResource lacre}"
+                            Style="{StaticResource cuerpo-fuerte}"
+                            Text="{x:Bind ViewModel.ErrorDeContrasenaPalabra}" />
+                    </StackPanel>
                     <TextBlock
                         Foreground="{ThemeResource lacre}"
                         Style="{StaticResource cuerpo}"
                         Text="{x:Bind ViewModel.ErrorDeContrasena, Mode=OneWay}" />
+                    <Button
+                        Command="{x:Bind ViewModel.VolverAEscribirContrasenaCommand}"
+                        Content="{x:Bind ViewModel.ErrorDeContrasenaSalida}"
+                        HorizontalAlignment="Left" />
                 </StackPanel>
                 <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.ContrasenaAyuda}" />
                 <Button

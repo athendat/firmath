@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 using Firmath.Presentation.Importar;
 
 using Microsoft.UI.Xaml;
@@ -24,7 +26,14 @@ public sealed partial class ImportarCertificadoPage : Page
     {
         ArgumentNullException.ThrowIfNull(e);
         ViewModel = (ImportarCertificadoViewModel)e.Parameter;
+        ViewModel.PropertyChanged += ViewModel_PropertyChanged;
         base.OnNavigatedTo(e);
+    }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        base.OnNavigatedFrom(e);
     }
 
     private void Zona_DragOver(object sender, DragEventArgs e)
@@ -43,6 +52,15 @@ public sealed partial class ImportarCertificadoPage : Page
         if (await ZonaDeArrastre.RutaSoltadaAsync(e) is { } ruta)
         {
             await ViewModel.AbrirArchivoAsync(ruta);
+        }
+    }
+
+    private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ImportarCertificadoViewModel.EnfocarContrasena) && ViewModel.EnfocarContrasena)
+        {
+            CampoContrasena.Focus(FocusState.Programmatic);
+            ViewModel.EnfocarContrasena = false;
         }
     }
 

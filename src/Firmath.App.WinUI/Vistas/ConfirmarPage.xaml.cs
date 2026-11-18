@@ -1,5 +1,8 @@
+using System.ComponentModel;
+
 using Firmath.Presentation.Confirmar;
 
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 
@@ -20,6 +23,22 @@ public sealed partial class ConfirmarPage : Page
     {
         ArgumentNullException.ThrowIfNull(e);
         ViewModel = (ConfirmarViewModel)e.Parameter;
+        ViewModel.PropertyChanged += ViewModel_PropertyChanged;
         base.OnNavigatedTo(e);
+    }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        base.OnNavigatedFrom(e);
+    }
+
+    private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ConfirmarViewModel.EnfocarContrasena) && ViewModel.EnfocarContrasena)
+        {
+            CampoContrasena.Focus(FocusState.Programmatic);
+            ViewModel.EnfocarContrasena = false;
+        }
     }
 }

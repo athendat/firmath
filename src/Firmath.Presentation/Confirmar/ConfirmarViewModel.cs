@@ -25,6 +25,13 @@ public enum SalidaDeError
     Reintentar,
 }
 
+/// <summary>Si un error es un fallo (lacre) o un aviso que se puede arreglar (ámbar).</summary>
+public enum GravedadDeError
+{
+    Error,
+    Aviso,
+}
+
 /// <summary>
 /// Confirmar ("Paso 3 de 3"): resumen, contraseña del certificado (que se escribe en cada firma y no se
 /// guarda), nombre del firmado y firma invisible. Recibe como parámetro la ruta del PDF.
@@ -64,7 +71,9 @@ public sealed partial class ConfirmarViewModel(
 
     public string AtrasTexto { get; } = Textos.Confirmar_Atras;
 
-    public string ErrorPalabra { get; } = Textos.Confirmar_ErrorPalabra;
+    public string ErrorDeContrasenaPalabra { get; } = Textos.Error_PalabraContrasenaIncorrecta;
+
+    public string ErrorDeContrasenaSalida { get; } = Textos.Salida_VolverAEscribirla;
 
     [ObservableProperty]
     private string _resumen = string.Empty;
@@ -113,7 +122,17 @@ public sealed partial class ConfirmarViewModel(
     private string? _errorFrase;
 
     [ObservableProperty]
+    private string _errorPalabra = string.Empty;
+
+    [ObservableProperty]
+    private GravedadDeError _errorGravedad = GravedadDeError.Error;
+
+    [ObservableProperty]
     private string _errorSalida = string.Empty;
+
+    /// <summary>Pide el foco para la contraseña del certificado; la vista lo pone a false al atenderlo.</summary>
+    [ObservableProperty]
+    private bool _enfocarContrasena;
 
     private string CarpetaDelFirmado { get; set; } = string.Empty;
 
@@ -197,6 +216,45 @@ public sealed partial class ConfirmarViewModel(
         }
     }
 
+    /// <summary>Palabra, gravedad, frase y salida de un error mostrado en la pantalla.</summary>
+    internal sealed record DescripcionDeError(string Palabra, GravedadDeError Gravedad, string Frase, SalidaDeError Salida);
+
+    /// <summary>La tabla de estados de error del diseño: palabra, gravedad, frase y salida de cada error de firma.</summary>
+    internal static DescripcionDeError Describir(ErrorDeFirma error) => error switch
+    {
+        ErrorDeFirma.CertificadoSinUsoDeFirma => new(Textos.Error_PalabraCertificadoSinUsoDeFirma, GravedadDeError.Error, Textos.Error_CertificadoSinUsoDeFirma, SalidaDeError.ElegirCertificado),
+        ErrorDeFirma.CertificadoVencido => new(Textos.Error_PalabraCertificadoVencido, GravedadDeError.Error, Textos.Error_CertificadoVencido, SalidaDeError.ElegirCertificado),
+        ErrorDeFirma.CertificadoAunNoVigente => new(Textos.Error_PalabraCertificadoAunNoVigente, GravedadDeError.Error, Textos.Error_CertificadoAunNoVigente, SalidaDeError.ElegirCertificado),
+        ErrorDeFirma.NoAdmiteMasFirmas => new(Textos.Error_PalabraNoAdmiteMasFirmas, GravedadDeError.Error, Textos.Confirmar_ErrorNoAdmiteMasFirmas, SalidaDeError.ElegirPdf),
+        ErrorDeFirma.PdfProtegido => new(Textos.Error_PalabraPdfProtegido, GravedadDeError.Aviso, Textos.Confirmar_ErrorPdfProtegido, SalidaDeError.EscribirContrasenaPdf),
+        ErrorDeFirma.ContrasenaPdfIncorrecta => new(Textos.Error_PalabraContrasenaIncorrecta, GravedadDeError.Error, Textos.Confirmar_ErrorContrasenaPdf, SalidaDeError.EscribirContrasenaPdf),
+        ErrorDeFirma.PdfDanado or ErrorDeFirma.PdfIlegible => new(Textos.Error_PalabraPdfDanado, GravedadDeError.Error, Textos.Confirmar_ErrorPdfDanado, SalidaDeError.ElegirPdf),
+        ErrorDeFirma.SinPermisoParaGuardar => new(Textos.Error_PalabraSinPermisoParaGuardar, GravedadDeError.Error, Textos.Confirmar_ErrorSinPermiso, SalidaDeError.ElegirCarpeta),
+        ErrorDeFirma.SinEspacio => new(Textos.Error_PalabraSinEspacio, GravedadDeError.Error, Textos.Confirmar_ErrorSinEspacio, SalidaDeError.ElegirCarpeta),
+        ErrorDeFirma.ComprobacionFallida => new(Textos.Error_PalabraComprobacionFallida, GravedadDeError.Error, Textos.Confirmar_ErrorComprobacion, SalidaDeError.Reintentar),
+        _ => throw new ArgumentOutOfRangeException(nameof(error), error, null),
+    };
+
+    /// <summary>La misma tabla para los errores que produce el certificado al abrirlo.</summary>
+    internal static DescripcionDeError Describir(ErrorDeCertificado error) => error switch
+    {
+        ErrorDeCertificado.SinUsoDeFirma => Describir(ErrorDeFirma.CertificadoSinUsoDeFirma),
+        ErrorDeCertificado.Vencido => Describir(ErrorDeFirma.CertificadoVencido),
+        ErrorDeCertificado.AunNoVigente => Describir(ErrorDeFirma.CertificadoAunNoVigente),
+        ErrorDeCertificado.ContrasenaIncorrecta => new(Textos.Error_PalabraContrasenaIncorrecta, GravedadDeError.Error, Textos.Contrasena_Incorrecta, SalidaDeError.ElegirCertificado),
+        _ => new(Textos.Error_PalabraArchivoNoValido, GravedadDeError.Error, Textos.Error_ArchivoNoValido, SalidaDeError.ElegirCertificado),
+    };
+
+    /// <summary>El texto de la salida del error, el que lleva el botón.</summary>
+    internal static string TextoDeSalida(SalidaDeError salida) => salida switch
+    {
+        SalidaDeError.ElegirCertificado => Textos.Confirmar_SalidaElegirCertificado,
+        SalidaDeError.ElegirPdf => Textos.Confirmar_SalidaElegirPdf,
+        SalidaDeError.EscribirContrasenaPdf => Textos.Confirmar_SalidaEscribirContrasenaPdf,
+        SalidaDeError.ElegirCarpeta => Textos.Confirmar_SalidaElegirCarpeta,
+        _ => Textos.Confirmar_SalidaReintentar,
+    };
+
     private sealed record Intento(ResultadoDeFirma? Firma, ErrorDeCertificado? ErrorDeCertificado);
 
     private Intento Intentar(byte[] pkcs12, string contrasena, string rutaPdf, string destino, string? contrasenaPdf)
@@ -231,7 +289,7 @@ public sealed partial class ConfirmarViewModel(
             }
             else
             {
-                MostrarError(ImportarCertificadoViewModel.TextoDelError(errorCert), SalidaDeError.ElegirCertificado);
+                MostrarError(Describir(errorCert));
             }
 
             return null;
@@ -247,56 +305,15 @@ public sealed partial class ConfirmarViewModel(
         return new ResumenDeFirmado(firma.RutaDelFirmado!, sesion.Datos!.Titular, reloj.Ahora.ToLocalTime(), CarpetaAmigable);
     }
 
-    private void MostrarError(ErrorDeFirma error)
-    {
-        switch (error)
-        {
-            case ErrorDeFirma.CertificadoSinUsoDeFirma:
-                MostrarError(Textos.Error_CertificadoSinUsoDeFirma, SalidaDeError.ElegirCertificado);
-                break;
-            case ErrorDeFirma.CertificadoVencido:
-                MostrarError(Textos.Error_CertificadoVencido, SalidaDeError.ElegirCertificado);
-                break;
-            case ErrorDeFirma.CertificadoAunNoVigente:
-                MostrarError(Textos.Error_CertificadoAunNoVigente, SalidaDeError.ElegirCertificado);
-                break;
-            case ErrorDeFirma.NoAdmiteMasFirmas:
-                MostrarError(Textos.Confirmar_ErrorNoAdmiteMasFirmas, SalidaDeError.ElegirPdf);
-                break;
-            case ErrorDeFirma.PdfProtegido:
-                MostrarError(Textos.Confirmar_ErrorPdfProtegido, SalidaDeError.EscribirContrasenaPdf);
-                break;
-            case ErrorDeFirma.ContrasenaPdfIncorrecta:
-                MostrarError(Textos.Confirmar_ErrorContrasenaPdf, SalidaDeError.EscribirContrasenaPdf);
-                break;
-            case ErrorDeFirma.SinPermisoParaGuardar:
-                MostrarError(Textos.Confirmar_ErrorSinPermiso, SalidaDeError.ElegirCarpeta);
-                break;
-            case ErrorDeFirma.SinEspacio:
-                MostrarError(Textos.Confirmar_ErrorSinEspacio, SalidaDeError.ElegirCarpeta);
-                break;
-            case ErrorDeFirma.ComprobacionFallida:
-                MostrarError(Textos.Confirmar_ErrorComprobacion, SalidaDeError.Reintentar);
-                break;
-            default:
-                // PdfIlegible y PdfDanado.
-                MostrarError(Textos.Confirmar_ErrorPdfDanado, SalidaDeError.ElegirPdf);
-                break;
-        }
-    }
+    private void MostrarError(ErrorDeFirma error) => MostrarError(Describir(error));
 
-    private void MostrarError(string frase, SalidaDeError salida)
+    private void MostrarError(DescripcionDeError descripcion)
     {
-        _salida = salida;
-        ErrorFrase = frase;
-        ErrorSalida = salida switch
-        {
-            SalidaDeError.ElegirCertificado => Textos.Confirmar_SalidaElegirCertificado,
-            SalidaDeError.ElegirPdf => Textos.Confirmar_SalidaElegirPdf,
-            SalidaDeError.EscribirContrasenaPdf => Textos.Confirmar_SalidaEscribirContrasenaPdf,
-            SalidaDeError.ElegirCarpeta => Textos.Confirmar_SalidaElegirCarpeta,
-            _ => Textos.Confirmar_SalidaReintentar,
-        };
+        _salida = descripcion.Salida;
+        ErrorPalabra = descripcion.Palabra;
+        ErrorGravedad = descripcion.Gravedad;
+        ErrorFrase = descripcion.Frase;
+        ErrorSalida = TextoDeSalida(descripcion.Salida);
     }
 
     private void LimpiarErrores()
@@ -334,6 +351,15 @@ public sealed partial class ConfirmarViewModel(
             default:
                 break;
         }
+    }
+
+    /// <summary>"Volver a escribirla": limpia la contraseña del certificado y pide el foco para el campo.</summary>
+    [RelayCommand]
+    private void VolverAEscribirContrasena()
+    {
+        Contrasena = string.Empty;
+        ErrorDeContrasena = null;
+        EnfocarContrasena = true;
     }
 
     /// <summary>"Elegir otro" en la tarjeta del certificado.</summary>

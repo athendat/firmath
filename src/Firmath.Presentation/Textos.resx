@@ -159,8 +159,41 @@
   <data name="Confirmar_Firmando" xml:space="preserve">
     <value>Firmando…</value>
   </data>
-  <data name="Confirmar_ErrorPalabra" xml:space="preserve">
+  <data name="Error_PalabraCertificadoVencido" xml:space="preserve">
+    <value>Certificado vencido o revocado</value>
+  </data>
+  <data name="Error_PalabraCertificadoSinUsoDeFirma" xml:space="preserve">
+    <value>No sirve para firmar</value>
+  </data>
+  <data name="Error_PalabraCertificadoAunNoVigente" xml:space="preserve">
+    <value>Certificado aún no válido</value>
+  </data>
+  <data name="Error_PalabraArchivoNoValido" xml:space="preserve">
+    <value>Archivo no válido</value>
+  </data>
+  <data name="Error_PalabraContrasenaIncorrecta" xml:space="preserve">
+    <value>Contraseña incorrecta</value>
+  </data>
+  <data name="Error_PalabraNoAdmiteMasFirmas" xml:space="preserve">
+    <value>No admite más firmas</value>
+  </data>
+  <data name="Error_PalabraPdfProtegido" xml:space="preserve">
+    <value>PDF protegido</value>
+  </data>
+  <data name="Error_PalabraPdfDanado" xml:space="preserve">
+    <value>PDF dañado</value>
+  </data>
+  <data name="Error_PalabraSinPermisoParaGuardar" xml:space="preserve">
+    <value>Sin permiso para guardar</value>
+  </data>
+  <data name="Error_PalabraSinEspacio" xml:space="preserve">
+    <value>Sin espacio en el disco</value>
+  </data>
+  <data name="Error_PalabraComprobacionFallida" xml:space="preserve">
     <value>No se pudo firmar</value>
+  </data>
+  <data name="Salida_VolverAEscribirla" xml:space="preserve">
+    <value>Volver a escribirla</value>
   </data>
   <data name="Confirmar_ErrorNoAdmiteMasFirmas" xml:space="preserve">
     <value>Quien firmó este documento no permite añadir firmas.</value>

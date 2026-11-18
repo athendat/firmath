@@ -4,6 +4,7 @@
     x:Class="Firmath.App.WinUI.Vistas.ConfirmarPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Firmath.App.WinUI.Vistas"
     Background="Transparent">
 
     <ScrollViewer>
@@ -25,8 +26,8 @@
                 IsClosable="False"
                 IsOpen="{x:Bind ViewModel.HayError, Mode=OneWay}"
                 Message="{x:Bind ViewModel.ErrorFrase, Mode=OneWay}"
-                Severity="Error"
-                Title="{x:Bind ViewModel.ErrorPalabra}">
+                Severity="{x:Bind local:Vista.SeveridadDe(ViewModel.ErrorGravedad), Mode=OneWay}"
+                Title="{x:Bind ViewModel.ErrorPalabra, Mode=OneWay}">
                 <InfoBar.ActionButton>
                     <Button Command="{x:Bind ViewModel.SalidaCommand}" Content="{x:Bind ViewModel.ErrorSalida, Mode=OneWay}" />
                 </InfoBar.ActionButton>
@@ -53,20 +54,30 @@
 
             <StackPanel Spacing="{StaticResource esp-2}">
                 <PasswordBox
+                    x:Name="CampoContrasena"
                     Header="{x:Bind ViewModel.ContrasenaEtiqueta}"
                     Password="{x:Bind ViewModel.Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 <StackPanel
-                    Orientation="Horizontal"
                     Spacing="{StaticResource esp-2}"
                     Visibility="{x:Bind ViewModel.HayErrorDeContrasena, Mode=OneWay}">
-                    <FontIcon
-                        FontSize="14"
-                        Foreground="{ThemeResource lacre}"
-                        Glyph="&#xE783;" />
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                        <FontIcon
+                            FontSize="14"
+                            Foreground="{ThemeResource lacre}"
+                            Glyph="&#xE783;" />
+                        <TextBlock
+                            Foreground="{ThemeResource lacre}"
+                            Style="{StaticResource cuerpo-fuerte}"
+                            Text="{x:Bind ViewModel.ErrorDeContrasenaPalabra}" />
+                    </StackPanel>
                     <TextBlock
                         Foreground="{ThemeResource lacre}"
                         Style="{StaticResource cuerpo}"
                         Text="{x:Bind ViewModel.ErrorDeContrasena, Mode=OneWay}" />
+                    <Button
+                        Command="{x:Bind ViewModel.VolverAEscribirContrasenaCommand}"
+                        Content="{x:Bind ViewModel.ErrorDeContrasenaSalida}"
+                        HorizontalAlignment="Left" />
                 </StackPanel>
                 <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.ContrasenaAyuda}" />
             </StackPanel>

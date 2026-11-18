@@ -68,6 +68,10 @@ public sealed partial class ImportarCertificadoViewModel(
 
     public string AbrirCertificadoTexto { get; } = Textos.Importar_Abrir;
 
+    public string ErrorDeContrasenaPalabra { get; } = Textos.Error_PalabraContrasenaIncorrecta;
+
+    public string ErrorDeContrasenaSalida { get; } = Textos.Salida_VolverAEscribirla;
+
     public string ListoTitulo { get; } = Textos.Importar_ListoTitulo;
 
     public string EtiquetaTitular { get; } = Textos.Importar_EtiquetaTitular;
@@ -101,6 +105,10 @@ public sealed partial class ImportarCertificadoViewModel(
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HayErrorDelArchivo))]
     private string? _errorDelArchivo;
+
+    /// <summary>Pide el foco para el campo de contraseña; la vista lo pone a false al atenderlo.</summary>
+    [ObservableProperty]
+    private bool _enfocarContrasena;
 
     /// <summary>Mientras se arrastra un archivo sobre la zona (borde en tinta y fondo lavado).</summary>
     [ObservableProperty]
@@ -253,6 +261,15 @@ public sealed partial class ImportarCertificadoViewModel(
         {
             await navegacion.VolverAsync().ConfigureAwait(true);
         }
+    }
+
+    /// <summary>"Volver a escribirla": limpia la contraseña y pide el foco para el campo.</summary>
+    [RelayCommand]
+    private void VolverAEscribirContrasena()
+    {
+        Contrasena = string.Empty;
+        ErrorDeContrasena = null;
+        EnfocarContrasena = true;
     }
 
     [RelayCommand]
