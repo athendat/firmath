@@ -1,3 +1,8 @@
+using Firmath.Core;
+using Firmath.Core.Certificados;
+using Firmath.Infrastructure.Certificados;
+using Firmath.Infrastructure.Cms;
+
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Firmath.Infrastructure;
@@ -9,6 +14,9 @@ public static class InfrastructureServiceCollectionExtensions
     public static IServiceCollection AddFirmathInfrastructure(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.AddSingleton<IClock, RelojDelSistema>();
+        services.AddSingleton<ILectorPkcs12, LectorPkcs12>();
+        services.AddSingleton<IFirmanteCms, FirmanteCmsCades>();
         return services;
     }
 }

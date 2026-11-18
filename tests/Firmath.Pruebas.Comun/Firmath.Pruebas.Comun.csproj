@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Ayudas compartidas por las pruebas: certificados autofirmados, PDF y PNG escritos a mano y el verificador independiente. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <!-- Solo para fabricar PDF de partida (DocMDP), nunca para comprobar resultados. -->
+    <PackageReference Include="miPDFlib" />
+  </ItemGroup>
+
+</Project>

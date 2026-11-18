@@ -1,0 +1,191 @@
+using Firmath.Core.Certificados;
+using Firmath.Core.Pdf;
+using Firmath.Infrastructure.Cms;
+using Firmath.Pruebas.Comun;
+
+namespace Firmath.Pdf.Contract.Tests;
+
+/// <summary>
+/// Batería abstracta de contrato de <see cref="IPdfEngine"/> (ADR 0003): todo motor debe superarla.
+/// Cada motor la hereda e implementa <see cref="CrearMotor"/>. Las firmas se comprueban siempre con el
+/// verificador independiente, nunca con el veredicto del motor.
+/// </summary>
+public abstract class ContratoDelMotorPdf : IDisposable
+{
+    private readonly Entorno e = new();
+    private readonly FirmanteCmsCades cms = new();
+
+    protected abstract IPdfEngine CrearMotor();
+
+    public void Dispose()
+    {
+        e.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    private PeticionDeFirmaPdf Peticion(string origen, string destino, CertificadoAbierto c, AlgoritmoHash hash = AlgoritmoHash.Sha256) =>
+        new(origen, destino, hash, datos => cms.Firmar(datos, c, hash)) { CertificadoFirmante = c.Certificado.RawData };
+
+    [Fact]
+    public void Firma_invisible_incremental_PAdES_que_el_verificador_independiente_da_por_integra()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var original = e.Pdf();
+        var antes = File.ReadAllBytes(original);
+        var destino = e.Ruta("invisible.pdf");
+
+        CrearMotor().Firmar(Peticion(original, destino, c));
+
+        Assert.Equal(antes, File.ReadAllBytes(original));
+        var firmado = File.ReadAllBytes(destino);
+        Assert.True(firmado.AsSpan(0, antes.Length).SequenceEqual(antes), "El firmado debe empezar con los bytes del original.");
+        Assert.Contains("/ETSI.CAdES.detached", System.Text.Encoding.Latin1.GetString(firmado, antes.Length, firmado.Length - antes.Length), StringComparison.Ordinal);
+        var ind = Assert.Single(VerificadorIndependiente.Verificar(firmado));
+        Assert.True(ind.Integra, ind.Error);
+        Assert.True(ind.CubreTodo);
+        Assert.Contains(VerificadorIndependiente.OidSigningCertificateV2, ind.AtributosFirmados);
+        Assert.DoesNotContain(VerificadorIndependiente.OidSigningTime, ind.AtributosFirmados);
+        Assert.DoesNotContain("/Subtype /Image", System.Text.Encoding.Latin1.GetString(firmado), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Abrir_informa_de_las_paginas_con_su_MediaBox_CropBox_y_rotacion()
+    {
+        var ruta = e.Pdf(paginas: 2, rotacion: 90, cropBox: (50, 100, 562, 742));
+
+        var doc = CrearMotor().Abrir(ruta);
+
+        Assert.Equal([1, 2], doc.Paginas.Select(p => p.Numero));
+        Assert.All(doc.Paginas, p =>
+        {
+            Assert.Equal(new CajaPdf(0, 0, 612, 792), p.MediaBox);
+            Assert.Equal(new CajaPdf(50, 100, 562, 742), p.CropBox);
+            Assert.Equal(90, p.Rotacion);
+        });
+        Assert.Empty(doc.CamposDeFirma);
+        Assert.Equal(NivelDocMdp.SinCertificacion, doc.DocMdp);
+    }
+
+    [Fact]
+    public void Firma_visible_con_PNG_en_la_pagina_y_el_rectangulo_pedidos()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var original = e.Pdf(paginas: 3);
+        var destino = e.Ruta("visible.pdf");
+        var rect = CajaPdf.DesdeTamano(72, 100, 200, 70);
+
+        CrearMotor().Firmar(Peticion(original, destino, c) with { Colocacion = new Colocacion(2, rect), AparienciaPng = Entorno.Png() });
+
+        var bytes = File.ReadAllBytes(destino);
+        Assert.True(Assert.Single(VerificadorIndependiente.Verificar(bytes)).Integra);
+        Assert.Matches(@"/Subtype\s*/Image", System.Text.Encoding.Latin1.GetString(bytes));
+        var campo = Assert.Single(CrearMotor().Abrir(destino).CamposDeFirma);
+        Assert.True(campo.Firmado);
+        Assert.Equal(2, campo.Pagina);
+        Assert.Equal(rect, Redondear(campo.Rectangulo!.Value));
+    }
+
+    [Fact]
+    public void Una_firma_invisible_aparece_como_campo_firmado_sin_pagina()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var destino = e.Ruta("invisible.pdf");
+
+        CrearMotor().Firmar(Peticion(e.Pdf(), destino, c));
+
+        var campo = Assert.Single(CrearMotor().Abrir(destino).CamposDeFirma);
+        Assert.True(campo.Firmado);
+        Assert.Equal(0, campo.Pagina);
+        Assert.Null(campo.Rectangulo);
+    }
+
+    [Fact]
+    public void La_segunda_firma_es_incremental_y_conserva_la_primera()
+    {
+        using var c1 = Abrir(CertificadosDePrueba.Pkcs12(TipoClave.Rsa2048, "CN=Primera Persona, C=CU"));
+        using var c2 = Abrir(CertificadosDePrueba.Pkcs12(TipoClave.P384, "CN=Segunda Persona, C=CU"));
+        var uno = e.Ruta("uno.pdf");
+        var dos = e.Ruta("dos.pdf");
+        var r1 = CajaPdf.DesdeTamano(72, 600, 200, 70);
+        var r2 = CajaPdf.DesdeTamano(320, 600, 200, 70);
+
+        CrearMotor().Firmar(Peticion(e.Pdf(), uno, c1) with { Colocacion = new Colocacion(1, r1), AparienciaPng = Entorno.Png() });
+        CrearMotor().Firmar(Peticion(uno, dos, c2, AlgoritmoHash.Sha384) with { Colocacion = new Colocacion(1, r2), AparienciaPng = Entorno.Png() });
+
+        var a = File.ReadAllBytes(uno);
+        var b = File.ReadAllBytes(dos);
+        Assert.True(b.AsSpan(0, a.Length).SequenceEqual(a), "La segunda firma debe ser incremental.");
+        var ind = VerificadorIndependiente.Verificar(b);
+        Assert.Equal(2, ind.Count);
+        Assert.All(ind, r => Assert.True(r.Integra, r.Error));
+        Assert.Equal([false, true], ind.Select(r => r.CubreTodo));
+        Assert.Equal([VerificadorIndependiente.OidSha256, VerificadorIndependiente.OidSha384], ind.Select(r => r.OidResumen));
+        var campos = CrearMotor().Abrir(dos).CamposDeFirma;
+        Assert.Equal(2, campos.Count);
+        Assert.All(campos, f => Assert.True(f.Firmado));
+        Assert.Equal([r1, r2], campos.Select(f => Redondear(f.Rectangulo!.Value)));
+    }
+
+    [Fact]
+    public void Abrir_informa_del_nivel_DocMDP_de_una_certificacion()
+    {
+        var p1 = e.Ruta("p1.pdf");
+        var p2 = e.Ruta("p2.pdf");
+        Fixtures.CertificarSinCambios(e.Pdf(), p1);
+        Fixtures.CertificarRellenarFormularios(e.Pdf("otro.pdf"), p2);
+
+        Assert.Equal(NivelDocMdp.SinCambios, CrearMotor().Abrir(p1).DocMdp);
+        Assert.Equal(NivelDocMdp.RellenarFormularios, CrearMotor().Abrir(p2).DocMdp);
+    }
+
+    [Fact]
+    public void Si_el_callback_de_sello_falla_firma_sin_sello_y_lo_indica()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12(TipoClave.P384));
+        var destino = e.Ruta("sin-sello.pdf");
+        AlgoritmoHash? pedido = null;
+
+        var r = CrearMotor().Firmar(Peticion(e.Pdf(), destino, c, AlgoritmoHash.Sha384) with
+        {
+            SellarTiempo = (_, hash) =>
+            {
+                pedido = hash;
+                throw new HttpRequestException("TSA de prueba sin conexión");
+            },
+        });
+
+        Assert.False(r.ConSello);
+        Assert.Equal(AlgoritmoHash.Sha384, pedido);
+        var ind = Assert.Single(VerificadorIndependiente.Verificar(File.ReadAllBytes(destino)));
+        Assert.True(ind.Integra, ind.Error);
+        Assert.Empty(ind.AtributosNoFirmados);
+    }
+
+    [Fact]
+    public void Si_el_CMS_no_cabe_en_la_reserva_lanza_FirmaNoCabe_sin_exponer_excepciones_de_miPDFlib()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var peticion = new PeticionDeFirmaPdf(e.Pdf(), e.Ruta("no-cabe.pdf"), AlgoritmoHash.Sha256, _ => new byte[40_000])
+        {
+            CertificadoFirmante = c.Certificado.RawData,
+        };
+
+        var ex = Assert.Throws<PdfEngineException>(() => CrearMotor().Firmar(peticion));
+
+        Assert.Equal(FalloPdf.FirmaNoCabe, ex.Fallo);
+    }
+
+    private static CajaPdf Redondear(CajaPdf r) =>
+        new(Math.Round(r.Izquierda, 2), Math.Round(r.Abajo, 2), Math.Round(r.Derecha, 2), Math.Round(r.Arriba, 2));
+
+    private static CertificadoAbierto Abrir(byte[] pkcs12)
+    {
+        var c = CertificadosDePrueba.Cargar(pkcs12);
+        return new CertificadoAbierto(c, []);
+    }
+}
+
+public sealed class ContratoDeMiPdfEngine : ContratoDelMotorPdf
+{
+    protected override IPdfEngine CrearMotor() => new MiPdf.MiPdfEngine();
+}
