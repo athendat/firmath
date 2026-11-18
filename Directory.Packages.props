@@ -18,6 +18,8 @@
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
     <!-- Pruebas: TSA local (RFC 3161). En el ticket 04 también OCSP/CRL en Infrastructure. -->
     <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <!-- DPAPI de CurrentUser para los certificados recordados (Windows.Common). -->
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />
   </ItemGroup>
   <ItemGroup Label="Apps">
     <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.0" />
