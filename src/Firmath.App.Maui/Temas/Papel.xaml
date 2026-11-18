@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Tema «Papel»: tokens de color de FIRMATH (tokens.json del sistema de diseño) con sus mismos
+     nombres. Papel.xaml y PapelNocturno.xaml tienen las mismas claves: IThemeService cambia uno
+     por otro y las vistas los usan con DynamicResource. Si cambia un valor, cámbialo en los dos. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Firmath.App.Maui.Temas.Papel">
+
+    <Color x:Key="tinta">#1E2C6E</Color>
+    <Color x:Key="tinta-profunda">#121A45</Color>
+    <Color x:Key="tinta-media">#3D4C9B</Color>
+    <Color x:Key="tinta-lavada">#DDE2F2</Color>
+    <Color x:Key="sobre-tinta">#FFFDF8</Color>
+    <Color x:Key="papel">#F8F5EE</Color>
+    <Color x:Key="papel-hoja">#FFFDF8</Color>
+    <Color x:Key="pliegue">#E4DED2</Color>
+    <Color x:Key="grafito">#2A2A2E</Color>
+    <Color x:Key="grafito-suave">#6B6B72</Color>
+    <Color x:Key="sello-valido">#2E6B4F</Color>
+    <Color x:Key="ambar">#A86A12</Color>
+    <Color x:Key="lacre">#A3322B</Color>
+
+    <!-- sombra-hoja: MAUI admite una sola sombra; se usa la capa grande (0 8px 24px). -->
+    <Shadow x:Key="sombra-hoja" Brush="#2A2A2E" Offset="0,8" Radius="24" Opacity="0.08" />
+
+</ResourceDictionary>

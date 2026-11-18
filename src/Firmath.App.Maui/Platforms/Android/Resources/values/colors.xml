@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Colores provisionales (tinta); los tokens definitivos llegan con el ticket 06. -->
-    <color name="colorPrimary">#1F2D4D</color>
-    <color name="colorPrimaryDark">#141D33</color>
-    <color name="colorAccent">#141D33</color>
+    <!-- Colores nativos de Android (barra de estado, pantalla de inicio): tinta y papel. -->
+    <color name="colorPrimary">#1E2C6E</color>
+    <color name="colorPrimaryDark">#121A45</color>
+    <color name="colorAccent">#1E2C6E</color>
 </resources>
