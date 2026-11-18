@@ -1,26 +1,70 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- La Mesa vacía: de momento, la cabecera, la tarjeta "Firmar un documento" y "Firmados hace poco"
-     sin recientes. -->
+<!-- La Mesa móvil: cabecera, la tarjeta "Firmar un documento" con "Abrir PDF" y la pista de Compartir,
+     y "Firmados hace poco" (de momento, sin recientes). El chip del certificado, Ajustes, los recientes y
+     "Verifícalo" llegan con los tickets 19 y 21. -->
 <ContentPage
     x:Class="Firmath.App.Maui.Vistas.MesaPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:mesa="clr-namespace:Firmath.Presentation.Mesa;assembly=Firmath.Presentation"
+    xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
     x:DataType="mesa:MesaViewModel">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="{StaticResource esp-6-margen}" Spacing="{StaticResource esp-6}">
+    <Grid RowDefinitions="56,*">
+        <Label
+            Margin="20,0"
+            Style="{StaticResource marca}"
+            Text="FIRMATH" />
 
-            <Label Style="{StaticResource marca}" Text="FIRMATH" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,8,20,28" Spacing="20">
 
-            <Border Shadow="{DynamicResource sombra-hoja}" Style="{StaticResource tarjeta}">
-                <VerticalStackLayout Spacing="{StaticResource esp-2}">
-                    <Label Style="{StaticResource titulo}" Text="{Binding Titulo}" />
-                    <Label Style="{StaticResource cuerpo}" Text="{Binding Indicacion}" />
-                </VerticalStackLayout>
-            </Border>
+                <Border
+                    Padding="20,28,20,20"
+                    Shadow="{DynamicResource sombra-hoja}"
+                    Style="{StaticResource tarjeta}">
+                    <VerticalStackLayout Spacing="16">
+                        <VerticalStackLayout Spacing="6">
+                            <Label
+                                HorizontalTextAlignment="Center"
+                                Style="{StaticResource titulo}"
+                                Text="{Binding Titulo}" />
+                            <Label
+                                FontSize="15"
+                                HorizontalTextAlignment="Center"
+                                Style="{StaticResource cuerpo}"
+                                Text="{Binding Indicacion}"
+                                TextColor="{DynamicResource grafito-suave}" />
+                        </VerticalStackLayout>
 
-            <Label Style="{StaticResource nota}" Text="{Binding SinRecientes}" />
-        </VerticalStackLayout>
-    </ScrollView>
+                        <Button
+                            Command="{Binding ElegirPdfCommand}"
+                            FontSize="17"
+                            MinimumHeightRequest="56"
+                            Text="{x:Static movil:TextosMovil.AbrirPdf}" />
+
+                        <Label
+                            FontSize="13"
+                            HorizontalTextAlignment="Center"
+                            TextColor="{DynamicResource grafito-suave}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{x:Static movil:TextosMovil.CompartirPista}" />
+                                    <Span
+                                        FontAttributes="Bold"
+                                        Text="{x:Static movil:TextosMovil.CompartirDestino}"
+                                        TextColor="{DynamicResource grafito}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label
+                    Style="{StaticResource cuerpo}"
+                    Text="{Binding SinRecientes}"
+                    TextColor="{DynamicResource grafito-suave}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 </ContentPage>
