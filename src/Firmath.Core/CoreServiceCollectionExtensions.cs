@@ -1,6 +1,7 @@
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
+using Firmath.Core.Verificacion;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,6 +17,7 @@ public static class CoreServiceCollectionExtensions
         services.AddTransient<ImportarCertificado>();
         services.AddTransient<ColocarFirma>();
         services.AddTransient<FirmarDocumento>();
+        services.AddTransient<VerificarDocumento>();
         return services;
     }
 

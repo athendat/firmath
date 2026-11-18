@@ -1,5 +1,6 @@
 using Firmath.Core.Certificados;
 using Firmath.Core.Pdf;
+using Firmath.Core.Verificacion;
 
 namespace Firmath.Core.Firma;
 
@@ -47,7 +48,7 @@ public sealed record ResultadoDeFirma(string? RutaDelFirmado, AlgoritmoHash Hash
 /// Caso de uso FirmarDocumento: comprueba el certificado, elige el hash según la clave, firma en un temporal junto
 /// al destino, comprueba el resultado y solo entonces lo renombra. El original nunca cambia.
 /// </summary>
-public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, IClock reloj)
+public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, ISignatureVerifier verificador, IClock reloj)
 {
     public ResultadoDeFirma Ejecutar(SolicitudDeFirma solicitud)
     {
@@ -77,6 +78,7 @@ public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, 
                 Colocacion = solicitud.Colocacion,
                 AparienciaPng = solicitud.Colocacion is null ? null : solicitud.AparienciaPng,
                 CertificadoFirmante = certificado.Certificado.RawData,
+                HoraDeclarada = reloj.Ahora,
             });
 
             if (!EsCorrecto(solicitud, temporal, firma.NombreDelCampo)) return new(null, hash, ErrorDeFirma.ComprobacionFallida);
@@ -145,7 +147,7 @@ public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, 
 
     /// <summary>
     /// El firmado empieza con los bytes del original (revisión incremental), el motor puede volver a abrirlo y
-    /// contiene el campo recién firmado.
+    /// contiene el campo recién firmado, que cubre todo el archivo y cuyo CMS es íntegro según <see cref="ISignatureVerifier"/>.
     /// </summary>
     private bool EsCorrecto(SolicitudDeFirma solicitud, string temporal, string campo)
     {
@@ -155,7 +157,11 @@ public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, 
         try
         {
             var despues = motor.Abrir(temporal, solicitud.ContrasenaPdf);
-            return despues.CamposDeFirma.Any(c => c.Nombre == campo && c.Firmado);
+            if (despues.Reparado || !despues.CamposDeFirma.Any(c => c.Nombre == campo && c.Firmado)) return false;
+            var firma = motor.LeerFirma(temporal, campo, solicitud.ContrasenaPdf);
+            return firma.FinFirmado == firmado.Length
+                && firma.BytesFirmados(firmado) is { } bytesFirmados
+                && verificador.Comprobar(bytesFirmados, firma.Cms).Integra;
         }
         catch (PdfEngineException)
         {
