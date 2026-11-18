@@ -23,6 +23,9 @@ public enum SalidaDeError
     EscribirContrasenaPdf,
     ElegirCarpeta,
     Reintentar,
+
+    /// <summary>En el teléfono, la carpeta no se elige: se quita el error y se vuelve a firmar.</summary>
+    IntentarDeNuevo,
 }
 
 /// <summary>Si un error es un fallo (lacre) o un aviso que se puede arreglar (ámbar).</summary>
@@ -44,7 +47,8 @@ public sealed partial class ConfirmarViewModel(
     IFilePicker selector,
     IDispatcher despachador,
     IClock reloj,
-    INavigationService navegacion) : ObservableObject, INavegable
+    INavigationService navegacion,
+    IGuardadoDeFirmados guardado) : ObservableObject, INavegable
 {
     private const string SufijoDelFirmado = "_firmado";
 
@@ -170,7 +174,7 @@ public sealed partial class ConfirmarViewModel(
     {
         CarpetaDelFirmado = carpeta;
         CarpetaAmigable = string.Equals(carpeta, rutas.CarpetaDeFirmados, StringComparison.OrdinalIgnoreCase)
-            ? Textos.Confirmar_CarpetaPorDefecto
+            ? (guardado.EnElTelefono ? Textos.Movil_CarpetaDeFirmados : Textos.Confirmar_CarpetaPorDefecto)
             : carpeta;
         OnPropertyChanged(nameof(GuardarAyuda));
     }
@@ -199,7 +203,7 @@ public sealed partial class ConfirmarViewModel(
         try
         {
             // Firmar es trabajo de CPU y de disco: fuera del hilo de la interfaz.
-            var intento = await Task.Run(() => Intentar(pkcs12, contrasena, rutaPdf, destino, contrasenaPdf)).ConfigureAwait(true);
+            var intento = await Task.Run(() => IntentarAsync(pkcs12, contrasena, rutaPdf, destino, contrasenaPdf)).ConfigureAwait(true);
             ResumenDeFirmado? resumen = null;
             await despachador.InvokeAsync(() => resumen = Aplicar(intento)).ConfigureAwait(true);
             if (resumen is not null)
@@ -220,7 +224,20 @@ public sealed partial class ConfirmarViewModel(
     internal sealed record DescripcionDeError(string Palabra, GravedadDeError Gravedad, string Frase, SalidaDeError Salida);
 
     /// <summary>La tabla de estados de error del diseño: palabra, gravedad, frase y salida de cada error de firma.</summary>
-    internal static DescripcionDeError Describir(ErrorDeFirma error) => error switch
+    internal static DescripcionDeError Describir(ErrorDeFirma error) => Describir(error, enElTelefono: false);
+
+    /// <summary>
+    /// La tabla de errores según dónde acaba el firmado. En el teléfono no se elige carpeta: los errores al guardar
+    /// salen con "Intentar de nuevo", y el disco lleno es "Sin espacio en el teléfono".
+    /// </summary>
+    internal static DescripcionDeError Describir(ErrorDeFirma error, bool enElTelefono) => (error, enElTelefono) switch
+    {
+        (ErrorDeFirma.SinEspacio, true) => new(Textos.Movil_PalabraSinEspacio, GravedadDeError.Error, Textos.Movil_ErrorSinEspacio, SalidaDeError.IntentarDeNuevo),
+        (ErrorDeFirma.SinPermisoParaGuardar, true) => Describir(error, enElTelefono: false) with { Salida = SalidaDeError.IntentarDeNuevo },
+        _ => DescribirEnEscritorio(error),
+    };
+
+    private static DescripcionDeError DescribirEnEscritorio(ErrorDeFirma error) => error switch
     {
         ErrorDeFirma.CertificadoSinUsoDeFirma => new(Textos.Error_PalabraCertificadoSinUsoDeFirma, GravedadDeError.Error, Textos.Error_CertificadoSinUsoDeFirma, SalidaDeError.ElegirCertificado),
         ErrorDeFirma.CertificadoVencido => new(Textos.Error_PalabraCertificadoVencido, GravedadDeError.Error, Textos.Error_CertificadoVencido, SalidaDeError.ElegirCertificado),
@@ -252,12 +269,13 @@ public sealed partial class ConfirmarViewModel(
         SalidaDeError.ElegirPdf => Textos.Confirmar_SalidaElegirPdf,
         SalidaDeError.EscribirContrasenaPdf => Textos.Confirmar_SalidaEscribirContrasenaPdf,
         SalidaDeError.ElegirCarpeta => Textos.Confirmar_SalidaElegirCarpeta,
+        SalidaDeError.IntentarDeNuevo => Textos.Movil_SalidaIntentarDeNuevo,
         _ => Textos.Confirmar_SalidaReintentar,
     };
 
-    private sealed record Intento(ResultadoDeFirma? Firma, ErrorDeCertificado? ErrorDeCertificado);
+    private sealed record Intento(ResultadoDeFirma? Firma, ErrorDeCertificado? ErrorDeCertificado, FirmadoGuardado? Guardado = null);
 
-    private Intento Intentar(byte[] pkcs12, string contrasena, string rutaPdf, string destino, string? contrasenaPdf)
+    private async Task<Intento> IntentarAsync(byte[] pkcs12, string contrasena, string rutaPdf, string destino, string? contrasenaPdf)
     {
         var apertura = importar.Ejecutar(pkcs12, contrasena);
         if (apertura.Error is { } errorCert)
@@ -276,7 +294,16 @@ public sealed partial class ConfirmarViewModel(
         }
 
         var resultado = firmar.Ejecutar(new SolicitudDeFirma(rutaPdf, destino, certificado) { ContrasenaPdf = contrasenaPdf });
-        return new Intento(resultado, null);
+        if (resultado.Error is not null)
+        {
+            return new Intento(resultado, null);
+        }
+
+        // Comprobado: ahora va a su sitio definitivo (en Android, Archivos › FIRMATH › Firmados).
+        var guardadoFinal = await guardado.GuardarAsync(resultado.RutaDelFirmado!).ConfigureAwait(false);
+        return guardadoFinal.Error is { } errorAlGuardar
+            ? new Intento(resultado with { RutaDelFirmado = null, Error = errorAlGuardar }, null)
+            : new Intento(resultado, null, guardadoFinal);
     }
 
     private ResumenDeFirmado? Aplicar(Intento intento)
@@ -302,10 +329,14 @@ public sealed partial class ConfirmarViewModel(
             return null;
         }
 
-        return new ResumenDeFirmado(firma.RutaDelFirmado!, sesion.Datos!.Titular, reloj.Ahora.ToLocalTime(), CarpetaAmigable);
+        var carpeta = guardado.EnElTelefono ? Textos.Movil_CarpetaEnFirmado : CarpetaAmigable;
+        return new ResumenDeFirmado(intento.Guardado!.Ruta!, sesion.Datos!.Titular, reloj.Ahora.ToLocalTime(), carpeta)
+        {
+            Nombre = intento.Guardado.Nombre,
+        };
     }
 
-    private void MostrarError(ErrorDeFirma error) => MostrarError(Describir(error));
+    private void MostrarError(ErrorDeFirma error) => MostrarError(Describir(error, guardado.EnElTelefono));
 
     private void MostrarError(DescripcionDeError descripcion)
     {
@@ -368,4 +399,8 @@ public sealed partial class ConfirmarViewModel(
 
     [RelayCommand]
     private Task AtrasAsync() => navegacion.VolverAsync();
+
+    /// <summary>"Cancelar" (móvil): deja el flujo y vuelve a la Mesa, aunque se pasara por Importar.</summary>
+    [RelayCommand]
+    private Task CancelarAsync() => navegacion.VolverALaMesaAsync();
 }

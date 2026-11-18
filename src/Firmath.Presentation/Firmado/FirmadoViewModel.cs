@@ -11,12 +11,17 @@ namespace Firmath.Presentation.Firmado;
 /// <param name="Titular">El titular del certificado con el que se firmó.</param>
 /// <param name="Hora">La hora del equipo al firmar.</param>
 /// <param name="Carpeta">La carpeta tal como se le muestra al usuario.</param>
-public sealed record ResumenDeFirmado(string RutaDelFirmado, string Titular, DateTimeOffset Hora, string Carpeta);
+public sealed record ResumenDeFirmado(string RutaDelFirmado, string Titular, DateTimeOffset Hora, string Carpeta)
+{
+    /// <summary>El nombre del archivo, si no se deduce de la ruta (en Android, una URI de MediaStore).</summary>
+    public string? Nombre { get; init; }
+}
 
 /// <summary>
 /// Firmado: cierra el flujo. Al llegar, la pila se vacía hasta la Mesa, así que Atrás no vuelve a Confirmar.
+/// "Compartir" solo existe donde la plataforma registra <see cref="IShareService"/> (Android).
 /// </summary>
-public sealed partial class FirmadoViewModel(ILanzadorDeArchivos lanzador, INavigationService navegacion)
+public sealed partial class FirmadoViewModel(ILanzadorDeArchivos lanzador, INavigationService navegacion, IShareService? compartir = null)
     : ObservableObject, INavegable, IVaciaLaPila
 {
     private string _ruta = string.Empty;
@@ -37,6 +42,9 @@ public sealed partial class FirmadoViewModel(ILanzadorDeArchivos lanzador, INavi
 
     public string Nota { get; } = Textos.Firmado_Nota;
 
+    /// <summary>Si se puede compartir el firmado con otra app.</summary>
+    public bool PuedeCompartir => compartir is not null;
+
     [ObservableProperty]
     private string _nombreDelArchivo = string.Empty;
 
@@ -48,7 +56,7 @@ public sealed partial class FirmadoViewModel(ILanzadorDeArchivos lanzador, INavi
     {
         var resumen = (ResumenDeFirmado)parametro!;
         _ruta = resumen.RutaDelFirmado;
-        NombreDelArchivo = Path.GetFileName(_ruta);
+        NombreDelArchivo = resumen.Nombre ?? Path.GetFileName(_ruta);
         Detalle = Formato.Aplicar(
             Textos.Firmado_Detalle,
             resumen.Carpeta,
@@ -59,6 +67,9 @@ public sealed partial class FirmadoViewModel(ILanzadorDeArchivos lanzador, INavi
 
     [RelayCommand]
     private Task AbrirPdfAsync() => lanzador.AbrirAsync(_ruta);
+
+    [RelayCommand(CanExecute = nameof(PuedeCompartir))]
+    private Task CompartirAsync() => compartir!.CompartirAsync(_ruta);
 
     [RelayCommand]
     private Task MostrarEnCarpetaAsync() => lanzador.MostrarEnCarpetaAsync(_ruta);

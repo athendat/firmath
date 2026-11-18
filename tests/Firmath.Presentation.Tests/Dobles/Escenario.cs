@@ -18,21 +18,24 @@ internal sealed class Escenario : IDisposable
 {
     private readonly ServiceProvider _proveedor;
 
-    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null)
+    /// <param name="plataforma">Servicios de plataforma que sustituyen a los de escritorio (por ejemplo, Android).</param>
+    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null, Action<IServiceCollection>? plataforma = null)
     {
         Carpeta = carpetaDeFirmados?.Invoke(Entorno) ?? Entorno.Ruta("Firmados");
         Picker = new FilePickerSimulado();
         Dispatcher = new DispatcherSimulado();
         Lanzador = new LanzadorSimulado();
 
-        _proveedor = new ServiceCollection()
+        var servicios = new ServiceCollection();
+        servicios
             .AddFirmath<MiPdfEngine>()
             .AddSingleton<IFilePicker>(Picker)
             .AddSingleton<IDispatcher>(Dispatcher)
             .AddSingleton<ILanzadorDeArchivos>(Lanzador)
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
-            .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService))
-            .BuildServiceProvider();
+            .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService));
+        plataforma?.Invoke(servicios);
+        _proveedor = servicios.BuildServiceProvider();
         Navegacion = (NavegacionSimulada)_proveedor.GetRequiredService<INavigationService>();
     }
 
