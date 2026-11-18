@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Firmath.App.Maui/Firmath.App.Maui.csproj">
+      <Deploy Solution="Debug|*" />
+    </Project>
+    <Project Path="src/Firmath.App.WinUI/Firmath.App.WinUI.csproj" Id="002f6ac9-ba7a-4212-a938-fd67f4cc16a7">
+      <Platform Project="x64" />
+      <Deploy />
+    </Project>
+    <Project Path="src/Firmath.App.Wpf/Firmath.App.Wpf.csproj" />
+    <Project Path="src/Firmath.Core/Firmath.Core.csproj" />
+    <Project Path="src/Firmath.Infrastructure/Firmath.Infrastructure.csproj" />
+    <Project Path="src/Firmath.Presentation/Firmath.Presentation.csproj" />
+    <Project Path="src/Firmath.Windows.Common/Firmath.Windows.Common.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Firmath.Core.Tests/Firmath.Core.Tests.csproj" />
+    <Project Path="tests/Firmath.Infrastructure.Tests/Firmath.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Firmath.Presentation.Tests/Firmath.Presentation.Tests.csproj" />
+  </Folder>
+</Solution>

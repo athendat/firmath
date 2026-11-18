@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Firmath.App.WinUI (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Firmath.App.WinUI (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

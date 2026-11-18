@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Prototipo desechable: evalúa miPDFlib 1.4.0 frente a las pruebas de la demo de ComiteCelimar. -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>MiPdfEval</RootNamespace>
+    <!-- dotnet test -p:MiPdfVersion=1.5.0 para probar otra versión. -->
+    <MiPdfVersion Condition="'$(MiPdfVersion)' == ''">1.4.0</MiPdfVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="miPDFlib" Version="$(MiPdfVersion)" />
+    <PackageReference Include="miPDFlib.Rendering" Version="$(MiPdfVersion)" />
+    <!-- miPDFlib pide >= 10.0.14; en la caché local está la 10.0.15. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+    <!-- Solo para la TSA falsa local (TimeStampResponseGenerator). No la usa miPDFlib. -->
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
