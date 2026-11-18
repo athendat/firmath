@@ -1,0 +1,346 @@
+using System.Globalization;
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+using Firmath.Core;
+using Firmath.Core.Certificados;
+using Firmath.Core.Firma;
+using Firmath.Presentation.Certificados;
+using Firmath.Presentation.Firmado;
+using Firmath.Presentation.Importar;
+using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Servicios;
+
+namespace Firmath.Presentation.Confirmar;
+
+/// <summary>Qué hace el botón de salida del error que se muestra en pantalla.</summary>
+public enum SalidaDeError
+{
+    Ninguna,
+    ElegirCertificado,
+    ElegirPdf,
+    EscribirContrasenaPdf,
+    ElegirCarpeta,
+    Reintentar,
+}
+
+/// <summary>
+/// Confirmar ("Paso 3 de 3"): resumen, contraseña del certificado (que se escribe en cada firma y no se
+/// guarda), nombre del firmado y firma invisible. Recibe como parámetro la ruta del PDF.
+/// </summary>
+public sealed partial class ConfirmarViewModel(
+    ImportarCertificado importar,
+    FirmarDocumento firmar,
+    CertificadoEnSesion sesion,
+    IRutasDeUsuario rutas,
+    IFilePicker selector,
+    IDispatcher despachador,
+    IClock reloj,
+    INavigationService navegacion) : ObservableObject, INavegable
+{
+    private const string SufijoDelFirmado = "_firmado";
+
+    private string _rutaPdf = string.Empty;
+    private SalidaDeError _salida;
+
+    public string Etapa { get; } = Textos.Confirmar_Etapa;
+
+    public string Titulo { get; } = Textos.Confirmar_Titulo;
+
+    public string Indicacion { get; } = Textos.Confirmar_Indicacion;
+
+    public string CertificadoEtiqueta { get; } = Textos.Confirmar_CertificadoEtiqueta;
+
+    public string ElegirOtroTexto { get; } = Textos.Importar_ElegirOtro;
+
+    public string ContrasenaEtiqueta { get; } = Textos.Confirmar_ContrasenaEtiqueta;
+
+    public string ContrasenaAyuda { get; } = Textos.Contrasena_Ayuda;
+
+    public string ContrasenaPdfEtiqueta { get; } = Textos.Confirmar_ContrasenaPdfEtiqueta;
+
+    public string GuardarComoEtiqueta { get; } = Textos.Confirmar_GuardarComo;
+
+    public string AtrasTexto { get; } = Textos.Confirmar_Atras;
+
+    public string ErrorPalabra { get; } = Textos.Confirmar_ErrorPalabra;
+
+    [ObservableProperty]
+    private string _resumen = string.Empty;
+
+    [ObservableProperty]
+    private string _certificadoLinea = string.Empty;
+
+    [ObservableProperty]
+    private string _vigencia = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PuedeFirmar))]
+    [NotifyCanExecuteChangedFor(nameof(FirmarCommand))]
+    private string _contrasena = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HayErrorDeContrasena))]
+    private string? _errorDeContrasena;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PuedeFirmar))]
+    [NotifyCanExecuteChangedFor(nameof(FirmarCommand))]
+    private string _contrasenaPdf = string.Empty;
+
+    /// <summary>Si hay que pedir la contraseña de apertura del PDF.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PuedeFirmar))]
+    [NotifyCanExecuteChangedFor(nameof(FirmarCommand))]
+    private bool _pideContrasenaPdf;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PuedeFirmar))]
+    [NotifyCanExecuteChangedFor(nameof(FirmarCommand))]
+    private string _nombreDelFirmado = string.Empty;
+
+    [ObservableProperty]
+    private string _carpetaAmigable = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PuedeFirmar), nameof(TextoDelBoton))]
+    [NotifyCanExecuteChangedFor(nameof(FirmarCommand))]
+    private bool _firmando;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HayError))]
+    private string? _errorFrase;
+
+    [ObservableProperty]
+    private string _errorSalida = string.Empty;
+
+    private string CarpetaDelFirmado { get; set; } = string.Empty;
+
+    public string GuardarAyuda => string.Format(CultureInfo.InvariantCulture, Textos.Confirmar_GuardarAyuda, CarpetaAmigable);
+
+    public bool HayErrorDeContrasena => !string.IsNullOrEmpty(ErrorDeContrasena);
+
+    public bool HayError => !string.IsNullOrEmpty(ErrorFrase);
+
+    /// <summary>"Firmar documento", o "Firmando…" mientras se firma.</summary>
+    public string TextoDelBoton => Firmando ? Textos.Confirmar_Firmando : Textos.Confirmar_Firmar;
+
+    /// <summary>Firmar solo está activo con contraseña, un nombre válido y sin otra firma en curso.</summary>
+    public bool PuedeFirmar =>
+        !Firmando
+        && Contrasena.Length > 0
+        && (!PideContrasenaPdf || ContrasenaPdf.Length > 0)
+        && NombreValido(NombreDelFirmado);
+
+    /// <inheritdoc />
+    public Task AlLlegarAsync(object? parametro)
+    {
+        _rutaPdf = (string)parametro!;
+        var datos = sesion.Datos!;
+        var nombre = Path.GetFileName(_rutaPdf);
+        Resumen = string.Format(CultureInfo.InvariantCulture, Textos.Confirmar_ResumenInvisible, nombre, datos.Titular);
+        CertificadoLinea = string.Format(CultureInfo.InvariantCulture, Textos.Confirmar_CertificadoLinea, datos.Titular, datos.Emisor);
+        Vigencia = string.Format(
+            CultureInfo.InvariantCulture, Textos.Confirmar_Vigente, datos.ValidoHasta.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));
+        NombreDelFirmado = Path.GetFileNameWithoutExtension(_rutaPdf) + SufijoDelFirmado + ".pdf";
+        CambiarCarpeta(rutas.CarpetaDeFirmados);
+        return Task.CompletedTask;
+    }
+
+    private void CambiarCarpeta(string carpeta)
+    {
+        CarpetaDelFirmado = carpeta;
+        CarpetaAmigable = string.Equals(carpeta, rutas.CarpetaDeFirmados, StringComparison.OrdinalIgnoreCase)
+            ? Textos.Confirmar_CarpetaPorDefecto
+            : carpeta;
+        OnPropertyChanged(nameof(GuardarAyuda));
+    }
+
+    private static bool NombreValido(string nombre) =>
+        !string.IsNullOrWhiteSpace(nombre)
+        && nombre.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
+        && Path.GetFileNameWithoutExtension(nombre).Trim().Length > 0;
+
+    [RelayCommand(CanExecute = nameof(PuedeFirmar))]
+    private async Task FirmarAsync()
+    {
+        Firmando = true;
+        LimpiarErrores();
+        var contrasena = Contrasena;
+        var contrasenaPdf = PideContrasenaPdf ? ContrasenaPdf : null;
+        var nombre = NombreDelFirmado.Trim();
+        if (!nombre.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            nombre += ".pdf";
+        }
+
+        var destino = Path.Combine(CarpetaDelFirmado, nombre);
+        var pkcs12 = sesion.Pkcs12!;
+        var rutaPdf = _rutaPdf;
+        try
+        {
+            // Firmar es trabajo de CPU y de disco: fuera del hilo de la interfaz.
+            var intento = await Task.Run(() => Intentar(pkcs12, contrasena, rutaPdf, destino, contrasenaPdf)).ConfigureAwait(true);
+            ResumenDeFirmado? resumen = null;
+            await despachador.InvokeAsync(() => resumen = Aplicar(intento)).ConfigureAwait(true);
+            if (resumen is not null)
+            {
+                await navegacion.NavigateTo<FirmadoViewModel>(resumen).ConfigureAwait(true);
+            }
+        }
+        finally
+        {
+            // La contraseña no se guarda: ni tras firmar ni tras un error.
+            Contrasena = string.Empty;
+            ContrasenaPdf = string.Empty;
+            Firmando = false;
+        }
+    }
+
+    private sealed record Intento(ResultadoDeFirma? Firma, ErrorDeCertificado? ErrorDeCertificado);
+
+    private Intento Intentar(byte[] pkcs12, string contrasena, string rutaPdf, string destino, string? contrasenaPdf)
+    {
+        var apertura = importar.Ejecutar(pkcs12, contrasena);
+        if (apertura.Error is { } errorCert)
+        {
+            return new Intento(null, errorCert);
+        }
+
+        using var certificado = apertura.Certificado!;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(destino)!);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return new Intento(new ResultadoDeFirma(null, default, ErrorDeFirma.SinPermisoParaGuardar), null);
+        }
+
+        var resultado = firmar.Ejecutar(new SolicitudDeFirma(rutaPdf, destino, certificado) { ContrasenaPdf = contrasenaPdf });
+        return new Intento(resultado, null);
+    }
+
+    private ResumenDeFirmado? Aplicar(Intento intento)
+    {
+        if (intento.ErrorDeCertificado is { } errorCert)
+        {
+            if (errorCert == ErrorDeCertificado.ContrasenaIncorrecta)
+            {
+                ErrorDeContrasena = Textos.Contrasena_Incorrecta;
+            }
+            else
+            {
+                MostrarError(ImportarCertificadoViewModel.TextoDelError(errorCert), SalidaDeError.ElegirCertificado);
+            }
+
+            return null;
+        }
+
+        var firma = intento.Firma!;
+        if (firma.Error is { } error)
+        {
+            MostrarError(error);
+            return null;
+        }
+
+        return new ResumenDeFirmado(firma.RutaDelFirmado!, sesion.Datos!.Titular, reloj.Ahora.ToLocalTime(), CarpetaAmigable);
+    }
+
+    private void MostrarError(ErrorDeFirma error)
+    {
+        switch (error)
+        {
+            case ErrorDeFirma.CertificadoSinUsoDeFirma:
+                MostrarError(Textos.Error_CertificadoSinUsoDeFirma, SalidaDeError.ElegirCertificado);
+                break;
+            case ErrorDeFirma.CertificadoVencido:
+                MostrarError(Textos.Error_CertificadoVencido, SalidaDeError.ElegirCertificado);
+                break;
+            case ErrorDeFirma.CertificadoAunNoVigente:
+                MostrarError(Textos.Error_CertificadoAunNoVigente, SalidaDeError.ElegirCertificado);
+                break;
+            case ErrorDeFirma.NoAdmiteMasFirmas:
+                MostrarError(Textos.Confirmar_ErrorNoAdmiteMasFirmas, SalidaDeError.ElegirPdf);
+                break;
+            case ErrorDeFirma.PdfProtegido:
+                MostrarError(Textos.Confirmar_ErrorPdfProtegido, SalidaDeError.EscribirContrasenaPdf);
+                break;
+            case ErrorDeFirma.ContrasenaPdfIncorrecta:
+                MostrarError(Textos.Confirmar_ErrorContrasenaPdf, SalidaDeError.EscribirContrasenaPdf);
+                break;
+            case ErrorDeFirma.SinPermisoParaGuardar:
+                MostrarError(Textos.Confirmar_ErrorSinPermiso, SalidaDeError.ElegirCarpeta);
+                break;
+            case ErrorDeFirma.SinEspacio:
+                MostrarError(Textos.Confirmar_ErrorSinEspacio, SalidaDeError.ElegirCarpeta);
+                break;
+            case ErrorDeFirma.ComprobacionFallida:
+                MostrarError(Textos.Confirmar_ErrorComprobacion, SalidaDeError.Reintentar);
+                break;
+            default:
+                // PdfIlegible y PdfDanado.
+                MostrarError(Textos.Confirmar_ErrorPdfDanado, SalidaDeError.ElegirPdf);
+                break;
+        }
+    }
+
+    private void MostrarError(string frase, SalidaDeError salida)
+    {
+        _salida = salida;
+        ErrorFrase = frase;
+        ErrorSalida = salida switch
+        {
+            SalidaDeError.ElegirCertificado => Textos.Confirmar_SalidaElegirCertificado,
+            SalidaDeError.ElegirPdf => Textos.Confirmar_SalidaElegirPdf,
+            SalidaDeError.EscribirContrasenaPdf => Textos.Confirmar_SalidaEscribirContrasenaPdf,
+            SalidaDeError.ElegirCarpeta => Textos.Confirmar_SalidaElegirCarpeta,
+            _ => Textos.Confirmar_SalidaReintentar,
+        };
+    }
+
+    private void LimpiarErrores()
+    {
+        _salida = SalidaDeError.Ninguna;
+        ErrorFrase = null;
+        ErrorSalida = string.Empty;
+        ErrorDeContrasena = null;
+    }
+
+    /// <summary>La salida que ofrece el error mostrado: lleva a donde se puede arreglar.</summary>
+    [RelayCommand]
+    private async Task SalidaAsync()
+    {
+        var salida = _salida;
+        LimpiarErrores();
+        switch (salida)
+        {
+            case SalidaDeError.ElegirCertificado:
+                await navegacion.NavigateTo<ImportarCertificadoViewModel>(_rutaPdf).ConfigureAwait(true);
+                break;
+            case SalidaDeError.ElegirPdf:
+                await navegacion.VolverALaMesaAsync().ConfigureAwait(true);
+                break;
+            case SalidaDeError.EscribirContrasenaPdf:
+                PideContrasenaPdf = true;
+                break;
+            case SalidaDeError.ElegirCarpeta:
+                if (await selector.ElegirCarpetaAsync().ConfigureAwait(true) is { } carpeta)
+                {
+                    CambiarCarpeta(carpeta);
+                }
+
+                break;
+            default:
+                break;
+        }
+    }
+
+    /// <summary>"Elegir otro" en la tarjeta del certificado.</summary>
+    [RelayCommand]
+    private Task ElegirOtroCertificadoAsync() => navegacion.NavigateTo<ImportarCertificadoViewModel>(_rutaPdf);
+
+    [RelayCommand]
+    private Task AtrasAsync() => navegacion.VolverAsync();
+}

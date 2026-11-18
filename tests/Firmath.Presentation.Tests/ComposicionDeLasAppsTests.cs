@@ -10,6 +10,26 @@ namespace Firmath.Presentation.Tests;
 
 public sealed class ComposicionDeLasAppsTests
 {
+    /// <summary>Lo que cada app aporta por su cuenta y los ViewModels necesitan.</summary>
+    private static IServiceCollection ConServiciosDePlataforma(IServiceCollection servicios) => servicios
+        .AddSingleton<Servicios.IFilePicker, Dobles.FilePickerSimulado>()
+        .AddSingleton<Servicios.IDispatcher, Dobles.DispatcherSimulado>()
+        .AddSingleton<Servicios.ILanzadorDeArchivos, Dobles.LanzadorSimulado>()
+        .AddSingleton<Servicios.IRutasDeUsuario>(new Dobles.RutasSimuladas("."))
+        .AddSingleton<Navegacion.INavigationService, Dobles.NavegacionSimulada>(sp => new Dobles.NavegacionSimulada(sp.GetRequiredService));
+
+    [Fact]
+    public void La_composicion_compartida_resuelve_los_ViewModels_del_flujo_de_firmar()
+    {
+        using var proveedor = ConServiciosDePlataforma(new ServiceCollection().AddFirmath<MiPdfEngine>())
+            .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+
+        Assert.NotNull(proveedor.GetRequiredService<Mesa.MesaViewModel>());
+        Assert.NotNull(proveedor.GetRequiredService<Importar.ImportarCertificadoViewModel>());
+        Assert.NotNull(proveedor.GetRequiredService<Confirmar.ConfirmarViewModel>());
+        Assert.NotNull(proveedor.GetRequiredService<Firmado.FirmadoViewModel>());
+    }
+
     [Fact]
     public void El_registro_de_Presentation_se_puede_encadenar()
     {
@@ -21,8 +41,7 @@ public sealed class ComposicionDeLasAppsTests
     [Fact]
     public void La_composicion_compartida_de_las_apps_registra_el_motor_elegido_y_se_valida()
     {
-        using var proveedor = new ServiceCollection()
-            .AddFirmath<MiPdfEngine>()
+        using var proveedor = ConServiciosDePlataforma(new ServiceCollection().AddFirmath<MiPdfEngine>())
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
         Assert.IsType<MiPdfEngine>(proveedor.GetRequiredService<IPdfEngine>());
@@ -31,8 +50,7 @@ public sealed class ComposicionDeLasAppsTests
     [Fact]
     public void La_composicion_compartida_resuelve_los_casos_de_uso_de_firmar()
     {
-        using var proveedor = new ServiceCollection()
-            .AddFirmath<MiPdfEngine>()
+        using var proveedor = ConServiciosDePlataforma(new ServiceCollection().AddFirmath<MiPdfEngine>())
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
         Assert.NotNull(proveedor.GetRequiredService<ImportarCertificado>());
