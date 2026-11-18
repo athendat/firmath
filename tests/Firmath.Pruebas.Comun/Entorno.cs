@@ -101,7 +101,7 @@ public sealed class Entorno : IDisposable
 }
 
 /// <summary>Certificados autofirmados generados en la prueba. Nunca certificados reales.</summary>
-public static class Certificados
+public static class CertificadosDePrueba
 {
     /// <summary>Contraseña de los PKCS#12 de prueba: solo existe en memoria durante la prueba.</summary>
     public const string Contrasena = "clave-de-prueba";

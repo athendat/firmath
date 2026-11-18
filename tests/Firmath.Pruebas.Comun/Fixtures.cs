@@ -16,7 +16,7 @@ public static class Fixtures
 
     private static void Certificar(string origen, string destino, CertificationLevel nivel)
     {
-        using var c = Certificados.Cargar(Certificados.Pkcs12(sujeto: "CN=Certificador de prueba, O=Pruebas FIRMATH, C=CU"));
+        using var c = CertificadosDePrueba.Cargar(CertificadosDePrueba.Pkcs12(sujeto: "CN=Certificador de prueba, O=Pruebas FIRMATH, C=CU"));
         PdfSigner.SignFile(origen, destino, c, new PdfSignatureOptions { Certification = nivel });
     }
 }

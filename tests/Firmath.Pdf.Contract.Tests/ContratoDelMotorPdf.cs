@@ -29,7 +29,7 @@ public abstract class ContratoDelMotorPdf : IDisposable
     [Fact]
     public void Firma_invisible_incremental_PAdES_que_el_verificador_independiente_da_por_integra()
     {
-        using var c = Abrir(Certificados.Pkcs12());
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
         var original = e.Pdf();
         var antes = File.ReadAllBytes(original);
         var destino = e.Ruta("invisible.pdf");
@@ -69,7 +69,7 @@ public abstract class ContratoDelMotorPdf : IDisposable
     [Fact]
     public void Firma_visible_con_PNG_en_la_pagina_y_el_rectangulo_pedidos()
     {
-        using var c = Abrir(Certificados.Pkcs12());
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
         var original = e.Pdf(paginas: 3);
         var destino = e.Ruta("visible.pdf");
         var rect = CajaPdf.DesdeTamano(72, 100, 200, 70);
@@ -88,7 +88,7 @@ public abstract class ContratoDelMotorPdf : IDisposable
     [Fact]
     public void Una_firma_invisible_aparece_como_campo_firmado_sin_pagina()
     {
-        using var c = Abrir(Certificados.Pkcs12());
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
         var destino = e.Ruta("invisible.pdf");
 
         CrearMotor().Firmar(Peticion(e.Pdf(), destino, c));
@@ -102,8 +102,8 @@ public abstract class ContratoDelMotorPdf : IDisposable
     [Fact]
     public void La_segunda_firma_es_incremental_y_conserva_la_primera()
     {
-        using var c1 = Abrir(Certificados.Pkcs12(TipoClave.Rsa2048, "CN=Primera Persona, C=CU"));
-        using var c2 = Abrir(Certificados.Pkcs12(TipoClave.P384, "CN=Segunda Persona, C=CU"));
+        using var c1 = Abrir(CertificadosDePrueba.Pkcs12(TipoClave.Rsa2048, "CN=Primera Persona, C=CU"));
+        using var c2 = Abrir(CertificadosDePrueba.Pkcs12(TipoClave.P384, "CN=Segunda Persona, C=CU"));
         var uno = e.Ruta("uno.pdf");
         var dos = e.Ruta("dos.pdf");
         var r1 = CajaPdf.DesdeTamano(72, 600, 200, 70);
@@ -143,7 +143,7 @@ public abstract class ContratoDelMotorPdf : IDisposable
 
     private static CertificadoAbierto Abrir(byte[] pkcs12)
     {
-        var c = Certificados.Cargar(pkcs12);
+        var c = CertificadosDePrueba.Cargar(pkcs12);
         return new CertificadoAbierto(c, []);
     }
 }

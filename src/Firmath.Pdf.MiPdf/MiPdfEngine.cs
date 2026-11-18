@@ -37,7 +37,7 @@ public sealed class MiPdfEngine : IPdfEngine
         if (formulario is null) return campos;
         foreach (var f in formulario.Fields.OfType<global::MiPdf.Forms.PdfSignatureField>())
         {
-            var w = f.Widgets.FirstOrDefault();
+            var w = f.Widgets.Count > 0 ? f.Widgets[0] : null;
             if (w is null || w.Rect.Width <= 0 || w.Rect.Height <= 0)
             {
                 campos.Add(new CampoDeFirmaPdf(f.FullName, 0, null, f.IsSigned));

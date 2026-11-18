@@ -20,5 +20,10 @@ public sealed class RegistroDelMotorPdfTests
         Assert.Same(motor, proveedor.GetRequiredService<IPdfEngine>());
     }
 
-    private sealed class MotorDePrueba : IPdfEngine;
+    private sealed class MotorDePrueba : IPdfEngine
+    {
+        public DocumentoPdf Abrir(string ruta, string? contrasenaPdf = null) => throw new NotSupportedException();
+
+        public ResultadoDeFirmaPdf Firmar(PeticionDeFirmaPdf peticion) => throw new NotSupportedException();
+    }
 }
