@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Firmath.Core\Firmath.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <!-- Solo para fabricar PDF de partida (DocMDP), nunca para comprobar resultados. -->
     <PackageReference Include="miPDFlib" />
