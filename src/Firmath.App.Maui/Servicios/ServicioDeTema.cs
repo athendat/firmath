@@ -37,6 +37,19 @@ public sealed class ServicioDeTema : IThemeService
         PonerTokens(app, app.RequestedTheme);
     }
 
+    /// <summary>
+    /// Vuelve a leer el tema del sistema. Android lo llama cuando cambia el modo noche con la app
+    /// abierta (MainActivity declara UiMode en ConfigurationChanges y no se recrea).
+    /// </summary>
+    public void AlCambiarElSistema()
+    {
+        // Con Claro u Oscuro elegidos, el modo noche del sistema no cambia nada.
+        if (Actual == Tema.DelSistema && Application.Current is { } app)
+        {
+            PonerTokens(app, app.RequestedTheme);
+        }
+    }
+
     private static void PonerTokens(Application app, AppTheme efectivo)
     {
         var combinados = app.Resources.MergedDictionaries;

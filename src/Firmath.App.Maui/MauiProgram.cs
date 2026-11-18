@@ -5,6 +5,7 @@ using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Temas;
 
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.LifecycleEvents;
 
 namespace Firmath.App.Maui;
 
@@ -26,11 +27,21 @@ public static class MauiProgram
                 fuentes.AddFont("ReenieBeanie.ttf", "ReenieBeanie");
             });
 
+        builder.ConfigureLifecycleEvents(eventos =>
+        {
+#if ANDROID
+            // Modo noche cambiado con la app abierta: RequestedThemeChanged no siempre llega.
+            eventos.AddAndroid(android => android.OnConfigurationChanged((_, _) =>
+                IPlatformApplication.Current?.Services.GetService<ServicioDeTema>()?.AlCambiarElSistema()));
+#endif
+        });
+
         builder.Services.AddFirmath<MiPdfEngine>();
 
         builder.Services.AddSingleton<Movimiento>();
         builder.Services.AddSingleton<INavigationService, NavegacionConShell>();
-        builder.Services.AddSingleton<IThemeService, ServicioDeTema>();
+        builder.Services.AddSingleton<ServicioDeTema>();
+        builder.Services.AddSingleton<IThemeService>(s => s.GetRequiredService<ServicioDeTema>());
         builder.Services.AddSingleton<AppShell>();
         builder.Services.AddSingleton<MesaPage>();
 
