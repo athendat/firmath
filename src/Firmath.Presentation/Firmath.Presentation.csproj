@@ -2,11 +2,21 @@
 
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <NeutralLanguage>es</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Textos de interfaz en español, con su clase de acceso generada al compilar. -->
+    <EmbeddedResource Update="Textos.resx"
+                      StronglyTypedLanguage="CSharp"
+                      StronglyTypedClassName="Textos"
+                      StronglyTypedNamespace="Firmath.Presentation"
+                      StronglyTypedFileName="$(IntermediateOutputPath)Textos.Designer.cs" />
   </ItemGroup>
 
   <ItemGroup>
