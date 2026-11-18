@@ -10,5 +10,6 @@ namespace Firmath.Infrastructure.Revocacion;
 /// </summary>
 public sealed class RevocacionNoComprobada : IRevocationChecker
 {
-    public EstadoDeRevocacion Consultar(X509Certificate2 certificado, IReadOnlyList<X509Certificate2> cadena) => EstadoDeRevocacion.NoComprobado;
+    public EstadoDeRevocacion Consultar(
+        X509Certificate2 certificado, IReadOnlyList<X509Certificate2> cadena, DateTimeOffset aFecha, bool permitida) => EstadoDeRevocacion.NoComprobado;
 }

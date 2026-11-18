@@ -77,7 +77,10 @@ public sealed class VerificarDocumento(
 {
     private static readonly TipoDeRevision[] Permitidas = [TipoDeRevision.Firma, TipoDeRevision.SelloDeDocumento, TipoDeRevision.Dss];
 
-    public ResultadoDeVerificacion Ejecutar(string ruta, string? contrasenaPdf = null)
+    /// <param name="ruta">El PDF que se verifica.</param>
+    /// <param name="contrasenaPdf">La contraseña de apertura, si el PDF la tiene.</param>
+    /// <param name="comprobarEnLinea">El ajuste «Comprobar certificados en línea» (activado por defecto).</param>
+    public ResultadoDeVerificacion Ejecutar(string ruta, string? contrasenaPdf = null, bool comprobarEnLinea = true)
     {
         DocumentoPdf doc;
         List<(CampoDeFirmaPdf Campo, FirmaPdfLeida Firma)> firmas;
@@ -105,11 +108,12 @@ public sealed class VerificarDocumento(
         var bytes = File.ReadAllBytes(ruta);
         var resultado = new List<FirmaVerificada>(firmas.Count);
         foreach (var (campo, firma) in firmas)
-            resultado.Add(Verificar(resultado.Count + 1, campo, firma, bytes, doc.Revisiones));
+            resultado.Add(Verificar(resultado.Count + 1, campo, firma, bytes, doc.Revisiones, comprobarEnLinea));
         return new(resultado, null);
     }
 
-    private FirmaVerificada Verificar(int numero, CampoDeFirmaPdf campo, FirmaPdfLeida firma, byte[] pdf, IReadOnlyList<RevisionPdf> revisiones)
+    private FirmaVerificada Verificar(
+        int numero, CampoDeFirmaPdf campo, FirmaPdfLeida firma, byte[] pdf, IReadOnlyList<RevisionPdf> revisiones, bool comprobarEnLinea)
     {
         var firmados = firma.BytesFirmados(pdf);
         var cms = firmados is null ? ComprobacionDeCms.NoIntegra : verificador.Comprobar(firmados, firma.Cms);
@@ -142,7 +146,9 @@ public sealed class VerificarDocumento(
         if (vencida) return Con(EstadoDeFirma.NoValida, MotivoDelEstado.CertificadoVencido);
         if (!confiable) return Con(EstadoDeFirma.NoComprobada, MotivoDelEstado.AutoridadDesconocida);
 
-        return revocacion.Consultar(firmante, cadena) switch
+        // La revocación se consulta siempre a fecha de hoy: un certificado revocado no da una firma válida aunque la
+        // hora declarada sea anterior a la revocación (esa hora la pone quien firma).
+        return revocacion.Consultar(firmante, cadena, reloj.Ahora, comprobarEnLinea) switch
         {
             EstadoDeRevocacion.NoRevocado => Con(EstadoDeFirma.Valida, MotivoDelEstado.Ninguno),
             EstadoDeRevocacion.Revocado => Con(EstadoDeFirma.NoValida, MotivoDelEstado.CertificadoRevocado),

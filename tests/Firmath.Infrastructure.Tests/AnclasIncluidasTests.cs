@@ -29,7 +29,7 @@ public sealed class AnclasIncluidasTests
         using var proveedor = new ServiceCollection().AddFirmathInfrastructure().BuildServiceProvider();
         var anclas = proveedor.GetRequiredService<AnclasDeConfianza>();
 
-        var estado = proveedor.GetRequiredService<IRevocationChecker>().Consultar(anclas.Intermedios[0], [.. anclas.Intermedios, .. anclas.Anclas]);
+        var estado = proveedor.GetRequiredService<IRevocationChecker>().Consultar(anclas.Intermedios[0], [.. anclas.Intermedios, .. anclas.Anclas], DateTimeOffset.UtcNow, permitida: false);
 
         Assert.Equal(EstadoDeRevocacion.NoComprobado, estado);
     }
