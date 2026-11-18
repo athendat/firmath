@@ -42,10 +42,11 @@ public sealed partial class FirmarEnElTelefonoTests : IDisposable
     }
 
     [Fact]
-    public async Task Confirmar_dice_que_el_firmado_va_a_Archivos_FIRMATH_Firmados()
+    public async Task Confirmar_nombra_el_documento_en_la_cabecera_y_dice_que_el_firmado_va_a_Archivos_FIRMATH_Firmados()
     {
         var vm = await LlegarAConfirmarAsync();
 
+        Assert.Equal("Contrato.pdf", vm.NombreDelDocumento);
         Assert.Equal("En Archivos › FIRMATH › Firmados. Tu original sigue igual.", vm.GuardarAyuda);
     }
 

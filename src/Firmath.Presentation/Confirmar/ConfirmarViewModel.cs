@@ -79,6 +79,10 @@ public sealed partial class ConfirmarViewModel(
 
     public string ErrorDeContrasenaSalida { get; } = Textos.Salida_VolverAEscribirla;
 
+    /// <summary>El nombre del PDF que se firma (cabecera móvil).</summary>
+    [ObservableProperty]
+    private string _nombreDelDocumento = string.Empty;
+
     [ObservableProperty]
     private string _resumen = string.Empty;
 
@@ -162,6 +166,7 @@ public sealed partial class ConfirmarViewModel(
         _rutaPdf = (string)parametro!;
         var datos = sesion.Datos!;
         var nombre = Path.GetFileName(_rutaPdf);
+        NombreDelDocumento = nombre;
         Resumen = Formato.Aplicar(Textos.Confirmar_ResumenInvisible, nombre, datos.Titular);
         CertificadoLinea = Formato.Aplicar(Textos.Confirmar_CertificadoLinea, datos.Titular, datos.Emisor);
         Vigencia = Formato.Aplicar(Textos.Confirmar_Vigente, datos.ValidoHasta.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));
