@@ -4,8 +4,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using Firmath.Core.Certificados;
+using Firmath.Core.Firma;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Confirmar;
+using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Servicios;
 
@@ -31,6 +33,7 @@ public enum FaseDeImportacion
 /// </summary>
 public sealed partial class ImportarCertificadoViewModel(
     ImportarCertificado importar,
+    CrearApariencia apariencia,
     CertificadoEnSesion sesion,
     IFilePicker selector,
     IDispatcher despachador,
@@ -252,10 +255,15 @@ public sealed partial class ImportarCertificadoViewModel(
     {
         sesion.Elegir(_pkcs12!, _datos!);
 
-        // Con un PDF esperando se sigue con él; si no, se vuelve a donde se estaba.
+        // Con un PDF esperando se sigue con él; sin firma creada todavía, se pasa a crearla (2 de 2);
+        // si no, se vuelve a donde se estaba.
         if (_pdfPendiente is { } pdf)
         {
             await navegacion.NavigateTo<ConfirmarViewModel>(pdf).ConfigureAwait(true);
+        }
+        else if (apariencia.Actual() is null)
+        {
+            await navegacion.NavigateTo<CrearFirmaViewModel>().ConfigureAwait(true);
         }
         else
         {

@@ -22,6 +22,8 @@
   <ItemGroup Label="Apps">
     <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.0" />
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.6.5" />
+    <!-- Dibuja el PNG de la apariencia (CanvasRenderTarget a 300 ppp); InkCanvas no existe en WinUI estable. -->
+    <PackageVersion Include="Microsoft.Graphics.Win2D" Version="1.4.0" />
     <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
     <PackageVersion Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.8.0" />
   </ItemGroup>

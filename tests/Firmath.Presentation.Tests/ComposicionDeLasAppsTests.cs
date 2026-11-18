@@ -15,6 +15,9 @@ public sealed class ComposicionDeLasAppsTests
         .AddSingleton<Servicios.IFilePicker, Dobles.FilePickerSimulado>()
         .AddSingleton<Servicios.IDispatcher, Dobles.DispatcherSimulado>()
         .AddSingleton<Servicios.ILanzadorDeArchivos, Dobles.LanzadorSimulado>()
+        .AddSingleton<Servicios.ISelectorDeImagenes, Dobles.SelectorDeImagenesSimulado>()
+        .AddSingleton<Servicios.IAppearanceRenderer, Dobles.RenderizadorSimulado>()
+        .AddSingleton<Core.Firma.IAparienciaStore, Dobles.AparienciaEnMemoria>()
         .AddSingleton<Servicios.IRutasDeUsuario>(new Dobles.RutasSimuladas("."))
         .AddSingleton<Navegacion.INavigationService, Dobles.NavegacionSimulada>(sp => new Dobles.NavegacionSimulada(sp.GetRequiredService));
 

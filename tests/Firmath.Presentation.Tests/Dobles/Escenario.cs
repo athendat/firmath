@@ -1,4 +1,6 @@
+using Firmath.Core;
 using Firmath.Core.Certificados;
+using Firmath.Core.Firma;
 using Firmath.Pdf.MiPdf;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Mesa;
@@ -18,18 +20,31 @@ internal sealed class Escenario : IDisposable
 {
     private readonly ServiceProvider _proveedor;
 
-    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null)
+    /// <param name="primeraVez">Sin ninguna apariencia guardada; por defecto ya hay una, como tras la configuración inicial.</param>
+    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null, bool primeraVez = false)
     {
         Carpeta = carpetaDeFirmados?.Invoke(Entorno) ?? Entorno.Ruta("Firmados");
         Picker = new FilePickerSimulado();
         Dispatcher = new DispatcherSimulado();
         Lanzador = new LanzadorSimulado();
+        Imagenes = new SelectorDeImagenesSimulado();
+        Renderizador = new RenderizadorSimulado();
+        Apariencias = new AparienciaEnMemoria();
+        Reloj = new RelojSimulado();
+        if (!primeraVez)
+        {
+            Apariencias.Guardada = AparienciaDeEjemplo();
+        }
 
         _proveedor = new ServiceCollection()
             .AddFirmath<MiPdfEngine>()
             .AddSingleton<IFilePicker>(Picker)
             .AddSingleton<IDispatcher>(Dispatcher)
             .AddSingleton<ILanzadorDeArchivos>(Lanzador)
+            .AddSingleton<ISelectorDeImagenes>(Imagenes)
+            .AddSingleton<IAppearanceRenderer>(Renderizador)
+            .AddSingleton<IAparienciaStore>(Apariencias)
+            .AddSingleton<IClock>(Reloj)
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
             .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService))
             .BuildServiceProvider();
@@ -46,7 +61,19 @@ internal sealed class Escenario : IDisposable
 
     public LanzadorSimulado Lanzador { get; }
 
+    public SelectorDeImagenesSimulado Imagenes { get; }
+
+    public RenderizadorSimulado Renderizador { get; }
+
+    public AparienciaEnMemoria Apariencias { get; }
+
+    public RelojSimulado Reloj { get; }
+
     public NavegacionSimulada Navegacion { get; }
+
+    public static Apariencia AparienciaDeEjemplo() => new(
+        TipoDeApariencia.Trazo, [[new(1, 2), new(30, 40)]], 480, 240, string.Empty, EstiloDeLetra.Caveat, null,
+        OpcionesDeApariencia.PorDefecto, null, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0]);
 
     public CertificadoEnSesion Sesion => _proveedor.GetRequiredService<CertificadoEnSesion>();
 

@@ -258,4 +258,160 @@
   <data name="Firmado_Nota" xml:space="preserve">
     <value>Si cambias algo en el PDF firmado, la firma deja de respaldarlo.</value>
   </data>
+  <data name="Bienvenida_Etiqueta" xml:space="preserve">
+    <value>Bienvenida</value>
+  </data>
+  <data name="Bienvenida_Titulo" xml:space="preserve">
+    <value>Tu firma, con validez legal, en tres pasos.</value>
+  </data>
+  <data name="Bienvenida_Cuerpo" xml:space="preserve">
+    <value>Abre un PDF, coloca tu firma y fírmalo con tu certificado cubano. Todo pasa en tu PC, sin conexión.</value>
+  </data>
+  <data name="Bienvenida_QueNecesitas" xml:space="preserve">
+    <value>Qué necesitas</value>
+  </data>
+  <data name="Bienvenida_NecesitaCertificado" xml:space="preserve">
+    <value>Tu certificado digital, en un archivo .p12 o .pfx</value>
+  </data>
+  <data name="Bienvenida_NecesitaContrasena" xml:space="preserve">
+    <value>La contraseña de ese certificado. No la guardamos.</value>
+  </data>
+  <data name="Bienvenida_Empezar" xml:space="preserve">
+    <value>Empezar</value>
+  </data>
+  <data name="Bienvenida_Tiempo" xml:space="preserve">
+    <value>Unos 2 minutos, solo la primera vez</value>
+  </data>
+  <data name="Bienvenida_DocumentoTitulo" xml:space="preserve">
+    <value>Contrato de prestación de servicios</value>
+  </data>
+  <data name="Bienvenida_DocumentoFirmante" xml:space="preserve">
+    <value>Por el prestador</value>
+  </data>
+  <data name="Bienvenida_FirmaAccesible" xml:space="preserve">
+    <value>Firma manuscrita en tinta azul</value>
+  </data>
+  <data name="Bienvenida_SelloAccesible" xml:space="preserve">
+    <value>Sello de firma válida</value>
+  </data>
+  <data name="Bienvenida_PieOffline" xml:space="preserve">
+    <value>Nada sale de tu PC. Funciona sin conexión.</value>
+  </data>
+  <data name="Bienvenida_PieMarca" xml:space="preserve">
+    <value>FIRMATH</value>
+  </data>
+  <data name="Bienvenida_PieAutor" xml:space="preserve">
+    <value> de ATHENDAT</value>
+  </data>
+  <data name="CrearFirma_Etapa" xml:space="preserve">
+    <value>Configuración inicial · 2 de 2</value>
+  </data>
+  <data name="CrearFirma_Titulo" xml:space="preserve">
+    <value>Crea tu firma</value>
+  </data>
+  <data name="CrearFirma_Indicacion" xml:space="preserve">
+    <value>Así se verá en la página. La validez la pone tu certificado al firmar.</value>
+  </data>
+  <data name="CrearFirma_TuTrazo" xml:space="preserve">
+    <value>Tu trazo</value>
+  </data>
+  <data name="CrearFirma_Pestanas" xml:space="preserve">
+    <value>Cómo creas la firma</value>
+  </data>
+  <data name="CrearFirma_Dibujar" xml:space="preserve">
+    <value>Dibujar</value>
+  </data>
+  <data name="CrearFirma_Escribir" xml:space="preserve">
+    <value>Escribir</value>
+  </data>
+  <data name="CrearFirma_Imagen" xml:space="preserve">
+    <value>Imagen</value>
+  </data>
+  <data name="CrearFirma_LienzoAccesible" xml:space="preserve">
+    <value>Lienzo para dibujar tu firma</value>
+  </data>
+  <data name="CrearFirma_LienzoVacio" xml:space="preserve">
+    <value>Dibuja tu firma aquí con el ratón o el lápiz</value>
+  </data>
+  <data name="CrearFirma_LienzoAyuda" xml:space="preserve">
+    <value>Firma como lo harías en papel. Puedes repetirla las veces que quieras.</value>
+  </data>
+  <data name="CrearFirma_Borrar" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
+  <data name="CrearFirma_NombreEtiqueta" xml:space="preserve">
+    <value>Tu nombre</value>
+  </data>
+  <data name="CrearFirma_EstiloDeLetra" xml:space="preserve">
+    <value>Estilo de letra</value>
+  </data>
+  <data name="CrearFirma_ImagenZona" xml:space="preserve">
+    <value>Arrastra una foto o escaneo de tu firma</value>
+  </data>
+  <data name="CrearFirma_ImagenFormatos" xml:space="preserve">
+    <value>PNG o JPG · mejor sobre papel blanco</value>
+  </data>
+  <data name="CrearFirma_ImagenAviso" xml:space="preserve">
+    <value>Una imagen no es una firma digital. FIRMATH siempre añade la firma con tu certificado.</value>
+  </data>
+  <data name="CrearFirma_VistaPrevia" xml:space="preserve">
+    <value>Vista previa</value>
+  </data>
+  <data name="CrearFirma_Acompana" xml:space="preserve">
+    <value>Acompaña tu firma con</value>
+  </data>
+  <data name="CrearFirma_OpcionNombre" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="CrearFirma_OpcionFecha" xml:space="preserve">
+    <value>Fecha y hora</value>
+  </data>
+  <data name="CrearFirma_OpcionMotivo" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
+  <data name="CrearFirma_OpcionLugar" xml:space="preserve">
+    <value>Lugar</value>
+  </data>
+  <data name="CrearFirma_OpcionLogo" xml:space="preserve">
+    <value>Logo</value>
+  </data>
+  <data name="CrearFirma_AyudaFecha" xml:space="preserve">
+    <value>Del reloj del equipo</value>
+  </data>
+  <data name="CrearFirma_AyudaMotivo" xml:space="preserve">
+    <value>Ej.: Conforme</value>
+  </data>
+  <data name="CrearFirma_AyudaLugar" xml:space="preserve">
+    <value>La Habana</value>
+  </data>
+  <data name="CrearFirma_AyudaLogo" xml:space="preserve">
+    <value>Imagen PNG</value>
+  </data>
+  <data name="CrearFirma_LineaFirmado" xml:space="preserve">
+    <value>Firmado digitalmente</value>
+  </data>
+  <data name="CrearFirma_LineaPor" xml:space="preserve">
+    <value>por {0}</value>
+  </data>
+  <data name="CrearFirma_LineaMotivo" xml:space="preserve">
+    <value>Motivo: {0}</value>
+  </data>
+  <data name="CrearFirma_Atras" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+  <data name="CrearFirma_Guardar" xml:space="preserve">
+    <value>Guardar firma</value>
+  </data>
+  <data name="CrearFirma_ErrorImagen" xml:space="preserve">
+    <value>No pudimos leer esta imagen. Elige una foto o un escaneo en PNG o JPG.</value>
+  </data>
+  <data name="CrearFirma_ErrorLogo" xml:space="preserve">
+    <value>No pudimos usar este logo. Elige una imagen PNG.</value>
+  </data>
+  <data name="CrearFirma_ErrorGenerar" xml:space="preserve">
+    <value>No pudimos preparar tu firma. Vuelve a intentarlo.</value>
+  </data>
+  <data name="CrearFirma_ErrorGuardar" xml:space="preserve">
+    <value>No pudimos guardar tu firma. Vuelve a intentarlo.</value>
+  </data>
 </root>

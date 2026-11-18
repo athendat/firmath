@@ -1,0 +1,43 @@
+using CommunityToolkit.Mvvm.Input;
+
+using Firmath.Presentation.Importar;
+using Firmath.Presentation.Navegacion;
+
+namespace Firmath.Presentation.Bienvenida;
+
+/// <summary>La Bienvenida: qué hace FIRMATH y qué hace falta. Solo se ve la primera vez.</summary>
+public sealed partial class BienvenidaViewModel(INavigationService navegacion)
+{
+    public string Etiqueta { get; } = Textos.Bienvenida_Etiqueta;
+
+    public string Titulo { get; } = Textos.Bienvenida_Titulo;
+
+    public string Cuerpo { get; } = Textos.Bienvenida_Cuerpo;
+
+    public string QueNecesitas { get; } = Textos.Bienvenida_QueNecesitas;
+
+    public string NecesitaCertificado { get; } = Textos.Bienvenida_NecesitaCertificado;
+
+    public string NecesitaContrasena { get; } = Textos.Bienvenida_NecesitaContrasena;
+
+    public string EmpezarTexto { get; } = Textos.Bienvenida_Empezar;
+
+    public string Tiempo { get; } = Textos.Bienvenida_Tiempo;
+
+    public string DocumentoTitulo { get; } = Textos.Bienvenida_DocumentoTitulo;
+
+    public string DocumentoFirmante { get; } = Textos.Bienvenida_DocumentoFirmante;
+
+    public string FirmaAccesible { get; } = Textos.Bienvenida_FirmaAccesible;
+
+    public string SelloAccesible { get; } = Textos.Bienvenida_SelloAccesible;
+
+    public string PieOffline { get; } = Textos.Bienvenida_PieOffline;
+
+    public string PieMarca { get; } = Textos.Bienvenida_PieMarca;
+
+    public string PieAutor { get; } = Textos.Bienvenida_PieAutor;
+
+    [RelayCommand]
+    private Task EmpezarAsync() => navegacion.NavigateTo<ImportarCertificadoViewModel>();
+}
