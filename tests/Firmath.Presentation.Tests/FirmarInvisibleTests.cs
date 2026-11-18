@@ -142,7 +142,7 @@ public sealed partial class FirmarInvisibleTests : IDisposable
         Assert.Equal("Volver a escribirla", vm.ErrorDeContrasenaSalida);
         Assert.False(vm.EnfocarContrasena);
 
-        await vm.VolverAEscribirContrasenaCommand.ExecuteAsync(null);
+        vm.VolverAEscribirContrasenaCommand.Execute(null);
 
         Assert.Equal(string.Empty, vm.Contrasena);
         Assert.False(vm.HayErrorDeContrasena);

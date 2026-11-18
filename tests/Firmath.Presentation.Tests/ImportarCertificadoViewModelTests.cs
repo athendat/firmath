@@ -176,7 +176,7 @@ public sealed class ImportarCertificadoViewModelTests : IDisposable
         Assert.Equal("Contraseña incorrecta", vm.ErrorDeContrasenaPalabra);
         Assert.Equal("Volver a escribirla", vm.ErrorDeContrasenaSalida);
 
-        await vm.VolverAEscribirContrasenaCommand.ExecuteAsync(null);
+        vm.VolverAEscribirContrasenaCommand.Execute(null);
 
         Assert.Equal(string.Empty, vm.Contrasena);
         Assert.False(vm.HayErrorDeContrasena);
