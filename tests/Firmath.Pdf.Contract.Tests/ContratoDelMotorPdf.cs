@@ -99,6 +99,45 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.Null(campo.Rectangulo);
     }
 
+    [Fact]
+    public void La_segunda_firma_es_incremental_y_conserva_la_primera()
+    {
+        using var c1 = Abrir(Certificados.Pkcs12(TipoClave.Rsa2048, "CN=Primera Persona, C=CU"));
+        using var c2 = Abrir(Certificados.Pkcs12(TipoClave.P384, "CN=Segunda Persona, C=CU"));
+        var uno = e.Ruta("uno.pdf");
+        var dos = e.Ruta("dos.pdf");
+        var r1 = CajaPdf.DesdeTamano(72, 600, 200, 70);
+        var r2 = CajaPdf.DesdeTamano(320, 600, 200, 70);
+
+        CrearMotor().Firmar(Peticion(e.Pdf(), uno, c1) with { Colocacion = new Colocacion(1, r1), AparienciaPng = Entorno.Png() });
+        CrearMotor().Firmar(Peticion(uno, dos, c2, AlgoritmoHash.Sha384) with { Colocacion = new Colocacion(1, r2), AparienciaPng = Entorno.Png() });
+
+        var a = File.ReadAllBytes(uno);
+        var b = File.ReadAllBytes(dos);
+        Assert.True(b.AsSpan(0, a.Length).SequenceEqual(a), "La segunda firma debe ser incremental.");
+        var ind = VerificadorIndependiente.Verificar(b);
+        Assert.Equal(2, ind.Count);
+        Assert.All(ind, r => Assert.True(r.Integra, r.Error));
+        Assert.Equal([false, true], ind.Select(r => r.CubreTodo));
+        Assert.Equal([VerificadorIndependiente.OidSha256, VerificadorIndependiente.OidSha384], ind.Select(r => r.OidResumen));
+        var campos = CrearMotor().Abrir(dos).CamposDeFirma;
+        Assert.Equal(2, campos.Count);
+        Assert.All(campos, f => Assert.True(f.Firmado));
+        Assert.Equal([r1, r2], campos.Select(f => Redondear(f.Rectangulo!.Value)));
+    }
+
+    [Fact]
+    public void Abrir_informa_del_nivel_DocMDP_de_una_certificacion()
+    {
+        var p1 = e.Ruta("p1.pdf");
+        var p2 = e.Ruta("p2.pdf");
+        Fixtures.CertificarSinCambios(e.Pdf(), p1);
+        Fixtures.CertificarRellenarFormularios(e.Pdf("otro.pdf"), p2);
+
+        Assert.Equal(NivelDocMdp.SinCambios, CrearMotor().Abrir(p1).DocMdp);
+        Assert.Equal(NivelDocMdp.RellenarFormularios, CrearMotor().Abrir(p2).DocMdp);
+    }
+
     private static CajaPdf Redondear(CajaPdf r) =>
         new(Math.Round(r.Izquierda, 2), Math.Round(r.Abajo, 2), Math.Round(r.Derecha, 2), Math.Round(r.Arriba, 2));
 

@@ -27,7 +27,7 @@ public sealed class MiPdfEngine : IPdfEngine
         var resultado = new List<PaginaPdf>(paginas.Count);
         for (int i = 0; i < paginas.Count; i++)
             resultado.Add(new PaginaPdf(i + 1, Caja(paginas[i].MediaBox), Caja(paginas[i].CropBox), paginas[i].Rotation));
-        return new DocumentoPdf(resultado, Campos(doc, paginas), NivelDocMdp.SinCertificacion);
+        return new DocumentoPdf(resultado, Campos(doc, paginas), DocMdp(doc));
     }, contrasenaPdf);
 
     private static List<CampoDeFirmaPdf> Campos(PdfDocument doc, List<PdfPage> paginas)
@@ -47,6 +47,26 @@ public sealed class MiPdfEngine : IPdfEngine
             campos.Add(new CampoDeFirmaPdf(f.FullName, pagina, pagina > 0 ? Caja(w.Rect) : null, f.IsSigned));
         }
         return campos;
+    }
+
+    /// <summary>/Root /Perms /DocMDP → /Reference[i] con /TransformMethod /DocMDP → /TransformParams /P (por defecto 2).</summary>
+    private static NivelDocMdp DocMdp(PdfDocument doc)
+    {
+        var firma = doc.Catalog.GetDictionary("Perms")?.GetDictionary("DocMDP");
+        var referencias = firma?.GetArray("Reference");
+        if (referencias is null) return NivelDocMdp.SinCertificacion;
+        for (int i = 0; i < referencias.Count; i++)
+        {
+            var r = referencias.GetDictionary(i);
+            if (r is null || r.GetName("TransformMethod")?.Value != "DocMDP") continue;
+            return r.GetDictionary("TransformParams")?.GetInt("P", 2) switch
+            {
+                1 => NivelDocMdp.SinCambios,
+                3 => NivelDocMdp.RellenarFormulariosYAnotar,
+                _ => NivelDocMdp.RellenarFormularios,
+            };
+        }
+        return NivelDocMdp.SinCertificacion;
     }
 
     private static CajaPdf Caja(PdfRectangle r) =>

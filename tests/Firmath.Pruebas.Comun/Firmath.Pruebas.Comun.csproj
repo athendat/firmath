@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <!-- Solo para fabricar PDF de partida (DocMDP), nunca para comprobar resultados. -->
+    <PackageReference Include="miPDFlib" />
   </ItemGroup>
 
 </Project>
