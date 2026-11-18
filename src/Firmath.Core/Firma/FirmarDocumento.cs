@@ -1,0 +1,123 @@
+using Firmath.Core.Certificados;
+using Firmath.Core.Pdf;
+
+namespace Firmath.Core.Firma;
+
+/// <summary>Qué impidió firmar, sin textos de interfaz.</summary>
+public enum ErrorDeFirma
+{
+    CertificadoSinUsoDeFirma,
+    CertificadoVencido,
+    CertificadoAunNoVigente,
+
+    /// <summary>El documento tiene una certificación DocMDP P=1.</summary>
+    NoAdmiteMasFirmas,
+
+    PdfIlegible,
+    PdfDanado,
+    PdfProtegido,
+    ContrasenaPdfIncorrecta,
+
+    /// <summary>El firmado escrito no pasó la comprobación posterior; no se guardó.</summary>
+    ComprobacionFallida,
+
+    SinPermisoParaGuardar,
+}
+
+/// <summary>
+/// Lo que pide quien firma. <see cref="RutaDestino"/> es el nombre propuesto: si ya existe se añade «(n)».
+/// Sin <see cref="Colocacion"/> la firma es invisible.
+/// </summary>
+public sealed record SolicitudDeFirma(string RutaOriginal, string RutaDestino, CertificadoAbierto Certificado)
+{
+    public string? ContrasenaPdf { get; init; }
+
+    public Colocacion? Colocacion { get; init; }
+
+    public byte[]? AparienciaPng { get; init; }
+}
+
+/// <summary>Con <see cref="Error"/> null, <see cref="RutaDelFirmado"/> es la ruta donde quedó el firmado.</summary>
+public sealed record ResultadoDeFirma(string? RutaDelFirmado, AlgoritmoHash Hash, ErrorDeFirma? Error);
+
+/// <summary>
+/// Caso de uso FirmarDocumento: comprueba el certificado, elige el hash según la clave, firma en un temporal junto
+/// al destino, comprueba el resultado y solo entonces lo renombra. El original nunca cambia.
+/// </summary>
+public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, IClock reloj)
+{
+    public ResultadoDeFirma Ejecutar(SolicitudDeFirma solicitud)
+    {
+        ArgumentNullException.ThrowIfNull(solicitud);
+        var certificado = solicitud.Certificado;
+        var hash = ReglasDeCertificado.HashSegunClave(certificado.Certificado);
+
+        if (ReglasDeCertificado.ComprobarParaFirmar(certificado.Certificado, reloj.Ahora) is { } errorCert)
+            return new(null, hash, errorCert switch
+            {
+                ErrorDeCertificado.SinUsoDeFirma => ErrorDeFirma.CertificadoSinUsoDeFirma,
+                ErrorDeCertificado.AunNoVigente => ErrorDeFirma.CertificadoAunNoVigente,
+                _ => ErrorDeFirma.CertificadoVencido,
+            });
+
+        var carpeta = Path.GetDirectoryName(Path.GetFullPath(solicitud.RutaDestino))!;
+        var temporal = Path.Combine(carpeta, $".firmath-{Guid.NewGuid():N}.tmp");
+        try
+        {
+            var antes = motor.Abrir(solicitud.RutaOriginal, solicitud.ContrasenaPdf);
+            if (antes.DocMdp == NivelDocMdp.SinCambios) return new(null, hash, ErrorDeFirma.NoAdmiteMasFirmas);
+
+            var firma = motor.Firmar(new PeticionDeFirmaPdf(
+                solicitud.RutaOriginal, temporal, hash, datos => firmanteCms.Firmar(datos, certificado, hash))
+            {
+                ContrasenaPdf = solicitud.ContrasenaPdf,
+                Colocacion = solicitud.Colocacion,
+                AparienciaPng = solicitud.Colocacion is null ? null : solicitud.AparienciaPng,
+                CertificadoFirmante = certificado.Certificado.RawData,
+            });
+
+            if (!EsCorrecto(solicitud, temporal, firma.NombreDelCampo)) return new(null, hash, ErrorDeFirma.ComprobacionFallida);
+
+            File.Move(temporal, solicitud.RutaDestino, overwrite: false);
+            return new(solicitud.RutaDestino, hash, null);
+        }
+        catch (PdfEngineException ex)
+        {
+            return new(null, hash, ex.Fallo switch
+            {
+                FalloPdf.Danado => ErrorDeFirma.PdfDanado,
+                FalloPdf.Protegido => ErrorDeFirma.PdfProtegido,
+                FalloPdf.ContrasenaIncorrecta => ErrorDeFirma.ContrasenaPdfIncorrecta,
+                _ => ErrorDeFirma.PdfIlegible,
+            });
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return new(null, hash, ErrorDeFirma.SinPermisoParaGuardar);
+        }
+        finally
+        {
+            if (File.Exists(temporal)) File.Delete(temporal);
+        }
+    }
+
+    /// <summary>
+    /// El firmado empieza con los bytes del original (revisión incremental), el motor puede volver a abrirlo y
+    /// contiene el campo recién firmado.
+    /// </summary>
+    private bool EsCorrecto(SolicitudDeFirma solicitud, string temporal, string campo)
+    {
+        var original = File.ReadAllBytes(solicitud.RutaOriginal);
+        var firmado = File.ReadAllBytes(temporal);
+        if (firmado.Length <= original.Length || !firmado.AsSpan(0, original.Length).SequenceEqual(original)) return false;
+        try
+        {
+            var despues = motor.Abrir(temporal, solicitud.ContrasenaPdf);
+            return despues.CamposDeFirma.Any(c => c.Nombre == campo && c.Firmado);
+        }
+        catch (PdfEngineException)
+        {
+            return false;
+        }
+    }
+}
