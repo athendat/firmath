@@ -155,7 +155,20 @@ public sealed partial class ConfirmarViewModel(
     /// <inheritdoc />
     public Task AlLlegarAsync(object? parametro)
     {
-        _rutaPdf = (string)parametro!;
+        var pdf = parametro switch
+        {
+            PdfParaFirmar p => p,
+            string ruta => new PdfParaFirmar(ruta),
+            _ => throw new ArgumentException("Confirmar necesita el PDF a firmar.", nameof(parametro)),
+        };
+        _rutaPdf = pdf.Ruta;
+        if (!string.IsNullOrEmpty(pdf.ContrasenaPdf))
+        {
+            // La contraseña que se escribió al abrir el PDF llega aquí: se usa para firmar, sin guardarla.
+            ContrasenaPdf = pdf.ContrasenaPdf;
+            PideContrasenaPdf = true;
+        }
+
         var datos = sesion.Datos!;
         var nombre = Path.GetFileName(_rutaPdf);
         Resumen = Formato.Aplicar(Textos.Confirmar_ResumenInvisible, nombre, datos.Titular);

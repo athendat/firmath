@@ -40,7 +40,7 @@ public sealed partial class ImportarCertificadoViewModel(
 
     private byte[]? _pkcs12;
     private DatosDelCertificado? _datos;
-    private string? _pdfPendiente;
+    private PdfParaFirmar? _pdfPendiente;
 
     public string Etapa { get; } = Textos.Importar_Etapa;
 
@@ -142,7 +142,12 @@ public sealed partial class ImportarCertificadoViewModel(
     /// <inheritdoc />
     public Task AlLlegarAsync(object? parametro)
     {
-        _pdfPendiente = parametro as string;
+        _pdfPendiente = parametro switch
+        {
+            PdfParaFirmar pdf => pdf,
+            string ruta => new PdfParaFirmar(ruta),
+            _ => null,
+        };
         return Task.CompletedTask;
     }
 

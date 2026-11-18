@@ -1,3 +1,4 @@
+using Firmath.Pdf.MiPdf;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
@@ -47,7 +48,7 @@ internal sealed class NavegacionSimulada : NavegacionBase
 
         public object Crear(Type tipo) =>
             tipo == typeof(MesaViewModel)
-                ? new MesaViewModel(new FilePickerSimulado(), new CertificadoEnSesion(), Navegacion!)
+                ? new MesaViewModel(new FilePickerSimulado(), new MiPdfEngine(), new CertificadoEnSesion(), Navegacion!)
                 : Activator.CreateInstance(tipo)!;
     }
 }
