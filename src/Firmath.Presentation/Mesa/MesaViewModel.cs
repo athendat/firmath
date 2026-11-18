@@ -55,4 +55,16 @@ public sealed partial class MesaViewModel(IFilePicker selector, CertificadoEnSes
             ? navegacion.NavigateTo<ConfirmarViewModel>(ruta)
             : navegacion.NavigateTo<ImportarCertificadoViewModel>(ruta);
     }
+
+    /// <summary>
+    /// Un archivo que llegó con Compartir → FIRMATH (ya copiado a una ruta local). Un certificado abre
+    /// Importar con ese archivo; cualquier otra cosa sigue el camino de Abrir PDF.
+    /// </summary>
+    public Task RecibirArchivoAsync(string ruta)
+    {
+        ArgumentNullException.ThrowIfNull(ruta);
+        return ArchivoRecibido.EsCertificado(ruta)
+            ? navegacion.NavigateTo<ImportarCertificadoViewModel>(new CertificadoRecibido(ruta))
+            : AbrirPdfAsync(ruta);
+    }
 }
