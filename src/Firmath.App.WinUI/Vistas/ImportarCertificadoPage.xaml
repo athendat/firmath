@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Importar certificado: zona de arrastre, contraseña con su error junto al campo y tarjeta "Certificado listo". -->
+<Page
+    x:Class="Firmath.App.WinUI.Vistas.ImportarCertificadoPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Firmath.App.WinUI.Vistas"
+    Background="Transparent">
+
+    <ScrollViewer>
+        <StackPanel
+            MaxWidth="640"
+            Padding="{StaticResource esp-8-margen}"
+            Spacing="{StaticResource esp-6}">
+
+            <StackPanel Spacing="{StaticResource esp-2}">
+                <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.Etapa}" />
+                <TextBlock Style="{StaticResource display}" Text="{x:Bind ViewModel.Titulo}" />
+                <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Indicacion}" />
+            </StackPanel>
+
+            <!-- Errores del archivo (no es un certificado, vencido, sin uso de firma...), con su frase. -->
+            <InfoBar
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.HayErrorDelArchivo, Mode=OneWay}"
+                Message="{x:Bind ViewModel.ErrorDelArchivo, Mode=OneWay}"
+                Severity="Error" />
+
+            <!-- 1. Zona de arrastre -->
+            <Grid
+                x:Name="Zona"
+                MinHeight="200"
+                AllowDrop="True"
+                DragLeave="Zona_DragLeave"
+                DragOver="Zona_DragOver"
+                Drop="Zona_Drop"
+                Visibility="{x:Bind ViewModel.MuestraZona, Mode=OneWay}">
+                <Rectangle
+                    RadiusX="8"
+                    RadiusY="8"
+                    Stroke="{ThemeResource grafito-suave}"
+                    StrokeDashArray="4 3"
+                    StrokeThickness="1.5"
+                    Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}" />
+                <Rectangle
+                    Fill="{ThemeResource tinta-lavada}"
+                    RadiusX="8"
+                    RadiusY="8"
+                    Stroke="{ThemeResource tinta}"
+                    StrokeThickness="2"
+                    Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="{StaticResource esp-1}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource subtitulo}"
+                        Text="{x:Bind ViewModel.ZonaSoltar}"
+                        Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource subtitulo}"
+                        Text="{x:Bind ViewModel.ZonaTitulo}"
+                        Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}" />
+                    <StackPanel
+                        HorizontalAlignment="Center"
+                        Orientation="Horizontal"
+                        Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}">
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Style="{StaticResource cuerpo}"
+                            Text="{x:Bind ViewModel.ZonaAntes}" />
+                        <HyperlinkButton
+                            Padding="0"
+                            Command="{x:Bind ViewModel.ElegirArchivoCommand}"
+                            Content="{x:Bind ViewModel.ZonaElegir}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Style="{StaticResource cuerpo}"
+                            Text="{x:Bind ViewModel.ZonaDespues}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- 2. Contraseña -->
+            <StackPanel Spacing="{StaticResource esp-3}" Visibility="{x:Bind ViewModel.MuestraContrasena, Mode=OneWay}">
+                <Border Style="{StaticResource superficie}">
+                    <Grid ColumnSpacing="{StaticResource esp-4}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="{StaticResource esp-1}">
+                            <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.NombreDelArchivo, Mode=OneWay}" />
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.PideContrasena}" />
+                        </StackPanel>
+                        <HyperlinkButton
+                            Grid.Column="1"
+                            Command="{x:Bind ViewModel.ElegirOtroCommand}"
+                            Content="{x:Bind ViewModel.ElegirOtroTexto}" />
+                    </Grid>
+                </Border>
+
+                <PasswordBox
+                    x:Name="CampoContrasena"
+                    Header="{x:Bind ViewModel.ContrasenaEtiqueta}"
+                    KeyDown="CampoContrasena_KeyDown"
+                    Password="{x:Bind ViewModel.Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="{StaticResource esp-2}"
+                    Visibility="{x:Bind ViewModel.HayErrorDeContrasena, Mode=OneWay}">
+                    <FontIcon
+                        FontSize="14"
+                        Foreground="{ThemeResource lacre}"
+                        Glyph="&#xE783;" />
+                    <TextBlock
+                        Foreground="{ThemeResource lacre}"
+                        Style="{StaticResource cuerpo}"
+                        Text="{x:Bind ViewModel.ErrorDeContrasena, Mode=OneWay}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.ContrasenaAyuda}" />
+                <Button
+                    Command="{x:Bind ViewModel.AbrirCertificadoCommand}"
+                    Content="{x:Bind ViewModel.AbrirCertificadoTexto}"
+                    Style="{StaticResource AccentButtonStyle}" />
+            </StackPanel>
+
+            <!-- 3. Certificado listo -->
+            <Border Style="{StaticResource superficie}" Visibility="{x:Bind ViewModel.MuestraTarjeta, Mode=OneWay}">
+                <StackPanel Spacing="{StaticResource esp-4}">
+                    <Grid ColumnSpacing="{StaticResource esp-4}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                            <FontIcon
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource sello-valido}"
+                                Glyph="&#xE73E;" />
+                            <TextBlock Style="{StaticResource subtitulo}" Text="{x:Bind ViewModel.ListoTitulo}" />
+                        </StackPanel>
+                        <HyperlinkButton
+                            Grid.Column="1"
+                            Command="{x:Bind ViewModel.ElegirOtroCommand}"
+                            Content="{x:Bind ViewModel.ElegirOtroTexto}" />
+                    </Grid>
+                    <Grid ColumnSpacing="{StaticResource esp-4}" RowSpacing="{StaticResource esp-2}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.EtiquetaTitular}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.Titular, Mode=OneWay}" />
+                        <TextBlock Grid.Row="1" Style="{StaticResource nota}" Text="{x:Bind ViewModel.EtiquetaEmisor}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Emisor, Mode=OneWay}" />
+                        <TextBlock Grid.Row="2" Style="{StaticResource nota}" Text="{x:Bind ViewModel.EtiquetaValidoHasta}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.ValidoHasta, Mode=OneWay}" />
+                        <TextBlock Grid.Row="3" Style="{StaticResource nota}" Text="{x:Bind ViewModel.EtiquetaTipo}" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Tipo, Mode=OneWay}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <StackPanel
+                HorizontalAlignment="Right"
+                Orientation="Horizontal"
+                Spacing="{StaticResource esp-3}">
+                <Button Command="{x:Bind ViewModel.AtrasCommand}" Content="{x:Bind ViewModel.AtrasTexto}" />
+                <Button
+                    Command="{x:Bind ViewModel.ContinuarCommand}"
+                    Content="{x:Bind ViewModel.ContinuarTexto}"
+                    Style="{StaticResource AccentButtonStyle}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

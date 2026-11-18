@@ -117,7 +117,7 @@ public sealed partial class ConfirmarViewModel(
 
     private string CarpetaDelFirmado { get; set; } = string.Empty;
 
-    public string GuardarAyuda => string.Format(CultureInfo.InvariantCulture, Textos.Confirmar_GuardarAyuda, CarpetaAmigable);
+    public string GuardarAyuda => Formato.Aplicar(Textos.Confirmar_GuardarAyuda, CarpetaAmigable);
 
     public bool HayErrorDeContrasena => !string.IsNullOrEmpty(ErrorDeContrasena);
 
@@ -139,10 +139,9 @@ public sealed partial class ConfirmarViewModel(
         _rutaPdf = (string)parametro!;
         var datos = sesion.Datos!;
         var nombre = Path.GetFileName(_rutaPdf);
-        Resumen = string.Format(CultureInfo.InvariantCulture, Textos.Confirmar_ResumenInvisible, nombre, datos.Titular);
-        CertificadoLinea = string.Format(CultureInfo.InvariantCulture, Textos.Confirmar_CertificadoLinea, datos.Titular, datos.Emisor);
-        Vigencia = string.Format(
-            CultureInfo.InvariantCulture, Textos.Confirmar_Vigente, datos.ValidoHasta.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));
+        Resumen = Formato.Aplicar(Textos.Confirmar_ResumenInvisible, nombre, datos.Titular);
+        CertificadoLinea = Formato.Aplicar(Textos.Confirmar_CertificadoLinea, datos.Titular, datos.Emisor);
+        Vigencia = Formato.Aplicar(Textos.Confirmar_Vigente, datos.ValidoHasta.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));
         NombreDelFirmado = Path.GetFileNameWithoutExtension(_rutaPdf) + SufijoDelFirmado + ".pdf";
         CambiarCarpeta(rutas.CarpetaDeFirmados);
         return Task.CompletedTask;

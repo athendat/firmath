@@ -49,8 +49,7 @@ public sealed partial class FirmadoViewModel(ILanzadorDeArchivos lanzador, INavi
         var resumen = (ResumenDeFirmado)parametro!;
         _ruta = resumen.RutaDelFirmado;
         NombreDelArchivo = Path.GetFileName(_ruta);
-        Detalle = string.Format(
-            System.Globalization.CultureInfo.InvariantCulture,
+        Detalle = Formato.Aplicar(
             Textos.Firmado_Detalle,
             resumen.Carpeta,
             resumen.Titular,
