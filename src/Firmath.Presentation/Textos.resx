@@ -258,6 +258,159 @@
   <data name="Firmado_Nota" xml:space="preserve">
     <value>Si cambias algo en el PDF firmado, la firma deja de respaldarlo.</value>
   </data>
+  <data name="Verificar_Titulo" xml:space="preserve">
+    <value>Verificar firmas</value>
+  </data>
+  <data name="Verificar_VolverAFirmar" xml:space="preserve">
+    <value>Volver a Firmar</value>
+  </data>
+  <data name="Verificar_AbrirOtro" xml:space="preserve">
+    <value>Abrir otro PDF</value>
+  </data>
+  <data name="Verificar_Enlace" xml:space="preserve">
+    <value>¿Recibiste un PDF firmado? Verifícalo</value>
+  </data>
+  <data name="Verificar_ResumenSinFirmas" xml:space="preserve">
+    <value>sin firmas</value>
+  </data>
+  <data name="Verificar_ResumenTotal" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Verificar_ResumenUnaFirma" xml:space="preserve">
+    <value>1 firma</value>
+  </data>
+  <data name="Verificar_ResumenVariasFirmas" xml:space="preserve">
+    <value>{0} firmas</value>
+  </data>
+  <data name="Verificar_CuentaValidaUna" xml:space="preserve">
+    <value>1 válida</value>
+  </data>
+  <data name="Verificar_CuentaValidaVarias" xml:space="preserve">
+    <value>{0} válidas</value>
+  </data>
+  <data name="Verificar_CuentaNoComprobadaUna" xml:space="preserve">
+    <value>1 no comprobada</value>
+  </data>
+  <data name="Verificar_CuentaNoComprobadaVarias" xml:space="preserve">
+    <value>{0} no comprobadas</value>
+  </data>
+  <data name="Verificar_CuentaModificadaUna" xml:space="preserve">
+    <value>1 con cambios</value>
+  </data>
+  <data name="Verificar_CuentaModificadaVarias" xml:space="preserve">
+    <value>{0} con cambios</value>
+  </data>
+  <data name="Verificar_CuentaNoValidaUna" xml:space="preserve">
+    <value>1 no válida</value>
+  </data>
+  <data name="Verificar_CuentaNoValidaVarias" xml:space="preserve">
+    <value>{0} no válidas</value>
+  </data>
+  <data name="Verificar_PalabraValida" xml:space="preserve">
+    <value>Válida</value>
+  </data>
+  <data name="Verificar_PalabraNoComprobada" xml:space="preserve">
+    <value>No comprobada</value>
+  </data>
+  <data name="Verificar_PalabraModificado" xml:space="preserve">
+    <value>Documento modificado</value>
+  </data>
+  <data name="Verificar_PalabraNoValida" xml:space="preserve">
+    <value>No válida</value>
+  </data>
+  <data name="Verificar_Numeracion" xml:space="preserve">
+    <value>Firma {0} de {1}</value>
+  </data>
+  <data name="Verificar_NumeracionConPagina" xml:space="preserve">
+    <value>Firma {0} de {1} · página {2}</value>
+  </data>
+  <data name="Verificar_FraseValida" xml:space="preserve">
+    <value>Firma válida de {0}, el {1}. El documento no ha cambiado.</value>
+  </data>
+  <data name="Verificar_FraseValidaSinFecha" xml:space="preserve">
+    <value>Firma válida de {0}. El documento no ha cambiado.</value>
+  </data>
+  <data name="Verificar_FraseRevocacionNoComprobada" xml:space="preserve">
+    <value>No pudimos comprobar si el certificado de {0} sigue activo. Conéctate para confirmarlo.</value>
+  </data>
+  <data name="Verificar_FraseAutoridadDesconocida" xml:space="preserve">
+    <value>El certificado de {0} es de una autoridad que FIRMATH no reconoce, así que no podemos confirmar esta firma.</value>
+  </data>
+  <data name="Verificar_FraseModificado" xml:space="preserve">
+    <value>El documento cambió después de firmarse. Esta firma de {0} ya no lo respalda.</value>
+  </data>
+  <data name="Verificar_FraseModificadoSinTitular" xml:space="preserve">
+    <value>El documento cambió después de firmarse. Esta firma ya no lo respalda.</value>
+  </data>
+  <data name="Verificar_FraseRevocado" xml:space="preserve">
+    <value>El certificado de {0} fue revocado por su autoridad de certificación. Esta firma no es válida.</value>
+  </data>
+  <data name="Verificar_FraseVencido" xml:space="preserve">
+    <value>El certificado de {0} estaba vencido cuando se firmó. Esta firma no es válida.</value>
+  </data>
+  <data name="Verificar_FraseAunNoVigente" xml:space="preserve">
+    <value>El certificado de {0} todavía no era válido cuando se firmó. Esta firma no es válida.</value>
+  </data>
+  <data name="Verificar_FraseSinUsoDeFirma" xml:space="preserve">
+    <value>El certificado de {0} no permite firmar documentos. Esta firma no es válida.</value>
+  </data>
+  <data name="Verificar_MetaComprobada" xml:space="preserve">
+    <value>Certificado de {0} · comprobado en línea hoy, {1}</value>
+  </data>
+  <data name="Verificar_MetaFirmada" xml:space="preserve">
+    <value>Certificado de {0} · firmada el {1}</value>
+  </data>
+  <data name="Verificar_MetaSinFecha" xml:space="preserve">
+    <value>Certificado de {0}</value>
+  </data>
+  <data name="Verificar_Detalles" xml:space="preserve">
+    <value>Detalles técnicos</value>
+  </data>
+  <data name="Verificar_OcultarDetalles" xml:space="preserve">
+    <value>Ocultar detalles técnicos</value>
+  </data>
+  <data name="Verificar_DetalleFormato" xml:space="preserve">
+    <value>Formato</value>
+  </data>
+  <data name="Verificar_DetalleAlgoritmo" xml:space="preserve">
+    <value>Algoritmo</value>
+  </data>
+  <data name="Verificar_DetalleHash" xml:space="preserve">
+    <value>Hash del documento</value>
+  </data>
+  <data name="Verificar_DetalleEmisor" xml:space="preserve">
+    <value>Emisor (CN)</value>
+  </data>
+  <data name="Verificar_DetalleSerie" xml:space="preserve">
+    <value>Número de serie</value>
+  </data>
+  <data name="Verificar_DetalleHora" xml:space="preserve">
+    <value>Hora</value>
+  </data>
+  <data name="Verificar_NivelPkcs7" xml:space="preserve">
+    <value>PKCS#7 (no PAdES)</value>
+  </data>
+  <data name="Verificar_HoraDeclarada" xml:space="preserve">
+    <value>Reloj del equipo del firmante (sin sello de tiempo)</value>
+  </data>
+  <data name="Verificar_HoraConSello" xml:space="preserve">
+    <value>{0} · con sello de tiempo</value>
+  </data>
+  <data name="Verificar_SinFirmasTitulo" xml:space="preserve">
+    <value>Este PDF no tiene firmas digitales</value>
+  </data>
+  <data name="Verificar_SinFirmasAyuda" xml:space="preserve">
+    <value>Puede tener firmas pegadas como imagen, pero esas no se pueden comprobar. ¿Quieres firmarlo tú?</value>
+  </data>
+  <data name="Verificar_FirmarEste" xml:space="preserve">
+    <value>Firmar este documento</value>
+  </data>
+  <data name="Verificar_ComprobarDeNuevo" xml:space="preserve">
+    <value>Comprobar de nuevo</value>
+  </data>
+  <data name="Verificar_ResumenSubtitulo" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
   <data name="Certificados_Recordar" xml:space="preserve">
     <value>Recordar este certificado en este equipo</value>
   </data>

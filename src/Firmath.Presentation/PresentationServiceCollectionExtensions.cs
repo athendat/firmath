@@ -27,6 +27,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<ConfirmarViewModel>();
         services.AddTransient<CertificadosViewModel>();
         services.AddTransient<FirmadoViewModel>();
+        services.AddTransient<Verificar.VerificarViewModel>();
         return services;
     }
 }

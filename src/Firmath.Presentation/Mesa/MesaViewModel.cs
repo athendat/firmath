@@ -34,6 +34,19 @@ public sealed partial class MesaViewModel(
 
     public string ZonaSoltar { get; } = Textos.Mesa_Soltar;
 
+    /// <summary>"¿Recibiste un PDF firmado? Verifícalo".</summary>
+    public string VerificarEnlace { get; } = Textos.Verificar_Enlace;
+
+    /// <summary>Elige un PDF recibido y abre Verificar con él.</summary>
+    [RelayCommand]
+    private async Task VerificarAsync()
+    {
+        if (await selector.ElegirPdfAsync().ConfigureAwait(true) is { } ruta)
+        {
+            await navegacion.NavigateTo<Verificar.VerificarViewModel>(ruta).ConfigureAwait(true);
+        }
+    }
+
     /// <summary>Mientras se arrastra un archivo sobre la zona (borde en tinta y fondo lavado).</summary>
     [ObservableProperty]
     private bool _arrastrando;
