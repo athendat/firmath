@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+  </PropertyGroup>
+
+  <!-- Motor PDF de respaldo (ADR 0001). Vacío hasta el ticket 05; no se incluye en las apps. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Firmath.Core\Firmath.Core.csproj" />
+  </ItemGroup>
+
+</Project>
