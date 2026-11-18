@@ -354,7 +354,12 @@
                         Translation="0,0,16">
                         <StackPanel Spacing="{StaticResource esp-2}">
                             <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.VistaPreviaTitulo}" />
-                            <Grid MinHeight="92" Padding="12">
+                            <!-- La firma va sobre una página blanca: la vista previa usa siempre el papel claro, también en el tema nocturno. -->
+                            <Grid
+                                MinHeight="92"
+                                Padding="12"
+                                Background="#FFFDF8"
+                                CornerRadius="6">
                                 <Rectangle
                                     RadiusX="6"
                                     RadiusY="6"
@@ -369,13 +374,14 @@
                                 <TextBlock
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
+                                    Foreground="#6B6B72"
                                     Style="{StaticResource nota}"
                                     Text="{x:Bind ViewModel.TuTrazo}"
                                     Visibility="{x:Bind ViewModel.MuestraVistaPreviaVacia, Mode=OneWay}" />
                                 <!-- Un velo del color de la hoja que se retira de izquierda a derecha: el trazo "se escribe". -->
                                 <Rectangle
                                     x:Name="Velo"
-                                    Fill="{ThemeResource papel-hoja}"
+                                    Fill="#FFFDF8"
                                     IsHitTestVisible="False"
                                     RenderTransformOrigin="1,0.5"
                                     Visibility="Collapsed">
