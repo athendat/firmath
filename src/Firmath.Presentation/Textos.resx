@@ -411,4 +411,25 @@
   <data name="Verificar_ResumenSubtitulo" xml:space="preserve">
     <value>{0} · {1}</value>
   </data>
+  <data name="Recientes_Titulo" xml:space="preserve">
+    <value>Firmados hace poco</value>
+  </data>
+  <data name="Recientes_Pagina" xml:space="preserve">
+    <value>Página {0}</value>
+  </data>
+  <data name="Recientes_SinFirmaVisible" xml:space="preserve">
+    <value>Sin firma visible</value>
+  </data>
+  <data name="Recientes_Hoy" xml:space="preserve">
+    <value>Hoy, {0}</value>
+  </data>
+  <data name="Recientes_Ayer" xml:space="preserve">
+    <value>Ayer, {0}</value>
+  </data>
+  <data name="Recientes_Aria" xml:space="preserve">
+    <value>{0}, {1}, {2}. Ver sus firmas</value>
+  </data>
+  <data name="Recientes_YaNoEncontramos" xml:space="preserve">
+    <value>Ya no encontramos este archivo.</value>
+  </data>
 </root>

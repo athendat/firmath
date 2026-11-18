@@ -47,7 +47,7 @@ internal sealed class NavegacionSimulada : NavegacionBase
 
         public object Crear(Type tipo) =>
             tipo == typeof(MesaViewModel)
-                ? new MesaViewModel(new FilePickerSimulado(), new CertificadoEnSesion(), Navegacion!)
+                ? new MesaViewModel(new FilePickerSimulado(), new CertificadoEnSesion(), Navegacion!, new AlmacenDeRecientesEnMemoria(), new Firmath.Infrastructure.RelojDelSistema())
                 : Activator.CreateInstance(tipo)!;
     }
 }

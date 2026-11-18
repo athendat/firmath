@@ -302,7 +302,8 @@ public sealed partial class ConfirmarViewModel(
             return null;
         }
 
-        return new ResumenDeFirmado(firma.RutaDelFirmado!, sesion.Datos!.Titular, reloj.Ahora.ToLocalTime(), CarpetaAmigable);
+        // Sin colocación visible en esta fase, toda firma es invisible.
+        return new ResumenDeFirmado(firma.RutaDelFirmado!, sesion.Datos!.Titular, reloj.Ahora.ToLocalTime(), CarpetaAmigable, Pagina: null);
     }
 
     private void MostrarError(ErrorDeFirma error) => MostrarError(Describir(error));

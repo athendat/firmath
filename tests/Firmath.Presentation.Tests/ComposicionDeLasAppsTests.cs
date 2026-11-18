@@ -13,6 +13,7 @@ public sealed class ComposicionDeLasAppsTests
     /// <summary>Lo que cada app aporta por su cuenta y los ViewModels necesitan.</summary>
     private static IServiceCollection ConServiciosDePlataforma(IServiceCollection servicios) => servicios
         .AddSingleton<Servicios.IFilePicker, Dobles.FilePickerSimulado>()
+        .AddSingleton<Recientes.IRecentDocumentsStore, Dobles.AlmacenDeRecientesEnMemoria>()
         .AddSingleton<Servicios.IDispatcher, Dobles.DispatcherSimulado>()
         .AddSingleton<Servicios.ILanzadorDeArchivos, Dobles.LanzadorSimulado>()
         .AddSingleton<Servicios.IRutasDeUsuario>(new Dobles.RutasSimuladas("."))
