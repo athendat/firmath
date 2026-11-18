@@ -3,8 +3,10 @@ using Firmath.Pdf.MiPdf;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
+using Firmath.Windows.Common;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -47,6 +49,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IDispatcher>(_ => new WinUiDispatcher(DispatcherQueue));
         builder.Services.AddSingleton<ILanzadorDeArchivos, LanzadorDeArchivos>();
         builder.Services.AddSingleton<IRutasDeUsuario, RutasDeUsuario>();
+        builder.Services.AddSingleton<IRecentDocumentsStore>(_ => AlmacenDeRecientesWindows.ParaLocalState());
         _host = builder.Build();
     }
 
