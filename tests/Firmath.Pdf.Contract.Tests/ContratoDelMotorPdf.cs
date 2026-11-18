@@ -163,6 +163,48 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.Empty(ind.AtributosNoFirmados);
     }
 
+    [Theory]
+    [InlineData(TipoClave.Rsa2048, AlgoritmoHash.Sha256, 32)]
+    [InlineData(TipoClave.P384, AlgoritmoHash.Sha384, 48)]
+    public void Con_el_callback_de_sello_la_firma_lleva_el_token_sobre_su_propia_firma_y_cabe_en_la_reserva(
+        TipoClave tipo, AlgoritmoHash hash, int largoDeLaHuella)
+    {
+        using var pki = new PkiDePrueba();
+        using var c = new Firmath.Infrastructure.Certificados.LectorPkcs12().Leer(pki.Hoja(tipo), CertificadosDePrueba.Contrasena).Certificado!;
+        var tsa = pki.Tsa();
+        var hora = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.AddMinutes(-2).ToUnixTimeSeconds());
+        tsa.Hora = hora;
+        var destino = e.Ruta("con-sello.pdf");
+        var pedidos = new List<(int Largo, AlgoritmoHash Hash)>();
+
+        var r = CrearMotor().Firmar(Peticion(e.Pdf(), destino, c, hash) with
+        {
+            SellarTiempo = (huella, h) =>
+            {
+                pedidos.Add((huella.Length, h));
+                return tsa.Sellar(huella, h switch
+                {
+                    AlgoritmoHash.Sha384 => System.Security.Cryptography.HashAlgorithmName.SHA384,
+                    AlgoritmoHash.Sha512 => System.Security.Cryptography.HashAlgorithmName.SHA512,
+                    _ => System.Security.Cryptography.HashAlgorithmName.SHA256,
+                });
+            },
+        });
+
+        Assert.True(r.ConSello);
+        Assert.Equal([(largoDeLaHuella, hash)], pedidos);
+        var bytes = File.ReadAllBytes(destino);
+        var ind = Assert.Single(VerificadorIndependiente.Verificar(bytes));
+        Assert.True(ind.Integra, ind.Error);
+        Assert.Equal([OidSelloDeTiempo], ind.AtributosNoFirmados);
+        var leida = CrearMotor().LeerFirma(destino, r.NombreDelCampo);
+        var comprobacion = verificador.Comprobar(leida.BytesFirmados(bytes)!, leida.Cms);
+        Assert.Equal(hora, comprobacion.HoraDelSello);
+        Assert.Equal(tsa.Certificado.Thumbprint, comprobacion.CertificadoDeLaTsa!.Thumbprint);
+    }
+
+    private const string OidSelloDeTiempo = "1.2.840.113549.1.9.16.2.14";
+
     [Fact]
     public void Si_el_CMS_no_cabe_en_la_reserva_lanza_FirmaNoCabe_sin_exponer_excepciones_de_miPDFlib()
     {

@@ -83,6 +83,7 @@ internal sealed class EscenarioDeVerificacion : IDisposable
     {
         public EstadoDeRevocacion Estado { get; set; }
 
-        public EstadoDeRevocacion Consultar(X509Certificate2 certificado, IReadOnlyList<X509Certificate2> cadena) => Estado;
+        public EstadoDeRevocacion Consultar(X509Certificate2 certificado, IReadOnlyList<X509Certificate2> cadena, DateTimeOffset aFecha, bool permitida) =>
+            permitida ? Estado : EstadoDeRevocacion.NoComprobado;
     }
 }

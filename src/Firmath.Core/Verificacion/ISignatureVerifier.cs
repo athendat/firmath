@@ -41,8 +41,17 @@ public sealed record ComprobacionDeCms(bool Integra)
     /// <summary>La huella del documento: el resumen de los bytes firmados.</summary>
     public byte[]? Huella { get; init; }
 
-    /// <summary>La hora garantizada por un sello de tiempo de la firma válido, si lo hay.</summary>
+    /// <summary>
+    /// La hora de un sello de tiempo de la firma íntegro (firma del token correcta y sobre esta firma), si lo hay. Si la
+    /// TSA es de confianza lo decide Core con <see cref="CertificadoDeLaTsa"/>.
+    /// </summary>
     public DateTimeOffset? HoraDelSello { get; init; }
+
+    /// <summary>El certificado que firmó el sello de tiempo íntegro.</summary>
+    public X509Certificate2? CertificadoDeLaTsa { get; init; }
+
+    /// <summary>Los certificados que trae el token del sello (sirven para completar la cadena de la TSA).</summary>
+    public IReadOnlyList<X509Certificate2> CertificadosDelSello { get; init; } = [];
 
     /// <summary>El atributo firmado signing-time, si lo hay (habitual en PKCS#7; FIRMATH no lo pone).</summary>
     public DateTimeOffset? HoraFirmada { get; init; }
