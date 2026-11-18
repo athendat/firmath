@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Firmath.Core;
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Firmado;
 using Firmath.Presentation.Importar;
@@ -44,10 +45,9 @@ public sealed partial class ConfirmarViewModel(
     IFilePicker selector,
     IDispatcher despachador,
     IClock reloj,
-    INavigationService navegacion) : ObservableObject, INavegable
+    INavigationService navegacion,
+    ISettingsStore almacen) : ObservableObject, INavegable
 {
-    private const string SufijoDelFirmado = "_firmado";
-
     private string _rutaPdf = string.Empty;
     private SalidaDeError _salida;
 
@@ -161,8 +161,10 @@ public sealed partial class ConfirmarViewModel(
         Resumen = Formato.Aplicar(Textos.Confirmar_ResumenInvisible, nombre, datos.Titular);
         CertificadoLinea = Formato.Aplicar(Textos.Confirmar_CertificadoLinea, datos.Titular, datos.Emisor);
         Vigencia = Formato.Aplicar(Textos.Confirmar_Vigente, datos.ValidoHasta.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));
-        NombreDelFirmado = Path.GetFileNameWithoutExtension(_rutaPdf) + SufijoDelFirmado + ".pdf";
-        CambiarCarpeta(rutas.CarpetaDeFirmados);
+        // El sufijo y la carpeta vienen de Ajustes.
+        var ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
+        NombreDelFirmado = Path.GetFileNameWithoutExtension(_rutaPdf) + ajustes.SufijoDelFirmado + ".pdf";
+        CambiarCarpeta(ajustes.CarpetaDeFirmados);
         return Task.CompletedTask;
     }
 

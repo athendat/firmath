@@ -30,9 +30,16 @@ public sealed partial class MesaViewModel(IFilePicker selector, CertificadoEnSes
 
     public string ZonaSoltar { get; } = Textos.Mesa_Soltar;
 
+    /// <summary>El nombre accesible y la ayuda del engranaje.</summary>
+    public string AjustesTexto { get; } = Textos.Ajustes_Titulo;
+
     /// <summary>Mientras se arrastra un archivo sobre la zona (borde en tinta y fondo lavado).</summary>
     [ObservableProperty]
     private bool _arrastrando;
+
+    /// <summary>El engranaje: abre Ajustes encima de la Mesa.</summary>
+    [RelayCommand]
+    private Task AbrirAjustesAsync() => navegacion.NavigateTo<Ajustes.AjustesViewModel>();
 
     [RelayCommand]
     private async Task ElegirPdfAsync()

@@ -258,4 +258,70 @@
   <data name="Firmado_Nota" xml:space="preserve">
     <value>Si cambias algo en el PDF firmado, la firma deja de respaldarlo.</value>
   </data>
+  <data name="Ajustes_Titulo" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
+  <data name="Ajustes_Volver" xml:space="preserve">
+    <value>Volver a Firmar</value>
+  </data>
+  <data name="Ajustes_CarpetaEtiqueta" xml:space="preserve">
+    <value>Carpeta de los documentos firmados</value>
+  </data>
+  <data name="Ajustes_Cambiar" xml:space="preserve">
+    <value>Cambiar</value>
+  </data>
+  <data name="Ajustes_SufijoEtiqueta" xml:space="preserve">
+    <value>Añadir al nombre del archivo</value>
+  </data>
+  <data name="Ajustes_Ejemplo" xml:space="preserve">
+    <value>Contrato.pdf → Contrato{0}.pdf</value>
+  </data>
+  <data name="Ajustes_TemaEtiqueta" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Ajustes_TemaAyuda" xml:space="preserve">
+    <value>Papel nocturno para trabajar de noche. El PDF siempre se ve con su color real.</value>
+  </data>
+  <data name="Ajustes_Claro" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="Ajustes_Oscuro" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="Ajustes_DelSistema" xml:space="preserve">
+    <value>Del sistema</value>
+  </data>
+  <data name="Ajustes_RecordarEtiqueta" xml:space="preserve">
+    <value>Recordar dónde coloco la firma</value>
+  </data>
+  <data name="Ajustes_RecordarAyuda" xml:space="preserve">
+    <value>En documentos parecidos, la firma aparece donde la pusiste la última vez.</value>
+  </data>
+  <data name="Ajustes_ComprobarEtiqueta" xml:space="preserve">
+    <value>Comprobar certificados en línea</value>
+  </data>
+  <data name="Ajustes_ComprobarAyuda" xml:space="preserve">
+    <value>Solo consulta si un certificado fue revocado. El documento nunca sale de tu PC.</value>
+  </data>
+  <data name="Ajustes_SelloEtiqueta" xml:space="preserve">
+    <value>Añadir sello de tiempo</value>
+  </data>
+  <data name="Ajustes_SelloAyuda" xml:space="preserve">
+    <value>Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu PC.</value>
+  </data>
+  <data name="Ajustes_DireccionEtiqueta" xml:space="preserve">
+    <value>Dirección del servicio de sellado</value>
+  </data>
+  <data name="Ajustes_Activado" xml:space="preserve">
+    <value>Activado</value>
+  </data>
+  <data name="Ajustes_Desactivado" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="Ajustes_EditarFirma" xml:space="preserve">
+    <value>Editar mi firma</value>
+  </data>
+  <data name="Ajustes_Version" xml:space="preserve">
+    <value>FIRMATH 1.0 de ATHENDAT · firmath.cu</value>
+  </data>
 </root>
