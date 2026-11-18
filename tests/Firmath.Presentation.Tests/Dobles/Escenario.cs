@@ -1,0 +1,81 @@
+using Firmath.Core.Certificados;
+using Firmath.Pdf.MiPdf;
+using Firmath.Presentation.Certificados;
+using Firmath.Presentation.Mesa;
+using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Servicios;
+using Firmath.Pruebas.Comun;
+
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Firmath.Presentation.Tests.Dobles;
+
+/// <summary>
+/// Costura S3: los ViewModels con el Core, la criptografía y el motor PDF reales; solo se simulan
+/// la navegación y los servicios de plataforma. Los certificados son autofirmados y se generan aquí.
+/// </summary>
+internal sealed class Escenario : IDisposable
+{
+    private readonly ServiceProvider _proveedor;
+
+    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null)
+    {
+        Carpeta = carpetaDeFirmados?.Invoke(Entorno) ?? Entorno.Ruta("Firmados");
+        Picker = new FilePickerSimulado();
+        Dispatcher = new DispatcherSimulado();
+        Lanzador = new LanzadorSimulado();
+
+        _proveedor = new ServiceCollection()
+            .AddFirmath<MiPdfEngine>()
+            .AddSingleton<IFilePicker>(Picker)
+            .AddSingleton<IDispatcher>(Dispatcher)
+            .AddSingleton<ILanzadorDeArchivos>(Lanzador)
+            .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
+            .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService))
+            .BuildServiceProvider();
+        Navegacion = (NavegacionSimulada)_proveedor.GetRequiredService<INavigationService>();
+    }
+
+    public Entorno Entorno { get; } = new();
+
+    public string Carpeta { get; }
+
+    public FilePickerSimulado Picker { get; }
+
+    public DispatcherSimulado Dispatcher { get; }
+
+    public LanzadorSimulado Lanzador { get; }
+
+    public NavegacionSimulada Navegacion { get; }
+
+    public CertificadoEnSesion Sesion => _proveedor.GetRequiredService<CertificadoEnSesion>();
+
+    public MesaViewModel Mesa => _proveedor.GetRequiredService<MesaViewModel>();
+
+    public T Crear<T>()
+        where T : notnull => _proveedor.GetRequiredService<T>();
+
+    /// <summary>Un .p12 autofirmado de prueba en disco; devuelve su ruta.</summary>
+    public string Certificado(string nombre = "maria.p12", string sujeto = "CN=María Pérez Díaz, O=Softel, C=CU", DateTimeOffset? hasta = null)
+    {
+        var ruta = Entorno.Ruta(nombre);
+        File.WriteAllBytes(ruta, CertificadosDePrueba.Pkcs12(sujeto: sujeto, hasta: hasta));
+        return ruta;
+    }
+
+    /// <summary>Importa el certificado de prueba como lo hace el usuario y lo deja elegido en la sesión.</summary>
+    public async Task ElegirCertificadoAsync(string? ruta = null)
+    {
+        var importar = Crear<Importar.ImportarCertificadoViewModel>();
+        await importar.AbrirArchivoAsync(ruta ?? Certificado()).ConfigureAwait(true);
+        importar.Contrasena = CertificadosDePrueba.Contrasena;
+        await importar.AbrirCertificadoCommand.ExecuteAsync(null).ConfigureAwait(true);
+        await importar.ContinuarCommand.ExecuteAsync(null).ConfigureAwait(true);
+    }
+
+    public void Dispose()
+    {
+        _proveedor.Dispose();
+        Entorno.Dispose();
+    }
+}

@@ -21,4 +21,394 @@
   <data name="Mesa_SinRecientes" xml:space="preserve">
     <value>Aquí verás los documentos que firmes. Tu original nunca se toca: siempre guardamos una copia nueva.</value>
   </data>
+  <data name="Mesa_ZonaTitulo" xml:space="preserve">
+    <value>Arrastra aquí el PDF que quieres firmar</value>
+  </data>
+  <data name="Mesa_ZonaAntes" xml:space="preserve">
+    <value>o </value>
+  </data>
+  <data name="Mesa_ZonaElegir" xml:space="preserve">
+    <value>elige un archivo</value>
+  </data>
+  <data name="Mesa_Soltar" xml:space="preserve">
+    <value>Suéltalo para abrirlo</value>
+  </data>
+  <data name="Contrasena_Incorrecta" xml:space="preserve">
+    <value>Esa contraseña no abre el certificado. Prueba otra vez.</value>
+  </data>
+  <data name="Contrasena_Ayuda" xml:space="preserve">
+    <value>La contraseña de tu certificado. No la guardamos.</value>
+  </data>
+  <data name="Importar_Etapa" xml:space="preserve">
+    <value>Configuración inicial · 1 de 2</value>
+  </data>
+  <data name="Importar_Titulo" xml:space="preserve">
+    <value>Importa tu certificado</value>
+  </data>
+  <data name="Importar_Indicacion" xml:space="preserve">
+    <value>Es el archivo .p12 o .pfx que te entregó tu autoridad de certificación: Softel, Tecnomática, Segurmática, XETID o DATYS.</value>
+  </data>
+  <data name="Importar_ZonaTitulo" xml:space="preserve">
+    <value>Arrastra aquí tu certificado</value>
+  </data>
+  <data name="Importar_ZonaAntes" xml:space="preserve">
+    <value>o </value>
+  </data>
+  <data name="Importar_ZonaElegir" xml:space="preserve">
+    <value>elige el archivo</value>
+  </data>
+  <data name="Importar_ZonaDespues" xml:space="preserve">
+    <value> · .p12 o .pfx</value>
+  </data>
+  <data name="Importar_PideContrasena" xml:space="preserve">
+    <value>Escribe la contraseña para abrirlo</value>
+  </data>
+  <data name="Importar_ElegirOtro" xml:space="preserve">
+    <value>Elegir otro</value>
+  </data>
+  <data name="Importar_ContrasenaEtiqueta" xml:space="preserve">
+    <value>Contraseña del certificado</value>
+  </data>
+  <data name="Importar_Abrir" xml:space="preserve">
+    <value>Abrir certificado</value>
+  </data>
+  <data name="Importar_ListoTitulo" xml:space="preserve">
+    <value>Certificado listo</value>
+  </data>
+  <data name="Importar_EtiquetaTitular" xml:space="preserve">
+    <value>Titular</value>
+  </data>
+  <data name="Importar_EtiquetaEmisor" xml:space="preserve">
+    <value>Lo emitió</value>
+  </data>
+  <data name="Importar_EtiquetaValidoHasta" xml:space="preserve">
+    <value>Válido hasta</value>
+  </data>
+  <data name="Importar_EtiquetaTipo" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Importar_Atras" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+  <data name="Importar_Continuar" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="Tipo_PersonaNatural" xml:space="preserve">
+    <value>Persona natural</value>
+  </data>
+  <data name="Tipo_PersonaJuridica" xml:space="preserve">
+    <value>Persona jurídica</value>
+  </data>
+  <data name="Tipo_SinDeterminar" xml:space="preserve">
+    <value>Sin determinar</value>
+  </data>
+  <data name="Error_ArchivoNoValido" xml:space="preserve">
+    <value>No pudimos leer este archivo. Elige el .p12 o .pfx que te entregó tu autoridad de certificación.</value>
+  </data>
+  <data name="Error_CertificadoSinUsoDeFirma" xml:space="preserve">
+    <value>Este certificado no sirve para firmar documentos. Elige otro o pide uno nuevo a tu autoridad de certificación.</value>
+  </data>
+  <data name="Error_CertificadoVencido" xml:space="preserve">
+    <value>Este certificado ya no sirve para firmar. Elige otro o renuévalo con tu autoridad de certificación.</value>
+  </data>
+  <data name="Error_CertificadoAunNoVigente" xml:space="preserve">
+    <value>Este certificado todavía no es válido. Revisa la fecha de tu equipo o elige otro.</value>
+  </data>
+  <data name="Confirmar_Etapa" xml:space="preserve">
+    <value>Paso 3 de 3</value>
+  </data>
+  <data name="Confirmar_Titulo" xml:space="preserve">
+    <value>Revisa y firma</value>
+  </data>
+  <data name="Confirmar_Indicacion" xml:space="preserve">
+    <value>Después de firmar, el documento ya no se puede cambiar. Este es el último momento para ajustar algo.</value>
+  </data>
+  <data name="Confirmar_ResumenInvisible" xml:space="preserve">
+    <value>Firmarás {0} sin firma visible, con el certificado de {1}.</value>
+  </data>
+  <data name="Confirmar_CertificadoEtiqueta" xml:space="preserve">
+    <value>Certificado</value>
+  </data>
+  <data name="Confirmar_CertificadoLinea" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Confirmar_Vigente" xml:space="preserve">
+    <value>Vigente hasta {0}</value>
+  </data>
+  <data name="Confirmar_ContrasenaEtiqueta" xml:space="preserve">
+    <value>Contraseña</value>
+  </data>
+  <data name="Confirmar_ContrasenaPdfEtiqueta" xml:space="preserve">
+    <value>Contraseña del PDF</value>
+  </data>
+  <data name="Confirmar_GuardarComo" xml:space="preserve">
+    <value>Guardar como</value>
+  </data>
+  <data name="Confirmar_GuardarAyuda" xml:space="preserve">
+    <value>En {0}. Tu original sigue igual.</value>
+  </data>
+  <data name="Confirmar_CarpetaPorDefecto" xml:space="preserve">
+    <value>Documentos\Firmados</value>
+  </data>
+  <data name="Confirmar_Atras" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+  <data name="Confirmar_Firmar" xml:space="preserve">
+    <value>Firmar documento</value>
+  </data>
+  <data name="Confirmar_Firmando" xml:space="preserve">
+    <value>Firmando…</value>
+  </data>
+  <data name="Error_PalabraCertificadoVencido" xml:space="preserve">
+    <value>Certificado vencido o revocado</value>
+  </data>
+  <data name="Error_PalabraCertificadoSinUsoDeFirma" xml:space="preserve">
+    <value>No sirve para firmar</value>
+  </data>
+  <data name="Error_PalabraCertificadoAunNoVigente" xml:space="preserve">
+    <value>Certificado aún no válido</value>
+  </data>
+  <data name="Error_PalabraArchivoNoValido" xml:space="preserve">
+    <value>Archivo no válido</value>
+  </data>
+  <data name="Error_PalabraContrasenaIncorrecta" xml:space="preserve">
+    <value>Contraseña incorrecta</value>
+  </data>
+  <data name="Error_PalabraNoAdmiteMasFirmas" xml:space="preserve">
+    <value>No admite más firmas</value>
+  </data>
+  <data name="Error_PalabraPdfProtegido" xml:space="preserve">
+    <value>PDF protegido</value>
+  </data>
+  <data name="Error_PalabraPdfDanado" xml:space="preserve">
+    <value>PDF dañado</value>
+  </data>
+  <data name="Error_PalabraSinPermisoParaGuardar" xml:space="preserve">
+    <value>Sin permiso para guardar</value>
+  </data>
+  <data name="Error_PalabraSinEspacio" xml:space="preserve">
+    <value>Sin espacio en el disco</value>
+  </data>
+  <data name="Error_PalabraComprobacionFallida" xml:space="preserve">
+    <value>No se pudo firmar</value>
+  </data>
+  <data name="Salida_VolverAEscribirla" xml:space="preserve">
+    <value>Volver a escribirla</value>
+  </data>
+  <data name="Confirmar_ErrorNoAdmiteMasFirmas" xml:space="preserve">
+    <value>Quien firmó este documento no permite añadir firmas.</value>
+  </data>
+  <data name="Confirmar_ErrorPdfDanado" xml:space="preserve">
+    <value>No pudimos leer este archivo. Pide una copia nueva a quien te lo envió.</value>
+  </data>
+  <data name="Confirmar_ErrorPdfProtegido" xml:space="preserve">
+    <value>Este PDF tiene contraseña de apertura. Escríbela para poder firmarlo.</value>
+  </data>
+  <data name="Confirmar_ErrorContrasenaPdf" xml:space="preserve">
+    <value>Esa contraseña no abre el PDF. Prueba otra vez.</value>
+  </data>
+  <data name="Confirmar_ErrorComprobacion" xml:space="preserve">
+    <value>No pudimos terminar la firma y no guardamos nada. Prueba otra vez.</value>
+  </data>
+  <data name="Confirmar_ErrorSinPermiso" xml:space="preserve">
+    <value>No podemos guardar en esa carpeta. Elige otra y tu documento firmado irá allí.</value>
+  </data>
+  <data name="Confirmar_ErrorSinEspacio" xml:space="preserve">
+    <value>No hay espacio en el disco para guardar el firmado. Libera espacio o elige otra carpeta.</value>
+  </data>
+  <data name="Confirmar_SalidaElegirCertificado" xml:space="preserve">
+    <value>Elegir otro certificado</value>
+  </data>
+  <data name="Confirmar_SalidaElegirPdf" xml:space="preserve">
+    <value>Elegir otro PDF</value>
+  </data>
+  <data name="Confirmar_SalidaEscribirContrasenaPdf" xml:space="preserve">
+    <value>Escribir contraseña del PDF</value>
+  </data>
+  <data name="Confirmar_SalidaElegirCarpeta" xml:space="preserve">
+    <value>Elegir carpeta</value>
+  </data>
+  <data name="Confirmar_SalidaReintentar" xml:space="preserve">
+    <value>Volver a intentar</value>
+  </data>
+  <data name="Firmado_Titulo" xml:space="preserve">
+    <value>Firmado.</value>
+  </data>
+  <data name="Firmado_SelloPalabra" xml:space="preserve">
+    <value>FIRMADO</value>
+  </data>
+  <data name="Firmado_SelloComplemento" xml:space="preserve">
+    <value>y válido</value>
+  </data>
+  <data name="Firmado_Garantia" xml:space="preserve">
+    <value>Guardamos una copia nueva; tu original sigue igual.</value>
+  </data>
+  <data name="Firmado_Detalle" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+  </data>
+  <data name="Firmado_AbrirPdf" xml:space="preserve">
+    <value>Abrir PDF</value>
+  </data>
+  <data name="Firmado_MostrarEnCarpeta" xml:space="preserve">
+    <value>Mostrar en la carpeta</value>
+  </data>
+  <data name="Firmado_FirmarOtro" xml:space="preserve">
+    <value>Firmar otro</value>
+  </data>
+  <data name="Firmado_Nota" xml:space="preserve">
+    <value>Si cambias algo en el PDF firmado, la firma deja de respaldarlo.</value>
+  </data>
+  <data name="Verificar_Titulo" xml:space="preserve">
+    <value>Verificar firmas</value>
+  </data>
+  <data name="Verificar_VolverAFirmar" xml:space="preserve">
+    <value>Volver a Firmar</value>
+  </data>
+  <data name="Verificar_AbrirOtro" xml:space="preserve">
+    <value>Abrir otro PDF</value>
+  </data>
+  <data name="Verificar_Enlace" xml:space="preserve">
+    <value>¿Recibiste un PDF firmado? Verifícalo</value>
+  </data>
+  <data name="Verificar_ResumenSinFirmas" xml:space="preserve">
+    <value>sin firmas</value>
+  </data>
+  <data name="Verificar_ResumenTotal" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Verificar_ResumenUnaFirma" xml:space="preserve">
+    <value>1 firma</value>
+  </data>
+  <data name="Verificar_ResumenVariasFirmas" xml:space="preserve">
+    <value>{0} firmas</value>
+  </data>
+  <data name="Verificar_CuentaValidaUna" xml:space="preserve">
+    <value>1 válida</value>
+  </data>
+  <data name="Verificar_CuentaValidaVarias" xml:space="preserve">
+    <value>{0} válidas</value>
+  </data>
+  <data name="Verificar_CuentaNoComprobadaUna" xml:space="preserve">
+    <value>1 no comprobada</value>
+  </data>
+  <data name="Verificar_CuentaNoComprobadaVarias" xml:space="preserve">
+    <value>{0} no comprobadas</value>
+  </data>
+  <data name="Verificar_CuentaModificadaUna" xml:space="preserve">
+    <value>1 con cambios</value>
+  </data>
+  <data name="Verificar_CuentaModificadaVarias" xml:space="preserve">
+    <value>{0} con cambios</value>
+  </data>
+  <data name="Verificar_CuentaNoValidaUna" xml:space="preserve">
+    <value>1 no válida</value>
+  </data>
+  <data name="Verificar_CuentaNoValidaVarias" xml:space="preserve">
+    <value>{0} no válidas</value>
+  </data>
+  <data name="Verificar_PalabraValida" xml:space="preserve">
+    <value>Válida</value>
+  </data>
+  <data name="Verificar_PalabraNoComprobada" xml:space="preserve">
+    <value>No comprobada</value>
+  </data>
+  <data name="Verificar_PalabraModificado" xml:space="preserve">
+    <value>Documento modificado</value>
+  </data>
+  <data name="Verificar_PalabraNoValida" xml:space="preserve">
+    <value>No válida</value>
+  </data>
+  <data name="Verificar_Numeracion" xml:space="preserve">
+    <value>Firma {0} de {1}</value>
+  </data>
+  <data name="Verificar_NumeracionConPagina" xml:space="preserve">
+    <value>Firma {0} de {1} · página {2}</value>
+  </data>
+  <data name="Verificar_FraseValida" xml:space="preserve">
+    <value>Firma válida de {0}, el {1}. El documento no ha cambiado.</value>
+  </data>
+  <data name="Verificar_FraseValidaSinFecha" xml:space="preserve">
+    <value>Firma válida de {0}. El documento no ha cambiado.</value>
+  </data>
+  <data name="Verificar_FraseRevocacionNoComprobada" xml:space="preserve">
+    <value>No pudimos comprobar si el certificado de {0} sigue activo. Conéctate para confirmarlo.</value>
+  </data>
+  <data name="Verificar_FraseAutoridadDesconocida" xml:space="preserve">
+    <value>El certificado de {0} es de una autoridad que FIRMATH no reconoce, así que no podemos confirmar esta firma.</value>
+  </data>
+  <data name="Verificar_FraseModificado" xml:space="preserve">
+    <value>El documento cambió después de firmarse. Esta firma de {0} ya no lo respalda.</value>
+  </data>
+  <data name="Verificar_FraseModificadoSinTitular" xml:space="preserve">
+    <value>El documento cambió después de firmarse. Esta firma ya no lo respalda.</value>
+  </data>
+  <data name="Verificar_FraseRevocado" xml:space="preserve">
+    <value>El certificado de {0} fue revocado por su autoridad de certificación. Esta firma no es válida.</value>
+  </data>
+  <data name="Verificar_FraseVencido" xml:space="preserve">
+    <value>El certificado de {0} estaba vencido cuando se firmó. Esta firma no es válida.</value>
+  </data>
+  <data name="Verificar_FraseAunNoVigente" xml:space="preserve">
+    <value>El certificado de {0} todavía no era válido cuando se firmó. Esta firma no es válida.</value>
+  </data>
+  <data name="Verificar_FraseSinUsoDeFirma" xml:space="preserve">
+    <value>El certificado de {0} no permite firmar documentos. Esta firma no es válida.</value>
+  </data>
+  <data name="Verificar_MetaComprobada" xml:space="preserve">
+    <value>Certificado de {0} · comprobado en línea hoy, {1}</value>
+  </data>
+  <data name="Verificar_MetaFirmada" xml:space="preserve">
+    <value>Certificado de {0} · firmada el {1}</value>
+  </data>
+  <data name="Verificar_MetaSinFecha" xml:space="preserve">
+    <value>Certificado de {0}</value>
+  </data>
+  <data name="Verificar_Detalles" xml:space="preserve">
+    <value>Detalles técnicos</value>
+  </data>
+  <data name="Verificar_OcultarDetalles" xml:space="preserve">
+    <value>Ocultar detalles técnicos</value>
+  </data>
+  <data name="Verificar_DetalleFormato" xml:space="preserve">
+    <value>Formato</value>
+  </data>
+  <data name="Verificar_DetalleAlgoritmo" xml:space="preserve">
+    <value>Algoritmo</value>
+  </data>
+  <data name="Verificar_DetalleHash" xml:space="preserve">
+    <value>Hash del documento</value>
+  </data>
+  <data name="Verificar_DetalleEmisor" xml:space="preserve">
+    <value>Emisor (CN)</value>
+  </data>
+  <data name="Verificar_DetalleSerie" xml:space="preserve">
+    <value>Número de serie</value>
+  </data>
+  <data name="Verificar_DetalleHora" xml:space="preserve">
+    <value>Hora</value>
+  </data>
+  <data name="Verificar_NivelPkcs7" xml:space="preserve">
+    <value>PKCS#7 (no PAdES)</value>
+  </data>
+  <data name="Verificar_HoraDeclarada" xml:space="preserve">
+    <value>Reloj del equipo del firmante (sin sello de tiempo)</value>
+  </data>
+  <data name="Verificar_HoraConSello" xml:space="preserve">
+    <value>{0} · con sello de tiempo</value>
+  </data>
+  <data name="Verificar_SinFirmasTitulo" xml:space="preserve">
+    <value>Este PDF no tiene firmas digitales</value>
+  </data>
+  <data name="Verificar_SinFirmasAyuda" xml:space="preserve">
+    <value>Puede tener firmas pegadas como imagen, pero esas no se pueden comprobar. ¿Quieres firmarlo tú?</value>
+  </data>
+  <data name="Verificar_FirmarEste" xml:space="preserve">
+    <value>Firmar este documento</value>
+  </data>
+  <data name="Verificar_ComprobarDeNuevo" xml:space="preserve">
+    <value>Comprobar de nuevo</value>
+  </data>
+  <data name="Verificar_ResumenSubtitulo" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
 </root>

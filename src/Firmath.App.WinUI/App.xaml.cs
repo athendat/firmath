@@ -1,6 +1,9 @@
 using Firmath.App.WinUI.Servicios;
 using Firmath.Pdf.MiPdf;
+using Firmath.Presentation.Certificados;
+using Firmath.Presentation.Importar;
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -40,6 +43,10 @@ public partial class App : Application
         builder.Services.AddSingleton<Movimiento>();
         builder.Services.AddSingleton<INavigationService, NavegacionConFrame>();
         builder.Services.AddSingleton<IThemeService, ServicioDeTema>();
+        builder.Services.AddSingleton<IFilePicker, WinUiFilePicker>();
+        builder.Services.AddSingleton<IDispatcher>(_ => new WinUiDispatcher(DispatcherQueue));
+        builder.Services.AddSingleton<ILanzadorDeArchivos, LanzadorDeArchivos>();
+        builder.Services.AddSingleton<IRutasDeUsuario, RutasDeUsuario>();
         _host = builder.Build();
     }
 
@@ -57,6 +64,13 @@ public partial class App : Application
 
         // Del sistema hasta que los Ajustes guarden el tema elegido.
         _host.Services.GetRequiredService<IThemeService>().Aplicar(Tema.DelSistema);
-        await _host.Services.GetRequiredService<INavigationService>().IniciarAsync().ConfigureAwait(true);
+        var navegacion = _host.Services.GetRequiredService<INavigationService>();
+        await navegacion.IniciarAsync().ConfigureAwait(true);
+
+        // Sin certificado en esta sesión (aún no se recuerda ninguno), se empieza importando uno.
+        if (!_host.Services.GetRequiredService<CertificadoEnSesion>().HayCertificado)
+        {
+            await navegacion.NavigateTo<ImportarCertificadoViewModel>().ConfigureAwait(true);
+        }
     }
 }

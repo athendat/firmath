@@ -1,5 +1,6 @@
 using Firmath.Presentation.Mesa;
 
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 
@@ -21,5 +22,24 @@ public sealed partial class MesaPage : Page
         ArgumentNullException.ThrowIfNull(e);
         ViewModel = (MesaViewModel)e.Parameter;
         base.OnNavigatedTo(e);
+    }
+
+    private void Zona_DragOver(object sender, DragEventArgs e)
+    {
+        if (ZonaDeArrastre.Aceptar(e))
+        {
+            ViewModel.Arrastrando = true;
+        }
+    }
+
+    private void Zona_DragLeave(object sender, DragEventArgs e) => ViewModel.Arrastrando = false;
+
+    private async void Zona_Drop(object sender, DragEventArgs e)
+    {
+        ViewModel.Arrastrando = false;
+        if (await ZonaDeArrastre.RutaSoltadaAsync(e) is { } ruta)
+        {
+            await ViewModel.AbrirPdfAsync(ruta);
+        }
     }
 }

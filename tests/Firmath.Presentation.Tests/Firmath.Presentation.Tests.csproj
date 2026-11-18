@@ -22,6 +22,8 @@
     <!-- Solo para probar la composición compartida de las apps (src/Shared). -->
     <ProjectReference Include="..\..\src\Firmath.Infrastructure\Firmath.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Firmath.Pdf.MiPdf\Firmath.Pdf.MiPdf.csproj" />
+    <!-- Certificados autofirmados y PDF de prueba, generados en cada prueba. -->
+    <ProjectReference Include="..\Firmath.Pruebas.Comun\Firmath.Pruebas.Comun.csproj" />
   </ItemGroup>
 
   <ItemGroup>

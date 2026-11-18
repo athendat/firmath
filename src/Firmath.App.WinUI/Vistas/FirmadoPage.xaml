@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Firmado: la hoja con la tinta que se seca y el sello, "Firmado." y las tres salidas. -->
+<Page
+    x:Class="Firmath.App.WinUI.Vistas.FirmadoPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent"
+    Loaded="Page_Loaded">
+
+    <ScrollViewer>
+        <StackPanel
+            MaxWidth="560"
+            Padding="{StaticResource esp-8-margen}"
+            HorizontalAlignment="Center"
+            Spacing="{StaticResource esp-6}">
+
+            <!-- La hoja: renglones, la firma con tinta fresca y el sello. -->
+            <Border
+                Width="240"
+                Height="150"
+                HorizontalAlignment="Center"
+                Shadow="{StaticResource sombra-hoja}"
+                Style="{StaticResource superficie}"
+                Translation="0,0,16">
+                <Grid>
+                    <StackPanel Spacing="14" VerticalAlignment="Top">
+                        <Rectangle Height="2" Fill="{ThemeResource pliegue}" />
+                        <Rectangle Height="2" Fill="{ThemeResource pliegue}" />
+                        <Rectangle Height="2" Width="140" HorizontalAlignment="Left" Fill="{ThemeResource pliegue}" />
+                    </StackPanel>
+                    <Path
+                        x:Name="Trazo"
+                        Margin="0,0,0,10"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Data="M 0,40 C 14,0 28,60 46,22 S 78,4 92,30 S 120,40 140,14"
+                        Stroke="{ThemeResource tinta-profunda}"
+                        StrokeThickness="2.5" />
+                    <Border
+                        x:Name="Sello"
+                        Padding="8,4"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        BorderBrush="{ThemeResource sello-valido}"
+                        BorderThickness="2"
+                        CornerRadius="4"
+                        RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <CompositeTransform x:Name="TransformacionDelSello" Rotation="-8" />
+                        </Border.RenderTransform>
+                        <StackPanel>
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontWeight="Bold"
+                                Foreground="{ThemeResource sello-valido}"
+                                Text="{x:Bind ViewModel.SelloPalabra}" />
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                Foreground="{ThemeResource sello-valido}"
+                                Style="{StaticResource nota}"
+                                Text="{x:Bind ViewModel.SelloComplemento}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <TextBlock
+                HorizontalAlignment="Center"
+                Style="{StaticResource display}"
+                Text="{x:Bind ViewModel.Titulo}" />
+
+            <StackPanel
+                x:Name="Acciones"
+                Spacing="{StaticResource esp-4}"
+                RenderTransformOrigin="0.5,0.5">
+                <StackPanel.RenderTransform>
+                    <CompositeTransform x:Name="TransformacionDeAcciones" />
+                </StackPanel.RenderTransform>
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource cuerpo}"
+                    Text="{x:Bind ViewModel.Garantia}" />
+                <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-1}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource cuerpo-fuerte}"
+                        Text="{x:Bind ViewModel.NombreDelArchivo, Mode=OneWay}" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource nota}"
+                        Text="{x:Bind ViewModel.Detalle, Mode=OneWay}" />
+                </StackPanel>
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="{StaticResource esp-3}">
+                    <Button
+                        Command="{x:Bind ViewModel.AbrirPdfCommand}"
+                        Content="{x:Bind ViewModel.AbrirPdfTexto}"
+                        Style="{StaticResource AccentButtonStyle}" />
+                    <Button Command="{x:Bind ViewModel.MostrarEnCarpetaCommand}" Content="{x:Bind ViewModel.MostrarEnCarpetaTexto}" />
+                    <Button Command="{x:Bind ViewModel.FirmarOtroCommand}" Content="{x:Bind ViewModel.FirmarOtroTexto}" />
+                </StackPanel>
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource nota}"
+                    Text="{x:Bind ViewModel.Nota}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
