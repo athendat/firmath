@@ -58,4 +58,40 @@ public sealed class FirmarDocumentoTests : IDisposable
         Assert.True(firmado.AsSpan(0, antes.Length).SequenceEqual(antes));
         Assert.Equal(["Contrato_firmado.pdf", "original.pdf"], Directory.GetFiles(e.Carpeta).Select(Path.GetFileName).Order());
     }
+
+    [Fact]
+    public void Si_el_nombre_ya_existe_anade_n_sin_sobrescribir()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var original = e.Pdf();
+        File.WriteAllText(e.Ruta("Contrato_firmado.pdf"), "ya estaba");
+        var destino = e.Ruta("Contrato_firmado.pdf");
+
+        var r2 = CasoDeUso().Ejecutar(new SolicitudDeFirma(original, destino, c));
+        var r3 = CasoDeUso().Ejecutar(new SolicitudDeFirma(original, destino, c));
+
+        Assert.Equal(e.Ruta("Contrato_firmado (2).pdf"), r2.RutaDelFirmado);
+        Assert.Equal(e.Ruta("Contrato_firmado (3).pdf"), r3.RutaDelFirmado);
+        Assert.Equal("ya estaba", File.ReadAllText(destino));
+        Assert.True(Assert.Single(VerificadorIndependiente.Verificar(File.ReadAllBytes(r3.RutaDelFirmado!))).Integra);
+    }
+
+    [Theory]
+    [InlineData("uso", ErrorDeFirma.CertificadoSinUsoDeFirma)]
+    [InlineData("vencido", ErrorDeFirma.CertificadoVencido)]
+    public void Rechaza_el_certificado_sin_uso_de_firma_o_vencido_y_no_escribe_nada(string caso, ErrorDeFirma esperado)
+    {
+        var p12 = caso == "uso"
+            ? CertificadosDePrueba.Pkcs12(uso: System.Security.Cryptography.X509Certificates.X509KeyUsageFlags.KeyEncipherment)
+            : CertificadosDePrueba.Pkcs12();
+        if (caso == "vencido") reloj.Ahora = DateTimeOffset.UtcNow.AddYears(3);
+        using var c = Abrir(p12);
+        var original = e.Pdf();
+
+        var r = CasoDeUso().Ejecutar(new SolicitudDeFirma(original, e.Ruta("firmado.pdf"), c));
+
+        Assert.Equal(esperado, r.Error);
+        Assert.Null(r.RutaDelFirmado);
+        Assert.Equal(["original.pdf"], Directory.GetFiles(e.Carpeta).Select(Path.GetFileName));
+    }
 }

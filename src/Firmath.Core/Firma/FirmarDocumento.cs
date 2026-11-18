@@ -78,8 +78,7 @@ public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, 
 
             if (!EsCorrecto(solicitud, temporal, firma.NombreDelCampo)) return new(null, hash, ErrorDeFirma.ComprobacionFallida);
 
-            File.Move(temporal, solicitud.RutaDestino, overwrite: false);
-            return new(solicitud.RutaDestino, hash, null);
+            return new(RenombrarSinSobrescribir(temporal, solicitud.RutaDestino), hash, null);
         }
         catch (PdfEngineException ex)
         {
@@ -98,6 +97,28 @@ public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, 
         finally
         {
             if (File.Exists(temporal)) File.Delete(temporal);
+        }
+    }
+
+    /// <summary>Mueve el temporal al destino; si ya existe, prueba «nombre (2).pdf», «nombre (3).pdf»…</summary>
+    private static string RenombrarSinSobrescribir(string temporal, string destino)
+    {
+        var carpeta = Path.GetDirectoryName(Path.GetFullPath(destino))!;
+        var nombre = Path.GetFileNameWithoutExtension(destino);
+        var extension = Path.GetExtension(destino);
+        for (int n = 1; ; n++)
+        {
+            var candidato = n == 1 ? destino : Path.Combine(carpeta, $"{nombre} ({n}){extension}");
+            if (File.Exists(candidato)) continue;
+            try
+            {
+                File.Move(temporal, candidato, overwrite: false);
+                return candidato;
+            }
+            catch (IOException) when (File.Exists(candidato))
+            {
+                // Otro proceso lo creó entre la comprobación y el renombrado: se prueba el siguiente.
+            }
         }
     }
 
