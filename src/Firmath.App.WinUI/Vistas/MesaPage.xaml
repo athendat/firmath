@@ -13,6 +13,18 @@
             Padding="{StaticResource esp-8-margen}"
             Spacing="{StaticResource esp-6}">
 
+            <!-- El engranaje abre Ajustes; la Mesa no tiene más controles fuera de la tarjeta. -->
+            <Button
+                Width="40"
+                Height="40"
+                Padding="0"
+                HorizontalAlignment="Right"
+                AutomationProperties.Name="{x:Bind ViewModel.AjustesTexto}"
+                Command="{x:Bind ViewModel.AbrirAjustesCommand}"
+                ToolTipService.ToolTip="{x:Bind ViewModel.AjustesTexto}">
+                <FontIcon FontSize="16" Glyph="&#xE713;" />
+            </Button>
+
             <Border
                 Shadow="{StaticResource sombra-hoja}"
                 Style="{StaticResource superficie}"
