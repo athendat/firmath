@@ -24,6 +24,7 @@ public sealed class NavegacionConFrame : NavegacionBase
         [typeof(ImportarCertificadoViewModel)] = typeof(ImportarCertificadoPage),
         [typeof(ConfirmarViewModel)] = typeof(ConfirmarPage),
         [typeof(FirmadoViewModel)] = typeof(FirmadoPage),
+        [typeof(Firmath.Presentation.Verificar.VerificarViewModel)] = typeof(VerificarPage),
     };
 
     private readonly MainWindow _ventana;
