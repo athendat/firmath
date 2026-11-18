@@ -18,15 +18,21 @@ internal sealed class Escenario : IDisposable
 {
     private readonly ServiceProvider _proveedor;
 
-    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null)
+    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null, ICertificateStore? almacen = null)
     {
         Carpeta = carpetaDeFirmados?.Invoke(Entorno) ?? Entorno.Ruta("Firmados");
         Picker = new FilePickerSimulado();
         Dispatcher = new DispatcherSimulado();
         Lanzador = new LanzadorSimulado();
 
-        _proveedor = new ServiceCollection()
-            .AddFirmath<MiPdfEngine>()
+        var servicios = new ServiceCollection().AddFirmath<MiPdfEngine>();
+        if (almacen is not null)
+        {
+            // El de la plataforma (aquí, uno de la prueba) reemplaza al de memoria de la composición.
+            servicios.AddSingleton(almacen);
+        }
+
+        _proveedor = servicios
             .AddSingleton<IFilePicker>(Picker)
             .AddSingleton<IDispatcher>(Dispatcher)
             .AddSingleton<ILanzadorDeArchivos>(Lanzador)
@@ -47,6 +53,8 @@ internal sealed class Escenario : IDisposable
     public LanzadorSimulado Lanzador { get; }
 
     public NavegacionSimulada Navegacion { get; }
+
+    public ICertificateStore Almacen => _proveedor.GetRequiredService<ICertificateStore>();
 
     public CertificadoEnSesion Sesion => _proveedor.GetRequiredService<CertificadoEnSesion>();
 
