@@ -78,6 +78,11 @@
             </Border>
 
             <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.SinRecientes}" />
+
+            <HyperlinkButton
+                HorizontalAlignment="Center"
+                Command="{x:Bind ViewModel.VerificarCommand}"
+                Content="{x:Bind ViewModel.VerificarEnlace}" />
         </StackPanel>
     </ScrollViewer>
 </Page>
