@@ -24,6 +24,10 @@
     <Content Include="Assets\StoreLogo.png" />
     <Content Include="Assets\AppIcon.ico" />
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
+    <!-- Fuentes OFL: Fraunces (instancias estáticas Medium y SemiBold), Caveat, Nothing You Could Do
+         y Reenie Beanie, con sus licencias. -->
+    <Content Include="Assets\Fuentes\*.ttf" />
+    <Content Include="Assets\Fuentes\Licencias\*.txt" />
   </ItemGroup>
 
   <ItemGroup>
