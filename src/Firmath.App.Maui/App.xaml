@@ -1,10 +1,15 @@
-﻿<Application xmlns:local="clr-namespace:Firmath.App.Maui"
-             x:Class="Firmath.App.Maui.App">
+<?xml version="1.0" encoding="utf-8" ?>
+<Application
+    x:Class="Firmath.App.Maui.App"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:temas="clr-namespace:Firmath.App.Maui.Temas">
     <Application.Resources>
         <ResourceDictionary>
+            <!-- El tema (Papel o Papel nocturno) lo cambia ServicioDeTema en caliente. -->
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
-                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+                <ResourceDictionary Source="Temas/Estilos.xaml" />
+                <temas:Papel />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

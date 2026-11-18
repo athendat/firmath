@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- La Mesa vacía: de momento, la cabecera, la tarjeta "Firmar un documento" y "Firmados hace poco"
+     sin recientes. -->
+<ContentPage
+    x:Class="Firmath.App.Maui.Vistas.MesaPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:mesa="clr-namespace:Firmath.Presentation.Mesa;assembly=Firmath.Presentation"
+    x:DataType="mesa:MesaViewModel">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource esp-6-margen}" Spacing="{StaticResource esp-6}">
+
+            <Label Style="{StaticResource marca}" Text="FIRMATH" />
+
+            <Border Shadow="{DynamicResource sombra-hoja}" Style="{StaticResource tarjeta}">
+                <VerticalStackLayout Spacing="{StaticResource esp-2}">
+                    <Label Style="{StaticResource titulo}" Text="{Binding Titulo}" />
+                    <Label Style="{StaticResource cuerpo}" Text="{Binding Indicacion}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Style="{StaticResource nota}" Text="{Binding SinRecientes}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

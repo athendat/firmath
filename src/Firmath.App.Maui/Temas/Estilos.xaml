@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Estilos de FIRMATH con los tokens. Los colores van con DynamicResource para seguir el tema. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Tokens.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Estilos implícitos -->
+    <Style ApplyToDerivedTypes="True" TargetType="Page">
+        <Setter Property="BackgroundColor" Value="{DynamicResource papel}" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style TargetType="Shell" ApplyToDerivedTypes="True">
+        <Setter Property="Shell.BackgroundColor" Value="{DynamicResource papel}" />
+        <Setter Property="Shell.ForegroundColor" Value="{DynamicResource tinta}" />
+        <Setter Property="Shell.TitleColor" Value="{DynamicResource grafito}" />
+        <Setter Property="Shell.NavBarHasShadow" Value="False" />
+        <Setter Property="Shell.FlyoutBehavior" Value="Disabled" />
+        <Setter Property="Shell.NavBarIsVisible" Value="False" />
+        <Setter Property="Shell.TabBarIsVisible" Value="False" />
+    </Style>
+
+    <Style TargetType="Label">
+        <Setter Property="TextColor" Value="{DynamicResource grafito}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="1.43" />
+    </Style>
+
+    <Style TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{DynamicResource tinta}" />
+        <Setter Property="TextColor" Value="{DynamicResource sobre-tinta}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="{StaticResource radio-sm}" />
+        <Setter Property="MinimumHeightRequest" Value="52" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{DynamicResource tinta-profunda}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{DynamicResource pliegue}" />
+                            <Setter Property="TextColor" Value="{DynamicResource grafito-suave}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Estilos de texto del sistema de diseño -->
+    <Style x:Key="display" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource fuente-serif}" />
+        <Setter Property="FontSize" Value="40" />
+        <Setter Property="LineHeight" Value="1.1" />
+        <Setter Property="TextColor" Value="{DynamicResource tinta-profunda}" />
+    </Style>
+    <Style x:Key="titulo" TargetType="Label" BasedOn="{StaticResource display}">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="LineHeight" Value="1.21" />
+    </Style>
+    <Style x:Key="subtitulo" TargetType="Label">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="LineHeight" Value="1.4" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{DynamicResource grafito}" />
+    </Style>
+    <Style x:Key="cuerpo" TargetType="Label">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="1.43" />
+        <Setter Property="TextColor" Value="{DynamicResource grafito}" />
+    </Style>
+    <Style x:Key="cuerpo-fuerte" TargetType="Label" BasedOn="{StaticResource cuerpo}">
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+    <Style x:Key="nota" TargetType="Label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="1.33" />
+        <Setter Property="TextColor" Value="{DynamicResource grafito-suave}" />
+    </Style>
+
+    <!-- La palabra FIRMATH (el logotipo definitivo aún no existe). -->
+    <Style x:Key="marca" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource fuente-marca}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="CharacterSpacing" Value="0.9" />
+        <Setter Property="TextColor" Value="{DynamicResource tinta}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Tarjeta papel-hoja con borde pliegue y radio-md. -->
+    <Style x:Key="tarjeta" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource papel-hoja}" />
+        <Setter Property="Stroke" Value="{DynamicResource pliegue}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Padding" Value="{StaticResource esp-6-margen}" />
+    </Style>
+
+</ResourceDictionary>
