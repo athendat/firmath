@@ -57,6 +57,9 @@ public sealed class PkiDePrueba : IDisposable
         return coleccion.Export(X509ContentType.Pfx, CertificadosDePrueba.Contrasena)!;
     }
 
+    /// <summary>Una TSA local cuyo certificado emite el intermedio: su cadena termina en la raíz de esta PKI.</summary>
+    public TsaDePrueba Tsa(bool conUsoDeSellado = true) => new(Intermedio, claveIntermedio, conUsoDeSellado);
+
     public void Dispose()
     {
         Raiz.Dispose();
