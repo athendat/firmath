@@ -36,7 +36,17 @@ public enum NivelDocMdp
 }
 
 /// <summary>Los hechos que el motor sabe de un PDF abierto.</summary>
-public sealed record DocumentoPdf(IReadOnlyList<PaginaPdf> Paginas, IReadOnlyList<CampoDeFirmaPdf> CamposDeFirma, NivelDocMdp DocMdp);
+public sealed record DocumentoPdf(IReadOnlyList<PaginaPdf> Paginas, IReadOnlyList<CampoDeFirmaPdf> CamposDeFirma, NivelDocMdp DocMdp)
+{
+    /// <summary>El PDF tiene contraseña de apertura (se abrió con la de usuario).</summary>
+    public bool Cifrado { get; init; }
+
+    /// <summary>
+    /// La biblioteca tuvo que reconstruir la estructura (xref) para abrirlo. Core lo trata como PDF dañado y no verifica
+    /// ni firma: un PDF truncado puede parecer un PDF sin firmas.
+    /// </summary>
+    public bool Reparado { get; init; }
+}
 
 /// <summary>Algoritmo de resumen de la firma; lo elige Core según la clave del certificado.</summary>
 public enum AlgoritmoHash { Sha256, Sha384, Sha512 }

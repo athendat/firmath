@@ -27,7 +27,11 @@ public sealed class MiPdfEngine : IPdfEngine
         var resultado = new List<PaginaPdf>(paginas.Count);
         for (int i = 0; i < paginas.Count; i++)
             resultado.Add(new PaginaPdf(i + 1, Caja(paginas[i].MediaBox), Caja(paginas[i].CropBox), paginas[i].Rotation));
-        return new DocumentoPdf(resultado, Campos(doc, paginas), DocMdp(doc));
+        return new DocumentoPdf(resultado, Campos(doc, paginas), DocMdp(doc))
+        {
+            Cifrado = doc.IsEncrypted,
+            Reparado = doc.WasRepaired,
+        };
     }, contrasenaPdf);
 
     private static List<CampoDeFirmaPdf> Campos(PdfDocument doc, List<PdfPage> paginas)

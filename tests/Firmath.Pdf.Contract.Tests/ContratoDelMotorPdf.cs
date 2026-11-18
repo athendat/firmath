@@ -175,6 +175,36 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.Equal(FalloPdf.FirmaNoCabe, ex.Fallo);
     }
 
+    [Fact]
+    public void Un_PDF_truncado_se_abre_pero_informa_de_que_se_reparo()
+    {
+        var sano = e.Pdf();
+        var bytes = File.ReadAllBytes(sano);
+        var truncado = e.Ruta("truncado.pdf");
+        File.WriteAllBytes(truncado, bytes[..^40]);
+
+        Assert.False(CrearMotor().Abrir(sano).Reparado);
+        Assert.True(CrearMotor().Abrir(truncado).Reparado);
+    }
+
+    [Theory]
+    [InlineData(AlgoritmoDeCifrado.Aes256)]
+    [InlineData(AlgoritmoDeCifrado.Aes128)]
+    [InlineData(AlgoritmoDeCifrado.Rc4)]
+    public void Un_PDF_cifrado_se_abre_con_la_contrasena_de_usuario_e_informa_de_que_esta_cifrado(AlgoritmoDeCifrado algoritmo)
+    {
+        var cifrado = e.Ruta("cifrado.pdf");
+        Fixtures.Cifrar(e.Pdf(), cifrado, algoritmo);
+
+        var doc = CrearMotor().Abrir(cifrado, Fixtures.ContrasenaDeUsuario);
+
+        Assert.True(doc.Cifrado);
+        Assert.Equal(2, doc.Paginas.Count);
+        Assert.False(CrearMotor().Abrir(e.Pdf("claro.pdf")).Cifrado);
+        Assert.Equal(FalloPdf.Protegido, Assert.Throws<PdfEngineException>(() => CrearMotor().Abrir(cifrado)).Fallo);
+        Assert.Equal(FalloPdf.ContrasenaIncorrecta, Assert.Throws<PdfEngineException>(() => CrearMotor().Abrir(cifrado, "otra")).Fallo);
+    }
+
     private static CajaPdf Redondear(CajaPdf r) =>
         new(Math.Round(r.Izquierda, 2), Math.Round(r.Abajo, 2), Math.Round(r.Derecha, 2), Math.Round(r.Arriba, 2));
 
