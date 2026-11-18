@@ -24,4 +24,12 @@ public sealed class RegistroDeInfrastructureTests
 
         Assert.IsType<SelloDeTiempo.ClienteRfc3161>(proveedor.GetRequiredService<Core.Firma.ITimestampClient>());
     }
+
+    [Fact]
+    public void Registra_la_revocacion_en_linea_por_OCSP_y_CRL()
+    {
+        using var proveedor = new ServiceCollection().AddFirmathInfrastructure().BuildServiceProvider();
+
+        Assert.IsType<Revocacion.RevocacionEnLinea>(proveedor.GetRequiredService<Core.Verificacion.IRevocationChecker>());
+    }
 }

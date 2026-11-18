@@ -23,7 +23,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<ILectorPkcs12, LectorPkcs12>();
         services.AddSingleton<IFirmanteCms, FirmanteCmsCades>();
         services.AddSingleton<ISignatureVerifier, VerificadorDeCms>();
-        services.AddSingleton<IRevocationChecker, RevocacionNoComprobada>();
+        services.AddSingleton<IRevocationChecker>(_ => new RevocacionEnLinea(ClienteHttp(TimeSpan.FromSeconds(10))));
         services.AddSingleton<ITimestampClient>(_ => new ClienteRfc3161(ClienteHttp(TimeSpan.FromSeconds(15))));
         services.AddSingleton(_ => AnclasIncluidas.Cargar());
         return services;

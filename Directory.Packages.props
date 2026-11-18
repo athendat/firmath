@@ -16,7 +16,7 @@
     <PackageVersion Include="miPDFlib" Version="1.5.0" />
     <!-- miPDFlib pide >= 10.0.14; Infrastructure lo usa para el CMS. -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
-    <!-- Pruebas: TSA local (RFC 3161). En el ticket 04 también OCSP/CRL en Infrastructure. -->
+    <!-- Infrastructure: OCSP y CRL. Pruebas: TSA, OCSP y CRL locales. -->
     <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
   </ItemGroup>
   <ItemGroup Label="Apps">
