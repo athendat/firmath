@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Tokens de FIRMATH que no dependen del tema: espaciado, sombra, duraciones, letra y estilos de
+     texto. Los colores están en Papel.xaml y PapelNocturno.xaml. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Espaciado (px). Las variantes "-margen" son el mismo valor como Thickness. -->
+    <x:Double x:Key="esp-1">4</x:Double>
+    <x:Double x:Key="esp-2">8</x:Double>
+    <x:Double x:Key="esp-3">12</x:Double>
+    <x:Double x:Key="esp-4">16</x:Double>
+    <x:Double x:Key="esp-6">24</x:Double>
+    <x:Double x:Key="esp-8">32</x:Double>
+    <Thickness x:Key="esp-4-margen">16</Thickness>
+    <Thickness x:Key="esp-6-margen">24</Thickness>
+    <Thickness x:Key="esp-8-margen">32</Thickness>
+
+    <!-- Una sola sombra: la hoja del documento y los diálogos (con Translation="0,0,16").
+         ThemeShadow se adapta al tema; equivale a la sombra-hoja del sistema de diseño. -->
+    <ThemeShadow x:Key="sombra-hoja" />
+
+    <!-- Duraciones. Con la reducción de movimiento del sistema no se anima nada. -->
+    <Duration x:Key="dur-paso">0:0:0.2</Duration>
+    <Duration x:Key="dur-trazo">0:0:0.55</Duration>
+    <Duration x:Key="dur-secado">0:0:0.9</Duration>
+
+    <!-- Letra: Segoe UI Variable en la interfaz (Segoe UI en Windows 10), Segoe Fluent Icons en los
+         iconos y Fraunces en los títulos y en la palabra FIRMATH. Las manuscritas son para el nombre
+         escrito de la firma. Todas las incluidas son OFL (Assets/Fuentes/Licencias). -->
+    <FontFamily x:Key="fuente-serif">ms-appx:///Assets/Fuentes/Fraunces-Medium.ttf#Fraunces Medium</FontFamily>
+    <FontFamily x:Key="fuente-marca">ms-appx:///Assets/Fuentes/Fraunces-SemiBold.ttf#Fraunces SemiBold</FontFamily>
+    <FontFamily x:Key="fuente-caveat">ms-appx:///Assets/Fuentes/Caveat-Regular.ttf#Caveat</FontFamily>
+    <FontFamily x:Key="fuente-nothing-you-could-do">ms-appx:///Assets/Fuentes/NothingYouCouldDo.ttf#Nothing You Could Do</FontFamily>
+    <FontFamily x:Key="fuente-reenie-beanie">ms-appx:///Assets/Fuentes/ReenieBeanie.ttf#Reenie Beanie</FontFamily>
+    <FontFamily x:Key="fuente-mono">Cascadia Mono, Consolas</FontFamily>
+
+    <!-- Estilos de texto del sistema de diseño. -->
+    <Style x:Key="display" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource fuente-serif}" />
+        <Setter Property="FontSize" Value="40" />
+        <Setter Property="LineHeight" Value="44" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="Foreground" Value="{ThemeResource tinta-profunda}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="titulo" TargetType="TextBlock" BasedOn="{StaticResource display}">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="LineHeight" Value="34" />
+    </Style>
+    <Style x:Key="subtitulo" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="LineHeight" Value="28" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource grafito}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="cuerpo" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="Foreground" Value="{ThemeResource grafito}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="cuerpo-fuerte" TargetType="TextBlock" BasedOn="{StaticResource cuerpo}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="nota" TargetType="TextBlock" BasedOn="{StaticResource cuerpo}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="16" />
+        <Setter Property="Foreground" Value="{ThemeResource grafito-suave}" />
+    </Style>
+    <Style x:Key="tecnico" TargetType="TextBlock" BasedOn="{StaticResource nota}">
+        <Setter Property="FontFamily" Value="{StaticResource fuente-mono}" />
+        <Setter Property="LineHeight" Value="18" />
+    </Style>
+
+    <!-- La palabra FIRMATH (el logotipo definitivo aún no existe). -->
+    <Style x:Key="marca" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource fuente-marca}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="CharacterSpacing" Value="60" />
+        <Setter Property="Foreground" Value="{ThemeResource tinta}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Superficie papel-hoja opaca: tarjetas, paneles y la hoja. -->
+    <Style x:Key="superficie" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource papel-hoja}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource pliegue}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" /><!-- OverlayCornerRadius -->
+        <Setter Property="Padding" Value="{StaticResource esp-6-margen}" />
+    </Style>
+
+</ResourceDictionary>

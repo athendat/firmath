@@ -1,9 +1,32 @@
+using Firmath.App.Maui.Vistas;
+using Firmath.Presentation.Navegacion;
+
+using Microsoft.Extensions.DependencyInjection;
+
 namespace Firmath.App.Maui;
 
 public partial class AppShell : Shell
 {
-	public AppShell()
-	{
-		InitializeComponent();
-	}
+    private readonly IServiceProvider _servicios;
+
+    public AppShell(MesaPage mesa, IServiceProvider servicios)
+    {
+        _servicios = servicios;
+        InitializeComponent();
+        Items.Add(new ShellContent { Title = "FIRMATH", Route = "mesa", Content = mesa });
+    }
+
+    // El botón y el gesto Atrás del sistema pasan por la pila de Presentation para que no se
+    // desincronice. En la Mesa, Atrás sale de la app como siempre.
+    protected override bool OnBackButtonPressed()
+    {
+        var navegacion = _servicios.GetRequiredService<INavigationService>();
+        if (!navegacion.PuedeVolver)
+        {
+            return base.OnBackButtonPressed();
+        }
+
+        _ = navegacion.VolverAsync();
+        return true;
+    }
 }

@@ -1,4 +1,7 @@
+using Firmath.App.WinUI.Servicios;
 using Firmath.Pdf.MiPdf;
+using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Temas;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -34,10 +37,13 @@ public partial class App : Application
         var builder = Host.CreateApplicationBuilder();
         builder.Services.AddFirmath<MiPdfEngine>();
         builder.Services.AddSingleton<MainWindow>();
+        builder.Services.AddSingleton<Movimiento>();
+        builder.Services.AddSingleton<INavigationService, NavegacionConFrame>();
+        builder.Services.AddSingleton<IThemeService, ServicioDeTema>();
         _host = builder.Build();
     }
 
-    protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
+    protected override async void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
         _host.Start();
         DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
@@ -48,5 +54,9 @@ public partial class App : Application
             _host.Dispose();
         };
         Window.Activate();
+
+        // Del sistema hasta que los Ajustes guarden el tema elegido.
+        _host.Services.GetRequiredService<IThemeService>().Aplicar(Tema.DelSistema);
+        await _host.Services.GetRequiredService<INavigationService>().IniciarAsync().ConfigureAwait(true);
     }
 }

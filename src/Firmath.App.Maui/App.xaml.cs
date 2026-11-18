@@ -1,16 +1,29 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Temas;
+
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Firmath.App.Maui;
 
 public partial class App : Application
 {
-	public App()
-	{
-		InitializeComponent();
-	}
+    private readonly IServiceProvider _servicios;
 
-	protected override Window CreateWindow(IActivationState? activationState)
-	{
-		return new Window(new AppShell());
-	}
+    public App(IServiceProvider servicios)
+    {
+        _servicios = servicios;
+        InitializeComponent();
+    }
+
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        var ventana = new Window(_servicios.GetRequiredService<AppShell>());
+        ventana.Created += async (_, _) =>
+        {
+            // Del sistema hasta que los Ajustes guarden el tema elegido.
+            _servicios.GetRequiredService<IThemeService>().Aplicar(Tema.DelSistema);
+            await _servicios.GetRequiredService<INavigationService>().IniciarAsync();
+        };
+        return ventana;
+    }
 }

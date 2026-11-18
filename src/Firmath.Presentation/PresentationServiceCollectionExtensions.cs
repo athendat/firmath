@@ -1,3 +1,5 @@
+using Firmath.Presentation.Mesa;
+
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Firmath.Presentation;
@@ -9,6 +11,9 @@ public static class PresentationServiceCollectionExtensions
     public static IServiceCollection AddFirmathPresentation(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+
+        // La Mesa vive mientras dure la app: es la raíz de la pila de navegación.
+        services.AddSingleton<MesaViewModel>();
         return services;
     }
 }
