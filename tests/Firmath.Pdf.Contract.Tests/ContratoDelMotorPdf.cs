@@ -161,6 +161,20 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.Empty(ind.AtributosNoFirmados);
     }
 
+    [Fact]
+    public void Si_el_CMS_no_cabe_en_la_reserva_lanza_FirmaNoCabe_sin_exponer_excepciones_de_miPDFlib()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var peticion = new PeticionDeFirmaPdf(e.Pdf(), e.Ruta("no-cabe.pdf"), AlgoritmoHash.Sha256, _ => new byte[40_000])
+        {
+            CertificadoFirmante = c.Certificado.RawData,
+        };
+
+        var ex = Assert.Throws<PdfEngineException>(() => CrearMotor().Firmar(peticion));
+
+        Assert.Equal(FalloPdf.FirmaNoCabe, ex.Fallo);
+    }
+
     private static CajaPdf Redondear(CajaPdf r) =>
         new(Math.Round(r.Izquierda, 2), Math.Round(r.Abajo, 2), Math.Round(r.Derecha, 2), Math.Round(r.Arriba, 2));
 

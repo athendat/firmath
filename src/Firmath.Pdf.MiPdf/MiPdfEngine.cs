@@ -116,7 +116,15 @@ public sealed class MiPdfEngine : IPdfEngine
                 conSello = false;
             }
         }
-        var firmado = PdfSigner.CompleteExternalSignature(preparada, cms);
+        byte[] firmado;
+        try
+        {
+            firmado = PdfSigner.CompleteExternalSignature(preparada, cms);
+        }
+        catch (PdfException ex)
+        {
+            throw new PdfEngineException(FalloPdf.FirmaNoCabe, ex);
+        }
         File.WriteAllBytes(peticion.RutaDestino, firmado);
         return new ResultadoDeFirmaPdf(preparada.FieldName, conSello);
     }

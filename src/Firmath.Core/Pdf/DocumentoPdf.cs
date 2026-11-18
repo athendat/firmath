@@ -85,6 +85,9 @@ public enum FalloPdf
 
     /// <summary>La contraseña del PDF no es correcta.</summary>
     ContrasenaIncorrecta,
+
+    /// <summary>El CMS no cabe en el espacio reservado en /Contents.</summary>
+    FirmaNoCabe,
 }
 
 /// <summary>Fallo del motor PDF traducido a <see cref="FalloPdf"/>.</summary>

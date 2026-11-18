@@ -87,6 +87,7 @@ public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, 
                 FalloPdf.Danado => ErrorDeFirma.PdfDanado,
                 FalloPdf.Protegido => ErrorDeFirma.PdfProtegido,
                 FalloPdf.ContrasenaIncorrecta => ErrorDeFirma.ContrasenaPdfIncorrecta,
+                FalloPdf.FirmaNoCabe => ErrorDeFirma.ComprobacionFallida,
                 _ => ErrorDeFirma.PdfIlegible,
             });
         }
