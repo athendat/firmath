@@ -1,7 +1,10 @@
 using Firmath.Core;
 using Firmath.Core.Certificados;
+using Firmath.Core.Verificacion;
+using Firmath.Infrastructure.Anclas;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Infrastructure.Cms;
+using Firmath.Infrastructure.Revocacion;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,6 +20,9 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IClock, RelojDelSistema>();
         services.AddSingleton<ILectorPkcs12, LectorPkcs12>();
         services.AddSingleton<IFirmanteCms, FirmanteCmsCades>();
+        services.AddSingleton<ISignatureVerifier, VerificadorDeCms>();
+        services.AddSingleton<IRevocationChecker, RevocacionNoComprobada>();
+        services.AddSingleton(_ => AnclasIncluidas.Cargar());
         return services;
     }
 }

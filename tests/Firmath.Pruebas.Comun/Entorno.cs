@@ -68,6 +68,27 @@ public sealed class Entorno : IDisposable
         return Encoding.Latin1.GetBytes(sb.ToString());
     }
 
+    /// <summary>
+    /// Añade una revisión incremental escrita a mano (sin ninguna biblioteca PDF) que reemplaza el objeto /Info:
+    /// un cambio de metadatos.
+    /// </summary>
+    public static byte[] AnadirRevisionDeMetadatos(byte[] pdf, int objInfo = 4)
+    {
+        var inv = CultureInfo.InvariantCulture;
+        var texto = Encoding.Latin1.GetString(pdf);
+        long prev = long.Parse(System.Text.RegularExpressions.Regex.Matches(texto, @"startxref\s+(\d+)")[^1].Groups[1].Value, inv);
+        int size = System.Text.RegularExpressions.Regex.Matches(texto, @"/Size\s+(\d+)").Max(m => int.Parse(m.Groups[1].Value, inv));
+        var root = System.Text.RegularExpressions.Regex.Matches(texto, @"/Root\s+(\d+\s+\d+\s+R)")[^1].Groups[1].Value;
+        var sb = new StringBuilder();
+        if (!texto.EndsWith('\n')) sb.Append('\n');
+        int inicio = pdf.Length + Encoding.Latin1.GetByteCount(sb.ToString());
+        sb.Append(inv, $"{objInfo} 0 obj\n<< /Title (Titulo cambiado despues de firmar) >>\nendobj\n");
+        int xref = pdf.Length + Encoding.Latin1.GetByteCount(sb.ToString());
+        sb.Append(inv, $"xref\n0 1\n0000000000 65535 f \n{objInfo} 1\n{inicio:D10} 00000 n \n");
+        sb.Append(inv, $"trailer\n<< /Size {size} /Root {root} /Info {objInfo} 0 R /Prev {prev} >>\nstartxref\n{xref}\n%%EOF\n");
+        return [.. pdf, .. Encoding.Latin1.GetBytes(sb.ToString())];
+    }
+
     /// <summary>PNG RGBA de 2×1: píxel izquierdo azul opaco y derecho transparente.</summary>
     public static byte[] Png() => Png(2, 1, [0x17, 0x40, 0x7E, 0xFF, 0x17, 0x40, 0x7E, 0x00]);
 
@@ -142,7 +163,7 @@ public static class CertificadosDePrueba
     public static X509Certificate2 Cargar(byte[] pkcs12) =>
         X509CertificateLoader.LoadPkcs12(pkcs12, Contrasena, X509KeyStorageFlags.EphemeralKeySet);
 
-    static AsymmetricAlgorithm CrearClave(TipoClave tipo) => tipo switch
+    internal static AsymmetricAlgorithm CrearClave(TipoClave tipo) => tipo switch
     {
         TipoClave.P256 => ECDsa.Create(ECCurve.NamedCurves.nistP256),
         TipoClave.P384 => ECDsa.Create(ECCurve.NamedCurves.nistP384),
@@ -150,7 +171,7 @@ public static class CertificadosDePrueba
         _ => RSA.Create(2048),
     };
 
-    static CertificateRequest Peticion(string sujeto, AsymmetricAlgorithm clave, TipoClave tipo) => clave switch
+    internal static CertificateRequest Peticion(string sujeto, AsymmetricAlgorithm clave, TipoClave tipo) => clave switch
     {
         RSA rsa => new CertificateRequest(sujeto, rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1),
         ECDsa ec => new CertificateRequest(sujeto, ec, tipo switch
@@ -162,7 +183,7 @@ public static class CertificadosDePrueba
         _ => throw new NotSupportedException(),
     };
 
-    static X509Certificate2 AnadirClave(X509Certificate2 c, AsymmetricAlgorithm clave) => clave switch
+    internal static X509Certificate2 AnadirClave(X509Certificate2 c, AsymmetricAlgorithm clave) => clave switch
     {
         RSA rsa => c.CopyWithPrivateKey(rsa),
         ECDsa ec => c.CopyWithPrivateKey(ec),

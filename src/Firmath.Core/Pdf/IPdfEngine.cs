@@ -7,8 +7,14 @@ namespace Firmath.Core.Pdf;
 /// </summary>
 public interface IPdfEngine
 {
-    /// <summary>Lee la estructura del PDF: páginas con su geometría, campos de firma y nivel DocMDP.</summary>
+    /// <summary>
+    /// Lee la estructura del PDF: páginas con su geometría, campos de firma, nivel DocMDP, si está cifrado, si se
+    /// reparó al abrirlo y sus revisiones con el tipo de cambio de cada una.
+    /// </summary>
     DocumentoPdf Abrir(string ruta, string? contrasenaPdf = null);
+
+    /// <summary>Lee el /ByteRange, el CMS y el /SubFilter del campo de firma <paramref name="campo"/>, que debe estar firmado.</summary>
+    FirmaPdfLeida LeerFirma(string ruta, string campo, string? contrasenaPdf = null);
 
     /// <summary>
     /// Escribe en <see cref="PeticionDeFirmaPdf.RutaDestino"/> el original con una revisión incremental que contiene

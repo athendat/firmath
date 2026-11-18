@@ -24,6 +24,8 @@ public sealed class RegistroDelMotorPdfTests
     {
         public DocumentoPdf Abrir(string ruta, string? contrasenaPdf = null) => throw new NotSupportedException();
 
+        public FirmaPdfLeida LeerFirma(string ruta, string campo, string? contrasenaPdf = null) => throw new NotSupportedException();
+
         public ResultadoDeFirmaPdf Firmar(PeticionDeFirmaPdf peticion) => throw new NotSupportedException();
     }
 }
