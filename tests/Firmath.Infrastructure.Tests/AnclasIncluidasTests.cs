@@ -22,15 +22,4 @@ public sealed class AnclasIncluidasTests
             ["9004A3F55C0BC544149BC845EC36053E67C05797", "F739F142839F3DB60406FC1D1971B654DEDDB50A"],
             anclas.Intermedios.Select(c => c.Thumbprint).Order());
     }
-
-    [Fact]
-    public void Mientras_no_haya_revocacion_real_la_consulta_devuelve_no_comprobado()
-    {
-        using var proveedor = new ServiceCollection().AddFirmathInfrastructure().BuildServiceProvider();
-        var anclas = proveedor.GetRequiredService<AnclasDeConfianza>();
-
-        var estado = proveedor.GetRequiredService<IRevocationChecker>().Consultar(anclas.Intermedios[0], [.. anclas.Intermedios, .. anclas.Anclas]);
-
-        Assert.Equal(EstadoDeRevocacion.NoComprobado, estado);
-    }
 }

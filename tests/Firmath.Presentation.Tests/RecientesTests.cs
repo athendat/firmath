@@ -34,7 +34,7 @@ public sealed class RecientesTests : IDisposable
     [Fact]
     public async Task La_Mesa_lista_los_recientes_con_su_pagina_o_sin_firma_visible_y_su_fecha()
     {
-        _e.Almacen.Guardar(
+        _e.AlmacenDeRecientes.Guardar(
         [
             new RecienteDeFirmado(@"C:\Docs\Contrato_firmado.pdf", "Contrato_firmado.pdf", 3, Local(2026, 11, 6, 10, 42)),
             new RecienteDeFirmado(@"C:\Docs\Acta_firmado.pdf", "Acta_firmado.pdf", null, Local(2026, 10, 30, 9, 5)),
@@ -77,7 +77,7 @@ public sealed class RecientesTests : IDisposable
         await confirmar.FirmarCommand.ExecuteAsync(null);
 
         var firmado = Assert.IsType<FirmadoViewModel>(_e.Navegacion.Visible);
-        var reciente = Assert.Single(_e.Almacen.Leer());
+        var reciente = Assert.Single(_e.AlmacenDeRecientes.Leer());
         Assert.Equal(Path.Combine(_e.Carpeta, "Contrato_firmado.pdf"), reciente.Ruta);
         Assert.Equal("Contrato_firmado.pdf", reciente.Nombre);
         Assert.Null(reciente.Pagina);
@@ -108,7 +108,7 @@ public sealed class RecientesTests : IDisposable
             await ((FirmadoViewModel)_e.Navegacion.Visible!).FirmarOtroCommand.ExecuteAsync(null);
         }
 
-        var guardados = _e.Almacen.Leer();
+        var guardados = _e.AlmacenDeRecientes.Leer();
         Assert.Equal(10, guardados.Count);
         Assert.Equal("Doc11_firmado.pdf", guardados[0].Nombre);
         Assert.Equal("Doc02_firmado.pdf", guardados[^1].Nombre);

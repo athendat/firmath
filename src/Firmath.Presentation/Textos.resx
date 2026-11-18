@@ -432,4 +432,88 @@
   <data name="Recientes_YaNoEncontramos" xml:space="preserve">
     <value>Ya no encontramos este archivo.</value>
   </data>
+  <data name="Certificados_Recordar" xml:space="preserve">
+    <value>Recordar este certificado en este equipo</value>
+  </data>
+  <data name="Certificados_RecordarAyuda" xml:space="preserve">
+    <value>Se guarda cifrado con tu cuenta de Windows. La contraseña nunca se guarda.</value>
+  </data>
+  <data name="Certificados_ErrorAlGuardar" xml:space="preserve">
+    <value>No pudimos guardar el certificado en este equipo. Desmarca «Recordar este certificado en este equipo» para seguir sin guardarlo.</value>
+  </data>
+  <data name="Certificados_ErrorAlCambiar" xml:space="preserve">
+    <value>No pudimos guardar el cambio. Prueba otra vez.</value>
+  </data>
+  <data name="Certificados_EtiquetaVigente" xml:space="preserve">
+    <value>{0} · vigente hasta {1}</value>
+  </data>
+  <data name="Certificados_EtiquetaVencePronto" xml:space="preserve">
+    <value>{0} · vence pronto</value>
+  </data>
+  <data name="Certificados_EtiquetaVencido" xml:space="preserve">
+    <value>{0} · vencido</value>
+  </data>
+  <data name="Certificados_EtiquetaAccesibleVigente" xml:space="preserve">
+    <value>Certificado de {0}, vigente hasta {1}. Ver mis certificados</value>
+  </data>
+  <data name="Certificados_EtiquetaAccesibleVencePronto" xml:space="preserve">
+    <value>Certificado de {0}, vence pronto. Ver mis certificados</value>
+  </data>
+  <data name="Certificados_EtiquetaAccesibleVencido" xml:space="preserve">
+    <value>Certificado de {0}, vencido. Ver mis certificados</value>
+  </data>
+  <data name="Certificados_AvisoUno" xml:space="preserve">
+    <value>Tu certificado vence el {0}.</value>
+  </data>
+  <data name="Certificados_AvisoVarios" xml:space="preserve">
+    <value>Tu certificado de {0} vence el {1}.</value>
+  </data>
+  <data name="Certificados_AvisoResto" xml:space="preserve">
+    <value>Renuévalo antes para seguir firmando.</value>
+  </data>
+  <data name="Certificados_Titulo" xml:space="preserve">
+    <value>Mis certificados</value>
+  </data>
+  <data name="Certificados_Indicacion" xml:space="preserve">
+    <value>Guardados cifrados con tu cuenta de Windows. Las contraseñas nunca se guardan.</value>
+  </data>
+  <data name="Certificados_Volver" xml:space="preserve">
+    <value>Volver a Firmar</value>
+  </data>
+  <data name="Certificados_Anadir" xml:space="preserve">
+    <value>Añadir certificado</value>
+  </data>
+  <data name="Certificados_Predeterminado" xml:space="preserve">
+    <value>Predeterminado</value>
+  </data>
+  <data name="Certificados_UsarPorDefecto" xml:space="preserve">
+    <value>Usar por defecto</value>
+  </data>
+  <data name="Certificados_Quitar" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="Certificados_Vacio" xml:space="preserve">
+    <value>Aún no has guardado ningún certificado.</value>
+  </data>
+  <data name="Certificados_PalabraVigente" xml:space="preserve">
+    <value>Vigente</value>
+  </data>
+  <data name="Certificados_PalabraVencePronto" xml:space="preserve">
+    <value>Vence pronto</value>
+  </data>
+  <data name="Certificados_PalabraVencido" xml:space="preserve">
+    <value>Vencido</value>
+  </data>
+  <data name="Certificados_TextoVigente" xml:space="preserve">
+    <value>Válido hasta el {0}.</value>
+  </data>
+  <data name="Certificados_TextoVencePronto" xml:space="preserve">
+    <value>Tu certificado vence el {0}. Renuévalo antes para seguir firmando.</value>
+  </data>
+  <data name="Certificados_TextoVencido" xml:space="preserve">
+    <value>Venció el {0}. Ya no sirve para firmar; puedes quitarlo.</value>
+  </data>
+  <data name="Certificados_TipoYEmisor" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
 </root>

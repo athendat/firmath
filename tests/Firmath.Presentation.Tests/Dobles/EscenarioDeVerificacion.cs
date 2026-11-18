@@ -31,7 +31,7 @@ internal sealed class EscenarioDeVerificacion : IDisposable
             .AddSingleton(new AnclasDeConfianza([Confiable.Raiz]))
             .AddSingleton<IRevocationChecker>(Revocacion)
             .AddSingleton<IFilePicker>(Picker)
-            .AddSingleton<IRecentDocumentsStore>(Almacen)
+            .AddSingleton<IRecentDocumentsStore>(AlmacenDeRecientes)
             .AddSingleton<IDispatcher>(new DispatcherSimulado())
             .AddSingleton<ILanzadorDeArchivos>(new LanzadorSimulado())
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Entorno.Ruta("Firmados")))
@@ -46,7 +46,7 @@ internal sealed class EscenarioDeVerificacion : IDisposable
 
     public FilePickerSimulado Picker { get; }
 
-    public AlmacenDeRecientesEnMemoria Almacen { get; } = new();
+    public AlmacenDeRecientesEnMemoria AlmacenDeRecientes { get; } = new();
 
     public RevocacionSimulada Revocacion { get; }
 
@@ -87,6 +87,7 @@ internal sealed class EscenarioDeVerificacion : IDisposable
     {
         public EstadoDeRevocacion Estado { get; set; }
 
-        public EstadoDeRevocacion Consultar(X509Certificate2 certificado, IReadOnlyList<X509Certificate2> cadena) => Estado;
+        public EstadoDeRevocacion Consultar(X509Certificate2 certificado, IReadOnlyList<X509Certificate2> cadena, DateTimeOffset aFecha, bool permitida) =>
+            permitida ? Estado : EstadoDeRevocacion.NoComprobado;
     }
 }

@@ -3,8 +3,10 @@ using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Firmado;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Mesa;
+using Firmath.Presentation.Recientes;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Firmath.Presentation;
 
@@ -22,9 +24,13 @@ public static class PresentationServiceCollectionExtensions
         // El certificado elegido, solo en memoria y mientras dure la app.
         services.AddSingleton<CertificadoEnSesion>();
 
+        // Los recientes en memoria por defecto; cada plataforma registra el suyo después (como con ICertificateStore).
+        services.TryAddSingleton<IRecentDocumentsStore, AlmacenDeRecientesEnMemoria>();
+
         // El resto de pantallas se crean nuevas cada vez que se abren.
         services.AddTransient<ImportarCertificadoViewModel>();
         services.AddTransient<ConfirmarViewModel>();
+        services.AddTransient<CertificadosViewModel>();
         services.AddTransient<FirmadoViewModel>();
         services.AddTransient<Verificar.VerificarViewModel>();
         return services;

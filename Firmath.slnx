@@ -27,6 +27,7 @@
     <Project Path="tests/Firmath.Infrastructure.Tests/Firmath.Infrastructure.Tests.csproj" />
     <Project Path="tests/Firmath.Pdf.Contract.Tests/Firmath.Pdf.Contract.Tests.csproj" />
     <Project Path="tests/Firmath.Presentation.Tests/Firmath.Presentation.Tests.csproj" />
+    <Project Path="tests/Firmath.Windows.Common.Tests/Firmath.Windows.Common.Tests.csproj" />
     <Project Path="tests/Firmath.Pruebas.Comun/Firmath.Pruebas.Comun.csproj" />
   </Folder>
 </Solution>
