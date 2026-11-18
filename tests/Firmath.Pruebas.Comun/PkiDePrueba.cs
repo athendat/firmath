@@ -58,7 +58,7 @@ public sealed class PkiDePrueba : IDisposable
     }
 
     /// <summary>Una TSA local cuyo certificado emite el intermedio: su cadena termina en la raíz de esta PKI.</summary>
-    public TsaDePrueba Tsa(bool conUsoDeSellado = true) => new(Intermedio, claveIntermedio, conUsoDeSellado);
+    public TsaDePrueba Tsa() => new(Intermedio, claveIntermedio);
 
     public void Dispose()
     {

@@ -51,7 +51,8 @@ public sealed class VerificarDocumentoTests : IDisposable
     }
 
     /// <summary>Firma directamente con el motor, sin las reglas de FirmarDocumento (para certificados que FIRMATH no admite).</summary>
-    private string FirmadoPorElMotor(byte[] p12, DateTimeOffset horaDeclarada, TsaDePrueba? tsa = null, string nombre = "motor.pdf")
+    /// <param name="huellaAjena">El sello se pide sobre otra huella: un token íntegro que no corresponde a esta firma.</param>
+    private string FirmadoPorElMotor(byte[] p12, DateTimeOffset horaDeclarada, TsaDePrueba? tsa = null, string nombre = "motor.pdf", bool huellaAjena = false)
     {
         using var c = Abrir(p12);
         var destino = e.Ruta(nombre);
@@ -60,7 +61,7 @@ public sealed class VerificarDocumentoTests : IDisposable
         {
             CertificadoFirmante = c.Certificado.RawData,
             HoraDeclarada = horaDeclarada,
-            SellarTiempo = tsa is null ? null : (huella, h) => tsa.Sellar(huella, Nombre(h)),
+            SellarTiempo = tsa is null ? null : (huella, h) => tsa.Sellar(huellaAjena ? new byte[huella.Length] : huella, Nombre(h)),
         });
         return destino;
     }
@@ -298,7 +299,8 @@ public sealed class VerificarDocumentoTests : IDisposable
     {
         var p12 = pki.Hoja(desde: Ahora.AddYears(-2), hasta: Ahora.AddDays(-1));
         var horaDelSello = Ahora.AddDays(-8);
-        var tsa = new TsaDePrueba { Hora = horaDelSello };
+        var tsa = pki.Tsa();
+        tsa.Hora = horaDelSello;
 
         var firma = Unica(FirmadoPorElMotor(p12, Ahora, tsa));
 
@@ -306,6 +308,36 @@ public sealed class VerificarDocumentoTests : IDisposable
         Assert.Equal(NivelDeFirma.PadesBT, firma.Nivel);
         Assert.Equal(horaDelSello, firma.Hora);
         Assert.True(firma.HoraConSello);
+    }
+
+    [Fact]
+    public void La_hora_de_un_sello_integro_de_una_TSA_de_autoridad_desconocida_no_cuenta_para_la_vigencia()
+    {
+        var p12 = pki.Hoja(desde: Ahora.AddYears(-2), hasta: Ahora.AddDays(-1));
+        var tsa = new TsaDePrueba { Hora = Ahora.AddDays(-8) };
+
+        var firma = Unica(FirmadoPorElMotor(p12, Ahora, tsa));
+
+        Assert.Equal(EstadoDeFirma.NoValida, firma.Estado);
+        Assert.Equal(MotivoDelEstado.CertificadoVencido, firma.Motivo);
+        Assert.Equal(NivelDeFirma.PadesBT, firma.Nivel);
+        Assert.False(firma.HoraConSello);
+        Assert.Equal(Ahora, firma.Hora);
+    }
+
+    [Fact]
+    public void Un_sello_que_no_corresponde_a_la_firma_no_da_hora_y_la_firma_queda_en_B_B()
+    {
+        var p12 = pki.Hoja(desde: Ahora.AddYears(-2), hasta: Ahora.AddDays(-1));
+        var tsa = pki.Tsa();
+        tsa.Hora = Ahora.AddDays(-8);
+
+        var firma = Unica(FirmadoPorElMotor(p12, Ahora, tsa, huellaAjena: true));
+
+        Assert.Equal(EstadoDeFirma.NoValida, firma.Estado);
+        Assert.Equal(MotivoDelEstado.CertificadoVencido, firma.Motivo);
+        Assert.Equal(NivelDeFirma.PadesBB, firma.Nivel);
+        Assert.False(firma.HoraConSello);
     }
 
     [Fact]

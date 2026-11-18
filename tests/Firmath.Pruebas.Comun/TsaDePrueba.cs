@@ -29,13 +29,13 @@ public sealed class TsaDePrueba : ITimestampClient
 
     /// <param name="emisor">Certificado de la AC que emite el de la TSA (null: autofirmado).</param>
     /// <param name="claveEmisor">La clave de esa AC.</param>
-    /// <param name="conUsoDeSellado">Con false, el certificado no lleva el uso extendido id-kp-timeStamping.</param>
-    public TsaDePrueba(X509Certificate2? emisor, RSA? claveEmisor, bool conUsoDeSellado = true)
+    public TsaDePrueba(X509Certificate2? emisor, RSA? claveEmisor)
     {
         using var rsa = RSA.Create(2048);
         var req = new CertificateRequest("CN=TSA de prueba FIRMATH, O=Pruebas FIRMATH, C=CU", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         req.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.NonRepudiation, true));
-        if (conUsoDeSellado) req.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid(OidTimeStamping)], true));
+        // BouncyCastle exige el uso extendido id-kp-timeStamping, crítico (RFC 3161).
+        req.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid(OidTimeStamping)], true));
         var desde = DateTimeOffset.UtcNow.AddYears(-4);
         var hasta = DateTimeOffset.UtcNow.AddYears(4);
         X509Certificate2 c;
