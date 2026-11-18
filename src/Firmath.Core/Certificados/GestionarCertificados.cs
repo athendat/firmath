@@ -78,7 +78,8 @@ public sealed class GestionarCertificados(ICertificateStore almacen, IClock relo
         }
     }
 
-    private EstadoDeCertificado EstadoDe(DatosDelCertificado datos)
+    /// <summary>El estado de un certificado hoy, esté o no recordado.</summary>
+    public EstadoDeCertificado EstadoDe(DatosDelCertificado datos)
     {
         var ahora = reloj.Ahora;
         if (datos.ValidoHasta < ahora)

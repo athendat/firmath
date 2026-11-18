@@ -1,4 +1,5 @@
 using Firmath.Core.Certificados;
+using Firmath.Infrastructure.Certificados;
 using Firmath.Pruebas.Comun;
 
 namespace Firmath.Core.Tests;
