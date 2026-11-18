@@ -1,3 +1,4 @@
+using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
 
@@ -9,9 +10,22 @@ namespace Firmath.Presentation.Tests.Dobles;
 /// </summary>
 internal sealed class NavegacionSimulada : NavegacionBase
 {
+    /// <summary>Con ViewModels de prueba sueltos (sin DI).</summary>
     public NavegacionSimulada()
-        : base(CrearViewModel)
+        : this(new FabricaSencilla())
     {
+    }
+
+    /// <summary>Con los ViewModels que entrega <paramref name="crearViewModel"/> (normalmente, el DI real).</summary>
+    public NavegacionSimulada(Func<Type, object> crearViewModel)
+        : base(crearViewModel)
+    {
+    }
+
+    private NavegacionSimulada(FabricaSencilla fabrica)
+        : base(fabrica.Crear)
+    {
+        fabrica.Navegacion = this;
     }
 
     /// <summary>El ViewModel que la app estaría mostrando.</summary>
@@ -27,6 +41,13 @@ internal sealed class NavegacionSimulada : NavegacionBase
         return Task.CompletedTask;
     }
 
-    private static object CrearViewModel(Type tipo) =>
-        tipo == typeof(MesaViewModel) ? new MesaViewModel() : Activator.CreateInstance(tipo)!;
+    private sealed class FabricaSencilla
+    {
+        public NavegacionSimulada? Navegacion { get; set; }
+
+        public object Crear(Type tipo) =>
+            tipo == typeof(MesaViewModel)
+                ? new MesaViewModel(new FilePickerSimulado(), new CertificadoEnSesion(), Navegacion!)
+                : Activator.CreateInstance(tipo)!;
+    }
 }

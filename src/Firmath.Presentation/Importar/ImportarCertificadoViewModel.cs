@@ -1,0 +1,277 @@
+using System.Globalization;
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+using Firmath.Core.Certificados;
+using Firmath.Presentation.Certificados;
+using Firmath.Presentation.Confirmar;
+using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Servicios;
+
+namespace Firmath.Presentation.Importar;
+
+/// <summary>En qué punto está la importación del certificado.</summary>
+public enum FaseDeImportacion
+{
+    /// <summary>Zona de arrastre y botón para elegir el archivo.</summary>
+    ElegirArchivo,
+
+    /// <summary>Archivo elegido; falta la contraseña.</summary>
+    EscribirContrasena,
+
+    /// <summary>Certificado abierto: se muestra la tarjeta "Certificado listo".</summary>
+    Listo,
+}
+
+/// <summary>
+/// Importar certificado. El certificado se abre para comprobarlo y mostrar sus datos, pero solo se
+/// recuerda en memoria al pulsar Continuar, y sin la contraseña. Recibe como parámetro la ruta del PDF
+/// que se quería firmar (o nada), para seguir con él al terminar.
+/// </summary>
+public sealed partial class ImportarCertificadoViewModel(
+    ImportarCertificado importar,
+    CertificadoEnSesion sesion,
+    IFilePicker selector,
+    IDispatcher despachador,
+    INavigationService navegacion) : ObservableObject, INavegable
+{
+    private static readonly CultureInfo Espanol = CultureInfo.GetCultureInfo("es-ES");
+
+    private byte[]? _pkcs12;
+    private DatosDelCertificado? _datos;
+    private string? _pdfPendiente;
+
+    public string Etapa { get; } = Textos.Importar_Etapa;
+
+    public string Titulo { get; } = Textos.Importar_Titulo;
+
+    public string Indicacion { get; } = Textos.Importar_Indicacion;
+
+    public string ZonaTitulo { get; } = Textos.Importar_ZonaTitulo;
+
+    public string ZonaAntes { get; } = Textos.Importar_ZonaAntes;
+
+    public string ZonaElegir { get; } = Textos.Importar_ZonaElegir;
+
+    public string ZonaDespues { get; } = Textos.Importar_ZonaDespues;
+
+    public string ZonaSoltar { get; } = Textos.Mesa_Soltar;
+
+    public string PideContrasena { get; } = Textos.Importar_PideContrasena;
+
+    public string ElegirOtroTexto { get; } = Textos.Importar_ElegirOtro;
+
+    public string ContrasenaEtiqueta { get; } = Textos.Importar_ContrasenaEtiqueta;
+
+    public string ContrasenaAyuda { get; } = Textos.Contrasena_Ayuda;
+
+    public string AbrirCertificadoTexto { get; } = Textos.Importar_Abrir;
+
+    public string ErrorDeContrasenaPalabra { get; } = Textos.Error_PalabraContrasenaIncorrecta;
+
+    public string ErrorDeContrasenaSalida { get; } = Textos.Salida_VolverAEscribirla;
+
+    public string ListoTitulo { get; } = Textos.Importar_ListoTitulo;
+
+    public string EtiquetaTitular { get; } = Textos.Importar_EtiquetaTitular;
+
+    public string EtiquetaEmisor { get; } = Textos.Importar_EtiquetaEmisor;
+
+    public string EtiquetaValidoHasta { get; } = Textos.Importar_EtiquetaValidoHasta;
+
+    public string EtiquetaTipo { get; } = Textos.Importar_EtiquetaTipo;
+
+    public string AtrasTexto { get; } = Textos.Importar_Atras;
+
+    public string ContinuarTexto { get; } = Textos.Importar_Continuar;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MuestraZona), nameof(MuestraContrasena), nameof(MuestraTarjeta), nameof(PuedeContinuar))]
+    [NotifyCanExecuteChangedFor(nameof(ContinuarCommand))]
+    private FaseDeImportacion _fase = FaseDeImportacion.ElegirArchivo;
+
+    [ObservableProperty]
+    private string? _nombreDelArchivo;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AbrirCertificadoCommand))]
+    private string _contrasena = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HayErrorDeContrasena))]
+    private string? _errorDeContrasena;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HayErrorDelArchivo))]
+    private string? _errorDelArchivo;
+
+    /// <summary>Pide el foco para el campo de contraseña; la vista lo pone a false al atenderlo.</summary>
+    [ObservableProperty]
+    private bool _enfocarContrasena;
+
+    /// <summary>Mientras se arrastra un archivo sobre la zona (borde en tinta y fondo lavado).</summary>
+    [ObservableProperty]
+    private bool _arrastrando;
+
+    [ObservableProperty]
+    private string _titular = string.Empty;
+
+    [ObservableProperty]
+    private string _emisor = string.Empty;
+
+    [ObservableProperty]
+    private string _validoHasta = string.Empty;
+
+    [ObservableProperty]
+    private string _tipo = string.Empty;
+
+    public bool MuestraZona => Fase == FaseDeImportacion.ElegirArchivo;
+
+    public bool MuestraContrasena => Fase == FaseDeImportacion.EscribirContrasena;
+
+    public bool MuestraTarjeta => Fase == FaseDeImportacion.Listo;
+
+    public bool HayErrorDeContrasena => !string.IsNullOrEmpty(ErrorDeContrasena);
+
+    public bool HayErrorDelArchivo => !string.IsNullOrEmpty(ErrorDelArchivo);
+
+    /// <summary>Continuar solo está activo con el certificado abierto.</summary>
+    public bool PuedeContinuar => Fase == FaseDeImportacion.Listo;
+
+    /// <inheritdoc />
+    public Task AlLlegarAsync(object? parametro)
+    {
+        _pdfPendiente = parametro as string;
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand]
+    private async Task ElegirArchivoAsync()
+    {
+        if (await selector.ElegirCertificadoAsync().ConfigureAwait(true) is { } ruta)
+        {
+            await AbrirArchivoAsync(ruta).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Toma el archivo elegido o soltado en la zona y pide su contraseña.</summary>
+    public async Task AbrirArchivoAsync(string ruta)
+    {
+        ArgumentNullException.ThrowIfNull(ruta);
+        ErrorDelArchivo = null;
+        ErrorDeContrasena = null;
+        Contrasena = string.Empty;
+        try
+        {
+            _pkcs12 = await File.ReadAllBytesAsync(ruta).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _pkcs12 = null;
+            NombreDelArchivo = null;
+            Fase = FaseDeImportacion.ElegirArchivo;
+            ErrorDelArchivo = Textos.Error_ArchivoNoValido;
+            return;
+        }
+
+        NombreDelArchivo = Path.GetFileName(ruta);
+        Fase = FaseDeImportacion.EscribirContrasena;
+    }
+
+    private bool PuedeAbrirCertificado() => _pkcs12 is not null && Contrasena.Length > 0;
+
+    [RelayCommand(CanExecute = nameof(PuedeAbrirCertificado))]
+    private async Task AbrirCertificadoAsync()
+    {
+        var bytes = _pkcs12!;
+        var contrasena = Contrasena;
+        ErrorDeContrasena = null;
+        ErrorDelArchivo = null;
+
+        // Abrir un .p12 es trabajo de CPU: fuera del hilo de la interfaz.
+        var resultado = await Task.Run(() => importar.Ejecutar(bytes, contrasena)).ConfigureAwait(true);
+        await despachador.InvokeAsync(() => Aplicar(resultado)).ConfigureAwait(true);
+    }
+
+    private void Aplicar(ResultadoDeImportacion resultado)
+    {
+        if (resultado.Error is { } error)
+        {
+            if (error == ErrorDeCertificado.ContrasenaIncorrecta)
+            {
+                ErrorDeContrasena = Textos.Contrasena_Incorrecta;
+            }
+            else
+            {
+                ErrorDelArchivo = TextoDelError(error);
+            }
+
+            return;
+        }
+
+        // Solo hacen falta los datos visibles: la clave se libera y la contraseña se olvida.
+        resultado.Certificado!.Dispose();
+        _datos = resultado.Datos!;
+        Contrasena = string.Empty;
+        Titular = _datos.Titular;
+        Emisor = _datos.Emisor;
+        ValidoHasta = _datos.ValidoHasta.ToString("d 'de' MMMM 'de' yyyy", Espanol);
+        Tipo = _datos.Tipo switch
+        {
+            TipoDeTitular.PersonaNatural => Textos.Tipo_PersonaNatural,
+            TipoDeTitular.PersonaJuridica => Textos.Tipo_PersonaJuridica,
+            _ => Textos.Tipo_SinDeterminar,
+        };
+        Fase = FaseDeImportacion.Listo;
+    }
+
+    internal static string TextoDelError(ErrorDeCertificado error) => error switch
+    {
+        ErrorDeCertificado.ContrasenaIncorrecta => Textos.Contrasena_Incorrecta,
+        ErrorDeCertificado.SinUsoDeFirma => Textos.Error_CertificadoSinUsoDeFirma,
+        ErrorDeCertificado.Vencido => Textos.Error_CertificadoVencido,
+        ErrorDeCertificado.AunNoVigente => Textos.Error_CertificadoAunNoVigente,
+        _ => Textos.Error_ArchivoNoValido,
+    };
+
+    [RelayCommand]
+    private void ElegirOtro()
+    {
+        _pkcs12 = null;
+        _datos = null;
+        NombreDelArchivo = null;
+        Contrasena = string.Empty;
+        ErrorDeContrasena = null;
+        ErrorDelArchivo = null;
+        Fase = FaseDeImportacion.ElegirArchivo;
+    }
+
+    [RelayCommand(CanExecute = nameof(PuedeContinuar))]
+    private async Task ContinuarAsync()
+    {
+        sesion.Elegir(_pkcs12!, _datos!);
+
+        // Con un PDF esperando se sigue con él; si no, se vuelve a donde se estaba.
+        if (_pdfPendiente is { } pdf)
+        {
+            await navegacion.NavigateTo<ConfirmarViewModel>(pdf).ConfigureAwait(true);
+        }
+        else
+        {
+            await navegacion.VolverAsync().ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>"Volver a escribirla": limpia la contraseña y pide el foco para el campo.</summary>
+    [RelayCommand]
+    private void VolverAEscribirContrasena()
+    {
+        Contrasena = string.Empty;
+        ErrorDeContrasena = null;
+        EnfocarContrasena = true;
+    }
+
+    [RelayCommand]
+    private Task AtrasAsync() => navegacion.VolverAsync();
+}

@@ -23,4 +23,8 @@
     <ProjectReference Include="..\Firmath.Core\Firmath.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Firmath.Presentation.Tests" />
+  </ItemGroup>
+
 </Project>
