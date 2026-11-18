@@ -39,16 +39,28 @@ public sealed record SolicitudDeFirma(string RutaOriginal, string RutaDestino, C
     public Colocacion? Colocacion { get; init; }
 
     public byte[]? AparienciaPng { get; init; }
+
+    /// <summary>El ajuste «Añadir sello de tiempo».</summary>
+    public bool AnadirSelloDeTiempo { get; init; }
+
+    /// <summary>El ajuste «Dirección del servicio de sellado» (vacía por defecto: sin sello).</summary>
+    public string? DireccionDelSello { get; init; }
 }
 
 /// <summary>Con <see cref="Error"/> null, <see cref="RutaDelFirmado"/> es la ruta donde quedó el firmado.</summary>
-public sealed record ResultadoDeFirma(string? RutaDelFirmado, AlgoritmoHash Hash, ErrorDeFirma? Error);
+public sealed record ResultadoDeFirma(string? RutaDelFirmado, AlgoritmoHash Hash, ErrorDeFirma? Error)
+{
+    /// <summary>Con <see cref="EstadoDelSello.Fallido"/> se firmó sin sello y hay que avisar.</summary>
+    public EstadoDelSello Sello { get; init; }
+}
 
 /// <summary>
 /// Caso de uso FirmarDocumento: comprueba el certificado, elige el hash según la clave, firma en un temporal junto
-/// al destino, comprueba el resultado y solo entonces lo renombra. El original nunca cambia.
+/// al destino (con sello de tiempo si está activado y hay dirección), comprueba el resultado y solo entonces lo
+/// renombra. El original nunca cambia.
 /// </summary>
-public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, ISignatureVerifier verificador, IClock reloj)
+public sealed class FirmarDocumento(
+    IPdfEngine motor, IFirmanteCms firmanteCms, ISignatureVerifier verificador, ITimestampClient tsa, IClock reloj)
 {
     public ResultadoDeFirma Ejecutar(SolicitudDeFirma solicitud)
     {
@@ -64,6 +76,7 @@ public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, 
                 _ => ErrorDeFirma.CertificadoVencido,
             });
 
+        var (selloPedido, direccion) = DireccionDelSello(solicitud);
         var carpeta = Path.GetDirectoryName(Path.GetFullPath(solicitud.RutaDestino))!;
         var temporal = Path.Combine(carpeta, $".firmath-{Guid.NewGuid():N}.tmp");
         try
@@ -79,11 +92,13 @@ public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, 
                 AparienciaPng = solicitud.Colocacion is null ? null : solicitud.AparienciaPng,
                 CertificadoFirmante = certificado.Certificado.RawData,
                 HoraDeclarada = reloj.Ahora,
+                SellarTiempo = direccion is null ? null : (huella, h) => tsa.Sellar(direccion, huella, h),
             });
 
             if (!EsCorrecto(solicitud, temporal, firma.NombreDelCampo)) return new(null, hash, ErrorDeFirma.ComprobacionFallida);
 
-            return new(RenombrarSinSobrescribir(temporal, solicitud.RutaDestino), hash, null);
+            var estadoDelSello = !selloPedido ? EstadoDelSello.NoPedido : firma.ConSello ? EstadoDelSello.Anadido : EstadoDelSello.Fallido;
+            return new(RenombrarSinSobrescribir(temporal, solicitud.RutaDestino), hash, null) { Sello = estadoDelSello };
         }
         catch (PdfEngineException ex)
         {
@@ -108,6 +123,18 @@ public sealed class FirmarDocumento(IPdfEngine motor, IFirmanteCms firmanteCms, 
         {
             if (File.Exists(temporal)) File.Delete(temporal);
         }
+    }
+
+    /// <summary>
+    /// El sello solo se pide si está activado y hay dirección; sin ellos no se intenta ninguna conexión. Una dirección
+    /// que no es HTTP(S) absoluta tampoco se conecta, pero cuenta como un sello pedido que falló.
+    /// </summary>
+    private static (bool Pedido, Uri? Direccion) DireccionDelSello(SolicitudDeFirma solicitud)
+    {
+        if (!solicitud.AnadirSelloDeTiempo || string.IsNullOrWhiteSpace(solicitud.DireccionDelSello)) return (false, null);
+        bool esHttp = Uri.TryCreate(solicitud.DireccionDelSello.Trim(), UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+        return (true, esHttp ? uri : null);
     }
 
     /// <summary>

@@ -113,7 +113,7 @@ public enum AlgoritmoHash { Sha256, Sha384, Sha512 }
 /// <summary>Construye el CMS desacoplado a partir de los bytes firmados (los dos tramos del ByteRange).</summary>
 public delegate byte[] FirmaExterna(byte[] bytesFirmados);
 
-/// <summary>Pide un token RFC 3161 sobre la huella de la firma. Se usa a partir del ticket 04.</summary>
+/// <summary>Pide un token RFC 3161 sobre la huella de la firma (FirmarDocumento lo conecta con ITimestampClient).</summary>
 public delegate byte[] SelloDeTiempoExterno(byte[] huella, AlgoritmoHash hash);
 
 /// <summary>La página (1..n) y el rectángulo, en espacio de usuario, donde va la apariencia de una firma.</summary>
