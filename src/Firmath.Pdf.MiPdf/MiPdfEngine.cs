@@ -15,14 +15,15 @@ namespace Firmath.Pdf.MiPdf;
 /// <see cref="PdfSigner.CompleteExternalSignature(PreparedSignature, byte[])"/>) para que el CMS lo construya el llamador.
 /// Ningún tipo de miPDFlib aparece en su superficie pública (ADR 0003).
 /// </summary>
-public sealed class MiPdfEngine : IPdfEngine
+public sealed partial class MiPdfEngine : IPdfEngine
 {
     private const int ReservaSinSello = 16 * 1024;
     private const int ReservaConSello = 32 * 1024;
 
     public DocumentoPdf Abrir(string ruta, string? contrasenaPdf = null) => Traducir(() =>
     {
-        using var doc = PdfDocument.Open(ruta, contrasenaPdf);
+        var bytes = File.ReadAllBytes(ruta);
+        using var doc = PdfDocument.Open(bytes, contrasenaPdf);
         var paginas = doc.Pages.ToList(); // la contraseña se comprueba al tocar el contenido
         var resultado = new List<PaginaPdf>(paginas.Count);
         for (int i = 0; i < paginas.Count; i++)
@@ -31,8 +32,84 @@ public sealed class MiPdfEngine : IPdfEngine
         {
             Cifrado = doc.IsEncrypted,
             Reparado = doc.WasRepaired,
+            Revisiones = doc.WasRepaired ? [] : Revisiones(bytes, contrasenaPdf),
         };
     }, contrasenaPdf);
+
+    /// <summary>
+    /// miPDFlib no ofrece la lista de revisiones: se deduce validando cada prefijo del archivo que termina en un
+    /// <c>%%EOF</c> y comparando, entre prefijos consecutivos, los cambios que ve la primera firma (nota del motor, §1.6).
+    /// </summary>
+    private static List<RevisionPdf> Revisiones(byte[] pdf, string? contrasena)
+    {
+        var fines = FinesDeRevision(pdf);
+        var revisiones = new List<RevisionPdf>(fines.Count);
+        IReadOnlyList<SignatureValidationResult> anterior = [];
+        long finAnterior = 0;
+        foreach (var fin in fines)
+        {
+            var actual = Validar(fin == pdf.Length ? pdf : pdf[..(int)fin], contrasena);
+            var nueva = actual.FirstOrDefault(f => f.SignedRevisionLength > finAnterior && f.SignedRevisionLength <= fin);
+            revisiones.Add(new RevisionPdf(revisiones.Count + 1, fin, Clasificar(anterior, actual, nueva)));
+            anterior = actual;
+            finAnterior = fin;
+        }
+        return revisiones;
+    }
+
+    private static TipoDeRevision Clasificar(
+        IReadOnlyList<SignatureValidationResult> anterior, IReadOnlyList<SignatureValidationResult> actual, SignatureValidationResult? nueva)
+    {
+        TipoDeRevision? tipoDeLaNueva = nueva is null ? null : nueva.IsDocumentTimestamp ? TipoDeRevision.SelloDeDocumento : TipoDeRevision.Firma;
+        if (anterior.Count == 0) return tipoDeLaNueva ?? TipoDeRevision.Original;
+
+        var primera = anterior[0];
+        var ahora = actual.FirstOrDefault(f => f.FieldName == primera.FieldName);
+        if (ahora is null) return TipoDeRevision.Otro; // la firma desapareció del documento
+
+        var cambios = ahora.ChangesAfterSigning.Select(c => c.Kind).ToList();
+        foreach (var previo in primera.ChangesAfterSigning) cambios.Remove(previo.Kind);
+
+        var noPermitidos = cambios.Where(k => k is not (DocumentChangeKind.Signature or DocumentChangeKind.DocumentTimestamp or DocumentChangeKind.ValidationData)).ToList();
+        if (noPermitidos.Count > 0)
+            return noPermitidos.TrueForAll(k => k == DocumentChangeKind.Metadata) ? TipoDeRevision.Metadatos : TipoDeRevision.Otro;
+        if (tipoDeLaNueva is { } t) return t;
+        if (cambios.Contains(DocumentChangeKind.ValidationData)) return TipoDeRevision.Dss;
+        if (cambios.Contains(DocumentChangeKind.DocumentTimestamp)) return TipoDeRevision.SelloDeDocumento;
+        if (cambios.Contains(DocumentChangeKind.Signature)) return TipoDeRevision.Firma;
+        return TipoDeRevision.Otro;
+    }
+
+    private static IReadOnlyList<SignatureValidationResult> Validar(byte[] prefijo, string? contrasena)
+    {
+        try
+        {
+            return PdfSignatureValidator.Validate(prefijo, null, contrasena);
+        }
+        catch (PdfException)
+        {
+            return []; // un prefijo que no es un PDF completo (p. ej. la primera parte de un linealizado)
+        }
+    }
+
+    /// <summary>
+    /// El final de cada revisión: tras cada <c>startxref N %%EOF</c> (y su fin de línea). Exigir el <c>startxref</c>
+    /// evita contar un <c>%%EOF</c> que aparezca dentro de un flujo. La última revisión llega hasta el final del archivo.
+    /// </summary>
+    private static List<long> FinesDeRevision(byte[] pdf)
+    {
+        var texto = System.Text.Encoding.Latin1.GetString(pdf);
+        var fines = FinDeRevision().Matches(texto).Select(m => (long)(m.Index + m.Length)).ToList();
+        if (fines.Count == 0 || fines[^1] != pdf.Length)
+        {
+            if (fines.Count > 0) fines.RemoveAt(fines.Count - 1);
+            fines.Add(pdf.Length);
+        }
+        return fines;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"startxref\s+\d+\s+%%EOF(\r\n|\r|\n)?")]
+    private static partial System.Text.RegularExpressions.Regex FinDeRevision();
 
     private static List<CampoDeFirmaPdf> Campos(PdfDocument doc, List<PdfPage> paginas)
     {

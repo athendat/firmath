@@ -205,6 +205,53 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.Equal(FalloPdf.ContrasenaIncorrecta, Assert.Throws<PdfEngineException>(() => CrearMotor().Abrir(cifrado, "otra")).Fallo);
     }
 
+    [Theory]
+    [InlineData("", new[] { TipoDeRevision.Original })]
+    [InlineData("firma", new[] { TipoDeRevision.Original, TipoDeRevision.Firma })]
+    [InlineData("firma firma", new[] { TipoDeRevision.Original, TipoDeRevision.Firma, TipoDeRevision.Firma })]
+    [InlineData("firma metadatos", new[] { TipoDeRevision.Original, TipoDeRevision.Firma, TipoDeRevision.Metadatos })]
+    [InlineData("firma dss", new[] { TipoDeRevision.Original, TipoDeRevision.Firma, TipoDeRevision.Dss })]
+    [InlineData("firma sello", new[] { TipoDeRevision.Original, TipoDeRevision.Firma, TipoDeRevision.SelloDeDocumento })]
+    [InlineData("firma pagina", new[] { TipoDeRevision.Original, TipoDeRevision.Firma, TipoDeRevision.Otro })]
+    [InlineData("firma pagina dss", new[] { TipoDeRevision.Original, TipoDeRevision.Firma, TipoDeRevision.Otro, TipoDeRevision.Dss })]
+    [InlineData("firma metadatos firma dss sello",
+        new[] { TipoDeRevision.Original, TipoDeRevision.Firma, TipoDeRevision.Metadatos, TipoDeRevision.Firma, TipoDeRevision.Dss, TipoDeRevision.SelloDeDocumento })]
+    public void Abrir_informa_del_tipo_de_cambio_de_cada_revision(string pasos, TipoDeRevision[] esperado)
+    {
+        var ruta = Aplicar(e.Pdf(), pasos);
+
+        var revisiones = CrearMotor().Abrir(ruta).Revisiones;
+
+        Assert.Equal(esperado, revisiones.Select(r => r.Tipo));
+        Assert.Equal(Enumerable.Range(1, esperado.Length), revisiones.Select(r => r.Numero));
+        Assert.Equal(new FileInfo(ruta).Length, revisiones[^1].Fin);
+        Assert.Equal(revisiones.Select(r => r.Fin).Order(), revisiones.Select(r => r.Fin));
+    }
+
+    /// <summary>Aplica en orden los pasos («firma», «metadatos», «dss», «sello», «pagina») y devuelve la ruta final.</summary>
+    private string Aplicar(string origen, string pasos)
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var tsa = new TsaDePrueba();
+        var actual = origen;
+        int n = 0;
+        foreach (var paso in pasos.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var siguiente = e.Ruta($"paso-{++n}-{paso}.pdf");
+            switch (paso)
+            {
+                case "firma": CrearMotor().Firmar(Peticion(actual, siguiente, c)); break;
+                case "metadatos": File.WriteAllBytes(siguiente, Entorno.AnadirRevisionDeMetadatos(File.ReadAllBytes(actual))); break;
+                case "dss": Fixtures.AnadirDss(actual, siguiente); break;
+                case "sello": Fixtures.AnadirSelloDeDocumento(actual, siguiente, tsa); break;
+                case "pagina": Fixtures.CambiarContenidoDePagina(actual, siguiente); break;
+                default: throw new ArgumentException(paso, nameof(pasos));
+            }
+            actual = siguiente;
+        }
+        return actual;
+    }
+
     private static CajaPdf Redondear(CajaPdf r) =>
         new(Math.Round(r.Izquierda, 2), Math.Round(r.Abajo, 2), Math.Round(r.Derecha, 2), Math.Round(r.Arriba, 2));
 

@@ -46,7 +46,35 @@ public sealed record DocumentoPdf(IReadOnlyList<PaginaPdf> Paginas, IReadOnlyLis
     /// ni firma: un PDF truncado puede parecer un PDF sin firmas.
     /// </summary>
     public bool Reparado { get; init; }
+
+    /// <summary>Las revisiones del archivo en orden, de la primera a la última.</summary>
+    public IReadOnlyList<RevisionPdf> Revisiones { get; init; } = [];
 }
+
+/// <summary>Qué cambió en una revisión del archivo, visto desde la primera firma anterior a ella.</summary>
+public enum TipoDeRevision
+{
+    /// <summary>Anterior a cualquier firma: forma parte del documento que se firmó.</summary>
+    Original,
+
+    /// <summary>Añade una firma.</summary>
+    Firma,
+
+    /// <summary>Añade un sello de tiempo de documento (/SubFilter /ETSI.RFC3161).</summary>
+    SelloDeDocumento,
+
+    /// <summary>Añade o amplía los datos de validación (/DSS).</summary>
+    Dss,
+
+    /// <summary>Cambia los metadatos (/Info o /Metadata).</summary>
+    Metadatos,
+
+    /// <summary>Cualquier otro cambio: contenido de páginas, anotaciones, formularios, estructura…</summary>
+    Otro,
+}
+
+/// <summary>Una revisión (1..n) que termina en el byte <see cref="Fin"/> (exclusivo) del archivo.</summary>
+public sealed record RevisionPdf(int Numero, long Fin, TipoDeRevision Tipo);
 
 /// <summary>Algoritmo de resumen de la firma; lo elige Core según la clave del certificado.</summary>
 public enum AlgoritmoHash { Sha256, Sha384, Sha512 }
