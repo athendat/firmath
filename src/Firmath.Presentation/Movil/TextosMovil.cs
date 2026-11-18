@@ -1,0 +1,36 @@
+namespace Firmath.Presentation.Movil;
+
+/// <summary>
+/// Textos fijos que solo tienen las pantallas de Android (diseño móvil). Las vistas MAUI los usan con
+/// <c>x:Static</c>; los textos que dependen del estado los siguen dando los ViewModels compartidos.
+/// </summary>
+public static class TextosMovil
+{
+    /// <summary>Botón principal de la Mesa.</summary>
+    public static string AbrirPdf => Textos.Movil_AbrirPdf;
+
+    /// <summary>"También desde cualquier app: ", antes de <see cref="CompartirDestino"/> en negrita.</summary>
+    public static string CompartirPista => Textos.Movil_CompartirPista;
+
+    /// <summary>"Compartir → FIRMATH", en negrita.</summary>
+    public static string CompartirDestino => Textos.Movil_CompartirDestino;
+
+    /// <summary>Botón de Importar que abre Archivos.</summary>
+    public static string ElegirMiCertificado => Textos.Movil_ElegirMiCertificado;
+
+    public static string ElegirCertificadoAyuda => Textos.Movil_ElegirCertificadoAyuda;
+
+    /// <summary>Texto antes de <see cref="CompartirDestino"/> en la pista de Importar.</summary>
+    public static string CertificadoPorCompartirAntes => Textos.Movil_CertificadoPorCompartirAntes;
+
+    /// <summary>Texto después de <see cref="CompartirDestino"/> en la pista de Importar.</summary>
+    public static string CertificadoPorCompartirDespues => Textos.Movil_CertificadoPorCompartirDespues;
+
+    /// <summary>La etapa bajo el nombre del documento en la cabecera de Confirmar.</summary>
+    public static string EtapaConfirmar => Textos.Movil_EtapaConfirmar;
+
+    public static string Cancelar => Textos.Movil_Cancelar;
+
+    /// <summary>Botón principal de Firmado.</summary>
+    public static string Compartir => Textos.Movil_Compartir;
+}
