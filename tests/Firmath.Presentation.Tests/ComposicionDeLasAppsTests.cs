@@ -1,3 +1,5 @@
+using Firmath.Core.Certificados;
+using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
 using Firmath.Pdf.MiPdf;
 using Firmath.Presentation;
@@ -24,5 +26,17 @@ public sealed class ComposicionDeLasAppsTests
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
         Assert.IsType<MiPdfEngine>(proveedor.GetRequiredService<IPdfEngine>());
+    }
+
+    [Fact]
+    public void La_composicion_compartida_resuelve_los_casos_de_uso_de_firmar()
+    {
+        using var proveedor = new ServiceCollection()
+            .AddFirmath<MiPdfEngine>()
+            .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+
+        Assert.NotNull(proveedor.GetRequiredService<ImportarCertificado>());
+        Assert.NotNull(proveedor.GetRequiredService<ColocarFirma>());
+        Assert.NotNull(proveedor.GetRequiredService<FirmarDocumento>());
     }
 }

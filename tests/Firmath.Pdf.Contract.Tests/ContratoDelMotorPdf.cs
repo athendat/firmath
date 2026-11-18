@@ -138,6 +138,29 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.Equal(NivelDocMdp.RellenarFormularios, CrearMotor().Abrir(p2).DocMdp);
     }
 
+    [Fact]
+    public void Si_el_callback_de_sello_falla_firma_sin_sello_y_lo_indica()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12(TipoClave.P384));
+        var destino = e.Ruta("sin-sello.pdf");
+        AlgoritmoHash? pedido = null;
+
+        var r = CrearMotor().Firmar(Peticion(e.Pdf(), destino, c, AlgoritmoHash.Sha384) with
+        {
+            SellarTiempo = (_, hash) =>
+            {
+                pedido = hash;
+                throw new HttpRequestException("TSA de prueba sin conexión");
+            },
+        });
+
+        Assert.False(r.ConSello);
+        Assert.Equal(AlgoritmoHash.Sha384, pedido);
+        var ind = Assert.Single(VerificadorIndependiente.Verificar(File.ReadAllBytes(destino)));
+        Assert.True(ind.Integra, ind.Error);
+        Assert.Empty(ind.AtributosNoFirmados);
+    }
+
     private static CajaPdf Redondear(CajaPdf r) =>
         new(Math.Round(r.Izquierda, 2), Math.Round(r.Abajo, 2), Math.Round(r.Derecha, 2), Math.Round(r.Arriba, 2));
 
