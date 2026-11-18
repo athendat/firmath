@@ -167,6 +167,24 @@ public sealed class ImportarCertificadoViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Volver_a_escribirla_limpia_la_contrasena_y_pide_el_foco()
+    {
+        var vm = Importar();
+        await vm.AbrirArchivoAsync(_e.Certificado());
+        vm.Contrasena = "no-es-esta";
+        await vm.AbrirCertificadoCommand.ExecuteAsync(null);
+        Assert.Equal("Contraseña incorrecta", vm.ErrorDeContrasenaPalabra);
+        Assert.Equal("Volver a escribirla", vm.ErrorDeContrasenaSalida);
+
+        await vm.VolverAEscribirContrasenaCommand.ExecuteAsync(null);
+
+        Assert.Equal(string.Empty, vm.Contrasena);
+        Assert.False(vm.HayErrorDeContrasena);
+        Assert.True(vm.EnfocarContrasena);
+        Assert.True(vm.MuestraContrasena);
+    }
+
+    [Fact]
     public async Task Un_archivo_que_no_es_un_certificado_se_explica_en_la_pantalla()
     {
         var vm = Importar();

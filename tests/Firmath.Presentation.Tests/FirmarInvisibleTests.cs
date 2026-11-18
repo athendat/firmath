@@ -133,6 +133,24 @@ public sealed partial class FirmarInvisibleTests : IDisposable
     }
 
     [Fact]
+    public async Task Volver_a_escribirla_limpia_la_contrasena_del_certificado_y_pide_el_foco()
+    {
+        var vm = await LlegarAConfirmarAsync();
+        vm.Contrasena = "equivocada";
+        await vm.FirmarCommand.ExecuteAsync(null);
+        Assert.Equal("Contraseña incorrecta", vm.ErrorDeContrasenaPalabra);
+        Assert.Equal("Volver a escribirla", vm.ErrorDeContrasenaSalida);
+        Assert.False(vm.EnfocarContrasena);
+
+        await vm.VolverAEscribirContrasenaCommand.ExecuteAsync(null);
+
+        Assert.Equal(string.Empty, vm.Contrasena);
+        Assert.False(vm.HayErrorDeContrasena);
+        Assert.True(vm.EnfocarContrasena);
+        Assert.Same(vm, _e.Navegacion.Visible);
+    }
+
+    [Fact]
     public async Task La_contrasena_no_se_conserva_despues_de_firmar()
     {
         var vm = await LlegarAConfirmarAsync();
@@ -177,7 +195,8 @@ public sealed partial class FirmarInvisibleTests : IDisposable
         await vm.FirmarCommand.ExecuteAsync(null);
 
         Assert.True(vm.HayError);
-        Assert.Equal("No se pudo firmar", vm.ErrorPalabra);
+        Assert.Equal("PDF dañado", vm.ErrorPalabra);
+        Assert.Equal(GravedadDeError.Error, vm.ErrorGravedad);
         Assert.Equal("No pudimos leer este archivo. Pide una copia nueva a quien te lo envió.", vm.ErrorFrase);
         Assert.Equal("Elegir otro PDF", vm.ErrorSalida);
         Assert.Same(vm, _e.Navegacion.Visible);
@@ -201,6 +220,8 @@ public sealed partial class FirmarInvisibleTests : IDisposable
 
         await vm.FirmarCommand.ExecuteAsync(null);
 
+        Assert.Equal("Certificado vencido o revocado", vm.ErrorPalabra);
+        Assert.Equal(GravedadDeError.Error, vm.ErrorGravedad);
         Assert.Equal(
             "Este certificado ya no sirve para firmar. Elige otro o renuévalo con tu autoridad de certificación.",
             vm.ErrorFrase);
@@ -247,6 +268,8 @@ public sealed partial class FirmarInvisibleTests : IDisposable
 
         await vm.FirmarCommand.ExecuteAsync(null);
 
+        Assert.Equal("Sin permiso para guardar", vm.ErrorPalabra);
+        Assert.Equal(GravedadDeError.Error, vm.ErrorGravedad);
         Assert.Equal("No podemos guardar en esa carpeta. Elige otra y tu documento firmado irá allí.", vm.ErrorFrase);
         Assert.Equal("Elegir carpeta", vm.ErrorSalida);
         var carpeta = e.Entorno.Ruta("Elegida");
