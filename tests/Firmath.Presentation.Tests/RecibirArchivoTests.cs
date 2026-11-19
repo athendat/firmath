@@ -55,7 +55,7 @@ public sealed class RecibirArchivoTests : IDisposable
 
         await _e.Mesa.RecibirArchivoAsync(recibido);
 
-        Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
     }
 
     [Fact]

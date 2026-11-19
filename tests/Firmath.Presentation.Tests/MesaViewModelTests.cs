@@ -41,11 +41,11 @@ public sealed class MesaViewModelTests : IDisposable
         importar.Contrasena = CertificadosDePrueba.Contrasena;
         await importar.AbrirCertificadoCommand.ExecuteAsync(null);
         await importar.ContinuarCommand.ExecuteAsync(null);
-        Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
     }
 
     [Fact]
-    public async Task Elegir_un_PDF_con_el_certificado_ya_abierto_va_directo_a_Confirmar()
+    public async Task Elegir_un_PDF_con_el_certificado_ya_abierto_va_directo_a_Colocar()
     {
         await _e.Navegacion.IniciarAsync();
         _e.Sesion.Elegir([1], DatosDe("María"));
@@ -53,8 +53,8 @@ public sealed class MesaViewModelTests : IDisposable
 
         await _e.Mesa.ElegirPdfCommand.ExecuteAsync(null);
 
-        var confirmar = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
-        Assert.Contains("Contrato.pdf", confirmar.Resumen, StringComparison.Ordinal);
+        var colocar = Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
+        Assert.Equal("Contrato.pdf", colocar.NombreDelDocumento);
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public sealed class MesaViewModelTests : IDisposable
         await _e.Mesa.AbrirPdfAsync(_e.Entorno.Pdf());
 
         Assert.False(_e.Mesa.Arrastrando);
-        Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
     }
 
     internal static Core.Certificados.DatosDelCertificado DatosDe(string titular) =>

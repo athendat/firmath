@@ -19,7 +19,35 @@
                 <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Indicacion}" />
             </StackPanel>
 
-            <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.Resumen, Mode=OneWay}" />
+            <!-- "Firmarás Contrato.pdf en la página 3, con el certificado de…", con la apariencia si es visible y "Cambiar" para volver a Colocar. -->
+            <Grid ColumnSpacing="{StaticResource esp-4}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border
+                    Width="112"
+                    Height="52"
+                    Padding="{StaticResource esp-1}"
+                    BorderBrush="{ThemeResource tinta-lavada}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Visibility="{x:Bind local:Vista.SiHayImagen(ViewModel.AparienciaPng), Mode=OneWay}">
+                    <Image Source="{x:Bind local:Vista.ImagenDe(ViewModel.AparienciaPng), Mode=OneWay}" Stretch="Uniform" />
+                </Border>
+                <TextBlock
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource cuerpo-fuerte}"
+                    Text="{x:Bind ViewModel.Resumen, Mode=OneWay}" />
+                <HyperlinkButton
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Command="{x:Bind ViewModel.CambiarColocacionCommand}"
+                    Content="{x:Bind ViewModel.CambiarTexto}"
+                    Visibility="{x:Bind ViewModel.PuedeCambiarColocacion, Mode=OneWay}" />
+            </Grid>
 
             <!-- Errores de la firma, con su frase y su salida. Nunca una ventana emergente. -->
             <InfoBar

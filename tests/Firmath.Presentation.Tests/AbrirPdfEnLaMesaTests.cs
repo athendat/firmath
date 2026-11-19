@@ -83,7 +83,7 @@ public sealed class AbrirPdfEnLaMesaTests : IDisposable
 
         await _e.Mesa.AbrirConContrasenaCommand.ExecuteAsync(null);
 
-        var confirmar = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        var confirmar = await _e.SeguirSinFirmaVisibleAsync();
         Assert.True(confirmar.PideContrasenaPdf);
         Assert.Equal(Fixtures.ContrasenaDeUsuario, confirmar.ContrasenaPdf);
         Assert.False(_e.Mesa.HayError);
@@ -112,7 +112,7 @@ public sealed class AbrirPdfEnLaMesaTests : IDisposable
         await importar.AbrirCertificadoCommand.ExecuteAsync(null);
         await importar.ContinuarCommand.ExecuteAsync(null);
 
-        var confirmar = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        var confirmar = await _e.SeguirSinFirmaVisibleAsync();
         Assert.Equal(Fixtures.ContrasenaDeUsuario, confirmar.ContrasenaPdf);
     }
 
@@ -164,7 +164,7 @@ public sealed class AbrirPdfEnLaMesaTests : IDisposable
         await _e.Mesa.SalidaCommand.ExecuteAsync(null);
 
         Assert.False(_e.Mesa.HayError);
-        Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
     }
 
     [Fact]

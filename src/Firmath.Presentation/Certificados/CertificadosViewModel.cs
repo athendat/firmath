@@ -78,9 +78,10 @@ public sealed partial class CertificadosViewModel(
     GestionarCertificados gestion,
     CertificadoEnSesion sesion,
     INavigationService navegacion,
+    Colocar.ContinuarConElPdf continuar,
     ITextosDeCertificados textos) : ObservableObject, INavegable
 {
-    private string? _pdfPendiente;
+    private PdfParaFirmar? _pdfPendiente;
 
     public string Titulo { get; } = Textos.Certificados_Titulo;
 
@@ -113,7 +114,12 @@ public sealed partial class CertificadosViewModel(
     /// <inheritdoc />
     public Task AlLlegarAsync(object? parametro)
     {
-        _pdfPendiente = parametro as string;
+        _pdfPendiente = parametro switch
+        {
+            PdfParaFirmar pdf => pdf,
+            string ruta => new PdfParaFirmar(ruta),
+            _ => null,
+        };
         Actualizar();
         return Task.CompletedTask;
     }
@@ -150,7 +156,7 @@ public sealed partial class CertificadosViewModel(
         Actualizar();
         if (_pdfPendiente is { } pdf)
         {
-            await navegacion.NavigateTo<ConfirmarViewModel>(pdf).ConfigureAwait(true);
+            await continuar.EjecutarAsync(pdf).ConfigureAwait(true);
         }
     }
 

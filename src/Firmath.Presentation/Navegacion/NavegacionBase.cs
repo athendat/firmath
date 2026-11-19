@@ -83,6 +83,7 @@ public abstract class NavegacionBase : INavigationService
 
         _pila.RemoveAt(_pila.Count - 1);
         RecargarSiEsLaMesa(_pila[^1]);
+        (_pila[^1] as IAlVolver)?.AlVolver();
         await MostrarAsync(new CambioDeNavegacion(1, Nueva: false, _pila[^1])).ConfigureAwait(true);
     }
 
