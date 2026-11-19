@@ -15,7 +15,7 @@
     <Grid RowDefinitions="56,*">
         <Grid
             Padding="20,0,8,0"
-            ColumnDefinitions="*,Auto"
+            ColumnDefinitions="Auto,*"
             ColumnSpacing="8">
             <Label Style="{StaticResource marca}" Text="FIRMATH" />
             <!-- Chip: el certificado con el que se firma; ámbar si vence pronto. Lleva a Mis certificados. -->
@@ -24,6 +24,7 @@
                 Padding="12,0"
                 BackgroundColor="{DynamicResource papel-hoja}"
                 HeightRequest="36"
+                HorizontalOptions="End"
                 IsVisible="{Binding HayEtiquetaDeCertificado}"
                 SemanticProperties.Description="{Binding EtiquetaDeCertificadoAccesible}"
                 Stroke="{DynamicResource pliegue}"
@@ -41,7 +42,12 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding AbrirMisCertificadosCommand}" />
                 </Border.GestureRecognizers>
-                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                <!-- La etiqueta ocupa lo que quede de la columna y se corta con puntos suspensivos: un nombre largo
+                     no se sale por la derecha de la pantalla. -->
+                <Grid
+                    ColumnDefinitions="Auto,*"
+                    ColumnSpacing="6"
+                    VerticalOptions="Center">
                     <Label
                         FontAttributes="Bold"
                         FontSize="13"
@@ -59,13 +65,14 @@
                         </Label.Triggers>
                     </Label>
                     <Label
+                        Grid.Column="1"
                         FontSize="13"
                         LineBreakMode="TailTruncation"
-                        MaximumWidthRequest="230"
+                        MaxLines="1"
                         Text="{Binding EtiquetaDeCertificado}"
                         TextColor="{DynamicResource grafito}"
                         VerticalOptions="Center" />
-                </HorizontalStackLayout>
+                </Grid>
             </Border>
         </Grid>
 

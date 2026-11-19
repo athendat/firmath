@@ -1,4 +1,4 @@
-using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Temas;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -22,7 +22,8 @@ public partial class App : Application
         {
             // Del sistema hasta que los Ajustes guarden el tema elegido.
             _servicios.GetRequiredService<IThemeService>().Aplicar(Tema.DelSistema);
-            await _servicios.GetRequiredService<INavigationService>().IniciarAsync();
+            // La Mesa y, encima, lo que toque: la Bienvenida la primera vez, o pedir el certificado si falta.
+            await _servicios.GetRequiredService<Arranque>().IniciarAsync();
 
             // Lo que llegó con Compartir → FIRMATH mientras la app arrancaba.
             _servicios.GetRequiredService<Servicios.ArchivosRecibidos>().MesaLista();

@@ -6,17 +6,17 @@ using Firmath.Presentation.Navegacion;
 namespace Firmath.Presentation.Bienvenida;
 
 /// <summary>La Bienvenida: qué hace FIRMATH y qué hace falta. Solo se ve la primera vez.</summary>
-public sealed partial class BienvenidaViewModel(INavigationService navegacion)
+public sealed partial class BienvenidaViewModel(INavigationService navegacion, ITextosDeBienvenida textos)
 {
     public string Etiqueta { get; } = Textos.Bienvenida_Etiqueta;
 
     public string Titulo { get; } = Textos.Bienvenida_Titulo;
 
-    public string Cuerpo { get; } = Textos.Bienvenida_Cuerpo;
+    public string Cuerpo { get; } = textos.Cuerpo;
 
     public string QueNecesitas { get; } = Textos.Bienvenida_QueNecesitas;
 
-    public string NecesitaCertificado { get; } = Textos.Bienvenida_NecesitaCertificado;
+    public string NecesitaCertificado { get; } = textos.NecesitaCertificado;
 
     public string NecesitaContrasena { get; } = Textos.Bienvenida_NecesitaContrasena;
 

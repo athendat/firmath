@@ -1,9 +1,14 @@
 using Firmath.App.Maui.Servicios;
 using Firmath.App.Maui.Vistas;
 using Firmath.Core.Certificados;
+using Firmath.Core.Firma;
 using Firmath.Infrastructure.Certificados;
+using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
+using Firmath.Presentation.Bienvenida;
 using Firmath.Presentation.Certificados;
+using Firmath.Presentation.Colocar;
+using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
@@ -30,6 +35,10 @@ public static class MauiProgram
                 fuentes.AddFont("NothingYouCouldDo.ttf", "NothingYouCouldDo");
                 fuentes.AddFont("ReenieBeanie.ttf", "ReenieBeanie");
             });
+
+#if ANDROID
+        ContrasenaSinContenidoParaAccesibilidad.Registrar();
+#endif
 
         builder.ConfigureLifecycleEvents(eventos =>
         {
@@ -58,6 +67,9 @@ public static class MauiProgram
         builder.Services.AddTransient<CertificadosPage>();
         builder.Services.AddTransient<ConfirmarPage>();
         builder.Services.AddTransient<FirmadoPage>();
+        builder.Services.AddTransient<BienvenidaPage>();
+        builder.Services.AddTransient<CrearFirmaPage>();
+        builder.Services.AddTransient<ColocarPage>();
 
         // Servicios de plataforma de Android.
         builder.Services.AddSingleton<Firmath.Presentation.Servicios.IDispatcher, MauiDispatcher>();
@@ -68,6 +80,18 @@ public static class MauiProgram
         builder.Services.AddSingleton<IShareService>(s => s.GetRequiredService<ArchivosEnAndroid>());
         builder.Services.AddSingleton<ILanzadorDeArchivos>(s => s.GetRequiredService<ArchivosEnAndroid>());
         builder.Services.AddSingleton<ArchivosRecibidos>();
+
+        // Crear mi firma y Colocar: el PNG de la apariencia, las páginas del PDF (PdfRenderer; con él, abrir un PDF
+        // pasa por Colocar), la foto o la imagen de la galería y dónde se guarda la apariencia.
+        builder.Services.AddSingleton<IAppearanceRenderer, RenderizadorDeAparienciaEnAndroid>();
+        builder.Services.AddSingleton<IPdfPageRenderer, RenderizadorDePaginasEnAndroid>();
+        builder.Services.AddSingleton<SelectorDeImagenesEnAndroid>();
+        builder.Services.AddSingleton<ISelectorDeImagenes>(s => s.GetRequiredService<SelectorDeImagenesEnAndroid>());
+        builder.Services.AddSingleton<IAparienciaStore>(_ => new AparienciaEnArchivo(
+            Path.Combine(FileSystem.AppDataDirectory, "apariencia.json")));
+        builder.Services.AddSingleton<ITextosDeBienvenida, TextosDeBienvenidaMovil>();
+        builder.Services.AddSingleton<ITextosDeCrearFirma, TextosDeCrearFirmaMovil>();
+        builder.Services.AddSingleton<ITextosDeColocar, TextosDeColocarMovil>();
 
         // Certificados recordados: AES-GCM con la clave en Android Keystore, en un archivo de AppDataDirectory.
         // La carpeta «certificados» está excluida de la copia de seguridad (reglas_de_copia.xml y extraccion_de_datos.xml).

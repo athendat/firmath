@@ -69,7 +69,8 @@ public sealed partial class ColocarViewModel(
     IPdfPageRenderer paginas,
     ISettingsStore almacenDeAjustes,
     IRutasDeUsuario rutas,
-    INavigationService navegacion) : ObservableObject, INavegable, IAlVolver
+    INavigationService navegacion,
+    ITextosDeColocar textos) : ObservableObject, INavegable, IAlVolver
 {
     /// <summary>Ancho con el que aparece la apariencia al hacer clic (2,5 pulgadas).</summary>
     internal const double AnchoInicial = 180;
@@ -91,8 +92,9 @@ public sealed partial class ColocarViewModel(
     private Colocacion? _colocacion;
     private int _paginaDeLaFirma;
     private double _proporcion = ProporcionPorDefecto;
+    private int[] _paginas = [];
 
-    public string Etapa { get; } = Textos.Colocar_Etapa;
+    public string Etapa { get; } = textos.Etapa;
 
     public string PasosAccesible { get; } = Textos.Colocar_Pasos;
 
@@ -110,9 +112,9 @@ public sealed partial class ColocarViewModel(
 
     public string TuFirmaTitulo { get; } = Textos.Colocar_TuFirma;
 
-    public string CambiarAparienciaTexto { get; } = Textos.Colocar_CambiarApariencia;
+    public string CambiarAparienciaTexto { get; } = textos.CambiarApariencia;
 
-    public string InvisibleTexto { get; } = Textos.Colocar_Invisible;
+    public string InvisibleTexto { get; } = textos.InvisibleTexto;
 
     public string InvisibleAyuda { get; } = Textos.Colocar_InvisibleAyuda;
 
@@ -124,11 +126,15 @@ public sealed partial class ColocarViewModel(
 
     public string AtrasTexto { get; } = Textos.Colocar_Atras;
 
-    public string RecuadroAccesible { get; } = Textos.Colocar_RecuadroAccesible;
+    public string RecuadroAccesible { get; } = textos.RecuadroAccesible;
 
     public string QuitarTexto { get; } = Textos.Colocar_Quitar;
 
-    public string VerFirmasTexto { get; } = Textos.Colocar_VerFirmas;
+    public string VerFirmasTexto { get; } = textos.VerFirmas;
+
+    public string PaginaAnteriorTexto { get; } = Textos.MovilFirma_PaginaAnterior;
+
+    public string PaginaSiguienteTexto { get; } = Textos.MovilFirma_PaginaSiguiente;
 
     public string NoAdmitePalabra { get; } = Textos.Error_PalabraNoAdmiteMasFirmas;
 
@@ -221,8 +227,8 @@ public sealed partial class ColocarViewModel(
     public string Pista => FirmarInvisible
         ? Textos.Colocar_PistaInvisible
         : HayRecuadro
-            ? Formato.Aplicar(Textos.Colocar_PistaColocada, _paginaDeLaFirma)
-            : Textos.Colocar_PistaInicial;
+            ? Formato.Aplicar(textos.PistaColocada, _paginaDeLaFirma)
+            : textos.PistaInicial;
 
     /// <summary>Continuar solo con la apariencia bien colocada o la firma invisible elegida.</summary>
     public bool PuedeContinuar =>
@@ -250,7 +256,8 @@ public sealed partial class ColocarViewModel(
         var documento = await Task.Run(() => motor.Abrir(ruta, contrasena)).ConfigureAwait(true);
         _documento = documento;
         NoAdmiteMasFirmas = documento.DocMdp == NivelDocMdp.SinCambios;
-        Miniaturas = [.. documento.Paginas.Select(p =>
+        _paginas = [.. documento.Paginas.Select(p => p.Numero)];
+        Miniaturas = !textos.MuestraMiniaturas ? [] : [.. documento.Paginas.Select(p =>
         {
             var (ancho, alto) = GeometriaPagina.De(p).Tamano;
             return new MiniaturaDePagina(p.Numero, ancho, alto);
@@ -262,7 +269,11 @@ public sealed partial class ColocarViewModel(
             await AvisarDeFirmasAsync().ConfigureAwait(true);
         }
 
-        _ = CargarMiniaturasAsync();
+        if (textos.MuestraMiniaturas)
+        {
+            _ = CargarMiniaturasAsync();
+        }
+
         Refrescar();
     }
 
@@ -377,6 +388,19 @@ public sealed partial class ColocarViewModel(
     private Task SeleccionarPaginaAsync(int numero) =>
         numero == PaginaVisible ? Task.CompletedTask : MostrarPaginaAsync(numero);
 
+    /// <summary>"Página 3 de 4", entre los botones de anterior y siguiente (el teléfono no tiene miniaturas).</summary>
+    public string PaginaDeTotal => Formato.Aplicar(Textos.MovilFirma_PaginaDeTotal, PaginaVisible, _paginas.Length);
+
+    private bool HayPaginaAnterior => Array.IndexOf(_paginas, PaginaVisible) > 0;
+
+    private bool HayPaginaSiguiente => Array.IndexOf(_paginas, PaginaVisible) is var i and >= 0 && i < _paginas.Length - 1;
+
+    [RelayCommand(CanExecute = nameof(HayPaginaAnterior))]
+    private Task PaginaAnteriorAsync() => MostrarPaginaAsync(_paginas[Array.IndexOf(_paginas, PaginaVisible) - 1]);
+
+    [RelayCommand(CanExecute = nameof(HayPaginaSiguiente))]
+    private Task PaginaSiguienteAsync() => MostrarPaginaAsync(_paginas[Array.IndexOf(_paginas, PaginaVisible) + 1]);
+
     private async Task MostrarPaginaAsync(int numero)
     {
         var pagina = _documento!.Paginas.FirstOrDefault(p => p.Numero == numero);
@@ -388,6 +412,9 @@ public sealed partial class ColocarViewModel(
         var geometria = GeometriaPagina.De(pagina);
         (AnchoDePagina, AltoDePagina) = geometria.Tamano;
         PaginaVisible = numero;
+        OnPropertyChanged(nameof(PaginaDeTotal));
+        PaginaAnteriorCommand.NotifyCanExecuteChanged();
+        PaginaSiguienteCommand.NotifyCanExecuteChanged();
         foreach (var m in Miniaturas)
         {
             m.Actual = m.Numero == numero;
@@ -444,7 +471,7 @@ public sealed partial class ColocarViewModel(
             return;
         }
 
-        AvisoAntes = Textos.Colocar_AvisoAntes;
+        AvisoAntes = textos.AvisoAntes;
         if (firmas.Count == 1)
         {
             var firma = firmas[0];
@@ -456,13 +483,13 @@ public sealed partial class ColocarViewModel(
                 _ => Textos.Colocar_AvisoUnaNoValida,
             };
             AvisoDespues = firma.Firmante?.Titular is { Length: > 0 } titular
-                ? Formato.Aplicar(Textos.Colocar_AvisoDe, titular)
-                : Textos.Colocar_AvisoFin;
+                ? Formato.Aplicar(textos.AvisoDe, titular)
+                : textos.AvisoFin;
         }
         else
         {
             AvisoDestacado = VerificarViewModel.Resumir(firmas);
-            AvisoDespues = Textos.Colocar_AvisoFin;
+            AvisoDespues = textos.AvisoFin;
         }
 
         AvisoEstado = firmas.FirstOrDefault(f => f.Estado != EstadoDeFirma.Valida)?.Estado ?? EstadoDeFirma.Valida;
