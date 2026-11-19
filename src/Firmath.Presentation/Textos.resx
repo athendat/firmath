@@ -789,6 +789,21 @@
   <data name="Movil_Cancelar" xml:space="preserve">
     <value>Cancelar</value>
   </data>
+  <data name="MovilCertificados_Indicacion" xml:space="preserve">
+    <value>Guardados cifrados en el almacén seguro del teléfono. Las contraseñas nunca se guardan.</value>
+  </data>
+  <data name="MovilCertificados_Anadir" xml:space="preserve">
+    <value>Añadir</value>
+  </data>
+  <data name="MovilCertificados_Recordar" xml:space="preserve">
+    <value>Recordar este certificado en este teléfono</value>
+  </data>
+  <data name="MovilCertificados_RecordarAyuda" xml:space="preserve">
+    <value>Se guarda cifrado en el almacén seguro del teléfono. La contraseña nunca se guarda.</value>
+  </data>
+  <data name="MovilCertificados_ErrorAlGuardar" xml:space="preserve">
+    <value>No pudimos guardar el certificado en este teléfono. Desmarca «Recordar este certificado en este teléfono» para seguir sin guardarlo.</value>
+  </data>
   <data name="Colocar_Etapa" xml:space="preserve">
     <value>Paso 2 de 3</value>
   </data>

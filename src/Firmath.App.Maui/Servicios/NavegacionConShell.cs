@@ -1,4 +1,5 @@
 using Firmath.App.Maui.Vistas;
+using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Firmado;
 using Firmath.Presentation.Importar;
@@ -21,6 +22,7 @@ public sealed class NavegacionConShell : NavegacionBase
     {
         [typeof(MesaViewModel)] = typeof(MesaPage),
         [typeof(ImportarCertificadoViewModel)] = typeof(ImportarCertificadoPage),
+        [typeof(CertificadosViewModel)] = typeof(CertificadosPage),
         [typeof(ConfirmarViewModel)] = typeof(ConfirmarPage),
         [typeof(FirmadoViewModel)] = typeof(FirmadoPage),
     };

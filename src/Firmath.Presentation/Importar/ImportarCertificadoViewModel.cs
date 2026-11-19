@@ -43,7 +43,8 @@ public sealed partial class ImportarCertificadoViewModel(
     IFilePicker selector,
     IDispatcher despachador,
     INavigationService navegacion,
-    Colocar.ContinuarConElPdf continuar) : ObservableObject, INavegable
+    Colocar.ContinuarConElPdf continuar,
+    ITextosDeCertificados textos) : ObservableObject, INavegable
 {
     private static readonly CultureInfo Espanol = CultureInfo.GetCultureInfo("es-ES");
 
@@ -91,9 +92,9 @@ public sealed partial class ImportarCertificadoViewModel(
 
     public string EtiquetaTipo { get; } = Textos.Importar_EtiquetaTipo;
 
-    public string RecordarTexto { get; } = Textos.Certificados_Recordar;
+    public string RecordarTexto { get; } = textos.Recordar;
 
-    public string RecordarAyuda { get; } = Textos.Certificados_RecordarAyuda;
+    public string RecordarAyuda { get; } = textos.RecordarAyuda;
 
     public string AtrasTexto { get; } = Textos.Importar_Atras;
 
@@ -286,7 +287,7 @@ public sealed partial class ImportarCertificadoViewModel(
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                ErrorDelArchivo = Textos.Certificados_ErrorAlGuardar;
+                ErrorDelArchivo = textos.ErrorAlGuardar;
                 return;
             }
         }

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- La Mesa móvil: cabecera, la tarjeta "Firmar un documento" con "Abrir PDF" y la pista de Compartir,
-     y "Firmados hace poco" (de momento, sin recientes). El chip del certificado, Ajustes, los recientes y
-     "Verifícalo" llegan con los tickets 19 y 21. -->
+<!-- La Mesa móvil: cabecera con el chip del certificado (ámbar si vence pronto; abre Mis certificados),
+     el aviso de "vence pronto", la tarjeta "Firmar un documento" con "Abrir PDF" y la pista de Compartir,
+     y "Firmados hace poco" (de momento, sin recientes). Ajustes, los recientes y "Verifícalo" llegan con el
+     ticket 21. -->
 <ContentPage
     x:Class="Firmath.App.Maui.Vistas.MesaPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -12,13 +13,94 @@
     x:DataType="mesa:MesaViewModel">
 
     <Grid RowDefinitions="56,*">
-        <Label
-            Margin="20,0"
-            Style="{StaticResource marca}"
-            Text="FIRMATH" />
+        <Grid
+            Padding="20,0,8,0"
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="8">
+            <Label Style="{StaticResource marca}" Text="FIRMATH" />
+            <!-- Chip: el certificado con el que se firma; ámbar si vence pronto. Lleva a Mis certificados. -->
+            <Border
+                Grid.Column="1"
+                Padding="12,0"
+                BackgroundColor="{DynamicResource papel-hoja}"
+                HeightRequest="36"
+                IsVisible="{Binding HayEtiquetaDeCertificado}"
+                SemanticProperties.Description="{Binding EtiquetaDeCertificadoAccesible}"
+                Stroke="{DynamicResource pliegue}"
+                StrokeShape="RoundRectangle 18"
+                StrokeThickness="1"
+                VerticalOptions="Center">
+                <Border.Triggers>
+                    <DataTrigger
+                        Binding="{Binding EtiquetaDeCertificadoAmbar}"
+                        TargetType="Border"
+                        Value="True">
+                        <Setter Property="Stroke" Value="{DynamicResource ambar}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AbrirMisCertificadosCommand}" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="13"
+                        Text="✓"
+                        TextColor="{DynamicResource sello-valido}"
+                        VerticalOptions="Center">
+                        <Label.Triggers>
+                            <DataTrigger
+                                Binding="{Binding EtiquetaDeCertificadoAmbar}"
+                                TargetType="Label"
+                                Value="True">
+                                <Setter Property="Text" Value="!" />
+                                <Setter Property="TextColor" Value="{DynamicResource ambar}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Label
+                        FontSize="13"
+                        LineBreakMode="TailTruncation"
+                        MaximumWidthRequest="230"
+                        Text="{Binding EtiquetaDeCertificado}"
+                        TextColor="{DynamicResource grafito}"
+                        VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+        </Grid>
 
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="20,8,20,28" Spacing="20">
+
+                <!-- Un certificado vence en 30 días o menos: lleva a Mis certificados. -->
+                <Border
+                    Padding="14,12"
+                    BackgroundColor="{DynamicResource papel-hoja}"
+                    IsVisible="{Binding HayAviso}"
+                    Stroke="{DynamicResource ambar}"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="1.5">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding AbrirMisCertificadosCommand}" />
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="16"
+                            Text="!"
+                            TextColor="{DynamicResource ambar}"
+                            VerticalOptions="Start" />
+                        <Label Grid.Column="1" Style="{StaticResource cuerpo}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span FontAttributes="Bold" Text="{Binding AvisoFrase}" />
+                                    <Span Text=" " />
+                                    <Span Text="{Binding AvisoResto}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </Grid>
+                </Border>
 
                 <!-- Al abrir: PDF dañado, protegido o que no es un PDF. En la pantalla, con su salida. -->
                 <Border IsVisible="{Binding HayError}" Style="{StaticResource aviso-de-error}">

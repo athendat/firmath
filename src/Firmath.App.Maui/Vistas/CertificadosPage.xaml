@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Mis certificados (móvil): los certificados recordados con su estado, "Usar por defecto", "Quitar" y "Añadir".
+     Vigente en verde, Vence pronto con borde ámbar y Vencido con el nombre en gris. -->
+<ContentPage
+    x:Class="Firmath.App.Maui.Vistas.CertificadosPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:certificados="clr-namespace:Firmath.Presentation.Certificados;assembly=Firmath.Presentation"
+    x:DataType="certificados:CertificadosViewModel">
+
+    <Grid RowDefinitions="56,*">
+
+        <!-- Cabecera: Atrás ("Volver a Firmar" para lectores de pantalla). -->
+        <Grid Padding="8,0" ColumnDefinitions="Auto,*">
+            <Button
+                Command="{Binding VolverCommand}"
+                SemanticProperties.Description="{Binding VolverTexto}"
+                Style="{StaticResource icono}"
+                Text="‹" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,0,20,32" Spacing="16">
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <Label Style="{StaticResource titulo}" Text="{Binding Titulo}" />
+                    <Button
+                        Grid.Column="1"
+                        Padding="16,0"
+                        Command="{Binding AnadirCommand}"
+                        FontSize="14"
+                        MinimumHeightRequest="44"
+                        Text="{Binding AnadirTexto}"
+                        VerticalOptions="Start" />
+                </Grid>
+
+                <Label
+                    Style="{StaticResource cuerpo}"
+                    Text="{Binding Indicacion}"
+                    TextColor="{DynamicResource grafito-suave}" />
+
+                <!-- Errores al guardar los cambios, en la pantalla. -->
+                <Border IsVisible="{Binding HayError}" Style="{StaticResource aviso-de-error}">
+                    <Label
+                        FontSize="14"
+                        Text="{Binding ErrorFrase}"
+                        TextColor="{DynamicResource lacre}" />
+                </Border>
+
+                <Label
+                    Style="{StaticResource cuerpo}"
+                    Text="{Binding VacioTexto}"
+                    TextColor="{DynamicResource grafito-suave}">
+                    <Label.Triggers>
+                        <DataTrigger
+                            Binding="{Binding HayCertificados}"
+                            TargetType="Label"
+                            Value="True">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Certificados}" Spacing="12">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="certificados:CertificadoItem">
+                            <Border Padding="16,16,16,4" Style="{StaticResource tarjeta}">
+                                <Border.Triggers>
+                                    <DataTrigger
+                                        Binding="{Binding EsAmbar}"
+                                        TargetType="Border"
+                                        Value="True">
+                                        <Setter Property="Stroke" Value="{DynamicResource ambar}" />
+                                        <Setter Property="StrokeThickness" Value="1.5" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label
+                                                FontFamily="{StaticResource fuente-serif}"
+                                                FontSize="19"
+                                                Text="{Binding Titular}"
+                                                TextColor="{DynamicResource tinta-profunda}">
+                                                <Label.Triggers>
+                                                    <DataTrigger
+                                                        Binding="{Binding EsVencido}"
+                                                        TargetType="Label"
+                                                        Value="True">
+                                                        <Setter Property="TextColor" Value="{DynamicResource grafito-suave}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                            <Label
+                                                FontSize="13"
+                                                Text="{Binding TipoYEmisor}"
+                                                TextColor="{DynamicResource grafito-suave}" />
+                                        </VerticalStackLayout>
+                                        <Border
+                                            Grid.Column="1"
+                                            Padding="10,4"
+                                            BackgroundColor="{DynamicResource tinta-lavada}"
+                                            IsVisible="{Binding Predeterminado}"
+                                            Stroke="Transparent"
+                                            StrokeShape="RoundRectangle 12"
+                                            VerticalOptions="Start">
+                                            <Label
+                                                FontAttributes="Bold"
+                                                FontSize="12"
+                                                Text="{Binding PredeterminadoTexto}"
+                                                TextColor="{DynamicResource tinta}" />
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Estado: signo, palabra y frase (nunca solo color). -->
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="16"
+                                            IsVisible="{Binding EsVigente}"
+                                            Text="✓"
+                                            TextColor="{DynamicResource sello-valido}"
+                                            VerticalOptions="Start" />
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="16"
+                                            IsVisible="{Binding EsAmbar}"
+                                            Text="!"
+                                            TextColor="{DynamicResource ambar}"
+                                            VerticalOptions="Start" />
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontSize="16"
+                                            IsVisible="{Binding EsVencido}"
+                                            Text="✕"
+                                            TextColor="{DynamicResource lacre}"
+                                            VerticalOptions="Start" />
+                                        <Label Grid.Column="1" Style="{StaticResource cuerpo}">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span FontAttributes="Bold" Text="{Binding Palabra}" />
+                                                    <Span FontAttributes="Bold" Text=". " />
+                                                    <Span Text="{Binding Texto}" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                    </Grid>
+
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Button
+                                            Padding="0,0,12,0"
+                                            Command="{Binding UsarPorDefectoCommand}"
+                                            IsVisible="{Binding PuedeUsarPorDefecto}"
+                                            Style="{StaticResource enlace}"
+                                            Text="{Binding UsarPorDefectoTexto}" />
+                                        <Button
+                                            Padding="0,0,12,0"
+                                            Command="{Binding QuitarCommand}"
+                                            Style="{StaticResource enlace}"
+                                            Text="{Binding QuitarTexto}"
+                                            TextColor="{DynamicResource lacre}" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

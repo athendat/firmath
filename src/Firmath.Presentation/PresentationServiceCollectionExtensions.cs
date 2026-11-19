@@ -28,6 +28,9 @@ public static class PresentationServiceCollectionExtensions
         // El certificado elegido, solo en memoria y mientras dure la app.
         services.AddSingleton<CertificadoEnSesion>();
 
+        // Textos de «Recordar» y Mis certificados: los de escritorio; Android registra los del teléfono.
+        services.TryAddSingleton<ITextosDeCertificados, TextosDeCertificadosDeEscritorio>();
+
         // Los recientes en memoria por defecto; cada plataforma registra el suyo después (como con ICertificateStore).
         services.TryAddSingleton<IRecentDocumentsStore, AlmacenDeRecientesEnMemoria>();
         // Por defecto el firmado se queda en la carpeta elegida; Android registra el suyo (MediaStore).

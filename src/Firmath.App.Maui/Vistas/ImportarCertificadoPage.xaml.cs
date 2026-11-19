@@ -14,6 +14,9 @@ public partial class ImportarCertificadoPage : ContentPage
         InitializeComponent();
     }
 
+    // Tocar el texto marca o desmarca la casilla.
+    private void AlTocarRecordar(object? sender, TappedEventArgs e) => CasillaRecordar.IsChecked = !CasillaRecordar.IsChecked;
+
     protected override void OnBindingContextChanged()
     {
         base.OnBindingContextChanged();
