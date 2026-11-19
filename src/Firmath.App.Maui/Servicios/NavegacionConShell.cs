@@ -1,4 +1,7 @@
 using Firmath.App.Maui.Vistas;
+using Firmath.Presentation.Confirmar;
+using Firmath.Presentation.Firmado;
+using Firmath.Presentation.Importar;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
 
@@ -17,6 +20,9 @@ public sealed class NavegacionConShell : NavegacionBase
     private static readonly Dictionary<Type, Type> Paginas = new()
     {
         [typeof(MesaViewModel)] = typeof(MesaPage),
+        [typeof(ImportarCertificadoViewModel)] = typeof(ImportarCertificadoPage),
+        [typeof(ConfirmarViewModel)] = typeof(ConfirmarPage),
+        [typeof(FirmadoViewModel)] = typeof(FirmadoPage),
     };
 
     private readonly IServiceProvider _servicios;

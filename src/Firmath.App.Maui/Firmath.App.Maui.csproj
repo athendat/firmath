@@ -22,6 +22,14 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 	</PropertyGroup>
 
+	<!-- Distribución por APK (en Cuba no hay Play Store). ABI: .NET 11 con CoreCLR trae runtime para android-arm
+	     (32 bits, muchos teléfonos baratos), android-arm64 y android-x64 (emuladores); x86 ya no existe.
+	     Para un APK por ABI: AndroidCreatePackagePerAbi=true. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+		<RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<!-- Icono y pantalla de inicio provisionales (monograma «F» en tinta sobre papel). -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" />

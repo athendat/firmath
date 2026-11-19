@@ -1,0 +1,51 @@
+using System.ComponentModel;
+
+using Firmath.Presentation.Importar;
+
+namespace Firmath.App.Maui.Vistas;
+
+/// <summary>Importar certificado. La navegación le asigna su ViewModel como BindingContext.</summary>
+public partial class ImportarCertificadoPage : ContentPage
+{
+    private ImportarCertificadoViewModel? _vm;
+
+    public ImportarCertificadoPage()
+    {
+        InitializeComponent();
+    }
+
+    protected override void OnBindingContextChanged()
+    {
+        base.OnBindingContextChanged();
+        if (_vm is not null)
+        {
+            _vm.PropertyChanged -= AlCambiar;
+        }
+
+        _vm = BindingContext as ImportarCertificadoViewModel;
+        if (_vm is not null)
+        {
+            _vm.PropertyChanged += AlCambiar;
+        }
+    }
+
+    private void AlCambiar(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(ImportarCertificadoViewModel.EnfocarContrasena) when _vm!.EnfocarContrasena:
+                CampoContrasena.Focus();
+                _vm.EnfocarContrasena = false;
+                break;
+            case nameof(ImportarCertificadoViewModel.HayErrorDeContrasena):
+                // Borde lacre en el campo mientras se muestra el error.
+                MarcoContrasena.SetDynamicResource(Border.StrokeProperty, _vm!.HayErrorDeContrasena ? "lacre" : "grafito-suave");
+                break;
+            case nameof(ImportarCertificadoViewModel.MuestraContrasena) when _vm!.MuestraContrasena:
+                CampoContrasena.Focus();
+                break;
+            default:
+                break;
+        }
+    }
+}

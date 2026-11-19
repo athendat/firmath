@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copia de seguridad hasta API 30: todo menos el almacén de certificados (cifrado con una clave de Keystore que no viaja). -->
+<full-backup-content>
+	<exclude domain="file" path="certificados/" />
+</full-backup-content>
