@@ -10,12 +10,12 @@ namespace Firmath.Presentation.Ajustes;
 /// temporal y lo mueve encima, para que un fallo a mitad no deje el archivo a medias.
 /// </summary>
 /// <param name="ruta">El archivo de ajustes.</param>
-/// <param name="carpetaAntigua">La carpeta por defecto de las versiones anteriores; por defecto, <see cref="CarpetasDeFirmados.AntiguaPredeterminada"/>.</param>
-public sealed class ArchivoDeAjustes(string ruta, string? carpetaAntigua = null) : ISettingsStore
+/// <param name="carpetasAntiguas">Las carpetas por defecto de versiones anteriores; por defecto, <see cref="CarpetasDeFirmados.AntiguasPredeterminadas"/>.</param>
+public sealed class ArchivoDeAjustes(string ruta, IReadOnlyList<string>? carpetasAntiguas = null) : ISettingsStore
 {
     /// <inheritdoc />
     /// <remarks>
-    /// Si la carpeta guardada es exactamente la antigua por defecto, se usa <paramref name="carpetaPorDefecto"/>: es un valor
+    /// Si la carpeta guardada es exactamente una de las antiguas por defecto, se usa <paramref name="carpetaPorDefecto"/>: es un valor
     /// que nunca eligió el usuario. Cualquier otra carpeta guardada se conserva.
     /// </remarks>
     public AjustesDeUsuario Cargar(string carpetaPorDefecto)
@@ -35,8 +35,8 @@ public sealed class ArchivoDeAjustes(string ruta, string? carpetaAntigua = null)
                 return predeterminados;
             }
 
-            var antigua = carpetaAntigua ?? CarpetasDeFirmados.AntiguaPredeterminada;
-            if (datos.CarpetaDeFirmados is { } guardada && CarpetasDeFirmados.SonLaMisma(guardada, antigua))
+            var antiguas = carpetasAntiguas ?? CarpetasDeFirmados.AntiguasPredeterminadas;
+            if (datos.CarpetaDeFirmados is { } guardada && antiguas.Any(a => CarpetasDeFirmados.SonLaMisma(guardada, a)))
             {
                 datos = datos with { CarpetaDeFirmados = null };
             }
