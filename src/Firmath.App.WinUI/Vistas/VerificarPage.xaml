@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Verificar: cada firma con icono más palabra, su frase llana y sus Detalles técnicos; y el PDF sin firmas. -->
+<Page
+    x:Class="Firmath.App.WinUI.Vistas.VerificarPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Firmath.App.WinUI.Vistas"
+    xmlns:vm="using:Firmath.Presentation.Verificar"
+    Background="Transparent">
+
+    <ScrollViewer>
+        <StackPanel
+            MaxWidth="1000"
+            Padding="{StaticResource esp-8-margen}"
+            Spacing="{StaticResource esp-4}">
+
+            <HyperlinkButton
+                Padding="0"
+                Command="{x:Bind ViewModel.VolverCommand}"
+                Content="{x:Bind ViewModel.VolverTexto}" />
+
+            <Grid ColumnSpacing="{StaticResource esp-6}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="{StaticResource esp-1}">
+                    <TextBlock Style="{StaticResource display}" Text="{x:Bind ViewModel.Titulo}" />
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                        <FontIcon
+                            VerticalAlignment="Center"
+                            FontSize="16"
+                            Foreground="{ThemeResource tinta}"
+                            Glyph="&#xE8A5;" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Style="{StaticResource cuerpo}"
+                            Text="{x:Bind ViewModel.Subtitulo, Mode=OneWay}" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel
+                    Grid.Column="1"
+                    VerticalAlignment="Bottom"
+                    Orientation="Horizontal"
+                    Spacing="{StaticResource esp-3}">
+                    <ProgressRing
+                        Width="20"
+                        Height="20"
+                        IsActive="{x:Bind ViewModel.Verificando, Mode=OneWay}" />
+                    <Button Command="{x:Bind ViewModel.AbrirOtroCommand}" Content="{x:Bind ViewModel.AbrirOtroTexto}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Errores al abrir el PDF, con su frase y su salida. Nunca una ventana emergente. -->
+            <InfoBar
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.HayError, Mode=OneWay}"
+                Message="{x:Bind ViewModel.ErrorFrase, Mode=OneWay}"
+                Severity="{x:Bind local:Vista.SeveridadDe(ViewModel.ErrorGravedad), Mode=OneWay}"
+                Title="{x:Bind ViewModel.ErrorPalabra, Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button Command="{x:Bind ViewModel.SalidaCommand}" Content="{x:Bind ViewModel.ErrorSalida, Mode=OneWay}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <StackPanel
+                Spacing="{StaticResource esp-2}"
+                Visibility="{x:Bind ViewModel.PideContrasenaPdf, Mode=OneWay}">
+                <PasswordBox
+                    Header="{x:Bind ViewModel.ContrasenaPdfEtiqueta}"
+                    Password="{x:Bind ViewModel.ContrasenaPdf, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <Button
+                    HorizontalAlignment="Left"
+                    Command="{x:Bind ViewModel.ComprobarConContrasenaCommand}"
+                    Content="{x:Bind ViewModel.ComprobarDeNuevoTexto}" />
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Firmas, Mode=OneWay}" Visibility="{x:Bind ViewModel.HayFirmas, Mode=OneWay}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="{StaticResource esp-3}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FirmaDeVerificacion">
+                        <Border Padding="20,16" Style="{StaticResource superficie}">
+                            <StackPanel Spacing="{StaticResource esp-3}">
+                                <Grid ColumnSpacing="{StaticResource esp-4}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- El icono: el color solo nunca da el estado, siempre va con la palabra. -->
+                                    <Grid VerticalAlignment="Top">
+                                        <Border
+                                            Width="36"
+                                            Height="36"
+                                            BorderBrush="{ThemeResource sello-valido}"
+                                            BorderThickness="1.5"
+                                            CornerRadius="18"
+                                            Visibility="{x:Bind EsValida}">
+                                            <FontIcon
+                                                FontSize="18"
+                                                Foreground="{ThemeResource sello-valido}"
+                                                Glyph="&#xE73E;" />
+                                        </Border>
+                                        <Border
+                                            Width="36"
+                                            Height="36"
+                                            BorderBrush="{ThemeResource ambar}"
+                                            BorderThickness="1.5"
+                                            CornerRadius="18"
+                                            Visibility="{x:Bind EsNoComprobada}">
+                                            <FontIcon
+                                                FontSize="18"
+                                                Foreground="{ThemeResource ambar}"
+                                                Glyph="&#xE783;" />
+                                        </Border>
+                                        <Border
+                                            Width="36"
+                                            Height="36"
+                                            BorderBrush="{ThemeResource lacre}"
+                                            BorderThickness="1.5"
+                                            CornerRadius="18"
+                                            Visibility="{x:Bind EsRechazada}">
+                                            <FontIcon
+                                                FontSize="18"
+                                                Foreground="{ThemeResource lacre}"
+                                                Glyph="&#xE711;" />
+                                        </Border>
+                                    </Grid>
+
+                                    <StackPanel Grid.Column="1" Spacing="{StaticResource esp-1}">
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
+                                            <Grid VerticalAlignment="Center">
+                                                <TextBlock
+                                                    Foreground="{ThemeResource sello-valido}"
+                                                    Style="{StaticResource cuerpo-fuerte}"
+                                                    Text="{x:Bind Palabra}"
+                                                    Visibility="{x:Bind EsValida}" />
+                                                <TextBlock
+                                                    Style="{StaticResource cuerpo-fuerte}"
+                                                    Text="{x:Bind Palabra}"
+                                                    Visibility="{x:Bind EsNoComprobada}" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource lacre}"
+                                                    Style="{StaticResource cuerpo-fuerte}"
+                                                    Text="{x:Bind Palabra}"
+                                                    Visibility="{x:Bind EsRechazada}" />
+                                            </Grid>
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource nota}"
+                                                Text="{x:Bind Numeracion}" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            Style="{StaticResource cuerpo}"
+                                            Text="{x:Bind Frase}"
+                                            TextWrapping="WrapWholeWords" />
+                                        <TextBlock Style="{StaticResource nota}" Text="{x:Bind Metadatos}" />
+                                        <Button
+                                            Margin="0,8,0,0"
+                                            Command="{x:Bind ComprobarDeNuevoCommand}"
+                                            Content="{x:Bind ComprobarDeNuevoTexto}"
+                                            Visibility="{x:Bind PuedeComprobarDeNuevo}" />
+                                    </StackPanel>
+
+                                    <HyperlinkButton
+                                        Grid.Column="2"
+                                        VerticalAlignment="Top"
+                                        Command="{x:Bind AlternarDetallesCommand}"
+                                        Content="{x:Bind AlternarTexto, Mode=OneWay}" />
+                                </Grid>
+
+                                <Border
+                                    Margin="52,0,0,0"
+                                    Padding="14,12"
+                                    Background="{ThemeResource papel}"
+                                    CornerRadius="6"
+                                    Visibility="{x:Bind DetallesVisibles, Mode=OneWay}">
+                                    <ItemsControl ItemsSource="{x:Bind Detalles}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:DetalleTecnico">
+                                                <Grid ColumnSpacing="{StaticResource esp-3}" Padding="0,3">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="180" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Style="{StaticResource tecnico}" Foreground="{ThemeResource grafito-suave}" Text="{x:Bind Etiqueta}" />
+                                                    <TextBlock
+                                                        Grid.Column="1"
+                                                        Style="{StaticResource tecnico}"
+                                                        Text="{x:Bind Valor}"
+                                                        TextWrapping="WrapWholeWords" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border
+                Padding="40"
+                Style="{StaticResource superficie}"
+                Visibility="{x:Bind ViewModel.SinFirmas, Mode=OneWay}">
+                <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
+                    <FontIcon
+                        HorizontalAlignment="Center"
+                        FontSize="40"
+                        Foreground="{ThemeResource grafito-suave}"
+                        Glyph="&#xE8A5;" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource subtitulo}"
+                        Text="{x:Bind ViewModel.SinFirmasTitulo}" />
+                    <TextBlock
+                        MaxWidth="460"
+                        HorizontalAlignment="Center"
+                        Foreground="{ThemeResource grafito-suave}"
+                        Style="{StaticResource cuerpo}"
+                        Text="{x:Bind ViewModel.SinFirmasAyuda}"
+                        TextAlignment="Center"
+                        TextWrapping="WrapWholeWords" />
+                    <HyperlinkButton
+                        HorizontalAlignment="Center"
+                        Command="{x:Bind ViewModel.FirmarEsteCommand}"
+                        Content="{x:Bind ViewModel.FirmarEsteTexto}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- DPAPI real de la cuenta que ejecuta las pruebas; los certificados son autofirmados y se generan aquí. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Firmath.Windows.Common\Firmath.Windows.Common.csproj" />
+    <ProjectReference Include="..\Firmath.Pruebas.Comun\Firmath.Pruebas.Comun.csproj" />
+  </ItemGroup>
+
+</Project>

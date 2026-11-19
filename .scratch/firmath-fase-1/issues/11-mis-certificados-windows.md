@@ -4,7 +4,7 @@
 
 **Blocked by:** 07
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `ICertificateStore` en Windows.Common guarda el `.p12` tal cual, cifrado además con DPAPI de CurrentUser. La contraseña nunca se guarda.
 - [ ] GestionarCertificados en Core: lista los certificados (Vigente, Vence pronto con 30 días o menos, o Vencido), marca uno como predeterminado y los quita.
@@ -16,3 +16,7 @@
 - [ ] Pruebas:
   - S1: el límite de 30 días con un `IClock` simulado; predeterminado y quitar, con un almacén en memoria.
   - S3: la etiqueta, el aviso con uno y con varios certificados, y sus textos.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: 7436591 Fusiona ticket 11: mis certificados en Windows. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

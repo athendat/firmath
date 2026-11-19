@@ -1,0 +1,145 @@
+using Android.App;
+using Android.Content;
+using Android.Provider;
+
+using Firmath.Presentation.Mesa;
+
+using AndroidUri = Android.Net.Uri;
+
+namespace Firmath.App.Maui.Servicios;
+
+/// <summary>
+/// FIRMATH como destino de Compartir (ACTION_SEND) y de Abrir con (ACTION_VIEW), para PDF y .p12/.pfx.
+/// El archivo se copia enseguida a la caché, porque el permiso de lectura es temporal, y se entrega a la Mesa,
+/// que lo clasifica por su contenido. En un arranque en frío la Mesa aún no existe: se guarda como pendiente.
+/// </summary>
+public sealed class ArchivosRecibidos(MesaViewModel mesa)
+{
+    private const string Procesado = "firmath.procesado";
+
+    // Carpeta de copias del FilePicker de MAUI (FileSystemUtils.android.cs).
+    private const string CopiasDelSelector = "2203693cc04e0be7f4f024d5f9499e13";
+
+    private static string CarpetaDeRecibidos => Path.Combine(FileSystem.CacheDirectory, "recibidos");
+
+    private readonly object _cerrojo = new();
+    private string? _pendiente;
+    private bool _mesaLista;
+
+    /// <summary>Recoge el archivo del intent, si lo trae. Lo llaman OnCreate y OnNewIntent de la actividad.</summary>
+    public void Recibir(Activity actividad, Intent? intent)
+    {
+        if (intent is null || intent.GetBooleanExtra(Procesado, false) || UriDe(intent) is not { } uri)
+        {
+            return;
+        }
+
+        // Que una recreación de la actividad no lo procese otra vez.
+        intent.PutExtra(Procesado, true);
+        string ruta;
+        try
+        {
+            ruta = CopiarALaCache(actividad.ContentResolver!, uri);
+        }
+        catch (Exception ex) when (ex is IOException or Java.Lang.Exception)
+        {
+            // Sin permiso o archivo desaparecido: no hay nada que abrir.
+            return;
+        }
+
+        lock (_cerrojo)
+        {
+            if (!_mesaLista)
+            {
+                _pendiente = ruta;
+                return;
+            }
+        }
+
+        Entregar(ruta);
+    }
+
+    /// <summary>La navegación ya mostró la Mesa: entrega lo que llegó durante el arranque.</summary>
+    public void MesaLista()
+    {
+        string? pendiente;
+        lock (_cerrojo)
+        {
+            _mesaLista = true;
+            pendiente = _pendiente;
+            _pendiente = null;
+        }
+
+        if (pendiente is not null)
+        {
+            Entregar(pendiente);
+        }
+    }
+
+    /// <summary>Borra las copias de archivos recibidos y elegidos de sesiones anteriores (pueden contener un .p12).</summary>
+    public static void LimpiarCopias()
+    {
+        foreach (var carpeta in new[] { CarpetaDeRecibidos, Path.Combine(FileSystem.CacheDirectory, CopiasDelSelector), Path.Combine(FileSystem.CacheDirectory, "firmando") })
+        {
+            try
+            {
+                if (Directory.Exists(carpeta))
+                {
+                    Directory.Delete(carpeta, recursive: true);
+                }
+            }
+            catch (IOException)
+            {
+                // Se intentará en el próximo arranque.
+            }
+        }
+    }
+
+    private void Entregar(string ruta) =>
+        MainThread.BeginInvokeOnMainThread(async () => await mesa.RecibirArchivoAsync(ruta).ConfigureAwait(true));
+
+    private static AndroidUri? UriDe(Intent intent) => intent.Action switch
+    {
+        Intent.ActionSend => ExtraStream(intent) ?? intent.ClipData?.GetItemAt(0)?.Uri,
+        Intent.ActionView => intent.Data,
+        _ => null,
+    };
+
+    private static AndroidUri? ExtraStream(Intent intent) =>
+        OperatingSystem.IsAndroidVersionAtLeast(33)
+            ? intent.GetParcelableExtra(Intent.ExtraStream, Java.Lang.Class.FromType(typeof(AndroidUri))) as AndroidUri
+#pragma warning disable CA1422 // Obsoleto solo desde API 33.
+            : intent.GetParcelableExtra(Intent.ExtraStream) as AndroidUri;
+#pragma warning restore CA1422
+
+    internal static string CopiarALaCache(ContentResolver resolver, AndroidUri uri)
+    {
+        var carpeta = Path.Combine(CarpetaDeRecibidos, Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(carpeta);
+        var ruta = Path.Combine(carpeta, NombreVisible(resolver, uri));
+        using var entrada = resolver.OpenInputStream(uri) ?? throw new IOException("No se pudo leer el archivo compartido.");
+        using var salida = File.Create(ruta);
+        entrada.CopyTo(salida);
+        return ruta;
+    }
+
+    private static string NombreVisible(ContentResolver resolver, AndroidUri uri)
+    {
+        string? nombre = null;
+        using (var cursor = resolver.Query(uri, [IOpenableColumns.DisplayName], null, null, null))
+        {
+            if (cursor is not null && cursor.MoveToFirst())
+            {
+                nombre = cursor.GetString(0);
+            }
+        }
+
+        nombre = Path.GetFileName(nombre ?? uri.LastPathSegment ?? string.Empty);
+        foreach (var c in Path.GetInvalidFileNameChars())
+        {
+            nombre = nombre.Replace(c, '_');
+        }
+
+        return string.IsNullOrWhiteSpace(nombre) ? "documento" : nombre;
+    }
+}

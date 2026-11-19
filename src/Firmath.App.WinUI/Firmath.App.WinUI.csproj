@@ -1,31 +1,36 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>Firmath.App.WinUI</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon Condition="Exists('Assets\AppIcon.ico')">Assets\AppIcon.ico</ApplicationIcon>
     <Platforms>x86;x64;ARM64</Platforms>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString().ToLowerInvariant())</RuntimeIdentifier>
+    <!-- Sin -p:Platform (AnyCPU), la plataforma sale del RID: así `dotnet build` y `-p:Platform=x64` dan el mismo árbol de salida
+         (bin\<plataforma>\...) y el paquete lleva Firmath.ShellExtension.dll en los dos casos. -->
+    <Platform Condition="('$(Platform)' == '' or '$(Platform)' == 'AnyCPU') and '$(RuntimeIdentifier)' == 'win-x86'">x86</Platform>
+    <Platform Condition="('$(Platform)' == '' or '$(Platform)' == 'AnyCPU') and '$(RuntimeIdentifier)' == 'win-arm64'">ARM64</Platform>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
     <PublishProfile Condition="Exists('Properties\PublishProfiles\win-$(Platform).pubxml')">win-$(Platform).pubxml</PublishProfile>
     <UseWinUI>true</UseWinUI>
     <WinUISDKReferences>false</WinUISDKReferences>
     <EnableMsixTooling>true</EnableMsixTooling>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <!-- Main propio (Program.cs) para la instancia única y la activación desde el Explorador. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <!-- LibraryImport (AllowSetForegroundWindow al redirigir la activación). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="Assets\SplashScreen.scale-200.png" />
-    <Content Include="Assets\LockScreenLogo.scale-200.png" />
-    <Content Include="Assets\Square150x150Logo.scale-200.png" />
-    <Content Include="Assets\Square44x44Logo.scale-200.png" />
-    <Content Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
-    <Content Include="Assets\Square44x44Logo.targetsize-48_altform-lightunplated.png" />
-    <Content Include="Assets\StoreLogo.png" />
+    <!-- Logos MSIX e icono: los genera tools/iconos/generar-iconos.py a partir de los SVG de esa carpeta. -->
+    <Content Include="Assets\*.png" />
     <Content Include="Assets\AppIcon.ico" />
-    <Content Include="Assets\Wide310x150Logo.scale-200.png" />
+    <!-- Fuentes OFL: Fraunces (instancias estáticas Medium y SemiBold), Caveat, Nothing You Could Do
+         y Reenie Beanie, con sus licencias. -->
+    <Content Include="Assets\Fuentes\*.ttf" />
+    <Content Include="Assets\Fuentes\Licencias\*.txt" />
   </ItemGroup>
 
   <ItemGroup>
@@ -50,10 +55,24 @@
     <PropertyGroup> above to opt out.
   -->
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.6.5" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.8.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Graphics.Win2D" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Firmath.Core\Firmath.Core.csproj" />
+    <ProjectReference Include="..\Firmath.Infrastructure\Firmath.Infrastructure.csproj" />
+    <ProjectReference Include="..\Firmath.Presentation\Firmath.Presentation.csproj" />
+    <ProjectReference Include="..\Firmath.Windows.Common\Firmath.Windows.Common.csproj" />
+    <ProjectReference Include="..\Firmath.Pdf.MiPdf\Firmath.Pdf.MiPdf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\FirmathServiceCollectionExtensions.cs" Link="Shared\FirmathServiceCollectionExtensions.cs" />
   </ItemGroup>
 
   <!--
@@ -72,4 +91,38 @@
     <PublishTrimmed Condition="'$(Configuration)' == 'Debug'">False</PublishTrimmed>
     <PublishTrimmed Condition="'$(Configuration)' != 'Debug'">True</PublishTrimmed>
   </PropertyGroup>
+
+  <!--
+    «Firmar con FIRMATH» en el menú moderno del Explorador: la DLL nativa de src/Firmath.ShellExtension (C++, la
+    plataforma debe coincidir con la del Explorador). `dotnet build` no compila C++, así que este objetivo la compila
+    con el MSBuild de Visual Studio (el propio, si ya es ese; si no, el que encuentra vswhere con las herramientas de
+    C++) y la añade al paquete junto al .exe. Sin Visual Studio C++ el paquete queda sin menú moderno, pero el verbo
+    clásico del manifiesto sigue funcionando.
+  -->
+  <PropertyGroup>
+    <PlataformaDelMenu Condition="'$(Platform)' == 'x86'">Win32</PlataformaDelMenu>
+    <PlataformaDelMenu Condition="'$(Platform)' == 'ARM64'">ARM64</PlataformaDelMenu>
+    <PlataformaDelMenu Condition="'$(PlataformaDelMenu)' == ''">x64</PlataformaDelMenu>
+    <ProyectoDelMenu>$(MSBuildThisFileDirectory)..\Firmath.ShellExtension\Firmath.ShellExtension.vcxproj</ProyectoDelMenu>
+    <DllDelMenu>$(MSBuildThisFileDirectory)..\Firmath.ShellExtension\bin\$(PlataformaDelMenu)\$(Configuration)\Firmath.ShellExtension.dll</DllDelMenu>
+    <Vswhere>$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe</Vswhere>
+  </PropertyGroup>
+
+  <Target Name="CompilarMenuDelExplorador" BeforeTargets="AssignTargetPaths" Condition="'$(CompilarMenuDelExplorador)' != 'false'">
+    <MSBuild Projects="$(ProyectoDelMenu)" Properties="Configuration=$(Configuration);Platform=$(PlataformaDelMenu)" Condition="'$(MSBuildRuntimeType)' == 'Full'" />
+
+    <Exec Condition="'$(MSBuildRuntimeType)' != 'Full' and Exists('$(Vswhere)')"
+          Command="&quot;$(Vswhere)&quot; -latest -prerelease -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find MSBuild\**\Bin\amd64\MSBuild.exe"
+          ConsoleToMsBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="MSBuildDeVisualStudio" />
+    </Exec>
+    <Exec Condition="'$(MSBuildDeVisualStudio)' != ''"
+          Command="&quot;$(MSBuildDeVisualStudio)&quot; &quot;$(ProyectoDelMenu)&quot; -nologo -v:m -p:Configuration=$(Configuration) -p:Platform=$(PlataformaDelMenu)" />
+
+    <Message Importance="high" Condition="!Exists('$(DllDelMenu)')"
+             Text="Sin Visual Studio C++ no se compila Firmath.ShellExtension.dll: el paquete no tendrá «Firmar con FIRMATH» en el menú moderno (sí en el clásico)." />
+    <ItemGroup Condition="Exists('$(DllDelMenu)')">
+      <Content Include="$(DllDelMenu)" Link="Firmath.ShellExtension.dll" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>

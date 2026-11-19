@@ -1,21 +1,28 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="coverlet.collector" Version="6.0.4" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- S1: los casos de uso de Core con el motor y la criptografía reales; solo se simula el reloj. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Firmath.Core\Firmath.Core.csproj" />
+    <ProjectReference Include="..\..\src\Firmath.Infrastructure\Firmath.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Firmath.Pdf.MiPdf\Firmath.Pdf.MiPdf.csproj" />
+    <ProjectReference Include="..\Firmath.Pruebas.Comun\Firmath.Pruebas.Comun.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
 
 </Project>

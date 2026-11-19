@@ -4,7 +4,7 @@
 
 **Blocked by:** 13
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `IShellIntegration` en Presentation, implementado en Windows.Common.
 - [ ] Menú moderno de Windows 11 con IExplorerCommand y la identidad del paquete MSIX, declarado en el manifiesto. Entrada clásica de respaldo para el menú antiguo y Windows 10.
@@ -12,3 +12,7 @@
 - [ ] Si el certificado o la apariencia no existen todavía, se pasa por la primera vez y luego se continúa con el PDF.
 - [ ] Prueba S3: activar con un archivo navega a Colocar con ese documento.
 - [ ] Comprobación manual en Windows 11 y en Windows 10.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: 04b1c5d Fusiona ticket 17: menú del Explorador Firmar con FIRMATH. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

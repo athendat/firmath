@@ -1,9 +1,26 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <!-- OCSP y CRL (no hay API en .NET), y lectura de .p12 con RC2 en Android, donde .NET no admite RC2. -->
+    <PackageReference Include="BouncyCastle.Cryptography" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Firmath.Infrastructure.Tests" />
+  </ItemGroup>
+
+  <!-- Certificados de confianza (ADR 0002): cada .cer de Anclas/ se incrusta; añadir uno no requiere cambiar código. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Anclas\*.cer" LogicalName="Firmath.Infrastructure.Anclas.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Firmath.Core\Firmath.Core.csproj" />
+  </ItemGroup>
 
 </Project>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#512BD4</color>
-    <color name="colorPrimaryDark">#2B0B98</color>
-    <color name="colorAccent">#2B0B98</color>
+    <!-- Colores nativos de Android (barra de estado, pantalla de inicio): tinta y papel. -->
+    <color name="colorPrimary">#1E2C6E</color>
+    <color name="colorPrimaryDark">#121A45</color>
+    <color name="colorAccent">#1E2C6E</color>
 </resources>

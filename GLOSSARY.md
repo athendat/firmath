@@ -25,7 +25,7 @@ Una firma sin colocación: el documento queda firmado pero no se ve nada en la p
 _Avoid_: firma oculta
 
 **Sello de tiempo**:
-La hora garantizada que un servicio de sellado añade a una firma. Sin él, la hora de la firma es la que declara el equipo del firmante.
+La hora garantizada que un servicio de sellado añade a una firma. Sin él, la hora de la firma es la que declara el equipo del firmante. Al verificar, la hora del sello solo cuenta si el sello está íntegro y el servicio de sellado es de una autoridad de confianza; si no, se usa la hora declarada.
 _Avoid_: timestamp, marca de tiempo
 
 **Original**:

@@ -1,0 +1,127 @@
+# Comprobación manual de la fase 1
+
+Lista para marcar a mano antes de dar la fase 1 por terminada (ticket 22). Lo automatizable ya está cubierto por las pruebas; esto es lo que solo se ve con los ojos, el teclado y otros programas.
+
+Anota al lado de cada punto la fecha, el equipo y lo que viste. Si algo falla, abre una incidencia en `.scratch/firmath-fase-1/issues/`.
+
+## 0. Cómo desplegar para probar en Windows
+
+```powershell
+dotnet build src/Firmath.App.WinUI -c Debug -p:Platform=x64
+winapp run src/Firmath.App.WinUI/bin/x64/Debug/net10.0-windows10.0.19041.0/win-x64 --detach
+```
+
+Para Android, despliega la app MAUI (`net11.0-android`) en un teléfono o emulador con Android reciente.
+
+## 1. Windows: teclado y anillo de foco
+
+Sin tocar el ratón, en cada pantalla (Bienvenida, Importar, Crear firma, Mesa, Colocar, Confirmar, Firmado, Verificar, Mis certificados, Ajustes):
+
+- [ ] Tab y Mayús+Tab recorren todos los controles en un orden lógico, sin trampas de foco.
+- [ ] El anillo de foco se ve siempre, en tema claro y en oscuro.
+- [ ] Enter y Espacio activan botones, pestañas y casillas.
+- [ ] Colocar: la firma se mueve con las flechas y se cambia de tamaño con el teclado; Esc y Atrás funcionan.
+- [ ] Mesa: se elige un archivo y se abre un reciente solo con teclado.
+- [ ] Crear firma: las pestañas Dibujar, Escribir e Imagen y la elección de estilo de letra se operan con teclado.
+- [ ] Ningún error aparece en una ventana emergente: siempre en la pantalla donde ocurre (probar contraseña incorrecta, archivo no válido, carpeta sin permiso).
+
+## 2. Windows: tamaños y escalado
+
+Repetir un recorrido completo (importar, crear firma, colocar, firmar, verificar) en cada combinación:
+
+| Ventana | 100 % | 125 % | 150 % |
+|---|---|---|---|
+| 1280×800 | [ ] | [ ] | [ ] |
+| 1024×640 | [ ] | [ ] | [ ] |
+
+En cada una: nada se corta, no hay barras de desplazamiento horizontales, los botones principales siguen visibles y los textos no se solapan.
+
+## 3. Fondo según versión de Windows
+
+- [ ] Windows 11: la ventana usa Mica.
+- [ ] Windows 10: papel liso (sin Mica), sin parpadeos.
+
+## 4. Temas y movimiento
+
+- [ ] Tema claro, oscuro y «Del sistema» en la app de Windows; el cambio se aplica al instante y se conserva al reabrir.
+- [ ] Lo mismo en la app de Android.
+- [ ] El PDF siempre se ve con su color real, también en tema oscuro.
+- [ ] Con la reducción de movimiento activada en el sistema (Windows: Accesibilidad > Efectos visuales > Efectos de animación; Android: Quitar animaciones) no hay animaciones en ninguna de las dos apps.
+
+## 5. Firma a mano y letra manuscrita
+
+- [ ] Dibujar la firma con el ratón (Windows): el trazo es fluido y Borrar la limpia.
+- [ ] Escribir: cada estilo de letra manuscrita se ve bien en la vista previa y en la página.
+- [ ] La firma guardada se reabre al editar «Editar mi firma».
+
+## 6. Lectores externos
+
+Con documentos firmados por FIRMATH:
+
+- [ ] Adobe Reader: firma visible, aparece como íntegra (sin aviso de modificada).
+- [ ] Adobe Reader: firma invisible, íntegra.
+- [ ] Foxit: firma visible, íntegra.
+- [ ] Foxit: firma invisible, íntegra.
+- [ ] Documento firmado dos veces (firma progresiva) abierto en ambos: la primera firma sigue íntegra y la segunda también.
+- [ ] PDF etiquetado firmado dos veces: la primera firma no sale como modificada.
+
+Es normal que un lector marque la autoridad como no confiable si no tiene instaladas las raíces cubanas; lo que importa es que la firma no salga como modificada.
+
+## 7. Firma real con el certificado XETID
+
+Solo a mano. El certificado `.p12` personal nunca se copia al repositorio ni se usa en pruebas automáticas.
+
+1. Deja el archivo donde está (por ejemplo, Descargas) y anota su ruta solo en la sesión de la terminal, sin guardarla en ningún archivo del repo:
+
+   ```powershell
+   $env:FIRMATH_CERT_XETID = "C:\ruta\a\mi-certificado.p12"
+   ```
+
+   (FIRMATH no lee esta variable: sirve para tener la ruta a mano y pegarla en el selector de archivos.)
+2. Escribe la contraseña a mano en la app; no la pegues en ningún archivo.
+3. Comprobar:
+   - [ ] Importar acepta el certificado y muestra titular, emisor «XETID», validez y tipo correctos.
+   - [ ] Firmar un PDF real termina bien y guarda la copia en la carpeta de firmados.
+   - [ ] Verificar muestra la firma como válida o, si falta la raíz de la autoridad, como no comprobada (nunca como modificada).
+   - [ ] Adobe Reader y Foxit abren el resultado con la firma íntegra.
+4. Al terminar: `Remove-Item Env:FIRMATH_CERT_XETID` y `git status` limpio.
+
+## 8. Menú del Explorador «Firmar con FIRMATH»
+
+- [ ] Windows 11: clic derecho sobre un PDF muestra «Firmar con FIRMATH» en el menú moderno y abre la app con ese PDF.
+- [ ] Windows 11: también aparece en «Mostrar más opciones».
+- [ ] Windows 10: aparece en el menú clásico y abre la app con ese PDF.
+- [ ] Con la app ya abierta, el PDF se lleva a la ventana existente (no se abre una segunda).
+- [ ] No aparece sobre archivos que no son PDF.
+- [ ] Sin certificado guardado, la app lleva a Importar y después al PDF.
+
+## 9. Acceso controlado a carpetas
+
+- [ ] Con «Acceso controlado a carpetas» activado (Seguridad de Windows > Protección contra virus y amenazas > Protección contra ransomware), firmar con la carpeta por defecto `Documentos\Firmados`: ¿se guarda o Windows lo bloquea?
+- [ ] Si lo bloquea, el mensaje es el de «Sin permiso para guardar», con salida «Elegir carpeta» y sin ventana emergente. Anota qué ocurre y si hay que pedir al usuario que permita la app.
+
+## 10. Android
+
+- [ ] Compartir → FIRMATH desde otra app (gestor de archivos, correo, WhatsApp) con un PDF: abre la app y lleva a Colocar (o a Importar si falta certificado).
+- [ ] Compartir → FIRMATH con un `.p12` o `.pfx`: lleva a importar el certificado.
+- [ ] Colocar: pellizcar para ampliar la página y arrastrar la firma con el dedo funcionan; las esquinas cambian el tamaño.
+- [ ] Crear mi firma: Fotografiar mi firma con la cámara (permiso incluido) y Elegir de la galería.
+- [ ] Reabrir un reciente después de reiniciar el teléfono: sigue en la lista y se abre; si el archivo ya no existe, sale «Ya no encontramos este archivo.» en la pantalla.
+- [ ] El icono adaptativo se ve bien con las distintas máscaras del lanzador (círculo, cuadrado redondeado) y en tema monocromo si el teléfono lo ofrece.
+- [ ] El firmado queda en Archivos > FIRMATH > Firmados y Compartir lo envía.
+- [ ] Verificar y Ajustes funcionan sin conexión.
+
+## 11. Textos
+
+- [ ] Recorrer cada pantalla comparando con los diseños (ver la lista de textos pendientes de aprobación en el informe del ticket 22).
+- [ ] «llave privada», «hash» y «PKCS» solo aparecen en Detalles técnicos.
+- [ ] No existe «Firmar desde Compartir» en ninguna pantalla.
+
+## Pendientes externos (fuera de esta fase)
+
+Se anotan aquí; no bloquean la fase 1.
+
+- [ ] Certificados intermedios oficiales de Softel, Tecnomática, Segurmática y DATYS (y su raíz): obtenerlos, con sus huellas, y decidir quién los mantiene.
+- [ ] Una TSA (servicio de sellado de tiempo) cubana: hoy el sello es opcional y la dirección la pone el usuario.
+- [ ] OCSP y listas de revocación (CRL) de las autoridades cubanas: comprobar que existen, que responden y desde dónde.
+- [ ] PDF/A y PAdES B-LT (validación a largo plazo): fuera del alcance de la fase 1.

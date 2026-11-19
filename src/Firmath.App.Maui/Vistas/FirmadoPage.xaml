@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Firmado (móvil): la hoja con la firma y el sello "FIRMADO y válido", "Firmado.", el archivo y su
+     carpeta, y al pie "Compartir", "Abrir PDF" y "Firmar otro". -->
+<ContentPage
+    x:Class="Firmath.App.Maui.Vistas.FirmadoPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:firmado="clr-namespace:Firmath.Presentation.Firmado;assembly=Firmath.Presentation"
+    xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
+    x:DataType="firmado:FirmadoViewModel">
+
+    <Grid Padding="24,72,24,32" RowDefinitions="Auto,*,Auto">
+
+        <!-- La hoja: la firma y el sello. -->
+        <Border
+            Padding="24"
+            BackgroundColor="White"
+            HeightRequest="210"
+            HorizontalOptions="Center"
+            Shadow="{DynamicResource sombra-hoja}"
+            StrokeShape="RoundRectangle 4"
+            StrokeThickness="0"
+            WidthRequest="300">
+            <Grid>
+                <VerticalStackLayout Spacing="4" VerticalOptions="End">
+                    <Path
+                        Data="M 0,40 C 14,0 28,60 46,22 S 78,4 92,30 S 120,40 140,14"
+                        HorizontalOptions="Start"
+                        Stroke="#1E2C6E"
+                        StrokeLineCap="Round"
+                        StrokeThickness="2.6" />
+                    <BoxView
+                        HeightRequest="1"
+                        HorizontalOptions="Start"
+                        WidthRequest="200"
+                        Color="#2A2A2E" />
+                </VerticalStackLayout>
+                <Border
+                    x:Name="Sello"
+                    BackgroundColor="#D9FFFFFF"
+                    HeightRequest="84"
+                    HorizontalOptions="End"
+                    Rotation="-8"
+                    SemanticProperties.Description="{Binding SelloPalabra}"
+                    Stroke="#2E6B4F"
+                    StrokeShape="Ellipse"
+                    StrokeThickness="2"
+                    VerticalOptions="Start"
+                    WidthRequest="84">
+                    <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label
+                            CharacterSpacing="0.7"
+                            FontAttributes="Bold"
+                            FontSize="9"
+                            HorizontalTextAlignment="Center"
+                            Text="{Binding SelloPalabra}"
+                            TextColor="#2E6B4F" />
+                        <Label
+                            FontSize="9"
+                            HorizontalTextAlignment="Center"
+                            Text="{Binding SelloComplemento}"
+                            TextColor="#2E6B4F" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </Border>
+
+        <VerticalStackLayout
+            x:Name="Contenido"
+            Grid.Row="1"
+            Padding="0,36,0,0"
+            Spacing="16">
+            <Label
+                FontSize="44"
+                LineHeight="1"
+                SemanticProperties.HeadingLevel="Level1"
+                Style="{StaticResource display}"
+                Text="{Binding Titulo}" />
+            <Label FontSize="16" Text="{Binding Garantia}" />
+            <Border Padding="16,14" Style="{StaticResource tarjeta}">
+                <VerticalStackLayout Spacing="4">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="14"
+                        LineBreakMode="CharacterWrap"
+                        Text="{Binding NombreDelArchivo}" />
+                    <Label Style="{StaticResource nota}" Text="{Binding Detalle}" />
+                </VerticalStackLayout>
+            </Border>
+            <!-- Con el sello de tiempo pedido y la TSA caída: firmado igual, y se avisa. -->
+            <HorizontalStackLayout IsVisible="{Binding HayAvisoDeSello}" Spacing="8">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="16"
+                    Text="!"
+                    TextColor="{DynamicResource ambar}"
+                    VerticalOptions="Start" />
+                <Label
+                    FontSize="14"
+                    LineBreakMode="WordWrap"
+                    Text="{Binding AvisoDeSello}"
+                    TextColor="{DynamicResource ambar}" />
+            </HorizontalStackLayout>
+            <Label
+                FontSize="13"
+                Text="{Binding Nota}"
+                TextColor="{DynamicResource grafito-suave}" />
+        </VerticalStackLayout>
+
+        <!-- Al pie: Compartir (principal), Abrir PDF y Firmar otro. -->
+        <VerticalStackLayout
+            x:Name="Acciones"
+            Grid.Row="2"
+            Spacing="10">
+            <Button
+                Command="{Binding CompartirCommand}"
+                IsVisible="{Binding PuedeCompartir}"
+                Text="{x:Static movil:TextosMovil.Compartir}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button
+                    Command="{Binding AbrirPdfCommand}"
+                    Style="{StaticResource secundario}"
+                    Text="{Binding AbrirPdfTexto}" />
+                <Button
+                    Grid.Column="1"
+                    Command="{Binding FirmarOtroCommand}"
+                    Style="{StaticResource secundario}"
+                    Text="{Binding FirmarOtroTexto}" />
+            </Grid>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

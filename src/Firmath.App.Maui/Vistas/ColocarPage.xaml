@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Colocar (móvil, "Paso 2 de 3 · Colocar"): la hoja a toda la pantalla, que se toca para colocar la firma y se
+     amplía pellizcando; el aviso de firmas que ya tiene; "Tu firma" con "Cambiar", firmar sin que se vea, y
+     "Continuar" al pie. La hoja es un GraphicsView que dibuja la página y el recuadro (ver HojaDeColocar). -->
+<ContentPage
+    x:Class="Firmath.App.Maui.Vistas.ColocarPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:colocar="clr-namespace:Firmath.Presentation.Colocar;assembly=Firmath.Presentation"
+    xmlns:servicios="clr-namespace:Firmath.App.Maui.Servicios"
+    x:DataType="colocar:ColocarViewModel">
+
+    <ContentPage.Resources>
+        <servicios:PngAImagen x:Key="PngAImagen" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="56,Auto,Auto,Auto,Auto,*,Auto,Auto">
+
+        <!-- Cabecera: Atrás, el documento con la etapa, y Cancelar. -->
+        <Grid
+            Padding="8,0"
+            ColumnDefinitions="Auto,*,Auto"
+            ColumnSpacing="4">
+            <Button
+                Command="{Binding AtrasCommand}"
+                SemanticProperties.Description="{Binding AtrasTexto}"
+                Style="{StaticResource icono}"
+                Text="‹" />
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="15"
+                    LineBreakMode="TailTruncation"
+                    Text="{Binding NombreDelDocumento}" />
+                <Label
+                    FontSize="12"
+                    Text="{Binding Etapa}"
+                    TextColor="{DynamicResource grafito-suave}" />
+            </VerticalStackLayout>
+            <Button
+                Grid.Column="2"
+                Command="{Binding CancelarCommand}"
+                Style="{StaticResource enlace}"
+                Text="{Binding CancelarTexto}" />
+        </Grid>
+
+        <!-- Progreso: abrir y colocar hechos; falta firmar. -->
+        <Grid
+            Grid.Row="1"
+            Padding="16,0,16,8"
+            ColumnDefinitions="*,*,*"
+            ColumnSpacing="4">
+            <BoxView CornerRadius="2" HeightRequest="3" Color="{DynamicResource tinta}" />
+            <BoxView Grid.Column="1" CornerRadius="2" HeightRequest="3" Color="{DynamicResource tinta}" />
+            <BoxView Grid.Column="2" CornerRadius="2" HeightRequest="3" Color="{DynamicResource pliegue}" />
+        </Grid>
+
+        <!-- Este PDF ya tiene firmas: el aviso con su estado y "Ver". Con DocMDP P=1 va el error de abajo. -->
+        <Border
+            x:Name="Aviso"
+            Grid.Row="2"
+            Margin="16,0,16,8"
+            Padding="12,0"
+            BackgroundColor="{DynamicResource papel-hoja}"
+            IsVisible="False"
+            MinimumHeightRequest="44"
+            Stroke="{DynamicResource sello-valido}"
+            StrokeShape="RoundRectangle 8"
+            StrokeThickness="1">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding VerFirmasCommand}" />
+            </Border.GestureRecognizers>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Label FontSize="13" VerticalOptions="Center">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="{Binding AvisoAntes}" />
+                            <Span x:Name="AvisoDestacado" FontAttributes="Bold" Text="{Binding AvisoDestacado}" />
+                            <Span Text="{Binding AvisoDespues}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <Label
+                    Grid.Column="1"
+                    FontSize="13"
+                    Text="{Binding VerFirmasTexto}"
+                    TextColor="{DynamicResource tinta}"
+                    TextDecorations="Underline"
+                    VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Certificación que no admite más firmas: en la pantalla, con su salida. -->
+        <Border
+            Grid.Row="2"
+            Margin="16,0,16,8"
+            IsVisible="{Binding NoAdmiteMasFirmas}"
+            Style="{StaticResource aviso-de-error}">
+            <VerticalStackLayout Spacing="6">
+                <Label
+                    FontAttributes="Bold"
+                    Text="{Binding NoAdmitePalabra}"
+                    TextColor="{DynamicResource lacre}" />
+                <Label Text="{Binding NoAdmiteFrase}" />
+                <Button
+                    Padding="16,0"
+                    Command="{Binding VerFirmasCommand}"
+                    HorizontalOptions="Start"
+                    MinimumHeightRequest="44"
+                    Style="{StaticResource secundario}"
+                    Text="{Binding VerFirmasTexto}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- La pista (y, si pisa otra firma, el error). Es un estado: los lectores de pantalla lo anuncian. -->
+        <Label
+            Grid.Row="3"
+            Margin="16,0"
+            FontSize="14"
+            HorizontalTextAlignment="Center"
+            MinimumHeightRequest="40"
+            SemanticProperties.Description="{Binding Pista}"
+            Text="{Binding Pista}"
+            VerticalTextAlignment="Center" />
+        <Label
+            Grid.Row="4"
+            Margin="16,0,16,4"
+            FontAttributes="Bold"
+            FontSize="13"
+            HorizontalTextAlignment="Center"
+            IsVisible="{Binding EncimaDeOtraFirma}"
+            Text="{Binding AyudaEncima}"
+            TextColor="{DynamicResource lacre}" />
+
+        <!-- La hoja, a todo el espacio que quede. -->
+        <Grid Grid.Row="5" Margin="16,0">
+            <GraphicsView
+                x:Name="Hoja"
+                SemanticProperties.Description="{Binding Pista}"
+                SizeChanged="AlCambiarLaHoja" />
+            <Button
+                Margin="0,0,0,8"
+                Command="{Binding QuitarCommand}"
+                HorizontalOptions="End"
+                IsVisible="{Binding RecuadroVisible}"
+                SemanticProperties.Description="{Binding QuitarTexto}"
+                Style="{StaticResource icono}"
+                Text="🗑"
+                VerticalOptions="End" />
+        </Grid>
+
+        <!-- Página 3 de 4. -->
+        <HorizontalStackLayout
+            Grid.Row="6"
+            HorizontalOptions="Center"
+            Spacing="4">
+            <Button
+                Command="{Binding PaginaAnteriorCommand}"
+                SemanticProperties.Description="{Binding PaginaAnteriorTexto}"
+                Style="{StaticResource icono}"
+                Text="‹" />
+            <Label
+                FontSize="14"
+                HorizontalTextAlignment="Center"
+                MinimumWidthRequest="96"
+                Text="{Binding PaginaDeTotal}"
+                VerticalOptions="Center" />
+            <Button
+                Command="{Binding PaginaSiguienteCommand}"
+                SemanticProperties.Description="{Binding PaginaSiguienteTexto}"
+                Style="{StaticResource icono}"
+                Text="›" />
+        </HorizontalStackLayout>
+
+        <!-- Tu firma, firmar sin que se vea y Continuar, al alcance del pulgar. -->
+        <Border
+            Grid.Row="7"
+            Padding="20,14,20,30"
+            BackgroundColor="{DynamicResource papel-hoja}"
+            Stroke="{DynamicResource pliegue}"
+            StrokeShape="RoundRectangle 16,16,0,0"
+            StrokeThickness="1">
+            <VerticalStackLayout Spacing="12">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border
+                        BackgroundColor="#FFFFFF"
+                        HeightRequest="44"
+                        Stroke="{DynamicResource pliegue}"
+                        StrokeShape="RoundRectangle 6"
+                        StrokeThickness="1"
+                        WidthRequest="92">
+                        <Image
+                            Margin="4"
+                            Aspect="AspectFit"
+                            Source="{Binding AparienciaPng, Converter={StaticResource PngAImagen}}" />
+                    </Border>
+                    <Label
+                        Grid.Column="1"
+                        FontAttributes="Bold"
+                        FontSize="14"
+                        Text="{Binding TuFirmaTitulo}"
+                        VerticalOptions="Center" />
+                    <Button
+                        Grid.Column="2"
+                        Command="{Binding CambiarAparienciaCommand}"
+                        Style="{StaticResource enlace}"
+                        Text="{Binding CambiarAparienciaTexto}" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label FontSize="14" Text="{Binding InvisibleTexto}" />
+                        <Label Style="{StaticResource nota}" Text="{Binding InvisibleAyuda}" />
+                    </VerticalStackLayout>
+                    <Switch
+                        Grid.Column="1"
+                        IsToggled="{Binding FirmarInvisible, Mode=TwoWay}"
+                        OnColor="{DynamicResource tinta}"
+                        SemanticProperties.Description="{Binding InvisibleTexto}"
+                        VerticalOptions="Center">
+                        <Switch.Triggers>
+                            <DataTrigger
+                                Binding="{Binding NoAdmiteMasFirmas}"
+                                TargetType="Switch"
+                                Value="True">
+                                <Setter Property="IsEnabled" Value="False" />
+                            </DataTrigger>
+                        </Switch.Triggers>
+                    </Switch>
+                </Grid>
+
+                <Button Command="{Binding ContinuarCommand}" Text="{Binding ContinuarTexto}" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

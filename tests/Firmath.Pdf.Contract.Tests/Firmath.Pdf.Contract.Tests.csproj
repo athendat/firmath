@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Firmath.Pdf.MiPdf\Firmath.Pdf.MiPdf.csproj" />
+    <ProjectReference Include="..\..\src\Firmath.Pdf.IText\Firmath.Pdf.IText.csproj" />
+    <ProjectReference Include="..\..\src\Firmath.Infrastructure\Firmath.Infrastructure.csproj" />
+    <ProjectReference Include="..\Firmath.Pruebas.Comun\Firmath.Pruebas.Comun.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <!-- Dibuja las páginas firmadas por cualquier motor para comprobar la apariencia; nunca firma ni verifica. -->
+    <PackageReference Include="miPDFlib.Rendering" />
+  </ItemGroup>
+
+  <!-- S1 con iText (ticket 05): las pruebas de los casos de uso de Core se compilan también aquí, y en esta compilación
+       el nombre MiPdfEngine que usan es el de S1/ITextPdfEngineComoS1.cs, que delega en ITextPdfEngine. -->
+  <ItemGroup Label="S1 con iText">
+    <Compile Include="..\Firmath.Core.Tests\ColocarFirmaTests.cs" Link="S1\ColocarFirmaTests.cs" />
+    <Compile Include="..\Firmath.Core.Tests\FirmarDocumentoTests.cs" Link="S1\FirmarDocumentoTests.cs" />
+    <Compile Include="..\Firmath.Core.Tests\SelloDeTiempoTests.cs" Link="S1\SelloDeTiempoTests.cs" />
+    <Compile Include="..\Firmath.Core.Tests\VerificarDocumentoTests.cs" Link="S1\VerificarDocumentoTests.cs" />
+    <Compile Include="..\Firmath.Core.Tests\RelojFijo.cs" Link="S1\RelojFijo.cs" />
+    <Compile Include="..\Firmath.Core.Tests\TsaQueNoSeUsa.cs" Link="S1\TsaQueNoSeUsa.cs" />
+    <Compile Include="..\Firmath.Core.Tests\RevocacionDePrueba.cs" Link="S1\RevocacionDePrueba.cs" />
+    <Compile Include="..\Firmath.Core.Tests\FirmarDocumentoReglasTests.cs" Link="S1\FirmarDocumentoReglasTests.cs" />
+    <Compile Include="..\Firmath.Core.Tests\BytesFirmadosTests.cs" Link="S1\BytesFirmadosTests.cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Tokens de FIRMATH que no dependen del tema: espaciado, radios, duraciones y letra.
+     Los colores y la sombra están en Papel.xaml y PapelNocturno.xaml. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Espaciado (dp). Las variantes "-margen" son el mismo valor como Thickness. -->
+    <x:Double x:Key="esp-1">4</x:Double>
+    <x:Double x:Key="esp-2">8</x:Double>
+    <x:Double x:Key="esp-3">12</x:Double>
+    <x:Double x:Key="esp-4">16</x:Double>
+    <x:Double x:Key="esp-6">24</x:Double>
+    <x:Double x:Key="esp-8">32</x:Double>
+    <Thickness x:Key="esp-4-margen">16</Thickness>
+    <Thickness x:Key="esp-6-margen">24</Thickness>
+
+    <!-- Radios del sistema de diseño: 6 en botones y campos, 8 en tarjetas y diálogos. -->
+    <x:Int32 x:Key="radio-sm">6</x:Int32>
+    <x:Int32 x:Key="radio-md">8</x:Int32>
+
+    <!-- Duraciones (ms, para Animate/FadeTo). Con "Quitar animaciones" de Android no se anima nada. -->
+    <x:UInt32 x:Key="dur-paso">200</x:UInt32>
+    <x:UInt32 x:Key="dur-trazo">550</x:UInt32>
+    <x:UInt32 x:Key="dur-secado">900</x:UInt32>
+
+    <!-- Letra: la del sistema en la interfaz (sin FontFamily) y Fraunces en los títulos y en la
+         palabra FIRMATH. Las manuscritas son para el nombre escrito de la firma. Los alias se
+         registran en MauiProgram; todas son OFL (Resources/Raw/Licencias). -->
+    <x:String x:Key="fuente-serif">FrauncesMedium</x:String>
+    <x:String x:Key="fuente-marca">FrauncesSemiBold</x:String>
+    <x:String x:Key="fuente-caveat">Caveat</x:String>
+    <x:String x:Key="fuente-nothing-you-could-do">NothingYouCouldDo</x:String>
+    <x:String x:Key="fuente-reenie-beanie">ReenieBeanie</x:String>
+
+</ResourceDictionary>

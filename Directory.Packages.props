@@ -1,0 +1,43 @@
+<Project>
+  <!-- Gestión central de paquetes: las versiones solo viven aquí. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup Label="Extensiones de .NET">
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+  </ItemGroup>
+  <ItemGroup Label="MVVM">
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup Label="PDF y criptografía">
+    <PackageVersion Include="miPDFlib" Version="1.5.0" />
+    <!-- Solo pruebas de contrato: dibujar la página para ver dónde y cómo queda la apariencia. -->
+    <PackageVersion Include="miPDFlib.Rendering" Version="1.5.0" />
+    <!-- miPDFlib pide >= 10.0.14; Infrastructure lo usa para el CMS. -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+    <!-- Infrastructure: OCSP y CRL. Pruebas: TSA, OCSP y CRL locales. -->
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <!-- DPAPI de CurrentUser para los certificados recordados (Windows.Common). -->
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />
+    <!-- Motor PDF de respaldo (ADR 0001); solo lo usa Firmath.Pdf.IText. El adaptador pide BouncyCastle 2.7.0. -->
+    <PackageVersion Include="itext" Version="9.8.0" />
+    <PackageVersion Include="itext.bouncy-castle-adapter" Version="9.8.0" />
+  </ItemGroup>
+  <ItemGroup Label="Apps">
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.6.5" />
+    <!-- Dibuja el PNG de la apariencia (CanvasRenderTarget a 300 ppp); InkCanvas no existe en WinUI estable. -->
+    <PackageVersion Include="Microsoft.Graphics.Win2D" Version="1.4.0" />
+    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
+    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.8.0" />
+  </ItemGroup>
+  <ItemGroup Label="Pruebas">
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+</Project>

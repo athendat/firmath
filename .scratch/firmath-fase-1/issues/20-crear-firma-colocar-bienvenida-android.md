@@ -4,7 +4,7 @@
 
 **Blocked by:** 12, 13, 18
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `IAppearanceRenderer` en MAUI genera un PNG transparente a 300 ppp. Firma con el dedo, y "Fotografiar mi firma en papel" o "elegir una imagen de la galería".
 - [ ] `IPdfPageRenderer` en MAUI, con PdfRenderer de Android.
@@ -14,3 +14,7 @@
   - Colocar: "Toca aquí", "Toca donde quieres que aparezca tu firma. Pellizca para ampliar.", aviso "Ya tiene 1 firma válida de…" con "Ver", firma invisible y "Cambiar".
 - [ ] Mismo comportamiento que en Windows: no se puede colocar encima de otra firma, "No admite más firmas" con DocMDP P=1, la colocación recordada y Continuar activo o no.
 - [ ] Comprobación manual: firmar con la apariencia visible en un PDF con una página girada y abrir el firmado.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: 6c27ee7 Fusiona ticket 20: crear mi firma, colocar y bienvenida en Android. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

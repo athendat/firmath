@@ -1,0 +1,74 @@
+using Firmath.Presentation.Confirmar;
+using Firmath.Presentation.Importar;
+using Firmath.Presentation.Mesa;
+using Firmath.Presentation.Tests.Dobles;
+using Firmath.Pruebas.Comun;
+
+namespace Firmath.Presentation.Tests;
+
+/// <summary>
+/// S3: un archivo que llega con Compartir → FIRMATH. Muchas apps lo envían como application/octet-stream,
+/// así que la Mesa lo clasifica por su contenido, no por el nombre ni por el tipo.
+/// </summary>
+public sealed class RecibirArchivoTests : IDisposable
+{
+    private readonly Escenario _e = new();
+
+    public void Dispose() => _e.Dispose();
+
+    [Fact]
+    public async Task Un_certificado_compartido_abre_Importar_pidiendo_su_contrasena()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var recibido = _e.Entorno.Ruta("adjunto.bin");
+        File.Copy(_e.Certificado(), recibido);
+
+        await _e.Mesa.RecibirArchivoAsync(recibido);
+
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+        Assert.Equal("adjunto.bin", importar.NombreDelArchivo);
+    }
+
+    [Fact]
+    public async Task Tras_importar_un_certificado_compartido_se_vuelve_a_la_Mesa_con_el_certificado_elegido()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await _e.Mesa.RecibirArchivoAsync(_e.Certificado());
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+        importar.Contrasena = CertificadosDePrueba.Contrasena;
+        await importar.AbrirCertificadoCommand.ExecuteAsync(null);
+
+        await importar.ContinuarCommand.ExecuteAsync(null);
+
+        Assert.IsType<MesaViewModel>(_e.Navegacion.Visible);
+        Assert.True(_e.Sesion.HayCertificado);
+    }
+
+    [Fact]
+    public async Task Un_PDF_compartido_sin_extension_sigue_el_camino_de_Abrir_PDF()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await _e.ElegirCertificadoAsync();
+        var recibido = _e.Entorno.Ruta("documento");
+        File.Copy(_e.Entorno.Pdf("Contrato.pdf"), recibido);
+
+        await _e.Mesa.RecibirArchivoAsync(recibido);
+
+        Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
+    }
+
+    [Fact]
+    public async Task Un_archivo_que_no_es_un_certificado_ni_un_PDF_se_explica_en_la_Mesa()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var recibido = _e.Entorno.Ruta("foto.jpg");
+        File.WriteAllBytes(recibido, [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10]);
+
+        await _e.Mesa.RecibirArchivoAsync(recibido);
+
+        Assert.Same(_e.Mesa, _e.Navegacion.Visible);
+        Assert.True(_e.Mesa.HayError);
+        Assert.Equal("Conviértelo a PDF y ábrelo aquí", _e.Mesa.ErrorFrase);
+    }
+}

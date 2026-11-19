@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 07
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Zona de arrastre en la Mesa con sus estados: "Arrastra aquí el PDF que quieres firmar" y "Suéltalo para abrirlo".
 - [ ] PDF protegido: estado "PDF protegido" en la Mesa con la salida "Escribir contraseña del PDF". La contraseña llega a Colocar, Confirmar y FirmarDocumento.
@@ -13,3 +13,7 @@
 - [ ] Sin permiso para guardar: "Sin permiso para guardar", con la salida "Elegir carpeta".
 - [ ] Todos los errores aparecen en la propia pantalla, con frase, icono más palabra y salida, nunca en diálogos.
 - [ ] Prueba S3: cada estado de error y su salida, y el flujo completo con un PDF cifrado.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: 78eb20a Fusiona ticket 15: abrir PDF, errores en Windows. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

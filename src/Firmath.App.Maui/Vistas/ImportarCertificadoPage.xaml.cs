@@ -1,0 +1,59 @@
+using System.ComponentModel;
+
+using Firmath.Presentation.Importar;
+
+namespace Firmath.App.Maui.Vistas;
+
+/// <summary>Importar certificado. La navegación le asigna su ViewModel como BindingContext.</summary>
+public partial class ImportarCertificadoPage : ContentPage
+{
+    private ImportarCertificadoViewModel? _vm;
+
+    public ImportarCertificadoPage()
+    {
+        InitializeComponent();
+    }
+
+    // Tocar el texto marca o desmarca la casilla.
+    private void AlTocarRecordar(object? sender, TappedEventArgs e) => CasillaRecordar.IsChecked = !CasillaRecordar.IsChecked;
+
+    protected override void OnBindingContextChanged()
+    {
+        base.OnBindingContextChanged();
+        if (_vm is not null)
+        {
+            _vm.PropertyChanged -= AlCambiar;
+        }
+
+        _vm = BindingContext as ImportarCertificadoViewModel;
+        if (_vm is not null)
+        {
+            _vm.PropertyChanged += AlCambiar;
+        }
+    }
+
+    private void AlCambiar(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(ImportarCertificadoViewModel.EnfocarContrasena) when _vm!.EnfocarContrasena:
+                CampoContrasena.Focus();
+                _vm.EnfocarContrasena = false;
+                break;
+            case nameof(ImportarCertificadoViewModel.HayErrorDeContrasena):
+                // Borde lacre en el campo mientras se muestra el error.
+                MarcoContrasena.SetDynamicResource(Border.StrokeProperty, _vm!.HayErrorDeContrasena ? "lacre" : "grafito-suave");
+                break;
+            case nameof(ImportarCertificadoViewModel.MuestraContrasena) when _vm!.MuestraContrasena:
+                CampoContrasena.Focus();
+                break;
+            case nameof(ImportarCertificadoViewModel.MuestraTarjeta) when _vm!.MuestraTarjeta:
+                // Certificado listo: el campo desaparece, pero el teclado seguía abierto y tapaba "Continuar".
+                CampoContrasena.Unfocus();
+                _ = CampoContrasena.HideSoftInputAsync(CancellationToken.None);
+                break;
+            default:
+                break;
+        }
+    }
+}

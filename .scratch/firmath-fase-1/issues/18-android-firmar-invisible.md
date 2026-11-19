@@ -4,7 +4,7 @@
 
 **Blocked by:** 06, 07
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `IFilePicker`, `IDispatcher` e `IShareService` en MAUI. FIRMATH es destino de Compartir para PDF y para `.p12`/`.pfx`.
 - [ ] Los firmados se guardan en Documents/FIRMATH/Firmados mediante MediaStore, sin pedir permisos de almacenamiento.
@@ -12,3 +12,7 @@
 - [ ] Error "Sin espacio en el teléfono", con la salida "Intentar de nuevo".
 - [ ] Si la Mesa y Colocar necesitan una variante móvil de su ViewModel, se crea; el resto de ViewModels se comparte.
 - [ ] Comprobación manual: firmar un PDF en un emulador o en un dispositivo Android y abrir el firmado.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: 492413c Fusiona ticket 18: Android, firmar invisible. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

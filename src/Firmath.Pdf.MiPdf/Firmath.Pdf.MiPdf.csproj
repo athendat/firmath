@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+  </PropertyGroup>
+
+  <!-- Motor PDF en uso (ADR 0001). Ningún tipo de miPDFlib sale de este proyecto (ADR 0003). -->
+  <ItemGroup>
+    <PackageReference Include="miPDFlib" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Firmath.Core\Firmath.Core.csproj" />
+  </ItemGroup>
+
+</Project>

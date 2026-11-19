@@ -4,10 +4,14 @@
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap2="http://schemas.microsoft.com/appx/manifest/uap/windows10/2"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  xmlns:systemai="http://schemas.microsoft.com/appx/manifest/systemai/windows10"
-  IgnorableNamespaces="uap uap10 rescap systemai">
+  IgnorableNamespaces="uap uap2 uap3 uap10 com desktop4 desktop5 rescap">
 
   <Identity
     Name="05b84b88-70bb-4a5a-ac94-4dc4afb1537e"
@@ -17,7 +21,7 @@
   <mp:PhoneIdentity PhoneProductId="05b84b88-70bb-4a5a-ac94-4dc4afb1537e" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>Firmath.App.WinUI</DisplayName>
+    <DisplayName>FIRMATH</DisplayName>
     <PublisherDisplayName>lazaro</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <uap10:PackageIntegrity>
@@ -39,19 +43,55 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="Firmath.App.WinUI"
-        Description="Firmath.App.WinUI"
-        BackgroundColor="transparent"
+        DisplayName="FIRMATH"
+        Description="FIRMATH"
+        BackgroundColor="#1E2C6E"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
-        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#1E2C6E" />
       </uap:VisualElements>
+
+      <!-- «Firmar con FIRMATH» en el Explorador. Siempre activo: no es un ajuste. -->
+      <Extensions>
+        <!-- El comando: la DLL con IExplorerCommand (src/Firmath.ShellExtension), cargada en un sustituto COM con la
+             identidad del paquete. Sale en el menú moderno de Windows 11 y también en el clásico («Mostrar más
+             opciones», Windows 10). El CLSID es el de FirmarConFirmath.cpp. -->
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="FIRMATH: Firmar con FIRMATH">
+              <com:Class Id="8A0AB267-D11B-42DD-8E61-1C3D570969B1" Path="Firmath.ShellExtension.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <!-- "*" y no ".pdf": con ".pdf" Windows lo ata a la asociación de FIRMATH y solo sale si FIRMATH es la app
+                 predeterminada de los PDF. La DLL lo oculta para todo lo que no sea un solo PDF. -->
+            <desktop5:ItemType Type="*">
+              <desktop5:Verb Id="FirmarConFirmath" Clsid="8A0AB267-D11B-42DD-8E61-1C3D570969B1" />
+            </desktop5:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+
+        <!-- Respaldo clásico sin COM: un verbo de la asociación con .pdf, por si la DLL no está (compilación sin C++,
+             arquitectura sin DLL) o no carga. Windows solo muestra el verbo si FIRMATH es la app predeterminada de los
+             PDF; además pone a FIRMATH en «Abrir con», sin hacerla predeterminada. -->
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="firmathpdf">
+            <uap:SupportedFileTypes>
+              <uap:FileType>.pdf</uap:FileType>
+            </uap:SupportedFileTypes>
+            <uap2:SupportedVerbs>
+              <uap3:Verb Id="firmar" Parameters="--firmar &quot;%1&quot;">Firmar con FIRMATH</uap3:Verb>
+            </uap2:SupportedVerbs>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+      </Extensions>
     </Application>
   </Applications>
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
-    <systemai:Capability Name="systemAIModels"/>
   </Capabilities>
 </Package>

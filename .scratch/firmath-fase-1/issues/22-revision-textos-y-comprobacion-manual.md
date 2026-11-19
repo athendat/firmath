@@ -4,7 +4,7 @@
 
 **Blocked by:** 01–21
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 - [ ] Los textos de los .resx coinciden con los artefactos de móvil y de Windows, con las correcciones aprobadas ("Renuévalo", el aviso de la Mesa con un certificado o con varios, sin "Firmar desde Compartir") y los textos nuevos aprobados. Sin "llave privada", "hash" ni "PKCS" fuera de Detalles técnicos.
 - [ ] Ningún error se muestra en una ventana emergente.
@@ -13,3 +13,7 @@
 - [ ] El firmado se abre en Adobe Reader y en Foxit, y su firma aparece como íntegra.
 - [ ] Firma real con el certificado XETID del desarrollador, solo a mano y con una variable de entorno, como en la demo. El certificado nunca se copia al repositorio.
 - [ ] Se dejan anotados como pendientes externos: los intermedios de Softel, Tecnomática, Segurmática y DATYS; una TSA cubana; OCSP/CRL de las autoridades; PDF/A y B-LT.
+
+## Comments
+
+- 2026-11-19: Parte automática fusionada en firmath-fase-1 (0543ff4 Fusiona ticket 22: revisión de textos y lista de comprobación manual). Quedan las comprobaciones manuales de docs/comprobacion-manual-fase-1.md y la aprobación de los textos que no están en los diseños.

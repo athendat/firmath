@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Bienvenida: qué hace FIRMATH y qué hace falta, con una hoja inclinada donde se escribe la firma. -->
+<Page
+    x:Class="Firmath.App.WinUI.Vistas.BienvenidaPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent"
+    Loaded="Page_Loaded">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer>
+            <Grid
+                MaxWidth="1100"
+                Padding="48,24"
+                ColumnSpacing="64"
+                VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Spacing="{StaticResource esp-8}" VerticalAlignment="Center">
+                    <TextBlock
+                        CharacterSpacing="80"
+                        Style="{StaticResource nota}"
+                        Text="{x:Bind ViewModel.Etiqueta}" />
+                    <TextBlock
+                        FontSize="48"
+                        LineHeight="52"
+                        Style="{StaticResource display}"
+                        Text="{x:Bind ViewModel.Titulo}" />
+                    <TextBlock
+                        MaxWidth="460"
+                        FontSize="17"
+                        LineHeight="26"
+                        Style="{StaticResource cuerpo}"
+                        Text="{x:Bind ViewModel.Cuerpo}" />
+
+                    <Border
+                        MaxWidth="440"
+                        HorizontalAlignment="Left"
+                        Style="{StaticResource superficie}">
+                        <StackPanel Spacing="{StaticResource esp-3}">
+                            <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.QueNecesitas}" />
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
+                                <FontIcon
+                                    FontSize="20"
+                                    Foreground="{ThemeResource tinta}"
+                                    Glyph="&#xE8D7;" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource cuerpo}"
+                                    Text="{x:Bind ViewModel.NecesitaCertificado}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
+                                <FontIcon
+                                    FontSize="20"
+                                    Foreground="{ThemeResource tinta}"
+                                    Glyph="&#xE192;" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource cuerpo}"
+                                    Text="{x:Bind ViewModel.NecesitaContrasena}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-4}">
+                        <Button
+                            MinHeight="44"
+                            Padding="24,0"
+                            Command="{x:Bind ViewModel.EmpezarCommand}"
+                            Content="{x:Bind ViewModel.EmpezarTexto}"
+                            Style="{StaticResource AccentButtonStyle}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Style="{StaticResource nota}"
+                            Text="{x:Bind ViewModel.Tiempo}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- La hoja inclinada: renglones, la firma que se escribe y el sello de válida. -->
+                <Border
+                    Grid.Column="1"
+                    Width="360"
+                    Height="470"
+                    Padding="40,44"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    RenderTransformOrigin="0.5,0.5"
+                    Shadow="{StaticResource sombra-hoja}"
+                    Style="{StaticResource superficie}"
+                    Translation="0,0,16">
+                    <Border.RenderTransform>
+                        <RotateTransform Angle="-1.5" />
+                    </Border.RenderTransform>
+                    <Grid RowSpacing="{StaticResource esp-3}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock
+                            FontFamily="{StaticResource fuente-serif}"
+                            FontSize="18"
+                            Style="{StaticResource cuerpo}"
+                            Text="{x:Bind ViewModel.DocumentoTitulo}" />
+                        <StackPanel Grid.Row="1" Margin="0,12,0,0" Spacing="12">
+                            <Rectangle Height="6" RadiusX="3" RadiusY="3" Fill="{ThemeResource pliegue}" />
+                            <Rectangle Height="6" Width="290" HorizontalAlignment="Left" RadiusX="3" RadiusY="3" Fill="{ThemeResource pliegue}" />
+                            <Rectangle Height="6" Width="300" HorizontalAlignment="Left" RadiusX="3" RadiusY="3" Fill="{ThemeResource pliegue}" />
+                            <Rectangle Height="6" Width="220" HorizontalAlignment="Left" RadiusX="3" RadiusY="3" Fill="{ThemeResource pliegue}" />
+                            <Rectangle Height="6" Margin="0,12,0,0" RadiusX="3" RadiusY="3" Fill="{ThemeResource pliegue}" />
+                            <Rectangle Height="6" Width="280" HorizontalAlignment="Left" RadiusX="3" RadiusY="3" Fill="{ThemeResource pliegue}" />
+                            <Rectangle Height="6" Width="296" HorizontalAlignment="Left" RadiusX="3" RadiusY="3" Fill="{ThemeResource pliegue}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="3" Spacing="4">
+                            <Canvas
+                                Width="240"
+                                Height="90"
+                                HorizontalAlignment="Left"
+                                AutomationProperties.Name="{x:Bind ViewModel.FirmaAccesible}">
+                                <Path
+                                    x:Name="TrazoUno"
+                                    Data="M12,62 c10,-30 26,-48 34,-40 9,9 -12,46 -4,50 10,5 22,-38 34,-36 10,2 -2,30 8,31 11,1 18,-26 28,-24 9,2 2,22 12,22 12,0 20,-30 34,-30 10,0 6,20 16,18 9,-2 20,-18 30,-20"
+                                    Stroke="{ThemeResource tinta}"
+                                    StrokeDashArray="250 250"
+                                    StrokeEndLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeStartLineCap="Round"
+                                    StrokeThickness="2.4" />
+                                <Path
+                                    x:Name="TrazoDos"
+                                    Data="M30,76 c50,-6 120,-10 190,-8"
+                                    Stroke="{ThemeResource tinta}"
+                                    StrokeDashArray="333 333"
+                                    StrokeEndLineCap="Round"
+                                    StrokeStartLineCap="Round"
+                                    StrokeThickness="1.8" />
+                            </Canvas>
+                            <Rectangle Height="1" Width="260" HorizontalAlignment="Left" Fill="{ThemeResource grafito-suave}" />
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.DocumentoFirmante}" />
+                        </StackPanel>
+                        <Grid
+                            Grid.Row="3"
+                            Width="84"
+                            Height="84"
+                            Margin="0,0,-4,0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <RotateTransform Angle="-8" />
+                            </Grid.RenderTransform>
+                            <Ellipse Stroke="{ThemeResource sello-valido}" StrokeThickness="1.5" />
+                            <FontIcon
+                                AutomationProperties.Name="{x:Bind ViewModel.SelloAccesible}"
+                                FontSize="32"
+                                Foreground="{ThemeResource sello-valido}"
+                                Glyph="&#xE73E;" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+
+        <Grid Grid.Row="1" Height="48" Padding="48,0">
+            <TextBlock
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Style="{StaticResource nota}"
+                Text="{x:Bind ViewModel.PieOffline}" />
+            <StackPanel
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <TextBlock
+                    FontFamily="{StaticResource fuente-serif}"
+                    Foreground="{ThemeResource tinta}"
+                    Style="{StaticResource nota}"
+                    Text="{x:Bind ViewModel.PieMarca}" />
+                <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.PieAutor}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

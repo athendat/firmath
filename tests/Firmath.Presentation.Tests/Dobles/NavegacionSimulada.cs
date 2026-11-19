@@ -1,0 +1,66 @@
+using Firmath.Core.Certificados;
+using Firmath.Infrastructure;
+using Firmath.Infrastructure.Certificados;
+using Firmath.Pdf.MiPdf;
+using Firmath.Presentation.Certificados;
+using Firmath.Presentation.Mesa;
+using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Recientes;
+
+namespace Firmath.Presentation.Tests.Dobles;
+
+/// <summary>
+/// <see cref="INavigationService"/> simulado para las pruebas S3: usa las reglas de la pila
+/// de Presentation y, en lugar de mostrar páginas, recuerda qué ViewModel quedó a la vista.
+/// </summary>
+internal sealed class NavegacionSimulada : NavegacionBase
+{
+    /// <summary>Con ViewModels de prueba sueltos (sin DI).</summary>
+    public NavegacionSimulada()
+        : this(new FabricaSencilla())
+    {
+    }
+
+    /// <summary>Con los ViewModels que entrega <paramref name="crearViewModel"/> (normalmente, el DI real).</summary>
+    public NavegacionSimulada(Func<Type, object> crearViewModel)
+        : base(crearViewModel)
+    {
+    }
+
+    private NavegacionSimulada(FabricaSencilla fabrica)
+        : base(fabrica.Crear)
+    {
+        fabrica.Navegacion = this;
+    }
+
+    /// <summary>El ViewModel que la app estaría mostrando.</summary>
+    public object? Visible { get; private set; }
+
+    /// <summary>Cuántas pantallas retiró la plataforma en total.</summary>
+    public int PantallasRetiradas { get; private set; }
+
+    protected override Task MostrarAsync(CambioDeNavegacion cambio)
+    {
+        PantallasRetiradas += cambio.Retiradas;
+        Visible = cambio.ViewModelVisible;
+        return Task.CompletedTask;
+    }
+
+    private sealed class FabricaSencilla
+    {
+        public NavegacionSimulada? Navegacion { get; set; }
+
+        public object Crear(Type tipo) =>
+            tipo == typeof(MesaViewModel)
+                ? new MesaViewModel(
+                    new FilePickerSimulado(),
+                    new Firmath.Core.Pdf.AbrirPdf(new MiPdfEngine()),
+                    new CertificadoEnSesion(),
+                    Navegacion!,
+                    new AlmacenDeRecientesEnMemoria(),
+                    new RelojDelSistema(),
+                    new GestionarCertificados(new AlmacenDeCertificadosEnMemoria(), new RelojDelSistema()),
+                    new Colocar.ContinuarConElPdf(Navegacion!, new Servicios.SinPaginas()))
+                : Activator.CreateInstance(tipo)!;
+    }
+}
