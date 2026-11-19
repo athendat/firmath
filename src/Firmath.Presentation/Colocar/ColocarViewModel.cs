@@ -62,7 +62,7 @@ public sealed record FirmaExistenteEnPagina(double X, double Y, double Ancho, do
 /// esas medidas. ColocarFirma valida cada posición y la convierte al espacio del PDF.
 /// </summary>
 public sealed partial class ColocarViewModel(
-    IPdfEngine motor,
+    AbrirPdf abrir,
     ColocarFirma colocar,
     VerificarDocumento verificar,
     CrearApariencia apariencias,
@@ -242,21 +242,18 @@ public sealed partial class ColocarViewModel(
     /// <inheritdoc />
     public async Task AlLlegarAsync(object? parametro)
     {
-        var pdf = parametro switch
-        {
-            PdfParaFirmar p => p,
-            string soloRuta => new PdfParaFirmar(soloRuta),
-            _ => throw new ArgumentException("Colocar necesita el PDF a firmar.", nameof(parametro)),
-        };
+        var pdf = PdfParaFirmar.Desde(parametro);
         _ruta = pdf.Ruta;
-        _contrasenaPdf = string.IsNullOrEmpty(pdf.ContrasenaPdf) ? null : pdf.ContrasenaPdf;
+        _contrasenaPdf = pdf.ContrasenaPdf;
         NombreDelDocumento = Path.GetFileName(_ruta);
         CargarApariencia();
 
         // Abrir el PDF lee el archivo: fuera del hilo de la interfaz. La Mesa ya comprobó que se abre.
         var ruta = _ruta;
         var contrasena = _contrasenaPdf;
-        var documento = await Task.Run(() => motor.Abrir(ruta, contrasena)).ConfigureAwait(true);
+        var apertura = await Task.Run(() => abrir.Ejecutar(ruta, contrasena)).ConfigureAwait(true);
+        // La Mesa ya comprobó que se abre; si el archivo cambió desde entonces, el fallo sube como antes.
+        var documento = apertura.Documento ?? throw new PdfEngineException(apertura.Fallo ?? FalloPdf.Ilegible);
         _documento = documento;
         NoAdmiteMasFirmas = documento.DocMdp == NivelDocMdp.SinCambios;
         _paginas = [.. documento.Paginas.Select(p => p.Numero)];

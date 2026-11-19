@@ -180,17 +180,12 @@ public sealed partial class ConfirmarViewModel(
     /// <inheritdoc />
     public Task AlLlegarAsync(object? parametro)
     {
-        var pdf = parametro switch
-        {
-            PdfParaFirmar p => p,
-            string ruta => new PdfParaFirmar(ruta),
-            _ => throw new ArgumentException("Confirmar necesita el PDF a firmar.", nameof(parametro)),
-        };
+        var pdf = PdfParaFirmar.Desde(parametro);
         _pdf = pdf;
         _rutaPdf = pdf.Ruta;
         PuedeCambiarColocacion = navegacion.Pila.Contains(typeof(Colocar.ColocarViewModel));
         AparienciaPng = pdf.Colocacion is null ? null : apariencias.Actual()?.Png;
-        if (!string.IsNullOrEmpty(pdf.ContrasenaPdf))
+        if (pdf.ContrasenaPdf is not null)
         {
             // La contraseña que se escribió al abrir el PDF llega aquí: se usa para firmar, sin guardarla.
             ContrasenaPdf = pdf.ContrasenaPdf;
@@ -323,6 +318,7 @@ public sealed partial class ConfirmarViewModel(
         ErrorDeFirma.SinPermisoParaGuardar => new(Textos.Error_PalabraSinPermisoParaGuardar, GravedadDeError.Error, Textos.Confirmar_ErrorSinPermiso, SalidaDeError.ElegirCarpeta),
         ErrorDeFirma.SinEspacio => new(Textos.Error_PalabraSinEspacio, GravedadDeError.Error, Textos.Confirmar_ErrorSinEspacio, SalidaDeError.ElegirCarpeta),
         ErrorDeFirma.ComprobacionFallida => new(Textos.Error_PalabraComprobacionFallida, GravedadDeError.Error, Textos.Confirmar_ErrorComprobacion, SalidaDeError.Reintentar),
+        ErrorDeFirma.EncimaDeOtraFirma => new(Textos.Error_PalabraComprobacionFallida, GravedadDeError.Error, Textos.Colocar_AyudaEncima, SalidaDeError.Reintentar),
         _ => throw new ArgumentOutOfRangeException(nameof(error), error, null),
     };
 
@@ -375,6 +371,7 @@ public sealed partial class ConfirmarViewModel(
             AnadirSelloDeTiempo = ajustes.AnadirSelloDeTiempo,
             DireccionDelSello = ajustes.DireccionDelSello,
             RecordarColocacion = ajustes.RecordarColocacion,
+            ComprobarEnLinea = ajustes.ComprobarEnLinea,
         });
         if (resultado.Error is not null)
         {

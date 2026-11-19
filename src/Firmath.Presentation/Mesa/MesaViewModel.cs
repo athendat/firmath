@@ -275,10 +275,10 @@ public sealed partial class MesaViewModel(
         ArgumentNullException.ThrowIfNull(ruta);
         Arrastrando = false;
         LimpiarError();
-        var contrasena = string.IsNullOrEmpty(contrasenaPdf) ? null : contrasenaPdf;
+        var pdf = new PdfParaFirmar(ruta, contrasenaPdf);
 
         // Abrir el PDF lee el archivo y puede reparar su estructura: fuera del hilo de la interfaz.
-        var apertura = await Task.Run(() => abrir.Ejecutar(ruta, contrasena)).ConfigureAwait(true);
+        var apertura = await Task.Run(() => abrir.Ejecutar(pdf.Ruta, pdf.ContrasenaPdf)).ConfigureAwait(true);
         if (apertura.Fallo is { } fallo)
         {
             var descripcion = DescribirApertura(fallo);
@@ -294,7 +294,6 @@ public sealed partial class MesaViewModel(
         PideContrasenaPdf = false;
         ContrasenaPdf = string.Empty;
         Actualizar();
-        var pdf = new PdfParaFirmar(ruta, contrasena);
         await (sesion.HayCertificado
             ? continuar.EjecutarAsync(pdf)
             : navegacion.NavigateTo<ImportarCertificadoViewModel>(pdf)).ConfigureAwait(true);
