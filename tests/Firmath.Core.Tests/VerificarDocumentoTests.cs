@@ -263,6 +263,31 @@ public sealed class VerificarDocumentoTests : IDisposable
     }
 
     [Fact]
+    public void Una_segunda_firma_visible_sobre_un_PDF_etiquetado_no_cambia_el_estado_de_la_primera()
+    {
+        var uno = Firmado(e.PdfEtiquetado(), "etiquetado-uno.pdf");
+        var antes = Unica(uno);
+        using var c2 = Abrir(pki.Hoja(TipoClave.P384, "CN=Segunda Persona, O=Pruebas FIRMATH, C=CU"));
+        var dos = e.Ruta("etiquetado-dos.pdf");
+        var r = new FirmarDocumento(motor, firmanteCms, new VerificadorDeCms(), new TsaQueNoSeUsa(), reloj, new AlmacenDeColocacionEnMemoria())
+            .Ejecutar(new SolicitudDeFirma(uno, dos, c2)
+            {
+                Colocacion = new Colocacion(1, CajaPdf.DesdeTamano(320, 600, 200, 70)),
+                AparienciaPng = Entorno.Png(),
+            });
+        Assert.Null(r.Error);
+
+        var despues = CasoDeUso().Ejecutar(dos);
+
+        Assert.Null(despues.Error);
+        Assert.Equal([1, 2], despues.Firmas.Select(f => f.Numero));
+        Assert.Equal(EstadoDeFirma.Valida, antes.Estado);
+        Assert.Equal(antes.Estado, despues.Firmas[0].Estado);
+        Assert.Equal(antes.Motivo, despues.Firmas[0].Motivo);
+        Assert.Equal(EstadoDeFirma.Valida, despues.Firmas[1].Estado);
+    }
+
+    [Fact]
     public void Un_certificado_sin_uso_de_firma_es_No_valido()
     {
         var ruta = FirmadoPorElMotor(pki.Hoja(uso: X509KeyUsageFlags.KeyEncipherment), Ahora);

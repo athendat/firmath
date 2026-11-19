@@ -128,7 +128,10 @@ public sealed partial class MiPdfEngine : IPdfEngine
         var cambios = ahora.ChangesAfterSigning.Select(c => c.Kind).ToList();
         foreach (var previo in primera.ChangesAfterSigning) cambios.Remove(previo.Kind);
 
-        var noPermitidos = cambios.Where(k => k is not (DocumentChangeKind.Signature or DocumentChangeKind.DocumentTimestamp or DocumentChangeKind.ValidationData)).ToList();
+        // miPDFlib actualiza la estructura lógica (etiquetas) al añadir una firma a un PDF etiquetado: ese cambio solo
+        // se admite si la misma revisión trae una firma o sello nuevo. Una revisión que solo cambia la estructura es Otro.
+        var noPermitidos = cambios.Where(k => k is not (DocumentChangeKind.Signature or DocumentChangeKind.DocumentTimestamp or DocumentChangeKind.ValidationData)
+                                              && !(k == DocumentChangeKind.Structure && tipoDeLaNueva is not null)).ToList();
         if (noPermitidos.Count > 0)
             return noPermitidos.TrueForAll(k => k == DocumentChangeKind.Metadata) ? TipoDeRevision.Metadatos : TipoDeRevision.Otro;
         if (tipoDeLaNueva is { } t) return t;
