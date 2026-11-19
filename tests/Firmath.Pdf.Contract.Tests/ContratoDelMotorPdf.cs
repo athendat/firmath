@@ -193,6 +193,25 @@ public abstract class ContratoDelMotorPdf : IDisposable
     }
 
     [Fact]
+    public void Una_revision_que_anade_una_firma_y_cambia_el_contenido_de_la_pagina_es_otro_cambio_y_no_de_firma()
+    {
+        using var c1 = Abrir(CertificadosDePrueba.Pkcs12(TipoClave.Rsa2048, "CN=Primera Persona, C=CU"));
+        using var c2 = Abrir(CertificadosDePrueba.Pkcs12(TipoClave.Rsa2048, "CN=Segunda Persona, C=CU"));
+        var uno = e.Ruta("firma-y-cambio-uno.pdf");
+        var dos = e.Ruta("firma-y-cambio-dos.pdf");
+        CrearMotor().Firmar(Peticion(e.Pdf(paginas: 1), uno, c1));
+
+        File.WriteAllBytes(dos, Entorno.AnadirFirmaYCambioDePagina(File.ReadAllBytes(uno), datos => cms.Firmar(datos, c2, AlgoritmoHash.Sha256)));
+
+        var ind = VerificadorIndependiente.Verificar(File.ReadAllBytes(dos));
+        Assert.Equal(2, ind.Count);
+        Assert.All(ind, r => Assert.True(r.Integra, r.Error));
+        var doc = CrearMotor().Abrir(dos);
+        Assert.Equal(2, doc.CamposDeFirma.Count);
+        Assert.Equal([TipoDeRevision.Original, TipoDeRevision.Firma, TipoDeRevision.Otro], doc.Revisiones.Select(r => r.Tipo));
+    }
+
+    [Fact]
     public void Abrir_informa_del_nivel_DocMDP_de_una_certificacion()
     {
         var p1 = e.Ruta("p1.pdf");

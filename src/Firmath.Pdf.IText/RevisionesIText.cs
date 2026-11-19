@@ -66,6 +66,7 @@ internal static class RevisionesIText
         {
             if (actual.GetPdfObject(n) is not PdfDictionary d || d.Get(PdfName.ByteRange) is null) continue;
             if (anterior is not null && n < anterior.GetNumberOfPdfObjects() && Iguales(anterior.GetPdfObject(n), d)) continue;
+            if (hayFirmaAntes && anterior is not null && !SoloAnadeLaFirma(anterior, actual, numeros, n)) return TipoDeRevision.Otro;
             bool sello = PdfName.DocTimeStamp.Equals(d.GetAsName(PdfName.Type)) || PdfName.ETSI_RFC3161.Equals(d.GetAsName(PdfName.SubFilter));
             return sello ? TipoDeRevision.SelloDeDocumento : TipoDeRevision.Firma;
         }
@@ -95,6 +96,56 @@ internal static class RevisionesIText
         return TipoDeRevision.Otro;
     }
 
+    /// <summary>
+    /// Una revisión que trae una firma nueva después de otra firma solo cuenta como firma si todo lo demás que cambia
+    /// pertenece a esa firma: su diccionario y su campo (con la apariencia), /AcroForm, /Annots de la página (o la página
+    /// si solo cambia /Annots), la estructura lógica de un PDF etiquetado y /Info. Contenido de páginas, /Contents,
+    /// campos o anotaciones ya existentes… la convierten en «otro cambio».
+    /// </summary>
+    private static bool SoloAnadeLaFirma(PdfDocument anterior, PdfDocument actual, List<int> numeros, int numFirma)
+    {
+        var catalogo = actual.GetCatalog().GetPdfObject();
+        int numCatalogo = catalogo.GetIndirectReference()?.GetObjNumber() ?? -1;
+        int numInfo = (actual.GetTrailer().Get(PdfName.Info, false) as PdfIndirectReference)?.GetObjNumber() ?? -1;
+        int numAcroForm = (catalogo.Get(PdfName.AcroForm, false) as PdfIndirectReference)?.GetObjNumber() ?? -1;
+
+        var delCampo = new HashSet<int>();
+        foreach (var n in numeros)
+            if (actual.GetPdfObject(n) is PdfDictionary c && c.Get(PdfName.V, false) is PdfIndirectReference v && v.GetObjNumber() == numFirma)
+                delCampo.UnionWith(Alcanzables(c, omitir: [PdfName.P, PdfName.Parent]));
+        delCampo.Add(numFirma);
+        var delAcroForm = Alcanzables(catalogo.Get(PdfName.AcroForm, false));
+        var estructura = Alcanzables(catalogo.Get(PdfName.StructTreeRoot, false), omitir: [PdfName.Pg, PdfName.Obj, PdfName.Stm]);
+        var delDss = Alcanzables(catalogo.Get(PdfName.DSS, false));
+        var delDocumento = Alcanzables(catalogo);
+        var arraysDeAnotaciones = new HashSet<int>();
+        for (int p = 1; p <= actual.GetNumberOfPages(); p++)
+            if (actual.GetPage(p).GetPdfObject().Get(PdfName.Annots, false) is PdfIndirectReference a) arraysDeAnotaciones.Add(a.GetObjNumber());
+
+        foreach (var n in numeros)
+        {
+            var nuevo = actual.GetPdfObject(n);
+            if (nuevo is null or PdfNull) continue;
+            var viejo = n < anterior.GetNumberOfPdfObjects() ? anterior.GetPdfObject(n) : null;
+            if (nuevo is PdfStream s && (PdfName.XRef.Equals(s.GetAsName(PdfName.Type)) || PdfName.ObjStm.Equals(s.GetAsName(PdfName.Type)))) continue;
+            if (Iguales(viejo, nuevo)) continue;
+
+            bool permitido = n == numFirma || n == numInfo || delCampo.Contains(n) || estructura.Contains(n) || delDss.Contains(n)
+                || arraysDeAnotaciones.Contains(n)
+                || (viejo is null && delAcroForm.Contains(n))
+                || (viejo is null && !delDocumento.Contains(n)) // objeto nuevo que nada referencia: no afecta al documento
+                || (n == numAcroForm)
+                || (n == numCatalogo && viejo is PdfDictionary vc && SoloClaves(vc, catalogo, PdfName.AcroForm, PdfName.Extensions, PdfName.DSS, PdfName.StructTreeRoot, PdfName.MarkInfo))
+                || (nuevo is PdfDictionary pg && PdfName.Page.Equals(pg.GetAsName(PdfName.Type)) && viejo is PdfDictionary vp
+                    && SoloClaves(vp, pg, PdfName.Annots, PdfName.StructParents));
+            if (!permitido) return false;
+        }
+        return true;
+    }
+
+    private static bool SoloClaves(PdfDictionary viejo, PdfDictionary nuevo, params PdfName[] permitidas) =>
+        viejo.KeySet().Union(nuevo.KeySet()).Where(k => !Iguales(viejo.Get(k, false), nuevo.Get(k, false))).All(k => permitidas.Contains(k));
+
     private static Cambio CambioDelCatalogo(PdfDictionary? viejo, PdfDictionary nuevo)
     {
         if (viejo is null) return Cambio.Otro;
@@ -106,7 +157,7 @@ internal static class RevisionesIText
     }
 
     /// <summary>Los números de los objetos indirectos que cuelgan de <paramref name="raiz"/> (p. ej. /DSS y sus /VRI, /Certs, /OCSPs, /CRLs).</summary>
-    private static HashSet<int> Alcanzables(PdfObject? raiz)
+    private static HashSet<int> Alcanzables(PdfObject? raiz, PdfName[]? omitir = null)
     {
         var vistos = new HashSet<int>();
         var pendientes = new Stack<PdfObject>();
@@ -122,7 +173,7 @@ internal static class RevisionesIText
             }
             if (o.GetIndirectReference() is { } propia && o is PdfDictionary or PdfArray) vistos.Add(propia.GetObjNumber());
             if (o is PdfDictionary d)
-                foreach (var k in d.KeySet()) pendientes.Push(d.Get(k, false));
+                foreach (var k in d.KeySet().Where(k => omitir is null || !omitir.Contains(k))) pendientes.Push(d.Get(k, false));
             else if (o is PdfArray a)
                 for (int i = 0; i < a.Size(); i++) pendientes.Push(a.Get(i, false));
         }

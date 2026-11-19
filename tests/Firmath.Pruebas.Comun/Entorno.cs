@@ -132,6 +132,57 @@ public sealed class Entorno : IDisposable
         return [.. pdf, .. Encoding.Latin1.GetBytes(sb.ToString())];
     }
 
+    /// <summary>
+    /// Añade UNA revisión incremental escrita a mano que, a la vez, añade una firma nueva (campo invisible con su
+    /// diccionario de firma y el CMS que devuelve <paramref name="firmar"/>) y reemplaza el flujo de contenido de la
+    /// página 1 (objeto 6 de <see cref="PdfMinimo"/>). Parte de un PDF de <see cref="PdfMinimo"/> ya firmado
+    /// (con /AcroForm 7 y /Annots en la página 5).
+    /// </summary>
+    public static byte[] AnadirFirmaYCambioDePagina(byte[] pdf, Func<byte[], byte[]> firmar)
+    {
+        var inv = CultureInfo.InvariantCulture;
+        var texto = Encoding.Latin1.GetString(pdf);
+        static System.Text.RegularExpressions.MatchCollection Rx(string t, string p) => System.Text.RegularExpressions.Regex.Matches(t, p);
+        long prev = long.Parse(Rx(texto, @"startxref\s+(\d+)")[^1].Groups[1].Value, inv);
+        int size = Rx(texto, @"/Size\s+(\d+)").Max(m => int.Parse(m.Groups[1].Value, inv));
+        var root = Rx(texto, @"/Root\s+(\d+\s+\d+\s+R)")[^1].Groups[1].Value;
+        var info = Rx(texto, @"/Info\s+(\d+\s+\d+\s+R)")[^1].Groups[1].Value;
+        var campoViejo = Rx(texto, @"/Fields\s*\[\s*(\d+) 0 R")[^1].Groups[1].Value;
+        int sig = size, campo = size + 1;
+        const int HexLen = 20000;
+
+        var sb = new StringBuilder();
+        if (!texto.EndsWith('\n')) sb.Append('\n');
+        var offsets = new Dictionary<int, int>();
+        void Objeto(int n, string cuerpo)
+        {
+            offsets[n] = pdf.Length + Encoding.Latin1.GetByteCount(sb.ToString());
+            sb.Append(inv, $"{n} 0 obj\n{cuerpo}\nendobj\n");
+        }
+        const string contenido = "BT /F1 18 Tf 72 400 Td (CAMBIO DESPUES DE FIRMAR) Tj ET";
+        Objeto(5, $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R /Annots [{campoViejo} 0 R {campo} 0 R] >>");
+        Objeto(6, $"<< /Length {contenido.Length} >>\nstream\n{contenido}\nendstream");
+        Objeto(7, $"<< /Fields [{campoViejo} 0 R {campo} 0 R] /SigFlags 3 >>");
+        Objeto(sig, $"<< /Type /Sig /Filter /Adobe.PPKLite /SubFilter /ETSI.CAdES.detached /ByteRange [0 0000000000 0000000000 0000000000] /Contents <{new string('0', HexLen)}> /M (D:20260101000000Z) >>");
+        Objeto(campo, $"<< /FT /Sig /T (SEGUNDA_FIRMA_Y_CAMBIO) /Subtype /Widget /Rect [0 0 0 0] /F 132 /Type /Annot /P 5 0 R /V {sig} 0 R >>");
+        int xref = pdf.Length + Encoding.Latin1.GetByteCount(sb.ToString());
+        sb.Append(inv, $"xref\n0 1\n0000000000 65535 f \n5 3\n{offsets[5]:D10} 00000 n \n{offsets[6]:D10} 00000 n \n{offsets[7]:D10} 00000 n \n");
+        sb.Append(inv, $"{sig} 2\n{offsets[sig]:D10} 00000 n \n{offsets[campo]:D10} 00000 n \n");
+        sb.Append(inv, $"trailer\n<< /Size {size + 2} /Root {root} /Info {info} /Prev {prev} >>\nstartxref\n{xref}\n%%EOF\n");
+
+        byte[] todo = [.. pdf, .. Encoding.Latin1.GetBytes(sb.ToString())];
+        var s = Encoding.Latin1.GetString(todo);
+        int b = s.LastIndexOf("/Contents <", StringComparison.Ordinal) + "/Contents ".Length;
+        int c = b + HexLen + 2;
+        int brPos = s.LastIndexOf("/ByteRange [", StringComparison.Ordinal) + "/ByteRange [".Length;
+        var rango = string.Create(inv, $"0 {b:D10} {c:D10} {todo.Length - c:D10}");
+        Encoding.Latin1.GetBytes(rango).CopyTo(todo, brPos);
+        var cms = firmar([.. todo.AsSpan(0, b), .. todo.AsSpan(c)]);
+        var hex = Convert.ToHexString(cms).PadRight(HexLen, '0');
+        Encoding.Latin1.GetBytes(hex).CopyTo(todo, b + 1);
+        return todo;
+    }
+
     /// <summary>PNG RGBA de 2×1: píxel izquierdo azul opaco y derecho transparente.</summary>
     public static byte[] Png() => Png(2, 1, [0x17, 0x40, 0x7E, 0xFF, 0x17, 0x40, 0x7E, 0x00]);
 
