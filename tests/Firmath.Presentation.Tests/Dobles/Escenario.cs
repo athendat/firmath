@@ -1,10 +1,12 @@
 using Firmath.Core.Certificados;
 using Firmath.Pdf.MiPdf;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
+using Firmath.Presentation.Temas;
 using Firmath.Pruebas.Comun;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +28,8 @@ internal sealed class Escenario : IDisposable
         Picker = new FilePickerSimulado();
         Dispatcher = new DispatcherSimulado();
         Lanzador = new LanzadorSimulado();
+        AlmacenAjustes = new AlmacenDeAjustesSimulado();
+        Temas = new TemaSimulado();
 
         var servicios = new ServiceCollection().AddFirmath<MiPdfEngine>();
         if (almacen is not null)
@@ -40,6 +44,8 @@ internal sealed class Escenario : IDisposable
             .AddSingleton<IDispatcher>(Dispatcher)
             .AddSingleton<ILanzadorDeArchivos>(Lanzador)
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
+            .AddSingleton<ISettingsStore>(AlmacenAjustes)
+            .AddSingleton<IThemeService>(Temas)
             .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService));
         plataforma?.Invoke(servicios);
         _proveedor = servicios.BuildServiceProvider();
@@ -57,6 +63,10 @@ internal sealed class Escenario : IDisposable
     public DispatcherSimulado Dispatcher { get; }
 
     public LanzadorSimulado Lanzador { get; }
+
+    public AlmacenDeAjustesSimulado AlmacenAjustes { get; }
+
+    public TemaSimulado Temas { get; }
 
     public NavegacionSimulada Navegacion { get; }
 

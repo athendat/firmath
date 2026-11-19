@@ -112,6 +112,8 @@ public sealed partial class MesaViewModel(
 
     public string ZonaSoltar { get; } = Textos.Mesa_Soltar;
 
+    /// <summary>El nombre accesible y la ayuda del engranaje.</summary>
+    public string AjustesTexto { get; } = Textos.Ajustes_Titulo;
     /// <summary>"¿Recibiste un PDF firmado? Verifícalo".</summary>
     public string VerificarEnlace { get; } = Textos.Verificar_Enlace;
 
@@ -133,6 +135,9 @@ public sealed partial class MesaViewModel(
     [ObservableProperty]
     private bool _arrastrando;
 
+    /// <summary>El engranaje: abre Ajustes encima de la Mesa.</summary>
+    [RelayCommand]
+    private Task AbrirAjustesAsync() => navegacion.NavigateTo<Ajustes.AjustesViewModel>();
     /// <summary>Si la cabecera muestra la etiqueta del certificado (hay uno elegido).</summary>
     [ObservableProperty]
     private bool _hayEtiquetaDeCertificado;

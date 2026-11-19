@@ -35,6 +35,8 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<ConfirmarViewModel>();
         services.AddTransient<CertificadosViewModel>();
         services.AddTransient<FirmadoViewModel>();
+        services.TryAddSingleton<Ajustes.ISettingsStore, Ajustes.AlmacenDeAjustesEnMemoria>();
+        services.AddTransient<Ajustes.AjustesViewModel>();
         services.AddTransient<Verificar.VerificarViewModel>();
         return services;
     }

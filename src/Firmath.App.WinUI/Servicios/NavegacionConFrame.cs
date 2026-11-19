@@ -1,4 +1,5 @@
 using Firmath.App.WinUI.Vistas;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Firmado;
@@ -25,6 +26,7 @@ public sealed class NavegacionConFrame : NavegacionBase
         [typeof(ImportarCertificadoViewModel)] = typeof(ImportarCertificadoPage),
         [typeof(ConfirmarViewModel)] = typeof(ConfirmarPage),
         [typeof(FirmadoViewModel)] = typeof(FirmadoPage),
+        [typeof(AjustesViewModel)] = typeof(AjustesPage),
         [typeof(Firmath.Presentation.Verificar.VerificarViewModel)] = typeof(VerificarPage),
         [typeof(CertificadosViewModel)] = typeof(CertificadosPage),
     };
