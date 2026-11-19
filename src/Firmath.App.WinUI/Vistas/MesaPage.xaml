@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- La Mesa: la tarjeta "Firmar un documento" con la zona para soltar o elegir el PDF, y "Firmados hace poco" sin recientes. -->
 <Page
+    x:Name="Pagina"
     x:Class="Firmath.App.WinUI.Vistas.MesaPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Firmath.App.WinUI.Vistas"
+    xmlns:vm="using:Firmath.Presentation.Mesa"
     Background="Transparent">
 
     <ScrollViewer>
@@ -13,6 +15,42 @@
             Padding="{StaticResource esp-8-margen}"
             Spacing="{StaticResource esp-6}">
 
+            <!-- Cabecera: la etiqueta del certificado (ámbar si vence pronto) lleva a Mis certificados; a la derecha, el engranaje abre Ajustes. -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource esp-2}">
+            <!-- Cabecera: la etiqueta del certificado (ámbar si vence pronto) lleva a Mis certificados. -->
+            <Grid HorizontalAlignment="Right" Visibility="{x:Bind ViewModel.HayEtiquetaDeCertificado, Mode=OneWay}">
+            <Button
+                Padding="14,0"
+                Background="{ThemeResource papel-hoja}"
+                BorderBrush="{ThemeResource pliegue}"
+                Command="{x:Bind ViewModel.AbrirMisCertificadosCommand}"
+                CornerRadius="18"
+                Height="36"
+                AutomationProperties.Name="{x:Bind ViewModel.EtiquetaDeCertificadoAccesible, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                    <FontIcon
+                        FontSize="14"
+                        Foreground="{ThemeResource sello-valido}"
+                        Glyph="&#xE73E;"
+                        Visibility="{x:Bind local:Vista.Oculto(ViewModel.EtiquetaDeCertificadoAmbar), Mode=OneWay}" />
+                    <FontIcon
+                        FontSize="14"
+                        Foreground="{ThemeResource ambar}"
+                        Glyph="&#xE7BA;"
+                        Visibility="{x:Bind ViewModel.EtiquetaDeCertificadoAmbar, Mode=OneWay}" />
+                    <TextBlock
+                        FontSize="13"
+                        Foreground="{ThemeResource grafito}"
+                        Text="{x:Bind ViewModel.EtiquetaDeCertificado, Mode=OneWay}" />
+                </StackPanel>
+            </Button>
+            <Border
+                BorderBrush="{ThemeResource ambar}"
+                BorderThickness="1"
+                CornerRadius="18"
+                IsHitTestVisible="False"
+                Visibility="{x:Bind ViewModel.EtiquetaDeCertificadoAmbar, Mode=OneWay}" />
+            </Grid>
             <!-- El engranaje abre Ajustes; la Mesa no tiene más controles fuera de la tarjeta. -->
             <Button
                 Width="40"
@@ -24,6 +62,34 @@
                 ToolTipService.ToolTip="{x:Bind ViewModel.AjustesTexto}">
                 <FontIcon FontSize="16" Glyph="&#xE713;" />
             </Button>
+            </StackPanel>
+
+            <!-- Aviso: el certificado vence en 30 días o menos. Lleva a Mis certificados. -->
+            <Button
+                Padding="16,12"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Left"
+                Background="{ThemeResource papel-hoja}"
+                BorderBrush="{ThemeResource ambar}"
+                BorderThickness="1.5"
+                Command="{x:Bind ViewModel.AbrirMisCertificadosCommand}"
+                CornerRadius="8"
+                Visibility="{x:Bind ViewModel.HayAviso, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
+                    <FontIcon
+                        VerticalAlignment="Top"
+                        FontSize="18"
+                        Foreground="{ThemeResource ambar}"
+                        Glyph="&#xE7BA;" />
+                    <TextBlock
+                        MaxWidth="660"
+                        Foreground="{ThemeResource grafito}"
+                        Style="{StaticResource cuerpo}">
+                        <Run FontWeight="SemiBold" Text="{x:Bind ViewModel.AvisoFrase, Mode=OneWay}" />
+                        <Run Text="{x:Bind ViewModel.AvisoResto, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+            </Button>
 
             <Border
                 Shadow="{StaticResource sombra-hoja}"
@@ -33,6 +99,30 @@
                     <StackPanel Spacing="{StaticResource esp-2}">
                         <TextBlock Style="{StaticResource titulo}" Text="{x:Bind ViewModel.Titulo}" />
                         <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Indicacion}" />
+                    </StackPanel>
+
+                    <!-- Errores al abrir el PDF, con su frase y su salida. Nunca una ventana emergente. -->
+                    <InfoBar
+                        IsClosable="False"
+                        IsOpen="{x:Bind ViewModel.HayError, Mode=OneWay}"
+                        Message="{x:Bind ViewModel.ErrorFrase, Mode=OneWay}"
+                        Severity="{x:Bind local:Vista.SeveridadDe(ViewModel.ErrorGravedad), Mode=OneWay}"
+                        Title="{x:Bind ViewModel.ErrorPalabra, Mode=OneWay}">
+                        <InfoBar.ActionButton>
+                            <Button Command="{x:Bind ViewModel.SalidaCommand}" Content="{x:Bind ViewModel.ErrorSalida, Mode=OneWay}" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+
+                    <StackPanel
+                        Spacing="{StaticResource esp-2}"
+                        Visibility="{x:Bind ViewModel.PideContrasenaPdf, Mode=OneWay}">
+                        <PasswordBox
+                            Header="{x:Bind ViewModel.ContrasenaPdfEtiqueta}"
+                            Password="{x:Bind ViewModel.ContrasenaPdf, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button
+                            HorizontalAlignment="Left"
+                            Command="{x:Bind ViewModel.AbrirConContrasenaCommand}"
+                            Content="{x:Bind ViewModel.AbrirPdfTexto}" />
                     </StackPanel>
 
                     <!-- Zona de arrastre: discontinua; al arrastrar, borde de 2 px en tinta y fondo lavado. -->
@@ -89,7 +179,56 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.SinRecientes}" />
+            <!-- Firmados hace poco: con recientes, la lista (el más reciente primero); sin ellos, el texto de ayuda. -->
+            <Border
+                Style="{StaticResource superficie}"
+                Visibility="{x:Bind local:Vista.Visible(ViewModel.HayRecientes), Mode=OneWay}">
+                <StackPanel Spacing="{StaticResource esp-2}">
+                    <TextBlock Style="{StaticResource subtitulo}" Text="{x:Bind ViewModel.TituloRecientes}" />
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.Recientes, Mode=OneWay}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RecienteDeMesa">
+                                <Border BorderBrush="{ThemeResource grafito-suave}" BorderThickness="{x:Bind local:Vista.GrosorDeSeparador(Separador)}">
+                                    <Button
+                                        Padding="0,8"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch"
+                                        AutomationProperties.Name="{x:Bind Aria}"
+                                        Command="{Binding ElementName=Pagina, Path=ViewModel.AbrirRecienteCommand}"
+                                        CommandParameter="{Binding}">
+                                        <Grid ColumnSpacing="{StaticResource esp-4}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="140" />
+                                                <ColumnDefinition Width="100" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind Nombre}" />
+                                            <TextBlock Grid.Column="1" Style="{StaticResource nota}" Text="{x:Bind Donde}" />
+                                            <TextBlock
+                                                Grid.Column="2"
+                                                HorizontalAlignment="Right"
+                                                Style="{StaticResource nota}"
+                                                Text="{x:Bind Cuando}" />
+                                        </Grid>
+                                    </Button>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <TextBlock
+                Style="{StaticResource nota}"
+                Text="{x:Bind ViewModel.SinRecientes}"
+                Visibility="{x:Bind local:Vista.Oculto(ViewModel.HayRecientes), Mode=OneWay}" />
+
+            <HyperlinkButton
+                HorizontalAlignment="Center"
+                Command="{x:Bind ViewModel.VerificarCommand}"
+                Content="{x:Bind ViewModel.VerificarEnlace}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

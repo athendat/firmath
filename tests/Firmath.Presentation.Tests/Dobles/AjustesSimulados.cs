@@ -3,26 +3,20 @@ using Firmath.Presentation.Temas;
 
 namespace Firmath.Presentation.Tests.Dobles;
 
-/// <summary>Almacén de ajustes en memoria: "persiste" entre instancias de los ViewModels de una misma prueba.</summary>
-internal sealed class AlmacenDeAjustesEnMemoria : ISettingsStore
+/// <summary>Almacén de ajustes en memoria con la opción de fallar al guardar, como lo haría Windows sin permiso.</summary>
+internal sealed class AlmacenDeAjustesSimulado : AlmacenDeAjustesEnMemoria
 {
-    private AjustesDeUsuario? _guardados;
-
     /// <summary>Si true, guardar lanza el error que daría Windows al no poder escribir.</summary>
     public bool FallaAlGuardar { get; set; }
 
-    public AjustesDeUsuario Cargar(string carpetaPorDefecto) =>
-        _guardados ?? AjustesDeUsuario.Predeterminados(carpetaPorDefecto);
-
-    public void Guardar(AjustesDeUsuario ajustes)
+    public override void Guardar(AjustesDeUsuario ajustes)
     {
-        ArgumentNullException.ThrowIfNull(ajustes);
         if (FallaAlGuardar)
         {
             throw new UnauthorizedAccessException("Sin permiso para escribir ajustes.");
         }
 
-        _guardados = ajustes;
+        base.Guardar(ajustes);
     }
 }
 

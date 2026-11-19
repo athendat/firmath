@@ -39,6 +39,7 @@ public enum GravedadDeError
 /// </summary>
 public sealed partial class ConfirmarViewModel(
     ImportarCertificado importar,
+    GestionarCertificados gestion,
     FirmarDocumento firmar,
     CertificadoEnSesion sesion,
     IRutasDeUsuario rutas,
@@ -155,7 +156,20 @@ public sealed partial class ConfirmarViewModel(
     /// <inheritdoc />
     public Task AlLlegarAsync(object? parametro)
     {
-        _rutaPdf = (string)parametro!;
+        var pdf = parametro switch
+        {
+            PdfParaFirmar p => p,
+            string ruta => new PdfParaFirmar(ruta),
+            _ => throw new ArgumentException("Confirmar necesita el PDF a firmar.", nameof(parametro)),
+        };
+        _rutaPdf = pdf.Ruta;
+        if (!string.IsNullOrEmpty(pdf.ContrasenaPdf))
+        {
+            // La contraseña que se escribió al abrir el PDF llega aquí: se usa para firmar, sin guardarla.
+            ContrasenaPdf = pdf.ContrasenaPdf;
+            PideContrasenaPdf = true;
+        }
+
         var datos = sesion.Datos!;
         var nombre = Path.GetFileName(_rutaPdf);
         Resumen = Formato.Aplicar(Textos.Confirmar_ResumenInvisible, nombre, datos.Titular);
@@ -198,10 +212,11 @@ public sealed partial class ConfirmarViewModel(
         var destino = Path.Combine(CarpetaDelFirmado, nombre);
         var pkcs12 = sesion.Pkcs12!;
         var rutaPdf = _rutaPdf;
+        var ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
         try
         {
             // Firmar es trabajo de CPU y de disco: fuera del hilo de la interfaz.
-            var intento = await Task.Run(() => Intentar(pkcs12, contrasena, rutaPdf, destino, contrasenaPdf)).ConfigureAwait(true);
+            var intento = await Task.Run(() => Intentar(pkcs12, contrasena, rutaPdf, destino, contrasenaPdf, ajustes)).ConfigureAwait(true);
             ResumenDeFirmado? resumen = null;
             await despachador.InvokeAsync(() => resumen = Aplicar(intento)).ConfigureAwait(true);
             if (resumen is not null)
@@ -259,7 +274,7 @@ public sealed partial class ConfirmarViewModel(
 
     private sealed record Intento(ResultadoDeFirma? Firma, ErrorDeCertificado? ErrorDeCertificado);
 
-    private Intento Intentar(byte[] pkcs12, string contrasena, string rutaPdf, string destino, string? contrasenaPdf)
+    private Intento Intentar(byte[] pkcs12, string contrasena, string rutaPdf, string destino, string? contrasenaPdf, AjustesDeUsuario ajustes)
     {
         var apertura = importar.Ejecutar(pkcs12, contrasena);
         if (apertura.Error is { } errorCert)
@@ -277,7 +292,12 @@ public sealed partial class ConfirmarViewModel(
             return new Intento(new ResultadoDeFirma(null, default, ErrorDeFirma.SinPermisoParaGuardar), null);
         }
 
-        var resultado = firmar.Ejecutar(new SolicitudDeFirma(rutaPdf, destino, certificado) { ContrasenaPdf = contrasenaPdf });
+        var resultado = firmar.Ejecutar(new SolicitudDeFirma(rutaPdf, destino, certificado)
+        {
+            ContrasenaPdf = contrasenaPdf,
+            AnadirSelloDeTiempo = ajustes.AnadirSelloDeTiempo,
+            DireccionDelSello = ajustes.DireccionDelSello,
+        });
         return new Intento(resultado, null);
     }
 
@@ -304,7 +324,8 @@ public sealed partial class ConfirmarViewModel(
             return null;
         }
 
-        return new ResumenDeFirmado(firma.RutaDelFirmado!, sesion.Datos!.Titular, reloj.Ahora.ToLocalTime(), CarpetaAmigable);
+        // Sin colocación visible en esta fase, toda firma es invisible.
+        return new ResumenDeFirmado(firma.RutaDelFirmado!, sesion.Datos!.Titular, reloj.Ahora.ToLocalTime(), CarpetaAmigable, Pagina: null);
     }
 
     private void MostrarError(ErrorDeFirma error) => MostrarError(Describir(error));
@@ -364,9 +385,14 @@ public sealed partial class ConfirmarViewModel(
         EnfocarContrasena = true;
     }
 
-    /// <summary>"Elegir otro" en la tarjeta del certificado.</summary>
+    /// <summary>
+    /// "Elegir otro" en la tarjeta del certificado: con varios recordados, los muestra para elegir uno;
+    /// si no, lleva a importar otro.
+    /// </summary>
     [RelayCommand]
-    private Task ElegirOtroCertificadoAsync() => navegacion.NavigateTo<ImportarCertificadoViewModel>(_rutaPdf);
+    private Task ElegirOtroCertificadoAsync() => gestion.Listar().Count > 1
+        ? navegacion.NavigateTo<CertificadosViewModel>(_rutaPdf)
+        : navegacion.NavigateTo<ImportarCertificadoViewModel>(_rutaPdf);
 
     [RelayCommand]
     private Task AtrasAsync() => navegacion.VolverAsync();

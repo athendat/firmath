@@ -6,6 +6,8 @@
 
   <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <!-- OCSP y CRL (no hay API en .NET). -->
+    <PackageReference Include="BouncyCastle.Cryptography" />
   </ItemGroup>
 
   <!-- Certificados de confianza (ADR 0002): cada .cer de Anclas/ se incrusta; añadir uno no requiere cambiar código. -->

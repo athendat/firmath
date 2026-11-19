@@ -26,4 +26,11 @@ public sealed class CertificadoEnSesion
         Pkcs12 = pkcs12;
         Datos = datos;
     }
+
+    /// <summary>Olvida el certificado elegido (por ejemplo, porque se quitó de Mis certificados).</summary>
+    public void Limpiar()
+    {
+        Pkcs12 = null;
+        Datos = null;
+    }
 }

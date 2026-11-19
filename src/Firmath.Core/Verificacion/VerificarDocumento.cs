@@ -56,7 +56,7 @@ public sealed record FirmaVerificada(int Numero, string Campo, int Pagina, Estad
     /// <summary>Huella del documento: el resumen de los bytes firmados.</summary>
     public byte[]? Huella { get; init; }
 
-    /// <summary>La hora del sello de tiempo o, si no hay, la declarada.</summary>
+    /// <summary>La hora garantizada por un sello de tiempo de confianza o, si no hay, la declarada.</summary>
     public DateTimeOffset? Hora { get; init; }
 
     public bool HoraConSello { get; init; }
@@ -77,7 +77,10 @@ public sealed class VerificarDocumento(
 {
     private static readonly TipoDeRevision[] Permitidas = [TipoDeRevision.Firma, TipoDeRevision.SelloDeDocumento, TipoDeRevision.Dss];
 
-    public ResultadoDeVerificacion Ejecutar(string ruta, string? contrasenaPdf = null)
+    /// <param name="ruta">El PDF que se verifica.</param>
+    /// <param name="contrasenaPdf">La contraseña de apertura, si el PDF la tiene.</param>
+    /// <param name="comprobarEnLinea">El ajuste «Comprobar certificados en línea» (activado por defecto).</param>
+    public ResultadoDeVerificacion Ejecutar(string ruta, string? contrasenaPdf = null, bool comprobarEnLinea = true)
     {
         DocumentoPdf doc;
         List<(CampoDeFirmaPdf Campo, FirmaPdfLeida Firma)> firmas;
@@ -105,17 +108,19 @@ public sealed class VerificarDocumento(
         var bytes = File.ReadAllBytes(ruta);
         var resultado = new List<FirmaVerificada>(firmas.Count);
         foreach (var (campo, firma) in firmas)
-            resultado.Add(Verificar(resultado.Count + 1, campo, firma, bytes, doc.Revisiones));
+            resultado.Add(Verificar(resultado.Count + 1, campo, firma, bytes, doc.Revisiones, comprobarEnLinea));
         return new(resultado, null);
     }
 
-    private FirmaVerificada Verificar(int numero, CampoDeFirmaPdf campo, FirmaPdfLeida firma, byte[] pdf, IReadOnlyList<RevisionPdf> revisiones)
+    private FirmaVerificada Verificar(
+        int numero, CampoDeFirmaPdf campo, FirmaPdfLeida firma, byte[] pdf, IReadOnlyList<RevisionPdf> revisiones, bool comprobarEnLinea)
     {
         var firmados = firma.BytesFirmados(pdf);
         var cms = firmados is null ? ComprobacionDeCms.NoIntegra : verificador.Comprobar(firmados, firma.Cms);
         // Una revisión es posterior si termina más allá de lo firmado (se toleran los dos bytes del fin de línea).
         var posteriores = revisiones.Where(r => r.Fin > firma.FinFirmado + 2).ToList();
-        var hora = cms.HoraDelSello ?? cms.HoraFirmada ?? firma.HoraDeclarada;
+        var horaGarantizada = SelloDeConfianza(cms) ? cms.HoraDelSello : null;
+        var hora = horaGarantizada ?? cms.HoraFirmada ?? firma.HoraDeclarada;
 
         FirmaVerificada Con(EstadoDeFirma estado, MotivoDelEstado motivo) => new(numero, campo.Nombre, campo.Pagina, estado, motivo)
         {
@@ -126,7 +131,7 @@ public sealed class VerificarDocumento(
             OidFirma = cms.OidFirma,
             Huella = cms.Huella,
             Hora = hora,
-            HoraConSello = cms.HoraDelSello is not null,
+            HoraConSello = horaGarantizada is not null,
             CubreTodoElDocumento = posteriores.Count == 0,
         };
 
@@ -142,13 +147,31 @@ public sealed class VerificarDocumento(
         if (vencida) return Con(EstadoDeFirma.NoValida, MotivoDelEstado.CertificadoVencido);
         if (!confiable) return Con(EstadoDeFirma.NoComprobada, MotivoDelEstado.AutoridadDesconocida);
 
-        return revocacion.Consultar(firmante, cadena) switch
+        // La revocación se consulta siempre a fecha de hoy: un certificado revocado no da una firma válida aunque la
+        // hora declarada sea anterior a la revocación (esa hora la pone quien firma).
+        return revocacion.Consultar(firmante, cadena, reloj.Ahora, comprobarEnLinea) switch
         {
             EstadoDeRevocacion.NoRevocado => Con(EstadoDeFirma.Valida, MotivoDelEstado.Ninguno),
             EstadoDeRevocacion.Revocado => Con(EstadoDeFirma.NoValida, MotivoDelEstado.CertificadoRevocado),
             _ => Con(EstadoDeFirma.NoComprobada, MotivoDelEstado.RevocacionNoComprobada),
         };
     }
+
+    /// <summary>
+    /// La hora de un sello de tiempo solo se usa para la vigencia si el token es íntegro (lo comprueba
+    /// <see cref="ISignatureVerifier"/>) y la TSA es de confianza con la misma regla que el firmante (ADR 0002): su
+    /// certificado tiene el uso id-kp-timeStamping y su cadena termina, a la hora del sello, en un ancla incluida. Si no,
+    /// la firma se evalúa como si no tuviera sello (a la hora declarada), aunque el formato siga siendo B-T.
+    /// </summary>
+    private bool SelloDeConfianza(ComprobacionDeCms cms)
+    {
+        if (cms.HoraDelSello is not { } horaDelSello || cms.CertificadoDeLaTsa is not { } tsa) return false;
+        bool usoDeSellado = tsa.Extensions.OfType<X509EnhancedKeyUsageExtension>()
+            .Any(e => e.EnhancedKeyUsages.Cast<System.Security.Cryptography.Oid>().Any(o => o.Value == OidTimeStamping));
+        return usoDeSellado && Cadena(tsa, cms.CertificadosDelSello, horaDelSello).Confiable;
+    }
+
+    private const string OidTimeStamping = "1.3.6.1.5.5.7.3.8";
 
     /// <summary>
     /// Cadena hasta un ancla incluida, sin el almacén del sistema, sin descargas y sin revocación (eso va aparte), a la

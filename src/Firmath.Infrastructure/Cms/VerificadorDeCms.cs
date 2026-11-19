@@ -39,6 +39,7 @@ public sealed class VerificadorDeCms : ISignatureVerifier
         }
 
         var oidResumen = si.DigestAlgorithm.Value;
+        var sello = SelloIntegro(si);
         return new ComprobacionDeCms(true)
         {
             Firmante = si.Certificate,
@@ -53,7 +54,9 @@ public sealed class VerificadorDeCms : ISignatureVerifier
             OidResumen = oidResumen,
             OidFirma = si.SignatureAlgorithm.Value,
             Huella = Huella(oidResumen, bytesFirmados),
-            HoraDelSello = HoraDelSello(si),
+            HoraDelSello = sello?.TokenInfo.Timestamp,
+            CertificadoDeLaTsa = sello?.Certificado,
+            CertificadosDelSello = sello?.Certificados ?? [],
             HoraFirmada = si.SignedAttributes.Cast<CryptographicAttributeObject>()
                 .Where(a => a.Oid.Value == OidSigningTime)
                 .SelectMany(a => a.Values.Cast<AsnEncodedData>())
@@ -62,8 +65,13 @@ public sealed class VerificadorDeCms : ISignatureVerifier
         };
     }
 
-    /// <summary>Hora de un token RFC 3161 que corresponde a esta firma; si no corresponde o no se lee, no hay sello.</summary>
-    private static DateTimeOffset? HoraDelSello(SignerInfo si)
+    private sealed record Sello(Rfc3161TimestampTokenInfo TokenInfo, X509Certificate2 Certificado, IReadOnlyList<X509Certificate2> Certificados);
+
+    /// <summary>
+    /// El primer token RFC 3161 íntegro: su firma es correcta y su huella es la de la firma de este SignerInfo. Si no
+    /// corresponde o no se lee, no hay sello. La confianza en la TSA no se decide aquí.
+    /// </summary>
+    private static Sello? SelloIntegro(SignerInfo si)
     {
         foreach (var atributo in si.UnsignedAttributes)
         {
@@ -71,8 +79,9 @@ public sealed class VerificadorDeCms : ISignatureVerifier
             foreach (var valor in atributo.Values)
             {
                 if (Rfc3161TimestampToken.TryDecode(valor.RawData, out var token, out _)
-                    && token.VerifySignatureForSignerInfo(si, out _))
-                    return token.TokenInfo.Timestamp;
+                    && token.VerifySignatureForSignerInfo(si, out var certificado)
+                    && certificado is not null)
+                    return new Sello(token.TokenInfo, certificado, [.. token.AsSignedCms().Certificates]);
             }
         }
         return null;

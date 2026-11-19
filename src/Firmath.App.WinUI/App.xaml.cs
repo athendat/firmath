@@ -1,12 +1,17 @@
 using Firmath.App.WinUI.Servicios;
+using Firmath.Core.Certificados;
 using Firmath.Pdf.MiPdf;
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Importar;
+using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
 using Firmath.Windows.Common.Ajustes;
+using Firmath.Windows.Common;
+using Firmath.Windows.Common.Certificados;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -50,6 +55,10 @@ public partial class App : Application
         builder.Services.AddSingleton<ILanzadorDeArchivos, LanzadorDeArchivos>();
         builder.Services.AddSingleton<IRutasDeUsuario, RutasDeUsuario>();
         builder.Services.AddSingleton<ISettingsStore>(_ => new ArchivoDeAjustes(Path.Combine(RutasDeUsuario.CarpetaDeDatos, "ajustes.json")));
+        builder.Services.AddSingleton<IRecentDocumentsStore>(_ => AlmacenDeRecientesWindows.ParaLocalState());
+
+        // Los certificados recordados, cifrados con DPAPI de la cuenta (reemplaza al almacén en memoria).
+        builder.Services.AddSingleton<ICertificateStore>(_ => new AlmacenDeCertificadosDpapi(Path.Combine(CarpetaDeDatos.Ruta, "certificados")));
         _host = builder.Build();
     }
 
@@ -72,7 +81,8 @@ public partial class App : Application
         var navegacion = _host.Services.GetRequiredService<INavigationService>();
         await navegacion.IniciarAsync().ConfigureAwait(true);
 
-        // Sin certificado en esta sesión (aún no se recuerda ninguno), se empieza importando uno.
+        // Con certificados recordados, el predeterminado queda elegido; si no hay ninguno, se empieza importando uno.
+        _host.Services.GetRequiredService<MesaViewModel>().Actualizar();
         if (!_host.Services.GetRequiredService<CertificadoEnSesion>().HayCertificado)
         {
             await navegacion.NavigateTo<ImportarCertificadoViewModel>().ConfigureAwait(true);

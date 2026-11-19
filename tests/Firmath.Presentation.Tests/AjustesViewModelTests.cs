@@ -108,7 +108,7 @@ public sealed class AjustesViewModelTests : IDisposable
     public void Un_error_al_guardar_se_muestra_en_la_propia_pantalla()
     {
         var ajustes = _e.Crear<AjustesViewModel>();
-        _e.Almacen.FallaAlGuardar = true;
+        _e.AlmacenAjustes.FallaAlGuardar = true;
 
         ajustes.RecordarColocacion = false;
 
