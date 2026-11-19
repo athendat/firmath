@@ -218,7 +218,7 @@ public sealed partial class ConfirmarViewModel(
 
     private static bool NombreValido(string nombre) =>
         !string.IsNullOrWhiteSpace(nombre)
-        && nombre.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
+        && nombre.IndexOfAny(NombresDeArchivo.Invalidos) < 0
         && Path.GetFileNameWithoutExtension(nombre).Trim().Length > 0;
 
     [RelayCommand(CanExecute = nameof(PuedeFirmar))]

@@ -105,7 +105,7 @@ public sealed partial class AjustesViewModel : ObservableObject
         get => _ajustes.SufijoDelFirmado;
         set
         {
-            var invalidos = Path.GetInvalidFileNameChars();
+            var invalidos = NombresDeArchivo.Invalidos;
             var limpio = new string(value.Where(c => Array.IndexOf(invalidos, c) < 0).ToArray());
             Cambiar(a => a with { SufijoDelFirmado = limpio }, nameof(Sufijo), nameof(Ejemplo));
         }
