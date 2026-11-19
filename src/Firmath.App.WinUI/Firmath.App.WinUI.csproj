@@ -129,8 +129,10 @@
   <PropertyGroup>
     <PublishReadyToRun Condition="'$(Configuration)' == 'Debug'">False</PublishReadyToRun>
     <PublishReadyToRun Condition="'$(Configuration)' != 'Debug'">True</PublishReadyToRun>
-    <PublishTrimmed Condition="'$(Configuration)' == 'Debug'">False</PublishTrimmed>
-    <PublishTrimmed Condition="'$(Configuration)' != 'Debug'">True</PublishTrimmed>
+    <!-- Sin recorte: con PublishTrimmed, System.Text.Json desactiva la serialización por reflexión y los archivos de
+         ajustes, recientes, apariencia y certificados (JsonSerializer sin JsonSerializerContext) fallarían al cargar o
+         guardar. Se podrá activar cuando esas clases usen contextos generados y el recorte no dé avisos. -->
+    <PublishTrimmed>False</PublishTrimmed>
   </PropertyGroup>
 
   <!--

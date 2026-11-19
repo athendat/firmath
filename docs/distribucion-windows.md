@@ -139,6 +139,14 @@ dotnet publish src/Firmath.App.WinUI/Firmath.App.WinUI.csproj -c Release -r win-
 Hace falta Visual Studio con las herramientas de C++ para que el paquete lleve el menú del Explorador. El
 despliegue de desarrollo (`winapp run` sobre la salida de Debug) no necesita el certificado.
 
+**Desarrollo y lanzamiento en el mismo equipo.** El despliegue de desarrollo (`winapp run`) y el MSIX publicado
+tienen la misma identidad (`ATHENDAT.FIRMATH`), así que en un equipo solo puede haber uno de los dos: registrar
+uno sustituye al otro. Además, todos los paquetes de FIRMATH declaran el mismo CLSID para «Firmar con FIRMATH»:
+si quedan dos paquetes distintos registrados a la vez (por ejemplo, el de desarrollo con la identidad antigua y
+uno de prueba), al quitar uno el menú del Explorador puede desaparecer también para el otro. Solución: dejar un
+solo paquete (`Get-AppxPackage *FIRMATH*`, `Get-AppxPackage 05b84b88* | Remove-AppxPackage` para el de la
+identidad antigua), volver a desplegar y, si el menú no aparece, reiniciar el Explorador de Windows.
+
 ## Pendiente: distribución pública y actualización automática
 
 Hoy el repositorio es privado: solo quien tenga acceso puede descargar los archivos del Release. Para abrirlo

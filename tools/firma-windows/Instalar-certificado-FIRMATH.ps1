@@ -19,12 +19,16 @@
 .EXAMPLE
     Clic derecho en el script > «Ejecutar con PowerShell».
 
+.PARAMETER SinPausa
+    No espera a que se pulse Intro al terminar (para instalaciones desatendidas).
+
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File .\Instalar-certificado-FIRMATH.ps1
 #>
 [CmdletBinding()]
 param(
-    [string] $Certificado = (Join-Path $PSScriptRoot 'FIRMATH-ATHENDAT.cer')
+    [string] $Certificado = (Join-Path $PSScriptRoot 'FIRMATH-ATHENDAT.cer'),
+    [switch] $SinPausa
 )
 
 $ErrorActionPreference = 'Stop'
@@ -36,7 +40,7 @@ $HuellasAceptadas = @(
 )
 
 function Esperar-Tecla {
-    if ($Host.Name -eq 'ConsoleHost') {
+    if (-not $SinPausa -and $Host.Name -eq 'ConsoleHost') {
         Write-Host ''
         Write-Host 'Pulse Intro para cerrar.'
         [void][Console]::ReadLine()
@@ -47,8 +51,15 @@ $identidad = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIde
 if (-not $identidad.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host 'Hacen falta permisos de administrador; se abrirá una ventana para concederlos...'
     $argumentos = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Certificado', "`"$Certificado`"")
-    Start-Process -FilePath 'powershell.exe' -ArgumentList $argumentos -Verb RunAs
-    exit 0
+    if ($SinPausa) { $argumentos += '-SinPausa' }
+    try {
+        $proceso = Start-Process -FilePath 'powershell.exe' -ArgumentList $argumentos -Verb RunAs -Wait -PassThru
+    }
+    catch {
+        Write-Host 'No se concedieron los permisos de administrador: el certificado no se ha instalado.' -ForegroundColor Red
+        exit 1
+    }
+    exit $proceso.ExitCode
 }
 
 try {
