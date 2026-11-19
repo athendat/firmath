@@ -68,6 +68,49 @@ public sealed class Entorno : IDisposable
         return Encoding.Latin1.GetBytes(sb.ToString());
     }
 
+    public string PdfEtiquetado(string nombre = "etiquetado.pdf")
+    {
+        var ruta = Ruta(nombre);
+        File.WriteAllBytes(ruta, PdfEtiquetadoMinimo());
+        return ruta;
+    }
+
+    /// <summary>
+    /// PDF accesible (etiquetado) escrito a mano: /MarkInfo /Marked true, /StructTreeRoot con /ParentTree, un elemento
+    /// /Document y un /P con su contenido marcado (MCID 0) en la única página. Sirve para comprobar que un motor
+    /// clasifica bien las revisiones de firma cuando la firma también toca la estructura lógica del documento.
+    /// </summary>
+    public static byte[] PdfEtiquetadoMinimo()
+    {
+        var inv = CultureInfo.InvariantCulture;
+        const string contenido = "/P <</MCID 0>> BDC BT /F1 18 Tf 72 700 Td (Texto etiquetado de prueba) Tj ET EMC";
+        var objetos = new List<string>
+        {
+            "<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot 7 0 R /Lang (es-CU) >>",
+            "<< /Type /Pages /Kids [5 0 R] /Count 1 >>",
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+            $"<< /Title ({Marcador}) /Producer (PDF etiquetado a mano) >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R /StructParents 0 >>",
+            $"<< /Length {contenido.Length} >>\nstream\n{contenido}\nendstream",
+            "<< /Type /StructTreeRoot /K [8 0 R] /ParentTree 9 0 R /ParentTreeNextKey 1 >>",
+            "<< /Type /StructElem /S /Document /P 7 0 R /K [10 0 R] >>",
+            "<< /Nums [0 [10 0 R]] >>",
+            "<< /Type /StructElem /S /P /P 8 0 R /Pg 5 0 R /K 0 >>",
+        };
+        var sb = new StringBuilder("%PDF-1.7\n%âãÏÓ\n");
+        var offsets = new List<int>();
+        for (int i = 0; i < objetos.Count; i++)
+        {
+            offsets.Add(Encoding.Latin1.GetByteCount(sb.ToString()));
+            sb.Append(inv, $"{i + 1} 0 obj\n{objetos[i]}\nendobj\n");
+        }
+        int xref = Encoding.Latin1.GetByteCount(sb.ToString());
+        sb.Append(inv, $"xref\n0 {objetos.Count + 1}\n0000000000 65535 f \n");
+        foreach (var o in offsets) sb.Append(inv, $"{o:D10} 00000 n \n");
+        sb.Append(inv, $"trailer\n<< /Size {objetos.Count + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        return Encoding.Latin1.GetBytes(sb.ToString());
+    }
+
     /// <summary>
     /// Añade una revisión incremental escrita a mano (sin ninguna biblioteca PDF) que reemplaza el objeto /Info:
     /// un cambio de metadatos.

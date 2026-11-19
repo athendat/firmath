@@ -174,6 +174,25 @@ public abstract class ContratoDelMotorPdf : IDisposable
     }
 
     [Fact]
+    public void Una_segunda_firma_visible_sobre_un_PDF_etiquetado_es_de_firma_aunque_la_estructura_cambie()
+    {
+        using var c1 = Abrir(CertificadosDePrueba.Pkcs12(TipoClave.Rsa2048, "CN=Primera Persona, C=CU"));
+        using var c2 = Abrir(CertificadosDePrueba.Pkcs12(TipoClave.P384, "CN=Segunda Persona, C=CU"));
+        var uno = e.Ruta("etiquetado-uno.pdf");
+        var dos = e.Ruta("etiquetado-dos.pdf");
+        var r2 = CajaPdf.DesdeTamano(320, 600, 200, 70);
+
+        CrearMotor().Firmar(Peticion(e.PdfEtiquetado(), uno, c1));
+        CrearMotor().Firmar(Peticion(uno, dos, c2, AlgoritmoHash.Sha384) with { Colocacion = new Colocacion(1, r2), AparienciaPng = Entorno.Png() });
+
+        var ind = VerificadorIndependiente.Verificar(File.ReadAllBytes(dos));
+        Assert.Equal(2, ind.Count);
+        Assert.All(ind, r => Assert.True(r.Integra, r.Error));
+        var revisiones = CrearMotor().Abrir(dos).Revisiones;
+        Assert.Equal([TipoDeRevision.Original, TipoDeRevision.Firma, TipoDeRevision.Firma], revisiones.Select(r => r.Tipo));
+    }
+
+    [Fact]
     public void Abrir_informa_del_nivel_DocMDP_de_una_certificacion()
     {
         var p1 = e.Ruta("p1.pdf");
