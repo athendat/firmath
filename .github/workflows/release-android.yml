@@ -136,6 +136,7 @@ jobs:
           dotnet publish src/Firmath.App.Maui/Firmath.App.Maui.csproj -f net11.0-android -c Release \
             -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" -p:JavaSdkDirectory="$JAVA_HOME" \
             -p:ApplicationVersion="$VERSION_CODE" \
+            -v:n \
             -p:FirmathSinX64=true \
             -p:AndroidCreatePackagePerAbi=true \
             -p:AndroidKeyStore=true \
