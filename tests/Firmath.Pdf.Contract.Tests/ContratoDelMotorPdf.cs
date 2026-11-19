@@ -452,3 +452,8 @@ public sealed class ContratoDeMiPdfEngine : ContratoDelMotorPdf
 {
     protected override IPdfEngine CrearMotor() => new MiPdf.MiPdfEngine();
 }
+
+public sealed class ContratoDeITextPdfEngine : ContratoDelMotorPdf
+{
+    protected override IPdfEngine CrearMotor() => new IText.ITextPdfEngine();
+}

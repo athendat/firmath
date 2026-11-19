@@ -20,6 +20,9 @@
     <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <!-- DPAPI de CurrentUser para los certificados recordados (Windows.Common). -->
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />
+    <!-- Motor PDF de respaldo (ADR 0001); solo lo usa Firmath.Pdf.IText. El adaptador pide BouncyCastle 2.7.0. -->
+    <PackageVersion Include="itext" Version="9.8.0" />
+    <PackageVersion Include="itext.bouncy-castle-adapter" Version="9.8.0" />
   </ItemGroup>
   <ItemGroup Label="Apps">
     <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.0" />
