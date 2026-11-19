@@ -56,6 +56,10 @@ public static class PresentationServiceCollectionExtensions
 
         // Qué pantalla ve el usuario al abrir la app.
         services.AddSingleton<Arranque>();
+
+        // Los PDF que llegan del shell («Firmar con FIRMATH» en Windows). Sin menú del Explorador, no llega ninguno.
+        services.TryAddSingleton<IShellIntegration, SinIntegracionConElShell>();
+        services.AddSingleton<AbrirParaFirmar>();
         services.TryAddSingleton<Ajustes.ISettingsStore, Ajustes.AlmacenDeAjustesEnMemoria>();
         services.AddTransient<Ajustes.AjustesViewModel>();
         services.AddTransient<Verificar.VerificarViewModel>();

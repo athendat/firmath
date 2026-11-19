@@ -29,7 +29,7 @@
                 <Border
                     Width="112"
                     Height="52"
-                    Padding="{StaticResource esp-1}"
+                    Padding="{StaticResource esp-1-margen}"
                     BorderBrush="{ThemeResource tinta-lavada}"
                     BorderThickness="1"
                     CornerRadius="6"

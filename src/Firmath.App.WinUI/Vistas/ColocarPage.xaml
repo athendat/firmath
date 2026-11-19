@@ -481,7 +481,7 @@
                             Text="{x:Bind ViewModel.TuFirmaTitulo}" />
                         <Border
                             Height="76"
-                            Padding="{StaticResource esp-2}"
+                            Padding="{StaticResource esp-2-margen}"
                             Background="{ThemeResource papel-hoja}"
                             BorderBrush="{ThemeResource pliegue}"
                             BorderThickness="1"

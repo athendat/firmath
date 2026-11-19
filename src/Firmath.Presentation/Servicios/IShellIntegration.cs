@@ -1,0 +1,22 @@
+namespace Firmath.Presentation.Servicios;
+
+/// <summary>
+/// La integración con el shell de la plataforma: en Windows, «Firmar con FIRMATH» en el menú del Explorador. Entrega
+/// los PDF con los que se activa la app, tanto si estaba cerrada como si ya estaba abierta.
+/// </summary>
+public interface IShellIntegration
+{
+    /// <summary>
+    /// A partir de ahora, cada PDF que llegue se entrega a <paramref name="abrir"/>, en el hilo de la interfaz. Si la app
+    /// se abrió con un PDF, se entrega enseguida.
+    /// </summary>
+    void AlRecibirPdf(Func<string, Task> abrir);
+}
+
+/// <summary>Las plataformas sin menú del Explorador (Android usa Compartir → FIRMATH). Cada plataforma registra el suyo encima.</summary>
+internal sealed class SinIntegracionConElShell : IShellIntegration
+{
+    public void AlRecibirPdf(Func<string, Task> abrir)
+    {
+    }
+}

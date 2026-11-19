@@ -58,6 +58,9 @@ public partial class App : Application
         builder.Services.AddSingleton<ISelectorDeImagenes, WinUiSelectorDeImagenes>();
         builder.Services.AddSingleton<IAppearanceRenderer, RenderizadorDeApariencia>();
 
+        // «Firmar con FIRMATH» en el Explorador: la activación ya se leyó en Program.Main.
+        builder.Services.AddSingleton<IShellIntegration>(Program.Explorador);
+
         // Las páginas del PDF con Windows.Data.Pdf: con él, abrir un PDF pasa por Colocar.
         builder.Services.AddSingleton<IPdfPageRenderer, RenderizadorDePaginasWindows>();
         builder.Services.AddSingleton<IAparienciaStore>(_ => new AparienciaEnArchivo(Path.Combine(
@@ -89,7 +92,7 @@ public partial class App : Application
         _host.Services.GetRequiredService<IThemeService>().Aplicar(tema);
 
         // La Mesa (con el certificado predeterminado, si hay recordados); encima, la Bienvenida la primera vez
-        // o Importar si falta el certificado.
+        // o Importar si falta el certificado. Después, el PDF de «Firmar con FIRMATH», si la app se abrió con uno.
         await _host.Services.GetRequiredService<Arranque>().IniciarAsync().ConfigureAwait(true);
     }
 }

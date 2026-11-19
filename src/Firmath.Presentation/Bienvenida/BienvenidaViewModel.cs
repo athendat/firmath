@@ -1,13 +1,19 @@
 using CommunityToolkit.Mvvm.Input;
 
 using Firmath.Presentation.Importar;
+using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Navegacion;
 
 namespace Firmath.Presentation.Bienvenida;
 
-/// <summary>La Bienvenida: qué hace FIRMATH y qué hace falta. Solo se ve la primera vez.</summary>
-public sealed partial class BienvenidaViewModel(INavigationService navegacion, ITextosDeBienvenida textos)
+/// <summary>
+/// La Bienvenida: qué hace FIRMATH y qué hace falta. Solo se ve la primera vez. Puede recibir un
+/// <see cref="PdfTrasLaPrimeraVez"/>, que pasa a Importar para seguir con él al terminar.
+/// </summary>
+public sealed partial class BienvenidaViewModel(INavigationService navegacion, ITextosDeBienvenida textos) : INavegable
 {
+    private PdfTrasLaPrimeraVez? _pdf;
+
     public string Etiqueta { get; } = Textos.Bienvenida_Etiqueta;
 
     public string Titulo { get; } = Textos.Bienvenida_Titulo;
@@ -38,6 +44,13 @@ public sealed partial class BienvenidaViewModel(INavigationService navegacion, I
 
     public string PieAutor { get; } = Textos.Bienvenida_PieAutor;
 
+    /// <inheritdoc />
+    public Task AlLlegarAsync(object? parametro)
+    {
+        _pdf = parametro as PdfTrasLaPrimeraVez;
+        return Task.CompletedTask;
+    }
+
     [RelayCommand]
-    private Task EmpezarAsync() => navegacion.NavigateTo<ImportarCertificadoViewModel>();
+    private Task EmpezarAsync() => navegacion.NavigateTo<ImportarCertificadoViewModel>(_pdf);
 }
