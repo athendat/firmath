@@ -14,15 +14,15 @@
   IgnorableNamespaces="uap uap2 uap3 uap10 com desktop4 desktop5 rescap">
 
   <Identity
-    Name="05b84b88-70bb-4a5a-ac94-4dc4afb1537e"
-    Publisher="CN=lazaro"
+    Name="ATHENDAT.FIRMATH"
+    Publisher="CN=ATHENDAT, O=ATHENDAT, C=CU"
     Version="0.1.0.0" />
 
   <mp:PhoneIdentity PhoneProductId="05b84b88-70bb-4a5a-ac94-4dc4afb1537e" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
     <DisplayName>FIRMATH</DisplayName>
-    <PublisherDisplayName>lazaro</PublisherDisplayName>
+    <PublisherDisplayName>ATHENDAT</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <uap10:PackageIntegrity>
       <uap10:Content Enforcement="on"/>

@@ -115,6 +115,16 @@
     <SincronizarVersionDelManifiesto Manifiesto="$(MSBuildProjectDirectory)\Package.appxmanifest" Version="$(VersionPrefix).0" />
   </Target>
 
+  <!--
+    Release se publica self-contained: el MSIX lleva el runtime de .NET y el del Windows App SDK, así que el equipo
+    de destino no necesita instalar nada más (ver docs/distribucion-windows.md). Debug sigue dependiendo de los
+    runtimes instalados, que es lo que usa `winapp run`.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <SelfContained>true</SelfContained>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  </PropertyGroup>
+
   <!-- Publish Properties -->
   <PropertyGroup>
     <PublishReadyToRun Condition="'$(Configuration)' == 'Debug'">False</PublishReadyToRun>
@@ -137,10 +147,14 @@
     <ProyectoDelMenu>$(MSBuildThisFileDirectory)..\Firmath.ShellExtension\Firmath.ShellExtension.vcxproj</ProyectoDelMenu>
     <DllDelMenu>$(MSBuildThisFileDirectory)..\Firmath.ShellExtension\bin\$(PlataformaDelMenu)\$(Configuration)\Firmath.ShellExtension.dll</DllDelMenu>
     <Vswhere>$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe</Vswhere>
+    <!-- El proyecto de C++ usa el conjunto de herramientas v145 (Visual Studio 2026). Con otro Visual Studio se cambia
+         sin tocar el vcxproj: -p:PlatformToolsetDelMenu=v143 (Visual Studio 2022). -->
+    <PropiedadesDelMenu>Configuration=$(Configuration);Platform=$(PlataformaDelMenu)</PropiedadesDelMenu>
+    <PropiedadesDelMenu Condition="'$(PlatformToolsetDelMenu)' != ''">$(PropiedadesDelMenu);PlatformToolset=$(PlatformToolsetDelMenu)</PropiedadesDelMenu>
   </PropertyGroup>
 
   <Target Name="CompilarMenuDelExplorador" BeforeTargets="AssignTargetPaths" Condition="'$(CompilarMenuDelExplorador)' != 'false'">
-    <MSBuild Projects="$(ProyectoDelMenu)" Properties="Configuration=$(Configuration);Platform=$(PlataformaDelMenu)" Condition="'$(MSBuildRuntimeType)' == 'Full'" />
+    <MSBuild Projects="$(ProyectoDelMenu)" Properties="$(PropiedadesDelMenu)" Condition="'$(MSBuildRuntimeType)' == 'Full'" />
 
     <Exec Condition="'$(MSBuildRuntimeType)' != 'Full' and Exists('$(Vswhere)')"
           Command="&quot;$(Vswhere)&quot; -latest -prerelease -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find MSBuild\**\Bin\amd64\MSBuild.exe"
@@ -148,7 +162,7 @@
       <Output TaskParameter="ConsoleOutput" PropertyName="MSBuildDeVisualStudio" />
     </Exec>
     <Exec Condition="'$(MSBuildDeVisualStudio)' != ''"
-          Command="&quot;$(MSBuildDeVisualStudio)&quot; &quot;$(ProyectoDelMenu)&quot; -nologo -v:m -p:Configuration=$(Configuration) -p:Platform=$(PlataformaDelMenu)" />
+          Command="&quot;$(MSBuildDeVisualStudio)&quot; &quot;$(ProyectoDelMenu)&quot; -nologo -v:m &quot;-p:$(PropiedadesDelMenu)&quot;" />
 
     <Message Importance="high" Condition="!Exists('$(DllDelMenu)')"
              Text="Sin Visual Studio C++ no se compila Firmath.ShellExtension.dll: el paquete no tendrá «Firmar con FIRMATH» en el menú moderno (sí en el clásico)." />
