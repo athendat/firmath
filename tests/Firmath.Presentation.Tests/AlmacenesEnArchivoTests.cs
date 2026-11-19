@@ -28,6 +28,26 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     }
 
     [Fact]
+    public void Un_archivo_sin_la_clave_de_comprobar_en_linea_lee_apagado()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+        File.WriteAllText(ruta, """{ "CarpetaDeFirmados": "carpeta", "SufijoDelFirmado": "_firmado", "RecordarColocacion": true }""");
+
+        Assert.False(new ArchivoDeAjustes(ruta).Cargar("carpeta").ComprobarEnLinea);
+    }
+
+    [Fact]
+    public void Un_ajuste_de_comprobar_en_linea_guardado_en_true_sigue_en_true()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+        var guardados = AjustesDeUsuario.Predeterminados("carpeta") with { ComprobarEnLinea = true };
+        new ArchivoDeAjustes(ruta).Guardar(guardados);
+
+        Assert.True(new ArchivoDeAjustes(ruta).Cargar("carpeta").ComprobarEnLinea);
+    }
+
+    [Fact]
     public void Sin_archivo_o_con_el_archivo_danado_se_usan_los_valores_de_la_primera_vez()
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");

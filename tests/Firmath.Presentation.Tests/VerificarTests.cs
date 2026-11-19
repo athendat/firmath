@@ -79,6 +79,22 @@ public sealed class VerificarTests : IDisposable
     }
 
     [Fact]
+    public async Task Comprobar_de_nuevo_consulta_la_revocacion_aunque_el_ajuste_este_apagado()
+    {
+        _e.AlmacenAjustes.Guardar(_e.AlmacenAjustes.Cargar(_e.Entorno.Ruta("Firmados")) with { ComprobarEnLinea = false });
+        _e.Revocacion.Estado = EstadoDeRevocacion.NoComprobado;
+        var vm = await VerificarAsync(_e.Firmar(_e.Confiable, "Acta.pdf", sujeto: "CN=Ana Soto Leal, O=DATYS, C=CU"));
+        var firma = Assert.Single(vm.Firmas);
+        Assert.Equal("No comprobada", firma.Palabra);
+
+        // Con el ajuste apagado la verificación normal no sale a la red, pero el usuario pidió comprobar ahora.
+        _e.Revocacion.Estado = EstadoDeRevocacion.NoRevocado;
+        await firma.ComprobarDeNuevoCommand.ExecuteAsync(null);
+
+        Assert.Equal("Válida", Assert.Single(vm.Firmas).Palabra);
+    }
+
+    [Fact]
     public async Task Sin_conexion_la_firma_es_No_comprobada_con_su_frase_y_Comprobar_de_nuevo_la_revalida()
     {
         _e.Revocacion.Estado = EstadoDeRevocacion.NoComprobado;

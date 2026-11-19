@@ -16,31 +16,41 @@ internal static class LineasDeApariencia
     private static readonly CompositeFormat FormatoPor = CompositeFormat.Parse(Textos.CrearFirma_LineaPor);
     private static readonly CompositeFormat FormatoMotivo = CompositeFormat.Parse(Textos.CrearFirma_LineaMotivo);
 
+    /// <summary>
+    /// Las líneas de la firma. Sin ningún dato que añadir (ninguna opción marcada, o marcada sin su dato) la lista va
+    /// vacía: no hay «Firmado digitalmente» ni recuadro.
+    /// </summary>
     public static IReadOnlyList<string> Componer(
         bool nombre, string? titular, bool fecha, DateTimeOffset ahora, bool motivo, string motivoTexto, bool lugar, string lugarTexto)
     {
-        var lineas = new List<string> { Textos.CrearFirma_LineaFirmado };
+        var datos = new List<string>();
         if (nombre && titular is { Length: > 0 })
         {
-            lineas.Add(string.Format(CultureInfo.CurrentCulture, FormatoPor, titular));
+            datos.Add(string.Format(CultureInfo.CurrentCulture, FormatoPor, titular));
         }
 
         if (fecha)
         {
-            lineas.Add(ahora.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
+            datos.Add(ahora.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
         }
 
         if (motivo && !string.IsNullOrWhiteSpace(motivoTexto))
         {
-            lineas.Add(string.Format(CultureInfo.CurrentCulture, FormatoMotivo, motivoTexto.Trim()));
+            datos.Add(string.Format(CultureInfo.CurrentCulture, FormatoMotivo, motivoTexto.Trim()));
         }
 
         if (lugar && !string.IsNullOrWhiteSpace(lugarTexto))
         {
-            lineas.Add(lugarTexto.Trim());
+            datos.Add(lugarTexto.Trim());
         }
 
-        return lineas;
+        if (datos.Count == 0)
+        {
+            return [];
+        }
+
+        datos.Insert(0, Textos.CrearFirma_LineaFirmado);
+        return datos;
     }
 
     /// <summary>Lo que hay que pedir a <see cref="IAppearanceRenderer"/> para dibujar una apariencia guardada ahora.</summary>

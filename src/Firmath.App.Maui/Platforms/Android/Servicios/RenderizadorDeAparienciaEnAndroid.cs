@@ -57,7 +57,12 @@ public sealed class RenderizadorDeAparienciaEnAndroid : IAppearanceRenderer
         var logoAncho = logo is null ? 0 : logo.Width * AltoDelLogo / logo.Height;
         var columnaAncho = Math.Max(anchoDeTexto, logoAncho);
         var columnaAlto = (logo is null ? 0 : AltoDelLogo + 4) + (solicitud.Lineas.Count * AltoDeLinea);
-        var ancho = Margen + BloqueAncho + 12 + 1 + 12 + columnaAncho + Margen;
+        // Sin datos ni logo no hay columna a la derecha: la firma ocupa toda la apariencia, sin separador ni hueco reservado.
+        var conLineas = solicitud.Lineas.Count > 0;
+        var hayColumna = conLineas || logo is not null;
+        var columnaX = Margen + BloqueAncho + 12;
+        var contenidoX = columnaX + (conLineas ? 13 : 0); // separador (1) y hueco (12) solo si hay líneas
+        var ancho = hayColumna ? contenidoX + columnaAncho + Margen : Margen + BloqueAncho + Margen;
         var alto = Math.Max(BloqueAlto + (2 * Margen), columnaAlto + (2 * Margen));
 
         var escala = Ppp / 96f;
@@ -85,28 +90,31 @@ public sealed class RenderizadorDeAparienciaEnAndroid : IAppearanceRenderer
                     break;
             }
 
-            // Separador y líneas de datos a su derecha.
-            var x = Margen + BloqueAncho + 12;
-            var altoColumna = Math.Min(alto - (2 * Margen), Math.Max(columnaAlto, BloqueAlto));
-            var arriba = (alto - altoColumna) / 2;
-            using (var pincelDeSeparador = new Paint { Color = Pliegue, StrokeWidth = 1 })
+            // Separador, logo y líneas de datos a su derecha. Sin datos ni logo, no se dibuja ni separador ni texto.
+            if (hayColumna)
             {
-                lienzo.DrawLine(x, arriba, x, arriba + altoColumna, pincelDeSeparador);
-            }
+                var altoColumna = Math.Min(alto - (2 * Margen), Math.Max(columnaAlto, BloqueAlto));
+                var arriba = (alto - altoColumna) / 2;
+                if (conLineas)
+                {
+                    using var pincelDeSeparador = new Paint { Color = Pliegue, StrokeWidth = 1 };
+                    lienzo.DrawLine(columnaX, arriba, columnaX, arriba + altoColumna, pincelDeSeparador);
+                }
 
-            var y = (alto - columnaAlto) / 2;
-            if (logo is not null)
-            {
-                using var pincelDeLogo = new Paint(PaintFlags.AntiAlias | PaintFlags.FilterBitmap);
-                lienzo.DrawBitmap(logo, null, new RectF(x + 13, y, x + 13 + logoAncho, y + AltoDelLogo), pincelDeLogo);
-                y += AltoDelLogo + 4;
-            }
+                var y = (alto - columnaAlto) / 2;
+                if (logo is not null)
+                {
+                    using var pincelDeLogo = new Paint(PaintFlags.AntiAlias | PaintFlags.FilterBitmap);
+                    lienzo.DrawBitmap(logo, null, new RectF(contenidoX, y, contenidoX + logoAncho, y + AltoDelLogo), pincelDeLogo);
+                    y += AltoDelLogo + 4;
+                }
 
-            foreach (var linea in solicitud.Lineas)
-            {
-                // El texto se dibuja desde la línea base: el ascenso de la letra queda dentro de su fila.
-                lienzo.DrawText(linea, x + 13, y + TamanoDeLinea, pincelDeLinea);
-                y += AltoDeLinea;
+                foreach (var linea in solicitud.Lineas)
+                {
+                    // El texto se dibuja desde la línea base: el ascenso de la letra queda dentro de su fila.
+                    lienzo.DrawText(linea, contenidoX, y + TamanoDeLinea, pincelDeLinea);
+                    y += AltoDeLinea;
+                }
             }
         }
 

@@ -131,16 +131,20 @@ public sealed partial class VerificarViewModel(
         almacenDeRecientes.Leer().FirstOrDefault(r => string.Equals(r.Ruta, ruta, StringComparison.OrdinalIgnoreCase))?.Nombre
         ?? Path.GetFileName(ruta);
 
-    private async Task VerificarAsync()
+    /// <param name="forzarComprobacion">
+    /// "Comprobar de nuevo" de una firma: el usuario lo pide ahora, así que se consulta la revocación aunque el ajuste esté apagado.
+    /// </param>
+    private async Task VerificarAsync(bool forzarComprobacion = false)
     {
         Verificando = true;
         LimpiarError();
         var ruta = _ruta;
         var contrasena = PideContrasenaPdf && ContrasenaPdf.Length > 0 ? ContrasenaPdf : null;
+        var enLinea = forzarComprobacion || almacenDeAjustes.Cargar(rutas.CarpetaDeFirmados).ComprobarEnLinea;
         try
         {
             // Verificar lee el archivo y hace criptografía: fuera del hilo de la interfaz.
-            var resultado = await Task.Run(() => verificar.Ejecutar(ruta, contrasena, almacenDeAjustes.Cargar(rutas.CarpetaDeFirmados).ComprobarEnLinea)).ConfigureAwait(true);
+            var resultado = await Task.Run(() => verificar.Ejecutar(ruta, contrasena, enLinea)).ConfigureAwait(true);
             await despachador.InvokeAsync(() => Aplicar(resultado)).ConfigureAwait(true);
         }
         finally
@@ -252,7 +256,7 @@ public sealed partial class VerificarViewModel(
             Frase(f, titular ?? string.Empty, fecha),
             metadatos,
             Detalles(f),
-            VerificarAsync);
+            () => VerificarAsync(forzarComprobacion: true));
     }
 
     private static string Frase(FirmaVerificada f, string titular, string? fecha) => f.Estado switch

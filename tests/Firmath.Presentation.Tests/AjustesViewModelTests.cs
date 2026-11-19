@@ -25,7 +25,7 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal("_firmado", ajustes.Sufijo);
         Assert.Equal(Tema.DelSistema, ajustes.TemaElegido);
         Assert.True(ajustes.RecordarColocacion);
-        Assert.True(ajustes.ComprobarEnLinea);
+        Assert.False(ajustes.ComprobarEnLinea);
         Assert.True(ajustes.AnadirSelloDeTiempo);
         Assert.Equal(string.Empty, ajustes.DireccionDelSello);
     }
