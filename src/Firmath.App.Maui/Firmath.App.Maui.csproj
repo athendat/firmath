@@ -31,9 +31,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- Icono y pantalla de inicio provisionales (monograma «F» en tinta sobre papel). -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" />
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#F4EFE4" BaseSize="128,128" />
+		<!-- Icono y pantalla de inicio de FIRMATH: pluma y firma en papel sobre fondo tinta. Los SVG sin fondo
+		     los genera tools/iconos/generar-iconos.py. -->
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appicon_foreground.svg" ForegroundScale="0.7" Color="#1E2C6E" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1E2C6E" BaseSize="192,192" />
 
 		<MauiImage Include="Resources\Images\*" />
 		<!-- Fuentes OFL: Fraunces (instancias estáticas Medium y SemiBold), Caveat, Nothing You Could Do
