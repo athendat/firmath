@@ -10,7 +10,7 @@ public sealed class RutasDeUsuario : IRutasDeUsuario
 {
     /// <inheritdoc />
     public string CarpetaDeFirmados { get; } =
-        CarpetasDeFirmados.Predeterminada(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
+        CarpetasDeFirmados.Predeterminada(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
 
     /// <summary>
     /// La carpeta de datos de la app (LocalState del paquete MSIX). Sin identidad de paquete (perfil

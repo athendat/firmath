@@ -8,7 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
-- Windows: la carpeta por defecto de los firmados pasa de `Documentos\Firmados` a `%APPDATA%\FIRMATH\Firmados`, fuera de las carpetas que el Acceso controlado a carpetas de Defender bloquea. Un ajuste guardado con la carpeta antigua se migra; una carpeta elegida por el usuario se conserva, y los firmados ya hechos no se mueven.
+- Windows: la carpeta por defecto de los firmados pasa de `Documentos\Firmados` a `C:\Users\<usuario>\FIRMATH\Firmados`, fuera de las carpetas que el Acceso controlado a carpetas de Defender bloquea y fuera de `%APPDATA%`, que MSIX redirige a una copia privada del paquete que las demás apps no ven. Un ajuste guardado con una carpeta antigua por defecto (`Documentos\Firmados` o `%APPDATA%\FIRMATH\Firmados`) se migra; una carpeta elegida por el usuario se conserva, y los firmados ya hechos no se mueven.
 
 ## [0.1.0] - 2026-11-19
 
