@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copia en la nube y traspaso a otro teléfono desde API 31: sin el almacén de certificados. -->
+<data-extraction-rules>
+	<cloud-backup>
+		<exclude domain="file" path="certificados/" />
+	</cloud-backup>
+	<device-transfer>
+		<exclude domain="file" path="certificados/" />
+	</device-transfer>
+</data-extraction-rules>

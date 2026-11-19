@@ -522,4 +522,49 @@
   <data name="Abrir_AbrirPdf" xml:space="preserve">
     <value>Abrir PDF</value>
   </data>
+  <data name="Movil_CarpetaDeFirmados" xml:space="preserve">
+    <value>Archivos › FIRMATH › Firmados</value>
+  </data>
+  <data name="Movil_CarpetaEnFirmado" xml:space="preserve">
+    <value>FIRMATH › Firmados</value>
+  </data>
+  <data name="Movil_PalabraSinEspacio" xml:space="preserve">
+    <value>Sin espacio en el teléfono</value>
+  </data>
+  <data name="Movil_ErrorSinEspacio" xml:space="preserve">
+    <value>No hay espacio para guardar el documento firmado. Libera espacio y vuelve a intentarlo.</value>
+  </data>
+  <data name="Movil_SalidaIntentarDeNuevo" xml:space="preserve">
+    <value>Intentar de nuevo</value>
+  </data>
+  <data name="Movil_Compartir" xml:space="preserve">
+    <value>Compartir</value>
+  </data>
+  <data name="Movil_AbrirPdf" xml:space="preserve">
+    <value>Abrir PDF</value>
+  </data>
+  <data name="Movil_CompartirPista" xml:space="preserve">
+    <value>También desde cualquier app: </value>
+  </data>
+  <data name="Movil_CompartirDestino" xml:space="preserve">
+    <value>Compartir → FIRMATH</value>
+  </data>
+  <data name="Movil_ElegirMiCertificado" xml:space="preserve">
+    <value>Elegir mi certificado</value>
+  </data>
+  <data name="Movil_ElegirCertificadoAyuda" xml:space="preserve">
+    <value>Se abre Archivos. Búscalo en Descargas o donde lo guardaste · .p12 o .pfx</value>
+  </data>
+  <data name="Movil_CertificadoPorCompartirAntes" xml:space="preserve">
+    <value>¿Lo tienes en el correo o en WhatsApp? Ábrelo allí y elige </value>
+  </data>
+  <data name="Movil_CertificadoPorCompartirDespues" xml:space="preserve">
+    <value>.</value>
+  </data>
+  <data name="Movil_EtapaConfirmar" xml:space="preserve">
+    <value>Paso 3 de 3 · Firmar</value>
+  </data>
+  <data name="Movil_Cancelar" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
 </root>

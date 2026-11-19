@@ -23,6 +23,9 @@ public partial class App : Application
             // Del sistema hasta que los Ajustes guarden el tema elegido.
             _servicios.GetRequiredService<IThemeService>().Aplicar(Tema.DelSistema);
             await _servicios.GetRequiredService<INavigationService>().IniciarAsync();
+
+            // Lo que llegó con Compartir → FIRMATH mientras la app arrancaba.
+            _servicios.GetRequiredService<Servicios.ArchivosRecibidos>().MesaLista();
         };
         return ventana;
     }

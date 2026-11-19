@@ -19,7 +19,8 @@ internal sealed class Escenario : IDisposable
 {
     private readonly ServiceProvider _proveedor;
 
-    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null, ICertificateStore? almacen = null)
+    /// <param name="plataforma">Servicios de plataforma que sustituyen a los de escritorio (por ejemplo, Android).</param>
+    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null, ICertificateStore? almacen = null, Action<IServiceCollection>? plataforma = null)
     {
         Carpeta = carpetaDeFirmados?.Invoke(Entorno) ?? Entorno.Ruta("Firmados");
         Picker = new FilePickerSimulado();
@@ -33,14 +34,15 @@ internal sealed class Escenario : IDisposable
             servicios.AddSingleton(almacen);
         }
 
-        _proveedor = servicios
+        servicios
             .AddSingleton<IFilePicker>(Picker)
             .AddSingleton<IRecentDocumentsStore>(AlmacenDeRecientes)
             .AddSingleton<IDispatcher>(Dispatcher)
             .AddSingleton<ILanzadorDeArchivos>(Lanzador)
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
-            .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService))
-            .BuildServiceProvider();
+            .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService));
+        plataforma?.Invoke(servicios);
+        _proveedor = servicios.BuildServiceProvider();
         Navegacion = (NavegacionSimulada)_proveedor.GetRequiredService<INavigationService>();
     }
 

@@ -54,3 +54,43 @@ internal sealed class RutasSimuladas(string carpetaDeFirmados) : IRutasDeUsuario
 {
     public string CarpetaDeFirmados { get; } = carpetaDeFirmados;
 }
+
+/// <summary>El guardado de Android simulado: se queda el firmado en memoria y devuelve una URI de MediaStore.</summary>
+internal sealed class GuardadoEnTelefonoSimulado : IGuardadoDeFirmados
+{
+    public const string Uri = "content://media/external/file/7";
+
+    public List<(string Nombre, byte[] Bytes)> Recibidos { get; } = [];
+
+    /// <summary>El nombre que le da el teléfono (MediaStore puede cambiarlo si ya existía).</summary>
+    public string? NombreFinal { get; set; }
+
+    public Core.Firma.ErrorDeFirma? Error { get; set; }
+
+    public bool EnElTelefono => true;
+
+    public Task<FirmadoGuardado> GuardarAsync(string rutaDelFirmado)
+    {
+        var nombre = Path.GetFileName(rutaDelFirmado);
+        var bytes = File.ReadAllBytes(rutaDelFirmado);
+        File.Delete(rutaDelFirmado);
+        if (Error is { } error)
+        {
+            return Task.FromResult(FirmadoGuardado.ConError(error));
+        }
+
+        Recibidos.Add((nombre, bytes));
+        return Task.FromResult(new FirmadoGuardado(Uri, NombreFinal ?? nombre, null));
+    }
+}
+
+internal sealed class CompartirSimulado : IShareService
+{
+    public List<string> Compartidos { get; } = [];
+
+    public Task CompartirAsync(string ruta)
+    {
+        Compartidos.Add(ruta);
+        return Task.CompletedTask;
+    }
+}

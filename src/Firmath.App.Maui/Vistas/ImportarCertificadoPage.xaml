@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Importar certificado (móvil): elegir el archivo en Archivos o llegar con Compartir → FIRMATH,
+     escribir la contraseña y ver "Certificado listo". "Continuar" va al pie. La casilla "Recordar este
+     certificado" llega con Mis certificados (ticket 19). -->
+<ContentPage
+    x:Class="Firmath.App.Maui.Vistas.ImportarCertificadoPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:importar="clr-namespace:Firmath.Presentation.Importar;assembly=Firmath.Presentation"
+    xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
+    x:DataType="importar:ImportarCertificadoViewModel">
+
+    <Grid RowDefinitions="56,*,Auto">
+
+        <!-- Cabecera: Atrás y la etapa. -->
+        <Grid Padding="8,0" ColumnDefinitions="Auto,*">
+            <Button
+                Command="{Binding AtrasCommand}"
+                SemanticProperties.Description="{Binding AtrasTexto}"
+                Style="{StaticResource icono}"
+                Text="‹" />
+            <Label
+                Grid.Column="1"
+                Padding="0,0,16,0"
+                FontSize="13"
+                HorizontalOptions="End"
+                Text="{Binding Etapa}"
+                TextColor="{DynamicResource grafito-suave}"
+                VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="24,8,24,0" Spacing="20">
+                <VerticalStackLayout Spacing="8">
+                    <Label Style="{StaticResource titulo}" Text="{Binding Titulo}" />
+                    <Label FontSize="15" Text="{Binding Indicacion}" />
+                </VerticalStackLayout>
+
+                <!-- Antes de elegir. -->
+                <VerticalStackLayout IsVisible="{Binding MuestraZona}" Spacing="20">
+                    <Border
+                        Padding="24,0"
+                        BackgroundColor="{DynamicResource papel-hoja}"
+                        HeightRequest="220"
+                        Stroke="{DynamicResource grafito-suave}"
+                        StrokeDashArray="4,3"
+                        StrokeShape="RoundRectangle 8"
+                        StrokeThickness="1.5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ElegirArchivoCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout
+                            SemanticProperties.Description="{x:Static movil:TextosMovil.ElegirMiCertificado}"
+                            Spacing="10"
+                            VerticalOptions="Center">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="16"
+                                HorizontalTextAlignment="Center"
+                                Text="{x:Static movil:TextosMovil.ElegirMiCertificado}" />
+                            <Label
+                                FontSize="14"
+                                HorizontalTextAlignment="Center"
+                                Text="{x:Static movil:TextosMovil.ElegirCertificadoAyuda}"
+                                TextColor="{DynamicResource grafito-suave}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label FontSize="14">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{x:Static movil:TextosMovil.CertificadoPorCompartirAntes}" />
+                                <Span FontAttributes="Bold" Text="{x:Static movil:TextosMovil.CompartirDestino}" />
+                                <Span Text="{x:Static movil:TextosMovil.CertificadoPorCompartirDespues}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+
+                <!-- El archivo no se pudo leer o el certificado no sirve: en la pantalla, nunca en un diálogo. -->
+                <Border IsVisible="{Binding HayErrorDelArchivo}" Style="{StaticResource aviso-de-error}">
+                    <Label
+                        FontSize="14"
+                        Text="{Binding ErrorDelArchivo}"
+                        TextColor="{DynamicResource lacre}" />
+                </Border>
+
+                <!-- Con el archivo elegido: la contraseña. -->
+                <Border
+                    Padding="16"
+                    IsVisible="{Binding MuestraContrasena}"
+                    Shadow="{DynamicResource sombra-hoja}"
+                    Style="{StaticResource tarjeta}">
+                    <VerticalStackLayout Spacing="16">
+                        <VerticalStackLayout>
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                LineBreakMode="MiddleTruncation"
+                                Text="{Binding NombreDelArchivo}" />
+                            <Label
+                                FontSize="13"
+                                Text="{Binding PideContrasena}"
+                                TextColor="{DynamicResource grafito-suave}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="6">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="14"
+                                Text="{Binding ContrasenaEtiqueta}" />
+                            <Border x:Name="MarcoContrasena" Style="{StaticResource campo}">
+                                <Entry
+                                    x:Name="CampoContrasena"
+                                    IsPassword="True"
+                                    ReturnCommand="{Binding AbrirCertificadoCommand}"
+                                    SemanticProperties.Description="{Binding ContrasenaEtiqueta}"
+                                    Text="{Binding Contrasena, Mode=TwoWay}" />
+                            </Border>
+                            <Label
+                                FontSize="14"
+                                IsVisible="{Binding HayErrorDeContrasena}"
+                                Text="{Binding ErrorDeContrasena}"
+                                TextColor="{DynamicResource lacre}" />
+                            <Label
+                                FontSize="13"
+                                Text="{Binding ContrasenaAyuda}"
+                                TextColor="{DynamicResource grafito-suave}" />
+                        </VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Button
+                                Padding="0"
+                                Command="{Binding ElegirOtroCommand}"
+                                Style="{StaticResource enlace}"
+                                Text="{Binding ElegirOtroTexto}" />
+                            <Button
+                                Grid.Column="2"
+                                Padding="20,0"
+                                Command="{Binding AbrirCertificadoCommand}"
+                                FontSize="15"
+                                MinimumHeightRequest="44"
+                                Text="{Binding AbrirCertificadoTexto}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Certificado listo. -->
+                <Border
+                    Padding="16"
+                    IsVisible="{Binding MuestraTarjeta}"
+                    Shadow="{DynamicResource sombra-hoja}"
+                    Style="{StaticResource tarjeta}">
+                    <VerticalStackLayout Spacing="16">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                Text="{Binding ListoTitulo}"
+                                TextColor="{DynamicResource sello-valido}"
+                                VerticalOptions="Center" />
+                            <Button
+                                Grid.Column="1"
+                                Padding="0"
+                                Command="{Binding ElegirOtroCommand}"
+                                Style="{StaticResource enlace}"
+                                Text="{Binding ElegirOtroTexto}" />
+                        </Grid>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Style="{StaticResource nota}" Text="{Binding EtiquetaTitular}" />
+                            <Label
+                                FontFamily="{StaticResource fuente-serif}"
+                                FontSize="22"
+                                Text="{Binding Titular}"
+                                TextColor="{DynamicResource tinta-profunda}" />
+                        </VerticalStackLayout>
+                        <Grid
+                            ColumnDefinitions="*,*"
+                            ColumnSpacing="16"
+                            RowDefinitions="Auto,Auto"
+                            RowSpacing="14">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Style="{StaticResource nota}" Text="{Binding EtiquetaEmisor}" />
+                                <Label FontSize="15" Text="{Binding Emisor}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                <Label Style="{StaticResource nota}" Text="{Binding EtiquetaTipo}" />
+                                <Label FontSize="15" Text="{Binding Tipo}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="1" Spacing="2">
+                                <Label Style="{StaticResource nota}" Text="{Binding EtiquetaValidoHasta}" />
+                                <Label FontSize="15" Text="{Binding ValidoHasta}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Al pie, al alcance del pulgar. -->
+        <Button
+            Grid.Row="2"
+            Margin="24,16,24,32"
+            Command="{Binding ContinuarCommand}"
+            Text="{Binding ContinuarTexto}" />
+    </Grid>
+</ContentPage>
