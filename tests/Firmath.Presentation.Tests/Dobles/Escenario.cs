@@ -1,10 +1,14 @@
+using Firmath.Core;
 using Firmath.Core.Certificados;
+using Firmath.Core.Firma;
 using Firmath.Pdf.MiPdf;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
+using Firmath.Presentation.Temas;
 using Firmath.Pruebas.Comun;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -20,12 +24,23 @@ internal sealed class Escenario : IDisposable
     private readonly ServiceProvider _proveedor;
 
     /// <param name="plataforma">Servicios de plataforma que sustituyen a los de escritorio (por ejemplo, Android).</param>
-    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null, ICertificateStore? almacen = null, Action<IServiceCollection>? plataforma = null)
+    /// <param name="primeraVez">Sin ninguna apariencia guardada; por defecto ya hay una, como tras la configuración inicial.</param>
+    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null, ICertificateStore? almacen = null, Action<IServiceCollection>? plataforma = null, bool primeraVez = false)
     {
         Carpeta = carpetaDeFirmados?.Invoke(Entorno) ?? Entorno.Ruta("Firmados");
         Picker = new FilePickerSimulado();
         Dispatcher = new DispatcherSimulado();
         Lanzador = new LanzadorSimulado();
+        Imagenes = new SelectorDeImagenesSimulado();
+        Renderizador = new RenderizadorSimulado();
+        Apariencias = new AparienciaEnMemoria();
+        Reloj = new RelojSimulado();
+        if (!primeraVez)
+        {
+            Apariencias.Guardada = AparienciaDeEjemplo();
+        }
+        AlmacenAjustes = new AlmacenDeAjustesSimulado();
+        Temas = new TemaSimulado();
 
         var servicios = new ServiceCollection().AddFirmath<MiPdfEngine>();
         if (almacen is not null)
@@ -39,7 +54,13 @@ internal sealed class Escenario : IDisposable
             .AddSingleton<IRecentDocumentsStore>(AlmacenDeRecientes)
             .AddSingleton<IDispatcher>(Dispatcher)
             .AddSingleton<ILanzadorDeArchivos>(Lanzador)
+            .AddSingleton<ISelectorDeImagenes>(Imagenes)
+            .AddSingleton<IAppearanceRenderer>(Renderizador)
+            .AddSingleton<IAparienciaStore>(Apariencias)
+            .AddSingleton<IClock>(Reloj)
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
+            .AddSingleton<ISettingsStore>(AlmacenAjustes)
+            .AddSingleton<IThemeService>(Temas)
             .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService));
         plataforma?.Invoke(servicios);
         _proveedor = servicios.BuildServiceProvider();
@@ -58,7 +79,22 @@ internal sealed class Escenario : IDisposable
 
     public LanzadorSimulado Lanzador { get; }
 
+    public SelectorDeImagenesSimulado Imagenes { get; }
+
+    public RenderizadorSimulado Renderizador { get; }
+
+    public AparienciaEnMemoria Apariencias { get; }
+
+    public RelojSimulado Reloj { get; }
+    public AlmacenDeAjustesSimulado AlmacenAjustes { get; }
+
+    public TemaSimulado Temas { get; }
+
     public NavegacionSimulada Navegacion { get; }
+
+    public static Apariencia AparienciaDeEjemplo() => new(
+        TipoDeApariencia.Trazo, [[new(1, 2), new(30, 40)]], 480, 240, string.Empty, EstiloDeLetra.Caveat, null,
+        OpcionesDeApariencia.PorDefecto, null, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0]);
 
     public ICertificateStore Almacen => _proveedor.GetRequiredService<ICertificateStore>();
 

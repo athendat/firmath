@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Firmath.Core;
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Firmado;
 using Firmath.Presentation.Importar;
@@ -49,10 +50,9 @@ public sealed partial class ConfirmarViewModel(
     IDispatcher despachador,
     IClock reloj,
     INavigationService navegacion,
+    ISettingsStore almacen,
     IGuardadoDeFirmados guardado) : ObservableObject, INavegable
 {
-    private const string SufijoDelFirmado = "_firmado";
-
     private string _rutaPdf = string.Empty;
     private SalidaDeError _salida;
 
@@ -184,8 +184,10 @@ public sealed partial class ConfirmarViewModel(
         Resumen = Formato.Aplicar(Textos.Confirmar_ResumenInvisible, nombre, datos.Titular);
         CertificadoLinea = Formato.Aplicar(Textos.Confirmar_CertificadoLinea, datos.Titular, datos.Emisor);
         Vigencia = Formato.Aplicar(Textos.Confirmar_Vigente, datos.ValidoHasta.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));
-        NombreDelFirmado = Path.GetFileNameWithoutExtension(_rutaPdf) + SufijoDelFirmado + ".pdf";
-        CambiarCarpeta(rutas.CarpetaDeFirmados);
+        // El sufijo y la carpeta vienen de Ajustes.
+        var ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
+        NombreDelFirmado = Path.GetFileNameWithoutExtension(_rutaPdf) + ajustes.SufijoDelFirmado + ".pdf";
+        CambiarCarpeta(ajustes.CarpetaDeFirmados);
         return Task.CompletedTask;
     }
 
@@ -219,10 +221,11 @@ public sealed partial class ConfirmarViewModel(
         var destino = Path.Combine(CarpetaDelFirmado, nombre);
         var pkcs12 = sesion.Pkcs12!;
         var rutaPdf = _rutaPdf;
+        var ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
         try
         {
             // Firmar es trabajo de CPU y de disco: fuera del hilo de la interfaz.
-            var intento = await Task.Run(() => IntentarAsync(pkcs12, contrasena, rutaPdf, destino, contrasenaPdf)).ConfigureAwait(true);
+            var intento = await Task.Run(() => IntentarAsync(pkcs12, contrasena, rutaPdf, destino, contrasenaPdf, ajustes)).ConfigureAwait(true);
             ResumenDeFirmado? resumen = null;
             await despachador.InvokeAsync(() => resumen = Aplicar(intento)).ConfigureAwait(true);
             if (resumen is not null)
@@ -294,7 +297,7 @@ public sealed partial class ConfirmarViewModel(
 
     private sealed record Intento(ResultadoDeFirma? Firma, ErrorDeCertificado? ErrorDeCertificado, FirmadoGuardado? Guardado = null);
 
-    private async Task<Intento> IntentarAsync(byte[] pkcs12, string contrasena, string rutaPdf, string destino, string? contrasenaPdf)
+    private async Task<Intento> IntentarAsync(byte[] pkcs12, string contrasena, string rutaPdf, string destino, string? contrasenaPdf, AjustesDeUsuario ajustes)
     {
         var apertura = importar.Ejecutar(pkcs12, contrasena);
         if (apertura.Error is { } errorCert)
@@ -312,7 +315,12 @@ public sealed partial class ConfirmarViewModel(
             return new Intento(new ResultadoDeFirma(null, default, ErrorDeFirma.SinPermisoParaGuardar), null);
         }
 
-        var resultado = firmar.Ejecutar(new SolicitudDeFirma(rutaPdf, destino, certificado) { ContrasenaPdf = contrasenaPdf });
+        var resultado = firmar.Ejecutar(new SolicitudDeFirma(rutaPdf, destino, certificado)
+        {
+            ContrasenaPdf = contrasenaPdf,
+            AnadirSelloDeTiempo = ajustes.AnadirSelloDeTiempo,
+            DireccionDelSello = ajustes.DireccionDelSello,
+        });
         if (resultado.Error is not null)
         {
             return new Intento(resultado, null);
