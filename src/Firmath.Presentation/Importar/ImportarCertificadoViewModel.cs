@@ -44,13 +44,15 @@ public sealed partial class ImportarCertificadoViewModel(
     IDispatcher despachador,
     INavigationService navegacion,
     Colocar.ContinuarConElPdf continuar,
-    ITextosDeCertificados textos) : ObservableObject, INavegable
+    ITextosDeCertificados textos,
+    Inicio.AbrirParaFirmar abrirParaFirmar) : ObservableObject, INavegable
 {
     private static readonly CultureInfo Espanol = CultureInfo.GetCultureInfo("es-ES");
 
     private byte[]? _pkcs12;
     private DatosDelCertificado? _datos;
     private PdfParaFirmar? _pdfPendiente;
+    private Inicio.PdfTrasLaPrimeraVez? _pdfTrasLaPrimeraVez;
 
     public string Etapa { get; } = Textos.Importar_Etapa;
 
@@ -166,6 +168,7 @@ public sealed partial class ImportarCertificadoViewModel(
             return AbrirArchivoAsync(recibido.Ruta);
         }
 
+        _pdfTrasLaPrimeraVez = parametro as Inicio.PdfTrasLaPrimeraVez;
         _pdfPendiente = parametro switch
         {
             PdfParaFirmar pdf => pdf,
@@ -294,15 +297,19 @@ public sealed partial class ImportarCertificadoViewModel(
 
         sesion.Elegir(_pkcs12!, _datos!);
 
-        // Con un PDF esperando se sigue con él; sin firma creada todavía, se pasa a crearla (2 de 2);
-        // si no, se vuelve a donde se estaba.
+        // Con un PDF esperando se sigue con él; sin firma creada todavía, se pasa a crearla (2 de 2), con el PDF de la
+        // configuración inicial si lo hay; si no, se vuelve a donde se estaba.
         if (_pdfPendiente is { } pdf)
         {
             await continuar.EjecutarAsync(pdf).ConfigureAwait(true);
         }
         else if (apariencia.Actual() is null)
         {
-            await navegacion.NavigateTo<CrearFirmaViewModel>().ConfigureAwait(true);
+            await navegacion.NavigateTo<CrearFirmaViewModel>(_pdfTrasLaPrimeraVez).ConfigureAwait(true);
+        }
+        else if (_pdfTrasLaPrimeraVez is { } trasLaPrimeraVez)
+        {
+            await abrirParaFirmar.AbrirAsync(trasLaPrimeraVez.Ruta).ConfigureAwait(true);
         }
         else
         {

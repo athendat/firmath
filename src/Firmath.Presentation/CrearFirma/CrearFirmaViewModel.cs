@@ -25,7 +25,8 @@ public sealed partial class CrearFirmaViewModel(
     IAppearanceRenderer renderizador,
     ISelectorDeImagenes selector,
     INavigationService navegacion,
-    ITextosDeCrearFirma textos) : ObservableObject, INavegable
+    ITextosDeCrearFirma textos,
+    Inicio.AbrirParaFirmar abrirParaFirmar) : ObservableObject, INavegable
 {
     private static readonly byte[] FirmaPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
@@ -34,6 +35,7 @@ public sealed partial class CrearFirmaViewModel(
     private byte[]? _logo;
     private int _version;
     private bool _cargando;
+    private Inicio.PdfTrasLaPrimeraVez? _pdfTrasLaPrimeraVez;
 
     public string Etapa { get; } = Textos.CrearFirma_Etapa;
 
@@ -241,6 +243,7 @@ public sealed partial class CrearFirmaViewModel(
     /// <inheritdoc />
     public Task AlLlegarAsync(object? parametro)
     {
+        _pdfTrasLaPrimeraVez = parametro as Inicio.PdfTrasLaPrimeraVez;
         _cargando = true;
         try
         {
@@ -458,10 +461,14 @@ public sealed partial class CrearFirmaViewModel(
             return;
         }
 
-        // La primera vez, el flujo termina en la Mesa; al editar, se vuelve a donde se estaba.
+        // La primera vez, el flujo termina en la Mesa (o sigue con el PDF que espera); al editar, se vuelve a donde se estaba.
         if (EsEdicion)
         {
             await navegacion.VolverAsync().ConfigureAwait(true);
+        }
+        else if (_pdfTrasLaPrimeraVez is { } pdf)
+        {
+            await abrirParaFirmar.AbrirAsync(pdf.Ruta).ConfigureAwait(true);
         }
         else
         {
