@@ -33,7 +33,7 @@ defaults:
 jobs:
   build:
     name: Compilar, probar y firmar el APK
-    runs-on: [self-hosted, linux, x64]
+    runs-on: [self-hosted, linux, x64, pagath]
     timeout-minutes: 90
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -202,7 +202,7 @@ jobs:
     name: Crear el GitHub Release
     needs: build
     if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.publicar)
-    runs-on: [self-hosted, linux, x64]
+    runs-on: [self-hosted, linux, x64, pagath]
     timeout-minutes: 15
     permissions:
       contents: write
