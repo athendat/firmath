@@ -6,6 +6,7 @@ using Firmath.Core.Pdf;
 using Firmath.Core.Verificacion;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Infrastructure.Cms;
+using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
 using Firmath.Pruebas.Comun;
 
@@ -44,7 +45,7 @@ public sealed class VerificarDocumentoTests : IDisposable
     private string Firmado(string? origen = null, string nombre = "firmado.pdf", byte[]? p12 = null, string? contrasenaPdf = null)
     {
         using var c = Abrir(p12 ?? pki.Hoja());
-        var r = new FirmarDocumento(motor, firmanteCms, new VerificadorDeCms(), new TsaQueNoSeUsa(), reloj)
+        var r = new FirmarDocumento(motor, firmanteCms, new VerificadorDeCms(), new TsaQueNoSeUsa(), reloj, new AlmacenDeColocacionEnMemoria())
             .Ejecutar(new SolicitudDeFirma(origen ?? e.Pdf(), e.Ruta(nombre), c) { ContrasenaPdf = contrasenaPdf });
         Assert.Null(r.Error);
         return r.RutaDelFirmado!;

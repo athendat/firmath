@@ -6,6 +6,7 @@ using Firmath.Core.Pdf;
 using Firmath.Core.Verificacion;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Infrastructure.Cms;
+using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
 using Firmath.Pruebas.Comun;
 
@@ -43,7 +44,7 @@ public sealed class SelloDeTiempoTests : IDisposable
     private ResultadoDeFirma Firmar(bool anadirSello, string? direccion)
     {
         using var c = new LectorPkcs12().Leer(pki.Hoja(), CertificadosDePrueba.Contrasena).Certificado!;
-        return new FirmarDocumento(motor, new FirmanteCmsCades(), new VerificadorDeCms(), tsa, reloj)
+        return new FirmarDocumento(motor, new FirmanteCmsCades(), new VerificadorDeCms(), tsa, reloj, new AlmacenDeColocacionEnMemoria())
             .Ejecutar(new SolicitudDeFirma(e.Pdf(), e.Ruta("firmado.pdf"), c) { AnadirSelloDeTiempo = anadirSello, DireccionDelSello = direccion });
     }
 

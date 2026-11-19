@@ -20,9 +20,30 @@ public sealed record ResultadoDeColocacion(Colocacion? Colocacion, ErrorDeColoca
 /// Caso de uso ColocarFirma: valida dónde va la firma en un documento abierto y convierte el área de la vista
 /// al espacio de usuario del PDF.
 /// </summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Caso de uso que se inyecta; la colocación recordada le añadirá dependencias.")]
-public sealed class ColocarFirma
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Caso de uso que se inyecta; Ejecutar e Invisible no usan la colocación recordada.")]
+public sealed class ColocarFirma(IColocacionRecordadaStore recordadas)
 {
+    /// <summary>Diferencia máxima, en puntos, para considerar que dos páginas miden lo mismo.</summary>
+    private const double TolerenciaDeTamano = 0.5;
+
+    /// <summary>
+    /// La colocación recordada, si el ajuste está encendido y sirve en este documento: mismo número de páginas y mismo
+    /// tamaño en la página recordada. Si no, null. No comprueba el solapamiento: eso lo hace <see cref="Ejecutar"/>.
+    /// </summary>
+    public Colocacion? Recordada(DocumentoPdf documento, bool recordarColocacion)
+    {
+        ArgumentNullException.ThrowIfNull(documento);
+        if (!recordarColocacion || documento.DocMdp == NivelDocMdp.SinCambios) return null;
+        var guardada = recordadas.Leer();
+        if (guardada is null || documento.Paginas.Count != guardada.NumeroDePaginas) return null;
+
+        var pagina = documento.Paginas.FirstOrDefault(p => p.Numero == guardada.Colocacion.Pagina);
+        if (pagina is null) return null;
+        var (ancho, alto) = GeometriaPagina.De(pagina).Tamano;
+        bool mismoTamano = Math.Abs(ancho - guardada.AnchoPagina) <= TolerenciaDeTamano && Math.Abs(alto - guardada.AltoPagina) <= TolerenciaDeTamano;
+        return mismoTamano ? guardada.Colocacion : null;
+    }
+
     /// <summary>Firma visible en <paramref name="pagina"/> (1..n), con el área tal como se ve la página.</summary>
     public ResultadoDeColocacion Ejecutar(DocumentoPdf documento, int pagina, AreaEnPagina area)
     {

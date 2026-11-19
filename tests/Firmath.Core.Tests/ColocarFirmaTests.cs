@@ -3,6 +3,7 @@ using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Infrastructure.Cms;
+using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
 using Firmath.Pruebas.Comun;
 
@@ -12,14 +13,14 @@ public sealed class ColocarFirmaTests : IDisposable
 {
     private readonly Entorno e = new();
     private readonly MiPdfEngine motor = new();
-    private readonly ColocarFirma colocar = new();
+    private readonly ColocarFirma colocar = new(new AlmacenDeColocacionEnMemoria());
 
     public void Dispose() => e.Dispose();
 
     private string Firmar(string original, string destino, Colocacion? colocacion)
     {
         using var c = new LectorPkcs12().Leer(CertificadosDePrueba.Pkcs12(), CertificadosDePrueba.Contrasena).Certificado!;
-        var r = new FirmarDocumento(motor, new FirmanteCmsCades(), new VerificadorDeCms(), new TsaQueNoSeUsa(), new RelojFijo())
+        var r = new FirmarDocumento(motor, new FirmanteCmsCades(), new VerificadorDeCms(), new TsaQueNoSeUsa(), new RelojFijo(), new AlmacenDeColocacionEnMemoria())
             .Ejecutar(new SolicitudDeFirma(original, destino, c) { Colocacion = colocacion, AparienciaPng = Entorno.Png() });
         Assert.Null(r.Error);
         return r.RutaDelFirmado!;
@@ -80,7 +81,7 @@ public sealed class ColocarFirmaTests : IDisposable
         Assert.Equal(ErrorDeColocacion.NoAdmiteMasFirmas, colocar.Invisible(doc).Error);
 
         using var c = new LectorPkcs12().Leer(CertificadosDePrueba.Pkcs12(), CertificadosDePrueba.Contrasena).Certificado!;
-        var r = new FirmarDocumento(motor, new FirmanteCmsCades(), new VerificadorDeCms(), new TsaQueNoSeUsa(), new RelojFijo())
+        var r = new FirmarDocumento(motor, new FirmanteCmsCades(), new VerificadorDeCms(), new TsaQueNoSeUsa(), new RelojFijo(), new AlmacenDeColocacionEnMemoria())
             .Ejecutar(new SolicitudDeFirma(certificado, e.Ruta("firmado.pdf"), c));
         Assert.Equal(ErrorDeFirma.NoAdmiteMasFirmas, r.Error);
         Assert.False(File.Exists(e.Ruta("firmado.pdf")));

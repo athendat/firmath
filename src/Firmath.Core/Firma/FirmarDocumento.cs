@@ -45,6 +45,9 @@ public sealed record SolicitudDeFirma(string RutaOriginal, string RutaDestino, C
 
     /// <summary>El ajuste «Dirección del servicio de sellado» (vacía por defecto: sin sello).</summary>
     public string? DireccionDelSello { get; init; }
+
+    /// <summary>El ajuste «Recordar dónde coloco la firma»: con firma visible y activado, se guarda la colocación.</summary>
+    public bool RecordarColocacion { get; init; }
 }
 
 /// <summary>Con <see cref="Error"/> null, <see cref="RutaDelFirmado"/> es la ruta donde quedó el firmado.</summary>
@@ -60,7 +63,8 @@ public sealed record ResultadoDeFirma(string? RutaDelFirmado, AlgoritmoHash Hash
 /// renombra. El original nunca cambia.
 /// </summary>
 public sealed class FirmarDocumento(
-    IPdfEngine motor, IFirmanteCms firmanteCms, ISignatureVerifier verificador, ITimestampClient tsa, IClock reloj)
+    IPdfEngine motor, IFirmanteCms firmanteCms, ISignatureVerifier verificador, ITimestampClient tsa, IClock reloj,
+    IColocacionRecordadaStore recordadas)
 {
     public ResultadoDeFirma Ejecutar(SolicitudDeFirma solicitud)
     {
@@ -98,7 +102,9 @@ public sealed class FirmarDocumento(
             if (!EsCorrecto(solicitud, temporal, firma.NombreDelCampo)) return new(null, hash, ErrorDeFirma.ComprobacionFallida);
 
             var estadoDelSello = !selloPedido ? EstadoDelSello.NoPedido : firma.ConSello ? EstadoDelSello.Anadido : EstadoDelSello.Fallido;
-            return new(RenombrarSinSobrescribir(temporal, solicitud.RutaDestino), hash, null) { Sello = estadoDelSello };
+            var rutaDelFirmado = RenombrarSinSobrescribir(temporal, solicitud.RutaDestino);
+            if (solicitud.RecordarColocacion) RecordarColocacion(solicitud.Colocacion, antes);
+            return new(rutaDelFirmado, hash, null) { Sello = estadoDelSello };
         }
         catch (PdfEngineException ex)
         {
@@ -122,6 +128,30 @@ public sealed class FirmarDocumento(
         finally
         {
             if (File.Exists(temporal)) File.Delete(temporal);
+        }
+    }
+
+    /// <summary>
+    /// Guarda la colocación con el tamaño de su página. Si el almacén no puede escribir, el firmado ya está hecho: solo
+    /// se pierde el recuerdo, así que no se informa como error.
+    /// </summary>
+    private void RecordarColocacion(Colocacion? colocacion, DocumentoPdf documento)
+    {
+        if (colocacion is null) return;
+        var pagina = documento.Paginas.FirstOrDefault(p => p.Numero == colocacion.Pagina);
+        if (pagina is null) return;
+        var (ancho, alto) = GeometriaPagina.De(pagina).Tamano;
+        try
+        {
+            recordadas.Guardar(new ColocacionRecordada(colocacion, documento.Paginas.Count, ancho, alto));
+        }
+        catch (IOException)
+        {
+            // El firmado ya está guardado: solo no se recuerda la colocación.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Igual que con IOException: el firmado ya está guardado.
         }
     }
 
