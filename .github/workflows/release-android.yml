@@ -171,7 +171,7 @@ jobs:
               -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD \
               -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD
             echo "::endgroup::"
-            mapfile -t apks < <(find src/Firmath.App.Maui/bin/Release -name '*-Signed.apk' | sort)
+            mapfile -t apks < <(find src/Firmath.App.Maui/bin/Release -path '*/publish/*' -name '*-Signed.apk' | sort)
             if [[ ${#apks[@]} -ne 1 ]]; then
               echo "::error::Se esperaba un APK firmado para $abi y hay ${#apks[@]}:"; printf '  %s\n' "${apks[@]}"; exit 1
             fi
