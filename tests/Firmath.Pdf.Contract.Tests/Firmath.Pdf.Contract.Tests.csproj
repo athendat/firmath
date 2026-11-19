@@ -26,4 +26,15 @@
     <PackageReference Include="miPDFlib.Rendering" />
   </ItemGroup>
 
+  <!-- S1 con iText (ticket 05): las pruebas de los casos de uso de Core se compilan también aquí, y en esta compilación
+       el nombre MiPdfEngine que usan es el de S1/ITextPdfEngineComoS1.cs, que delega en ITextPdfEngine. -->
+  <ItemGroup Label="S1 con iText">
+    <Compile Include="..\Firmath.Core.Tests\ColocarFirmaTests.cs" Link="S1\ColocarFirmaTests.cs" />
+    <Compile Include="..\Firmath.Core.Tests\FirmarDocumentoTests.cs" Link="S1\FirmarDocumentoTests.cs" />
+    <Compile Include="..\Firmath.Core.Tests\SelloDeTiempoTests.cs" Link="S1\SelloDeTiempoTests.cs" />
+    <Compile Include="..\Firmath.Core.Tests\VerificarDocumentoTests.cs" Link="S1\VerificarDocumentoTests.cs" />
+    <Compile Include="..\Firmath.Core.Tests\RelojFijo.cs" Link="S1\RelojFijo.cs" />
+    <Compile Include="..\Firmath.Core.Tests\TsaQueNoSeUsa.cs" Link="S1\TsaQueNoSeUsa.cs" />
+  </ItemGroup>
+
 </Project>

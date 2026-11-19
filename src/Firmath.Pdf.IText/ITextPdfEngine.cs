@@ -28,24 +28,50 @@ public sealed partial class ITextPdfEngine : IPdfEngine
     public DocumentoPdf Abrir(string ruta, string? contrasenaPdf = null)
     {
         var bytes = LeerArchivo(ruta);
+        if (!TerminaEnUnaRevision(bytes)) return AbrirReparado(bytes, contrasenaPdf, null);
         try
         {
             return Traducir(bytes, contrasenaPdf, () => Leer(bytes, contrasenaPdf, reparadoAntes: false));
         }
-        catch (PdfEngineException ex) when (ex.Fallo == FalloPdf.Danado && ConTrailerReconstruido(bytes) is { } reparable)
+        catch (PdfEngineException ex) when (ex.Fallo == FalloPdf.Danado)
         {
-            // miPDFlib reconstruye en silencio un PDF al que le falta el trailer (p. ej. truncado); iText no. El hecho
-            // que da el contrato es el mismo con los dos: se abre y Reparado = true.
-            try
-            {
-                return Traducir(reparable, contrasenaPdf, () => Leer(reparable, contrasenaPdf, reparadoAntes: true));
-            }
-            catch (PdfEngineException)
-            {
-                throw ex;
-            }
+            return AbrirReparado(bytes, contrasenaPdf, ex);
         }
     }
+
+    /// <summary>
+    /// miPDFlib reconstruye en silencio un PDF dañado (p. ej. truncado) y lo marca como reparado. iText, en cambio, o
+    /// falla sin trailer o, si el archivo no termina en <c>%%EOF</c>, abre en silencio una revisión anterior (un PDF
+    /// firmado y truncado parecería un PDF sin firmas). Para dar el mismo hecho, se añade un trailer mínimo sin
+    /// <c>startxref</c>, iText reconstruye la xref y el resultado lleva Reparado = true.
+    /// </summary>
+    private static DocumentoPdf AbrirReparado(byte[] bytes, string? contrasenaPdf, PdfEngineException? original)
+    {
+        var reparable = ConTrailerReconstruido(bytes) ?? throw original ?? new PdfEngineException(FalloPdf.Danado);
+        try
+        {
+            return Traducir(reparable, contrasenaPdf, () => Leer(reparable, contrasenaPdf, reparadoAntes: true));
+        }
+        catch (PdfEngineException ex) when (ex.Fallo is FalloPdf.Danado or FalloPdf.Ilegible)
+        {
+            throw original ?? ex;
+        }
+    }
+
+    /// <summary>
+    /// El archivo acaba en un <c>%%EOF</c>: detrás solo puede haber bytes sueltos, no estructura PDF (objetos, xref,
+    /// trailer) que iText ignoraría.
+    /// </summary>
+    private static bool TerminaEnUnaRevision(byte[] bytes)
+    {
+        int eof = bytes.AsSpan().LastIndexOf("%%EOF"u8);
+        if (eof < 0) return !PareceUnPdf(bytes);
+        var cola = Encoding.Latin1.GetString(bytes, eof + 5, bytes.Length - eof - 5);
+        return !EstructuraRegex().IsMatch(cola);
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\bobj\b|\bxref\b|\btrailer\b|\bstartxref\b|<<")]
+    private static partial System.Text.RegularExpressions.Regex EstructuraRegex();
 
     private static DocumentoPdf Leer(byte[] bytes, string? contrasenaPdf, bool reparadoAntes)
     {
