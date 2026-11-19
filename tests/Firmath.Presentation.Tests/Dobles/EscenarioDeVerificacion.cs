@@ -35,6 +35,7 @@ internal sealed class EscenarioDeVerificacion : IDisposable
             .AddSingleton<IRevocationChecker>(Revocacion)
             .AddSingleton<ITimestampClient>(Tsa)
             .AddSingleton<IFilePicker>(Picker)
+            .AddSingleton<IResolutorDeDocumentos>(Uris)
             .AddSingleton<IRecentDocumentsStore>(AlmacenDeRecientes)
             .AddSingleton<IDispatcher>(new DispatcherSimulado())
             .AddSingleton<ILanzadorDeArchivos>(new LanzadorSimulado())
@@ -55,6 +56,9 @@ internal sealed class EscenarioDeVerificacion : IDisposable
     public TsaSimulada Tsa { get; }
 
     public FilePickerSimulado Picker { get; }
+
+    /// <summary>El resolutor de URI de Android simulado (por defecto resuelve las rutas como en escritorio).</summary>
+    public ResolutorDeUriSimulado Uris { get; } = new();
 
     public AlmacenDeRecientesEnMemoria AlmacenDeRecientes { get; } = new();
 

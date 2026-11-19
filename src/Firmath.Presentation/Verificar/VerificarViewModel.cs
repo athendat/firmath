@@ -29,11 +29,14 @@ public sealed partial class VerificarViewModel(
     INavigationService navegacion,
     IRecentDocumentsStore almacenDeRecientes,
     ISettingsStore almacenDeAjustes,
-    IRutasDeUsuario rutas) : ObservableObject, INavegable
+    IRutasDeUsuario rutas,
+    IResolutorDeDocumentos resolutor) : ObservableObject, INavegable
 {
     private static readonly string[] Meses =
         ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
+    // Lo que guarda el reciente (en Android, una URI content://) y la ruta local que se verifica.
+    private string _rutaDelReciente = string.Empty;
     private string _ruta = string.Empty;
     private SalidaDeError _salida;
 
@@ -101,24 +104,32 @@ public sealed partial class VerificarViewModel(
     public bool SinFirmas => Verificado && !HayError && Firmas.Count == 0;
 
     /// <inheritdoc />
-    public Task AlLlegarAsync(object? parametro)
+    public async Task AlLlegarAsync(object? parametro)
     {
-        _ruta = (string)parametro!;
-        NombreDelArchivo = Path.GetFileName(_ruta);
-        if (!File.Exists(_ruta))
+        _rutaDelReciente = (string)parametro!;
+        NombreDelArchivo = NombreDe(_rutaDelReciente);
+        var local = await resolutor.ObtenerRutaLocalAsync(_rutaDelReciente).ConfigureAwait(true);
+        if (local is null)
         {
+            _ruta = _rutaDelReciente;
             // Un reciente que ya no existe sale de la lista: la Mesa se relee al volver.
-            almacenDeRecientes.Guardar(PoliticaDeRecientes.Quitar(almacenDeRecientes.Leer(), _ruta));
+            almacenDeRecientes.Guardar(PoliticaDeRecientes.Quitar(almacenDeRecientes.Leer(), _rutaDelReciente));
             MostrarError(new ConfirmarViewModel.DescripcionDeError(
-                string.Empty,
+                Textos.MovilVerificar_PalabraArchivoNoEncontrado,
                 GravedadDeError.Aviso,
                 Textos.Recientes_YaNoEncontramos,
                 SalidaDeError.ElegirPdf));
-            return Task.CompletedTask;
+            return;
         }
 
-        return VerificarAsync();
+        _ruta = local;
+        await VerificarAsync().ConfigureAwait(true);
     }
+
+    /// <summary>El nombre que se muestra: el del reciente si lo hay (una URI no lleva nombre) o el del archivo.</summary>
+    private string NombreDe(string ruta) =>
+        almacenDeRecientes.Leer().FirstOrDefault(r => string.Equals(r.Ruta, ruta, StringComparison.OrdinalIgnoreCase))?.Nombre
+        ?? Path.GetFileName(ruta);
 
     private async Task VerificarAsync()
     {
@@ -349,6 +360,7 @@ public sealed partial class VerificarViewModel(
         }
 
         _ruta = ruta;
+        _rutaDelReciente = ruta;
         NombreDelArchivo = Path.GetFileName(ruta);
         PideContrasenaPdf = false;
         ContrasenaPdf = string.Empty;

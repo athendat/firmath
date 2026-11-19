@@ -17,6 +17,7 @@ public sealed partial class AjustesViewModel : ObservableObject
     private readonly IFilePicker _selector;
     private readonly IThemeService _temas;
     private readonly INavigationService _navegacion;
+    private readonly ITextosDeAjustes _textos;
     private AjustesDeUsuario _ajustes;
 
     /// <summary>Carga los ajustes guardados, o los predeterminados, al crear la pantalla.</summary>
@@ -25,12 +26,14 @@ public sealed partial class AjustesViewModel : ObservableObject
         IRutasDeUsuario rutas,
         IFilePicker selector,
         IThemeService temas,
-        INavigationService navegacion)
+        INavigationService navegacion,
+        ITextosDeAjustes textos)
     {
         _almacen = almacen;
         _selector = selector;
         _temas = temas;
         _navegacion = navegacion;
+        _textos = textos;
         _ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
     }
 
@@ -38,7 +41,7 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     public string VolverTexto { get; } = Textos.Ajustes_Volver;
 
-    public string CarpetaEtiqueta { get; } = Textos.Ajustes_CarpetaEtiqueta;
+    public string CarpetaEtiqueta => _textos.CarpetaEtiqueta;
 
     public string CambiarTexto { get; } = Textos.Ajustes_Cambiar;
 
@@ -46,7 +49,7 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     public string TemaEtiqueta { get; } = Textos.Ajustes_TemaEtiqueta;
 
-    public string TemaAyuda { get; } = Textos.Ajustes_TemaAyuda;
+    public string TemaAyuda => _textos.TemaAyuda;
 
     public string ClaroTexto { get; } = Textos.Ajustes_Claro;
 
@@ -60,11 +63,11 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     public string ComprobarEtiqueta { get; } = Textos.Ajustes_ComprobarEtiqueta;
 
-    public string ComprobarAyuda { get; } = Textos.Ajustes_ComprobarAyuda;
+    public string ComprobarAyuda => _textos.ComprobarAyuda;
 
     public string SelloEtiqueta { get; } = Textos.Ajustes_SelloEtiqueta;
 
-    public string SelloAyuda { get; } = Textos.Ajustes_SelloAyuda;
+    public string SelloAyuda => _textos.SelloAyuda;
 
     public string DireccionEtiqueta { get; } = Textos.Ajustes_DireccionEtiqueta;
 
@@ -88,6 +91,12 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     /// <summary>La carpeta de los firmados, tal como se guarda.</summary>
     public string Carpeta => _ajustes.CarpetaDeFirmados;
+
+    /// <summary>Lo que se ve en la fila de la carpeta: en el teléfono, «Archivos › FIRMATH › Firmados»; en Windows, la carpeta guardada.</summary>
+    public string CarpetaMostrada => _textos.CarpetaFija ?? Carpeta;
+
+    /// <summary>Si la fila de la carpeta tiene el botón «Cambiar».</summary>
+    public bool PuedeCambiarCarpeta => _textos.PuedeCambiarCarpeta;
 
     /// <summary>El sufijo que se añade al nombre del original. Sin caracteres que no valen en un nombre de archivo.</summary>
     public string Sufijo

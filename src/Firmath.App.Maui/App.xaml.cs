@@ -1,4 +1,6 @@
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Inicio;
+using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -17,11 +19,11 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
+        // El tema guardado en Ajustes, antes de dibujar nada (sin él, Del sistema).
+        _servicios.GetRequiredService<IThemeService>().Aplicar(TemaGuardado());
         var ventana = new Window(_servicios.GetRequiredService<AppShell>());
         ventana.Created += async (_, _) =>
         {
-            // Del sistema hasta que los Ajustes guarden el tema elegido.
-            _servicios.GetRequiredService<IThemeService>().Aplicar(Tema.DelSistema);
             // La Mesa y, encima, lo que toque: la Bienvenida la primera vez, o pedir el certificado si falta.
             await _servicios.GetRequiredService<Arranque>().IniciarAsync();
 
@@ -29,5 +31,19 @@ public partial class App : Application
             _servicios.GetRequiredService<Servicios.ArchivosRecibidos>().MesaLista();
         };
         return ventana;
+    }
+
+    private Tema TemaGuardado()
+    {
+        try
+        {
+            return _servicios.GetRequiredService<ISettingsStore>()
+                .Cargar(_servicios.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados).Tema;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Ajustes ilegibles: la app abre igual, con el tema del sistema.
+            return Tema.DelSistema;
+        }
     }
 }

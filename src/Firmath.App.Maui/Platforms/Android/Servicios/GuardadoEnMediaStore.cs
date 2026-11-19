@@ -80,7 +80,8 @@ public sealed class GuardadoEnMediaStore : IGuardadoDeFirmados
     private static FirmadoGuardado EnMediaStore(string origen)
     {
         var cr = Contexto.ContentResolver!;
-        var nombre = Path.GetFileName(origen);
+        // MediaProvider llamaría «(1)» al primer duplicado; FIRMATH lo llama «(2)», como en Windows, y elige él el nombre.
+        var nombre = NombresDeFirmado.SinRepetir(Path.GetFileName(origen), candidato => ExisteEnMediaStore(cr, candidato));
         var valores = new ContentValues();
         valores.Put(MediaStore.IMediaColumns.DisplayName, nombre);
         valores.Put(MediaStore.IMediaColumns.MimeType, "application/pdf");
@@ -107,7 +108,7 @@ public sealed class GuardadoEnMediaStore : IGuardadoDeFirmados
             throw;
         }
 
-        // MediaProvider renombra por su cuenta si ya había un archivo con ese nombre: se muestra el real.
+        // Se muestra el nombre real por si MediaProvider lo cambió igualmente (una carrera con otra app).
         return new FirmadoGuardado(uri.ToString()!, LeerNombre(cr, uri) ?? nombre, null);
     }
 
@@ -141,18 +142,23 @@ public sealed class GuardadoEnMediaStore : IGuardadoDeFirmados
         }).ConfigureAwait(false);
     }
 
-    private static string SinSobrescribir(string carpeta, string nombre)
+    private static string SinSobrescribir(string carpeta, string nombre) =>
+        Path.Combine(carpeta, NombresDeFirmado.SinRepetir(nombre, candidato => File.Exists(Path.Combine(carpeta, candidato))));
+
+    /// <summary>Si ya hay un archivo con ese nombre en Documents/FIRMATH/Firmados (en la colección de MediaStore de la app).</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("android29.0")]
+    private static bool ExisteEnMediaStore(ContentResolver cr, string nombre)
     {
-        var baseNombre = Path.GetFileNameWithoutExtension(nombre);
-        var extension = Path.GetExtension(nombre);
-        for (var n = 1; ; n++)
-        {
-            var candidato = Path.Combine(carpeta, n == 1 ? nombre : $"{baseNombre} ({n}){extension}");
-            if (!File.Exists(candidato))
-            {
-                return candidato;
-            }
-        }
+        var coleccion = MediaStore.Files.GetContentUri(MediaStore.VolumeExternalPrimary)!;
+        var ruta = $"{Carpetas.DirectoryDocuments}/{Subcarpeta}";
+        // MediaStore guarda RELATIVE_PATH con la barra final.
+        using var cursor = cr.Query(
+            coleccion,
+            [IBaseColumns.Id],
+            $"{MediaStore.IMediaColumns.DisplayName} = ? AND ({MediaStore.IMediaColumns.RelativePath} = ? OR {MediaStore.IMediaColumns.RelativePath} = ?)",
+            [nombre, ruta + "/", ruta],
+            null);
+        return cursor is not null && cursor.Count > 0;
     }
 
     private static string? LeerNombre(ContentResolver cr, AndroidUri uri)
