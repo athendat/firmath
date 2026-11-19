@@ -84,7 +84,7 @@ public sealed class AjustesViewModelTests : IDisposable
 
         await _e.Mesa.AbrirPdfAsync(pdf);
 
-        var confirmar = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        var confirmar = await _e.SeguirSinFirmaVisibleAsync();
         Assert.Equal("Contrato_v2.pdf", confirmar.NombreDelFirmado);
     }
 
@@ -100,7 +100,7 @@ public sealed class AjustesViewModelTests : IDisposable
 
         await _e.Mesa.AbrirPdfAsync(pdf);
 
-        var confirmar = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        var confirmar = await _e.SeguirSinFirmaVisibleAsync();
         Assert.Equal(otra, confirmar.CarpetaAmigable);
     }
 

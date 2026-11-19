@@ -2,6 +2,7 @@ using Firmath.App.WinUI.Vistas;
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Bienvenida;
 using Firmath.Presentation.Certificados;
+using Firmath.Presentation.Colocar;
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Firmado;
@@ -26,6 +27,7 @@ public sealed class NavegacionConFrame : NavegacionBase
     {
         [typeof(MesaViewModel)] = typeof(MesaPage),
         [typeof(ImportarCertificadoViewModel)] = typeof(ImportarCertificadoPage),
+        [typeof(ColocarViewModel)] = typeof(ColocarPage),
         [typeof(ConfirmarViewModel)] = typeof(ConfirmarPage),
         [typeof(FirmadoViewModel)] = typeof(FirmadoPage),
         [typeof(BienvenidaViewModel)] = typeof(BienvenidaPage),

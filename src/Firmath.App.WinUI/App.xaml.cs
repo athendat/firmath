@@ -56,6 +56,9 @@ public partial class App : Application
         builder.Services.AddSingleton<IRutasDeUsuario, RutasDeUsuario>();
         builder.Services.AddSingleton<ISelectorDeImagenes, WinUiSelectorDeImagenes>();
         builder.Services.AddSingleton<IAppearanceRenderer, RenderizadorDeApariencia>();
+
+        // Las páginas del PDF con Windows.Data.Pdf: con él, abrir un PDF pasa por Colocar.
+        builder.Services.AddSingleton<IPdfPageRenderer, RenderizadorDePaginasWindows>();
         builder.Services.AddSingleton<IAparienciaStore>(_ => new AparienciaEnArchivo(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FIRMATH", "apariencia.json")));
         builder.Services.AddSingleton<ISettingsStore>(_ => new ArchivoDeAjustes(Path.Combine(RutasDeUsuario.CarpetaDeDatos, "ajustes.json")));

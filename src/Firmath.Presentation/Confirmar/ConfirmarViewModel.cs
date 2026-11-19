@@ -6,8 +6,10 @@ using CommunityToolkit.Mvvm.Input;
 using Firmath.Core;
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
+using Firmath.Core.Pdf;
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
+using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Firmado;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Navegacion;
@@ -51,9 +53,12 @@ public sealed partial class ConfirmarViewModel(
     IClock reloj,
     INavigationService navegacion,
     ISettingsStore almacen,
-    IGuardadoDeFirmados guardado) : ObservableObject, INavegable
+    IGuardadoDeFirmados guardado,
+    CrearApariencia apariencias,
+    IAppearanceRenderer renderizador) : ObservableObject, INavegable
 {
     private string _rutaPdf = string.Empty;
+    private PdfParaFirmar _pdf = new(string.Empty);
     private SalidaDeError _salida;
 
     public string Etapa { get; } = Textos.Confirmar_Etapa;
@@ -86,6 +91,17 @@ public sealed partial class ConfirmarViewModel(
 
     [ObservableProperty]
     private string _resumen = string.Empty;
+
+    /// <summary>"Cambiar", junto al resumen: vuelve a Colocar.</summary>
+    public string CambiarTexto { get; } = Textos.Colocar_Cambiar;
+
+    /// <summary>Si se llegó desde Colocar y se puede volver allí a cambiar la página o la firma invisible.</summary>
+    [ObservableProperty]
+    private bool _puedeCambiarColocacion;
+
+    /// <summary>El PNG de la apariencia guardada, junto al resumen, si la firma es visible.</summary>
+    [ObservableProperty]
+    private byte[]? _aparienciaPng;
 
     [ObservableProperty]
     private string _certificadoLinea = string.Empty;
@@ -170,7 +186,10 @@ public sealed partial class ConfirmarViewModel(
             string ruta => new PdfParaFirmar(ruta),
             _ => throw new ArgumentException("Confirmar necesita el PDF a firmar.", nameof(parametro)),
         };
+        _pdf = pdf;
         _rutaPdf = pdf.Ruta;
+        PuedeCambiarColocacion = navegacion.Pila.Contains(typeof(Colocar.ColocarViewModel));
+        AparienciaPng = pdf.Colocacion is null ? null : apariencias.Actual()?.Png;
         if (!string.IsNullOrEmpty(pdf.ContrasenaPdf))
         {
             // La contraseña que se escribió al abrir el PDF llega aquí: se usa para firmar, sin guardarla.
@@ -181,7 +200,9 @@ public sealed partial class ConfirmarViewModel(
         var datos = sesion.Datos!;
         var nombre = Path.GetFileName(_rutaPdf);
         NombreDelDocumento = nombre;
-        Resumen = Formato.Aplicar(Textos.Confirmar_ResumenInvisible, nombre, datos.Titular);
+        Resumen = pdf.Colocacion is { } colocacion
+            ? Formato.Aplicar(Textos.Colocar_ResumenConPagina, nombre, colocacion.Pagina, datos.Titular)
+            : Formato.Aplicar(Textos.Confirmar_ResumenInvisible, nombre, datos.Titular);
         CertificadoLinea = Formato.Aplicar(Textos.Confirmar_CertificadoLinea, datos.Titular, datos.Emisor);
         Vigencia = Formato.Aplicar(Textos.Confirmar_Vigente, datos.ValidoHasta.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));
         // El sufijo y la carpeta vienen de Ajustes.
@@ -222,10 +243,17 @@ public sealed partial class ConfirmarViewModel(
         var pkcs12 = sesion.Pkcs12!;
         var rutaPdf = _rutaPdf;
         var ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
+        var colocacion = _pdf.Colocacion;
         try
         {
+            byte[]? png = null;
+            if (colocacion is not null && (png = await GenerarAparienciaAsync().ConfigureAwait(true)) is null)
+            {
+                return;
+            }
+
             // Firmar es trabajo de CPU y de disco: fuera del hilo de la interfaz.
-            var intento = await Task.Run(() => IntentarAsync(pkcs12, contrasena, rutaPdf, destino, contrasenaPdf, ajustes)).ConfigureAwait(true);
+            var intento = await Task.Run(() => IntentarAsync(pkcs12, contrasena, rutaPdf, destino, contrasenaPdf, ajustes, colocacion, png)).ConfigureAwait(true);
             ResumenDeFirmado? resumen = null;
             await despachador.InvokeAsync(() => resumen = Aplicar(intento)).ConfigureAwait(true);
             if (resumen is not null)
@@ -240,6 +268,30 @@ public sealed partial class ConfirmarViewModel(
             ContrasenaPdf = string.Empty;
             Firmando = false;
         }
+    }
+
+    /// <summary>
+    /// El PNG de la apariencia guardada, dibujado ahora para que la fecha y la hora sean las de la firma. Si la
+    /// plataforma no puede dibujarlo, el error se muestra aquí y no se firma.
+    /// </summary>
+    private async Task<byte[]?> GenerarAparienciaAsync()
+    {
+        try
+        {
+            if (apariencias.Actual() is { } apariencia)
+            {
+                return await renderizador.GenerarPngAsync(
+                    LineasDeApariencia.Solicitud(apariencia, sesion.Datos?.Titular, reloj.Ahora)).ConfigureAwait(true);
+            }
+        }
+#pragma warning disable CA1031 // El motor de dibujo de cada plataforma puede fallar de muchas formas; todas se explican en pantalla.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+        }
+
+        MostrarError(new DescripcionDeError(string.Empty, GravedadDeError.Error, Textos.CrearFirma_ErrorGenerar, SalidaDeError.Ninguna));
+        return null;
     }
 
     /// <summary>Palabra, gravedad, frase y salida de un error mostrado en la pantalla.</summary>
@@ -297,7 +349,7 @@ public sealed partial class ConfirmarViewModel(
 
     private sealed record Intento(ResultadoDeFirma? Firma, ErrorDeCertificado? ErrorDeCertificado, FirmadoGuardado? Guardado = null);
 
-    private async Task<Intento> IntentarAsync(byte[] pkcs12, string contrasena, string rutaPdf, string destino, string? contrasenaPdf, AjustesDeUsuario ajustes)
+    private async Task<Intento> IntentarAsync(byte[] pkcs12, string contrasena, string rutaPdf, string destino, string? contrasenaPdf, AjustesDeUsuario ajustes, Colocacion? colocacion, byte[]? png)
     {
         var apertura = importar.Ejecutar(pkcs12, contrasena);
         if (apertura.Error is { } errorCert)
@@ -318,6 +370,8 @@ public sealed partial class ConfirmarViewModel(
         var resultado = firmar.Ejecutar(new SolicitudDeFirma(rutaPdf, destino, certificado)
         {
             ContrasenaPdf = contrasenaPdf,
+            Colocacion = colocacion,
+            AparienciaPng = png,
             AnadirSelloDeTiempo = ajustes.AnadirSelloDeTiempo,
             DireccionDelSello = ajustes.DireccionDelSello,
         });
@@ -357,8 +411,7 @@ public sealed partial class ConfirmarViewModel(
         }
 
         var carpeta = guardado.EnElTelefono ? Textos.Movil_CarpetaEnFirmado : CarpetaAmigable;
-        // Sin colocación visible en esta fase, toda firma es invisible.
-        return new ResumenDeFirmado(intento.Guardado!.Ruta!, sesion.Datos!.Titular, reloj.Ahora.ToLocalTime(), carpeta, Pagina: null)
+        return new ResumenDeFirmado(intento.Guardado!.Ruta!, sesion.Datos!.Titular, reloj.Ahora.ToLocalTime(), carpeta, _pdf.Colocacion?.Pagina)
         {
             Nombre = intento.Guardado.Nombre,
         };
@@ -392,7 +445,7 @@ public sealed partial class ConfirmarViewModel(
         switch (salida)
         {
             case SalidaDeError.ElegirCertificado:
-                await navegacion.NavigateTo<ImportarCertificadoViewModel>(_rutaPdf).ConfigureAwait(true);
+                await navegacion.NavigateTo<ImportarCertificadoViewModel>(_pdf).ConfigureAwait(true);
                 break;
             case SalidaDeError.ElegirPdf:
                 await navegacion.VolverALaMesaAsync().ConfigureAwait(true);
@@ -427,8 +480,12 @@ public sealed partial class ConfirmarViewModel(
     /// </summary>
     [RelayCommand]
     private Task ElegirOtroCertificadoAsync() => gestion.Listar().Count > 1
-        ? navegacion.NavigateTo<CertificadosViewModel>(_rutaPdf)
-        : navegacion.NavigateTo<ImportarCertificadoViewModel>(_rutaPdf);
+        ? navegacion.NavigateTo<CertificadosViewModel>(_pdf)
+        : navegacion.NavigateTo<ImportarCertificadoViewModel>(_pdf);
+
+    /// <summary>"Cambiar": de vuelta a Colocar, que conserva el recuadro o la firma invisible.</summary>
+    [RelayCommand]
+    private Task CambiarColocacionAsync() => navegacion.VolverAsync();
 
     [RelayCommand]
     private Task AtrasAsync() => navegacion.VolverAsync();

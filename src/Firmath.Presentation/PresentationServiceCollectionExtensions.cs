@@ -36,6 +36,11 @@ public static class PresentationServiceCollectionExtensions
         // El resto de pantallas se crean nuevas cada vez que se abren.
         services.AddTransient<ImportarCertificadoViewModel>();
         services.AddTransient<ConfirmarViewModel>();
+
+        // Colocar, solo donde la plataforma registra un visor de páginas; sin él se va directo a Confirmar.
+        services.TryAddSingleton<IPdfPageRenderer, SinPaginas>();
+        services.AddSingleton<Colocar.ContinuarConElPdf>();
+        services.AddTransient<Colocar.ColocarViewModel>();
         services.AddTransient<CertificadosViewModel>();
         services.AddTransient<FirmadoViewModel>();
         services.AddTransient<BienvenidaViewModel>();

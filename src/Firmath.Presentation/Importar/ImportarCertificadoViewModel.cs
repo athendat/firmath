@@ -42,7 +42,8 @@ public sealed partial class ImportarCertificadoViewModel(
     CertificadoEnSesion sesion,
     IFilePicker selector,
     IDispatcher despachador,
-    INavigationService navegacion) : ObservableObject, INavegable
+    INavigationService navegacion,
+    Colocar.ContinuarConElPdf continuar) : ObservableObject, INavegable
 {
     private static readonly CultureInfo Espanol = CultureInfo.GetCultureInfo("es-ES");
 
@@ -296,7 +297,7 @@ public sealed partial class ImportarCertificadoViewModel(
         // si no, se vuelve a donde se estaba.
         if (_pdfPendiente is { } pdf)
         {
-            await navegacion.NavigateTo<ConfirmarViewModel>(pdf).ConfigureAwait(true);
+            await continuar.EjecutarAsync(pdf).ConfigureAwait(true);
         }
         else if (apariencia.Actual() is null)
         {

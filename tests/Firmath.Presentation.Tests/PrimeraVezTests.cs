@@ -118,6 +118,6 @@ public sealed class PrimeraVezTests : IDisposable
 
         await importar.ContinuarCommand.ExecuteAsync(null);
 
-        Assert.IsType<Confirmar.ConfirmarViewModel>(_e.Navegacion.Visible);
+        Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
     }
 }

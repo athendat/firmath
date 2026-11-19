@@ -71,7 +71,7 @@ public sealed class RecientesTests : IDisposable
         await _e.ElegirCertificadoAsync();
         _e.Picker.Pdf = _e.Entorno.Pdf("Contrato.pdf");
         await _e.Mesa.ElegirPdfCommand.ExecuteAsync(null);
-        var confirmar = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        var confirmar = await _e.SeguirSinFirmaVisibleAsync();
         confirmar.Contrasena = CertificadosDePrueba.Contrasena;
 
         await confirmar.FirmarCommand.ExecuteAsync(null);

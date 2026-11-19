@@ -33,7 +33,8 @@ public sealed partial class MesaViewModel(
     INavigationService navegacion,
     IRecentDocumentsStore almacenDeRecientes,
     IClock reloj,
-    GestionarCertificados certificados) : ObservableObject
+    GestionarCertificados certificados,
+    Colocar.ContinuarConElPdf continuar) : ObservableObject
 {
     private static readonly CultureInfo Espanol = CultureInfo.GetCultureInfo("es-ES");
     private string _rutaPendiente = string.Empty;
@@ -294,7 +295,7 @@ public sealed partial class MesaViewModel(
         Actualizar();
         var pdf = new PdfParaFirmar(ruta, contrasena);
         await (sesion.HayCertificado
-            ? navegacion.NavigateTo<ConfirmarViewModel>(pdf)
+            ? continuar.EjecutarAsync(pdf)
             : navegacion.NavigateTo<ImportarCertificadoViewModel>(pdf)).ConfigureAwait(true);
     }
 
