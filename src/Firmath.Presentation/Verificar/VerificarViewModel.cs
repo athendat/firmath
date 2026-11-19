@@ -7,9 +7,11 @@ using Firmath.Core;
 using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
 using Firmath.Core.Verificacion;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
 
 namespace Firmath.Presentation.Verificar;
@@ -24,7 +26,10 @@ public sealed partial class VerificarViewModel(
     IFilePicker selector,
     IDispatcher despachador,
     IClock reloj,
-    INavigationService navegacion) : ObservableObject, INavegable
+    INavigationService navegacion,
+    IRecentDocumentsStore almacenDeRecientes,
+    ISettingsStore almacenDeAjustes,
+    IRutasDeUsuario rutas) : ObservableObject, INavegable
 {
     private static readonly string[] Meses =
         ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -100,6 +105,18 @@ public sealed partial class VerificarViewModel(
     {
         _ruta = (string)parametro!;
         NombreDelArchivo = Path.GetFileName(_ruta);
+        if (!File.Exists(_ruta))
+        {
+            // Un reciente que ya no existe sale de la lista: la Mesa se relee al volver.
+            almacenDeRecientes.Guardar(PoliticaDeRecientes.Quitar(almacenDeRecientes.Leer(), _ruta));
+            MostrarError(new ConfirmarViewModel.DescripcionDeError(
+                string.Empty,
+                GravedadDeError.Aviso,
+                Textos.Recientes_YaNoEncontramos,
+                SalidaDeError.ElegirPdf));
+            return Task.CompletedTask;
+        }
+
         return VerificarAsync();
     }
 
@@ -112,7 +129,7 @@ public sealed partial class VerificarViewModel(
         try
         {
             // Verificar lee el archivo y hace criptografía: fuera del hilo de la interfaz.
-            var resultado = await Task.Run(() => verificar.Ejecutar(ruta, contrasena)).ConfigureAwait(true);
+            var resultado = await Task.Run(() => verificar.Ejecutar(ruta, contrasena, almacenDeAjustes.Cargar(rutas.CarpetaDeFirmados).ComprobarEnLinea)).ConfigureAwait(true);
             await despachador.InvokeAsync(() => Aplicar(resultado)).ConfigureAwait(true);
         }
         finally

@@ -19,6 +19,8 @@ public sealed class ComposicionDeLasAppsTests
         .AddSingleton<Servicios.IAppearanceRenderer, Dobles.RenderizadorSimulado>()
         .AddSingleton<Core.Firma.IAparienciaStore, Dobles.AparienciaEnMemoria>()
         .AddSingleton<Servicios.IRutasDeUsuario>(new Dobles.RutasSimuladas("."))
+        .AddSingleton<Ajustes.ISettingsStore>(new Dobles.AlmacenDeAjustesSimulado())
+        .AddSingleton<Temas.IThemeService>(new Dobles.TemaSimulado())
         .AddSingleton<Navegacion.INavigationService, Dobles.NavegacionSimulada>(sp => new Dobles.NavegacionSimulada(sp.GetRequiredService));
 
     [Fact]

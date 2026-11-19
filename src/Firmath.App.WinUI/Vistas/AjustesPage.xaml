@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Ajustes: carpeta y sufijo de los firmados, tema, interruptores y sello de tiempo. Cada cambio se guarda al instante. -->
+<Page
+    x:Class="Firmath.App.WinUI.Vistas.AjustesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Firmath.App.WinUI.Vistas"
+    Background="Transparent">
+
+    <ScrollViewer>
+        <StackPanel
+            MaxWidth="760"
+            Padding="{StaticResource esp-8-margen}"
+            Spacing="{StaticResource esp-6}">
+
+            <HyperlinkButton
+                HorizontalAlignment="Left"
+                Command="{x:Bind ViewModel.VolverALaMesaCommand}"
+                Content="{x:Bind ViewModel.VolverTexto}" />
+
+            <TextBlock Style="{StaticResource display}" Text="{x:Bind ViewModel.Titulo}" />
+
+            <!-- Errores de guardar, con su frase y su salida, en la propia pantalla. -->
+            <InfoBar
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.HayError, Mode=OneWay}"
+                Message="{x:Bind ViewModel.ErrorFrase, Mode=OneWay}"
+                Severity="Error"
+                Title="{x:Bind ViewModel.ErrorPalabra, Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button Command="{x:Bind ViewModel.ElegirCarpetaCommand}" Content="{x:Bind ViewModel.ErrorSalida, Mode=OneWay}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <Border Style="{StaticResource superficie}">
+                <StackPanel Spacing="{StaticResource esp-4}">
+
+                    <Grid ColumnSpacing="{StaticResource esp-4}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="{StaticResource esp-1}">
+                            <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.CarpetaEtiqueta}" />
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.Carpeta, Mode=OneWay}" />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Command="{x:Bind ViewModel.ElegirCarpetaCommand}"
+                            Content="{x:Bind ViewModel.CambiarTexto}" />
+                    </Grid>
+
+                    <Rectangle Height="1" Fill="{ThemeResource pliegue}" />
+
+                    <Grid ColumnSpacing="{StaticResource esp-4}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="{StaticResource esp-1}">
+                            <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.SufijoEtiqueta}" />
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.Ejemplo, Mode=OneWay}" />
+                        </StackPanel>
+                        <TextBox
+                            Grid.Column="1"
+                            Width="160"
+                            VerticalAlignment="Center"
+                            Text="{x:Bind ViewModel.Sufijo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+
+                    <Rectangle Height="1" Fill="{ThemeResource pliegue}" />
+
+                    <StackPanel Spacing="{StaticResource esp-2}">
+                        <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.TemaEtiqueta}" />
+                        <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.TemaAyuda}" />
+                        <!-- Selector de tema: se aplica al momento a todas las ventanas. -->
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                            <RadioButton
+                                Command="{x:Bind ViewModel.ElegirClaroCommand}"
+                                Content="{x:Bind ViewModel.ClaroTexto}"
+                                IsChecked="{x:Bind ViewModel.EsClaro, Mode=OneWay}" />
+                            <RadioButton
+                                Command="{x:Bind ViewModel.ElegirOscuroCommand}"
+                                Content="{x:Bind ViewModel.OscuroTexto}"
+                                IsChecked="{x:Bind ViewModel.EsOscuro, Mode=OneWay}" />
+                            <RadioButton
+                                Command="{x:Bind ViewModel.ElegirDelSistemaCommand}"
+                                Content="{x:Bind ViewModel.DelSistemaTexto}"
+                                IsChecked="{x:Bind ViewModel.EsDelSistema, Mode=OneWay}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Rectangle Height="1" Fill="{ThemeResource pliegue}" />
+
+                    <Grid ColumnSpacing="{StaticResource esp-4}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="{StaticResource esp-1}">
+                            <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.RecordarEtiqueta}" />
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.RecordarAyuda}" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            Grid.Column="1"
+                            IsOn="{x:Bind ViewModel.RecordarColocacion, Mode=TwoWay}"
+                            OffContent="{x:Bind ViewModel.DesactivadoTexto}"
+                            OnContent="{x:Bind ViewModel.ActivadoTexto}" />
+                    </Grid>
+
+                    <Rectangle Height="1" Fill="{ThemeResource pliegue}" />
+
+                    <Grid ColumnSpacing="{StaticResource esp-4}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="{StaticResource esp-1}">
+                            <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.ComprobarEtiqueta}" />
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.ComprobarAyuda}" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            Grid.Column="1"
+                            IsOn="{x:Bind ViewModel.ComprobarEnLinea, Mode=TwoWay}"
+                            OffContent="{x:Bind ViewModel.DesactivadoTexto}"
+                            OnContent="{x:Bind ViewModel.ActivadoTexto}" />
+                    </Grid>
+
+                    <Rectangle Height="1" Fill="{ThemeResource pliegue}" />
+
+                    <Grid ColumnSpacing="{StaticResource esp-4}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="{StaticResource esp-1}">
+                            <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.SelloEtiqueta}" />
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.SelloAyuda}" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            Grid.Column="1"
+                            IsOn="{x:Bind ViewModel.AnadirSelloDeTiempo, Mode=TwoWay}"
+                            OffContent="{x:Bind ViewModel.DesactivadoTexto}"
+                            OnContent="{x:Bind ViewModel.ActivadoTexto}" />
+                    </Grid>
+
+                    <TextBox
+                        Header="{x:Bind ViewModel.DireccionEtiqueta}"
+                        Text="{x:Bind ViewModel.DireccionDelSello, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <HyperlinkButton Command="{x:Bind ViewModel.EditarFirmaCommand}" Content="{x:Bind ViewModel.EditarFirmaTexto}" />
+                <TextBlock
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource nota}"
+                    Text="{x:Bind ViewModel.Version}" />
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

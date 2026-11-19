@@ -26,6 +26,10 @@ public enum FaseDeImportacion
     Listo,
 }
 
+/// <summary>Parámetro de Importar cuando el certificado ya llegó (con Compartir → FIRMATH).</summary>
+/// <param name="Ruta">La copia local del archivo recibido.</param>
+public sealed record CertificadoRecibido(string Ruta);
+
 /// <summary>
 /// Importar certificado. El certificado se abre para comprobarlo y mostrar sus datos, pero solo se
 /// recuerda al pulsar Continuar (en esta sesión y, si la casilla sigue marcada, en el equipo), y sin la contraseña. Recibe como parámetro la ruta del PDF
@@ -44,7 +48,7 @@ public sealed partial class ImportarCertificadoViewModel(
 
     private byte[]? _pkcs12;
     private DatosDelCertificado? _datos;
-    private string? _pdfPendiente;
+    private PdfParaFirmar? _pdfPendiente;
 
     public string Etapa { get; } = Textos.Importar_Etapa;
 
@@ -154,7 +158,18 @@ public sealed partial class ImportarCertificadoViewModel(
     /// <inheritdoc />
     public Task AlLlegarAsync(object? parametro)
     {
-        _pdfPendiente = parametro as string;
+        if (parametro is CertificadoRecibido recibido)
+        {
+            // Llegó con Compartir → FIRMATH: se salta la elección y se pide la contraseña.
+            return AbrirArchivoAsync(recibido.Ruta);
+        }
+
+        _pdfPendiente = parametro switch
+        {
+            PdfParaFirmar pdf => pdf,
+            string ruta => new PdfParaFirmar(ruta),
+            _ => null,
+        };
         return Task.CompletedTask;
     }
 

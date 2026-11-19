@@ -414,6 +414,72 @@
   <data name="CrearFirma_ErrorGuardar" xml:space="preserve">
     <value>No pudimos guardar tu firma. Vuelve a intentarlo.</value>
   </data>
+  <data name="Ajustes_Titulo" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
+  <data name="Ajustes_Volver" xml:space="preserve">
+    <value>Volver a Firmar</value>
+  </data>
+  <data name="Ajustes_CarpetaEtiqueta" xml:space="preserve">
+    <value>Carpeta de los documentos firmados</value>
+  </data>
+  <data name="Ajustes_Cambiar" xml:space="preserve">
+    <value>Cambiar</value>
+  </data>
+  <data name="Ajustes_SufijoEtiqueta" xml:space="preserve">
+    <value>Añadir al nombre del archivo</value>
+  </data>
+  <data name="Ajustes_Ejemplo" xml:space="preserve">
+    <value>Contrato.pdf → Contrato{0}.pdf</value>
+  </data>
+  <data name="Ajustes_TemaEtiqueta" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Ajustes_TemaAyuda" xml:space="preserve">
+    <value>Papel nocturno para trabajar de noche. El PDF siempre se ve con su color real.</value>
+  </data>
+  <data name="Ajustes_Claro" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="Ajustes_Oscuro" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="Ajustes_DelSistema" xml:space="preserve">
+    <value>Del sistema</value>
+  </data>
+  <data name="Ajustes_RecordarEtiqueta" xml:space="preserve">
+    <value>Recordar dónde coloco la firma</value>
+  </data>
+  <data name="Ajustes_RecordarAyuda" xml:space="preserve">
+    <value>En documentos parecidos, la firma aparece donde la pusiste la última vez.</value>
+  </data>
+  <data name="Ajustes_ComprobarEtiqueta" xml:space="preserve">
+    <value>Comprobar certificados en línea</value>
+  </data>
+  <data name="Ajustes_ComprobarAyuda" xml:space="preserve">
+    <value>Solo consulta si un certificado fue revocado. El documento nunca sale de tu PC.</value>
+  </data>
+  <data name="Ajustes_SelloEtiqueta" xml:space="preserve">
+    <value>Añadir sello de tiempo</value>
+  </data>
+  <data name="Ajustes_SelloAyuda" xml:space="preserve">
+    <value>Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu PC.</value>
+  </data>
+  <data name="Ajustes_DireccionEtiqueta" xml:space="preserve">
+    <value>Dirección del servicio de sellado</value>
+  </data>
+  <data name="Ajustes_Activado" xml:space="preserve">
+    <value>Activado</value>
+  </data>
+  <data name="Ajustes_Desactivado" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="Ajustes_EditarFirma" xml:space="preserve">
+    <value>Editar mi firma</value>
+  </data>
+  <data name="Ajustes_Version" xml:space="preserve">
+    <value>FIRMATH 1.0 de ATHENDAT · firmath.cu</value>
+  </data>
   <data name="Verificar_Titulo" xml:space="preserve">
     <value>Verificar firmas</value>
   </data>
@@ -567,6 +633,27 @@
   <data name="Verificar_ResumenSubtitulo" xml:space="preserve">
     <value>{0} · {1}</value>
   </data>
+  <data name="Recientes_Titulo" xml:space="preserve">
+    <value>Firmados hace poco</value>
+  </data>
+  <data name="Recientes_Pagina" xml:space="preserve">
+    <value>Página {0}</value>
+  </data>
+  <data name="Recientes_SinFirmaVisible" xml:space="preserve">
+    <value>Sin firma visible</value>
+  </data>
+  <data name="Recientes_Hoy" xml:space="preserve">
+    <value>Hoy, {0}</value>
+  </data>
+  <data name="Recientes_Ayer" xml:space="preserve">
+    <value>Ayer, {0}</value>
+  </data>
+  <data name="Recientes_Aria" xml:space="preserve">
+    <value>{0}, {1}, {2}. Ver sus firmas</value>
+  </data>
+  <data name="Recientes_YaNoEncontramos" xml:space="preserve">
+    <value>Ya no encontramos este archivo.</value>
+  </data>
   <data name="Certificados_Recordar" xml:space="preserve">
     <value>Recordar este certificado en este equipo</value>
   </data>
@@ -650,5 +737,56 @@
   </data>
   <data name="Certificados_TipoYEmisor" xml:space="preserve">
     <value>{0} · {1}</value>
+  </data>
+  <data name="Abrir_ErrorNoEsPdf" xml:space="preserve">
+    <value>Conviértelo a PDF y ábrelo aquí</value>
+  </data>
+  <data name="Abrir_AbrirPdf" xml:space="preserve">
+    <value>Abrir PDF</value>
+  </data>
+  <data name="Movil_CarpetaDeFirmados" xml:space="preserve">
+    <value>Archivos › FIRMATH › Firmados</value>
+  </data>
+  <data name="Movil_CarpetaEnFirmado" xml:space="preserve">
+    <value>FIRMATH › Firmados</value>
+  </data>
+  <data name="Movil_PalabraSinEspacio" xml:space="preserve">
+    <value>Sin espacio en el teléfono</value>
+  </data>
+  <data name="Movil_ErrorSinEspacio" xml:space="preserve">
+    <value>No hay espacio para guardar el documento firmado. Libera espacio y vuelve a intentarlo.</value>
+  </data>
+  <data name="Movil_SalidaIntentarDeNuevo" xml:space="preserve">
+    <value>Intentar de nuevo</value>
+  </data>
+  <data name="Movil_Compartir" xml:space="preserve">
+    <value>Compartir</value>
+  </data>
+  <data name="Movil_AbrirPdf" xml:space="preserve">
+    <value>Abrir PDF</value>
+  </data>
+  <data name="Movil_CompartirPista" xml:space="preserve">
+    <value>También desde cualquier app: </value>
+  </data>
+  <data name="Movil_CompartirDestino" xml:space="preserve">
+    <value>Compartir → FIRMATH</value>
+  </data>
+  <data name="Movil_ElegirMiCertificado" xml:space="preserve">
+    <value>Elegir mi certificado</value>
+  </data>
+  <data name="Movil_ElegirCertificadoAyuda" xml:space="preserve">
+    <value>Se abre Archivos. Búscalo en Descargas o donde lo guardaste · .p12 o .pfx</value>
+  </data>
+  <data name="Movil_CertificadoPorCompartirAntes" xml:space="preserve">
+    <value>¿Lo tienes en el correo o en WhatsApp? Ábrelo allí y elige </value>
+  </data>
+  <data name="Movil_CertificadoPorCompartirDespues" xml:space="preserve">
+    <value>.</value>
+  </data>
+  <data name="Movil_EtapaConfirmar" xml:space="preserve">
+    <value>Paso 3 de 3 · Firmar</value>
+  </data>
+  <data name="Movil_Cancelar" xml:space="preserve">
+    <value>Cancelar</value>
   </data>
 </root>

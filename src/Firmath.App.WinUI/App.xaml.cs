@@ -3,10 +3,14 @@ using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
 using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
+using Firmath.Windows.Common.Ajustes;
+using Firmath.Windows.Common;
 using Firmath.Windows.Common.Certificados;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -54,6 +58,8 @@ public partial class App : Application
         builder.Services.AddSingleton<IAppearanceRenderer, RenderizadorDeApariencia>();
         builder.Services.AddSingleton<IAparienciaStore>(_ => new AparienciaEnArchivo(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FIRMATH", "apariencia.json")));
+        builder.Services.AddSingleton<ISettingsStore>(_ => new ArchivoDeAjustes(Path.Combine(RutasDeUsuario.CarpetaDeDatos, "ajustes.json")));
+        builder.Services.AddSingleton<IRecentDocumentsStore>(_ => AlmacenDeRecientesWindows.ParaLocalState());
 
         // Los certificados recordados, cifrados con DPAPI de la cuenta (reemplaza al almacén en memoria).
         builder.Services.AddSingleton<ICertificateStore>(_ => new AlmacenDeCertificadosDpapi(Path.Combine(CarpetaDeDatos.Ruta, "certificados")));
@@ -72,8 +78,10 @@ public partial class App : Application
         };
         Window.Activate();
 
-        // Del sistema hasta que los Ajustes guarden el tema elegido.
-        _host.Services.GetRequiredService<IThemeService>().Aplicar(Tema.DelSistema);
+        // El tema que el usuario guardó en Ajustes (Del sistema si nunca lo cambió).
+        var carpetaPorDefecto = _host.Services.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados;
+        var tema = _host.Services.GetRequiredService<ISettingsStore>().Cargar(carpetaPorDefecto).Tema;
+        _host.Services.GetRequiredService<IThemeService>().Aplicar(tema);
 
         // La Mesa (con el certificado predeterminado, si hay recordados); encima, la Bienvenida la primera vez
         // o Importar si falta el certificado.

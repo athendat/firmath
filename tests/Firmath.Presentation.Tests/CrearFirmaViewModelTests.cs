@@ -290,7 +290,9 @@ public sealed class CrearFirmaViewModelTests : IDisposable
         using var otro = new Escenario();
         await otro.Navegacion.IniciarAsync();
         await otro.ElegirCertificadoAsync();
-        await otro.Navegacion.NavigateTo<CrearFirmaViewModel>(); // "Editar mi firma" desde Ajustes, sin guardar: edición con una de ejemplo
+        await otro.Navegacion.NavigateTo<Ajustes.AjustesViewModel>();
+        var ajustes = Assert.IsType<Ajustes.AjustesViewModel>(otro.Navegacion.Visible);
+        await ajustes.EditarFirmaCommand.ExecuteAsync(null); // "Editar mi firma" en Ajustes
         var vm = Assert.IsType<CrearFirmaViewModel>(otro.Navegacion.Visible);
 
         Assert.False(vm.MuestraEtapa);
@@ -300,6 +302,6 @@ public sealed class CrearFirmaViewModelTests : IDisposable
 
         await vm.GuardarCommand.ExecuteAsync(null);
 
-        Assert.IsType<MesaViewModel>(otro.Navegacion.Visible);
+        Assert.Same(ajustes, otro.Navegacion.Visible);
     }
 }
