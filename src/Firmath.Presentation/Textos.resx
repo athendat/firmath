@@ -975,4 +975,7 @@
   <data name="Recordar_PistaColocadaMovil" xml:space="preserve">
     <value>Tu firma ya está colocada en la página {0}, donde la pusiste la última vez. Arrástrala si quieres moverla.</value>
   </data>
+  <data name="Revocacion_FirmadoSinSello" xml:space="preserve">
+    <value>Firmado sin sello de tiempo: la hora es la de tu equipo.</value>
+  </data>
 </root>

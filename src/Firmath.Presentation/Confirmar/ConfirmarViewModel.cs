@@ -415,6 +415,7 @@ public sealed partial class ConfirmarViewModel(
         return new ResumenDeFirmado(intento.Guardado!.Ruta!, sesion.Datos!.Titular, reloj.Ahora.ToLocalTime(), carpeta, _pdf.Colocacion?.Pagina)
         {
             Nombre = intento.Guardado.Nombre,
+            SinSelloDeTiempo = firma.Sello == EstadoDelSello.Fallido,
         };
     }
 

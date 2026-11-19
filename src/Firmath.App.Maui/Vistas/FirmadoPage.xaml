@@ -87,6 +87,20 @@
                     <Label Style="{StaticResource nota}" Text="{Binding Detalle}" />
                 </VerticalStackLayout>
             </Border>
+            <!-- Con el sello de tiempo pedido y la TSA caída: firmado igual, y se avisa. -->
+            <HorizontalStackLayout IsVisible="{Binding HayAvisoDeSello}" Spacing="8">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="16"
+                    Text="!"
+                    TextColor="{DynamicResource ambar}"
+                    VerticalOptions="Start" />
+                <Label
+                    FontSize="14"
+                    LineBreakMode="WordWrap"
+                    Text="{Binding AvisoDeSello}"
+                    TextColor="{DynamicResource ambar}" />
+            </HorizontalStackLayout>
             <Label
                 FontSize="13"
                 Text="{Binding Nota}"

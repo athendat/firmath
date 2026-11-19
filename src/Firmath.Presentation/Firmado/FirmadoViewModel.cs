@@ -17,6 +17,9 @@ public sealed record ResumenDeFirmado(string RutaDelFirmado, string Titular, Dat
 {
     /// <summary>El nombre del archivo, si no se deduce de la ruta (en Android, una URI de MediaStore).</summary>
     public string? Nombre { get; init; }
+
+    /// <summary>Se pidió el sello de tiempo y la TSA falló: se firmó igual, sin sello, y Firmado lo avisa.</summary>
+    public bool SinSelloDeTiempo { get; init; }
 }
 
 /// <summary>
@@ -49,6 +52,13 @@ public sealed partial class FirmadoViewModel(
 
     public string Nota { get; } = Textos.Firmado_Nota;
 
+    /// <summary>"Firmado sin sello de tiempo: la hora es la de tu equipo." (en ámbar, con icono).</summary>
+    public string AvisoDeSello { get; } = Textos.Revocacion_FirmadoSinSello;
+
+    /// <summary>Si Firmado avisa de que no se pudo obtener el sello de tiempo.</summary>
+    [ObservableProperty]
+    private bool _hayAvisoDeSello;
+
     /// <summary>Si se puede compartir el firmado con otra app.</summary>
     public bool PuedeCompartir => compartir is not null;
 
@@ -63,6 +73,7 @@ public sealed partial class FirmadoViewModel(
     {
         var resumen = (ResumenDeFirmado)parametro!;
         _ruta = resumen.RutaDelFirmado;
+        HayAvisoDeSello = resumen.SinSelloDeTiempo;
         NombreDelArchivo = resumen.Nombre ?? Path.GetFileName(_ruta);
         Detalle = Formato.Aplicar(
             Textos.Firmado_Detalle,

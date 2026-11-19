@@ -98,6 +98,52 @@ public sealed class VerificarTests : IDisposable
         Assert.Equal("Válida", Assert.Single(vm.Firmas).Palabra);
     }
 
+    [Theory]
+    [InlineData(Firmath.Pruebas.Comun.TipoClave.Rsa2048, "RSA 2048 · SHA-256")]
+    [InlineData(Firmath.Pruebas.Comun.TipoClave.P256, "ECDSA P-256 · SHA-256")]
+    [InlineData(Firmath.Pruebas.Comun.TipoClave.P384, "ECDSA P-384 · SHA-384")]
+    [InlineData(Firmath.Pruebas.Comun.TipoClave.P521, "ECDSA P-521 · SHA-512")]
+    public async Task Los_detalles_tecnicos_muestran_el_tamano_de_la_clave_RSA_o_la_curva_EC(Firmath.Pruebas.Comun.TipoClave clave, string esperado)
+    {
+        var vm = await VerificarAsync(_e.Firmar(_e.Confiable, "Acta.pdf", clave: clave));
+
+        var algoritmo = Assert.Single(Assert.Single(vm.Firmas).Detalles, d => d.Etiqueta == "Algoritmo");
+        Assert.Equal(esperado, algoritmo.Valor);
+    }
+
+    [Fact]
+    public async Task Una_firma_con_sello_de_tiempo_muestra_B_T_y_la_hora_garantizada_en_los_detalles()
+    {
+        var vm = await VerificarAsync(_e.Firmar(_e.Confiable, "Acta.pdf", conSello: true));
+
+        var detalles = Assert.Single(vm.Firmas).Detalles;
+        Assert.Equal("PAdES B-T", Assert.Single(detalles, d => d.Etiqueta == "Formato").Valor);
+        Assert.Matches(@"^\d{2}/\d{2}/\d{4}, \d{2}:\d{2} · con sello de tiempo$", Assert.Single(detalles, d => d.Etiqueta == "Hora").Valor);
+    }
+
+    /// <summary>La consulta de revocación (OCSP/CRL) puede tardar 10 s: no debe tener ocupada la interfaz.</summary>
+    [Fact]
+    public async Task Comprobar_de_nuevo_consulta_la_revocacion_fuera_del_hilo_de_la_interfaz()
+    {
+        _e.Revocacion.Estado = EstadoDeRevocacion.NoComprobado;
+        var vm = await VerificarAsync(_e.Firmar(_e.Confiable, "Acta.pdf"));
+        var firma = Assert.Single(vm.Firmas);
+        _e.Revocacion.Estado = EstadoDeRevocacion.NoRevocado;
+        _e.Revocacion.Entro.Reset();
+        _e.Revocacion.Pausa = new ManualResetEventSlim();
+
+        var comprobando = firma.ComprobarDeNuevoCommand.ExecuteAsync(null);
+
+        // Si la consulta corriera en este hilo, el comando no habría vuelto hasta terminar.
+        Assert.True(_e.Revocacion.Entro.Wait(TimeSpan.FromSeconds(10)));
+        Assert.False(comprobando.IsCompleted);
+        Assert.True(vm.Verificando);
+        _e.Revocacion.Pausa.Set();
+        await comprobando;
+        Assert.False(vm.Verificando);
+        Assert.Equal("1 firma: 1 válida", vm.Resumen);
+    }
+
     [Fact]
     public async Task Un_certificado_revocado_es_No_valida_con_su_frase()
     {
@@ -125,7 +171,7 @@ public sealed class VerificarTests : IDisposable
         Assert.Collection(
             firma.Detalles,
             d => Assert.Equal(("Formato", "PAdES B-B"), (d.Etiqueta, d.Valor)),
-            d => Assert.Equal(("Algoritmo", "RSA · SHA-256"), (d.Etiqueta, d.Valor)),
+            d => Assert.Equal(("Algoritmo", "RSA 2048 · SHA-256"), (d.Etiqueta, d.Valor)),
             d =>
             {
                 Assert.Equal("Hash del documento", d.Etiqueta);
