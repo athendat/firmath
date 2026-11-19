@@ -1,6 +1,7 @@
 using Firmath.App.WinUI.Servicios;
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
+using Firmath.Infrastructure.Ajustes;
 using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
 using Firmath.Presentation.Ajustes;

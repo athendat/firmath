@@ -140,10 +140,11 @@ public sealed class FirmarDocumento(
         if (colocacion is null) return;
         var pagina = documento.Paginas.FirstOrDefault(p => p.Numero == colocacion.Pagina);
         if (pagina is null) return;
-        var (ancho, alto) = GeometriaPagina.De(pagina).Tamano;
+        var geometria = GeometriaPagina.De(pagina);
+        var (ancho, alto) = geometria.Tamano;
         try
         {
-            recordadas.Guardar(new ColocacionRecordada(colocacion, documento.Paginas.Count, ancho, alto));
+            recordadas.Guardar(new ColocacionRecordada(colocacion, documento.Paginas.Count, ancho, alto, geometria.Giro));
         }
         catch (IOException)
         {

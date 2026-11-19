@@ -28,7 +28,7 @@ public sealed class ColocarFirma(IColocacionRecordadaStore recordadas)
 
     /// <summary>
     /// La colocación recordada, si el ajuste está encendido y sirve en este documento: mismo número de páginas y mismo
-    /// tamaño en la página recordada. Si no, null. No comprueba el solapamiento: eso lo hace <see cref="Ejecutar"/>.
+    /// tamaño y el mismo giro en la página recordada. Si no, null. No comprueba el solapamiento: eso lo hace <see cref="Ejecutar"/>.
     /// </summary>
     public Colocacion? Recordada(DocumentoPdf documento, bool recordarColocacion)
     {
@@ -39,9 +39,11 @@ public sealed class ColocarFirma(IColocacionRecordadaStore recordadas)
 
         var pagina = documento.Paginas.FirstOrDefault(p => p.Numero == guardada.Colocacion.Pagina);
         if (pagina is null) return null;
-        var (ancho, alto) = GeometriaPagina.De(pagina).Tamano;
+        var geometria = GeometriaPagina.De(pagina);
+        var (ancho, alto) = geometria.Tamano;
         bool mismoTamano = Math.Abs(ancho - guardada.AnchoPagina) <= TolerenciaDeTamano && Math.Abs(alto - guardada.AltoPagina) <= TolerenciaDeTamano;
-        return mismoTamano ? guardada.Colocacion : null;
+        bool mismoGiro = geometria.Giro == guardada.Rotacion;
+        return mismoTamano && mismoGiro ? guardada.Colocacion : null;
     }
 
     /// <summary>Firma visible en <paramref name="pagina"/> (1..n), con el área tal como se ve la página.</summary>

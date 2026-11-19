@@ -3,11 +3,11 @@ using System.Text.Json;
 using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
 
-namespace Firmath.Windows.Common.Ajustes;
+namespace Firmath.Infrastructure.Ajustes;
 
 /// <summary>
 /// La colocación recordada en un JSON junto a los ajustes. Escribe en un temporal y lo mueve encima, para que un fallo a
-/// mitad no deje el archivo a medias. Sin dependencias de Windows: Android lo compila desde este mismo archivo.
+/// mitad no deje el archivo a medias. Compartida por Windows y Android: no depende de ninguna plataforma.
 /// </summary>
 public sealed class ArchivoDeColocacionRecordada(string ruta) : IColocacionRecordadaStore
 {
@@ -54,7 +54,10 @@ public sealed class ArchivoDeColocacionRecordada(string ruta) : IColocacionRecor
     }
 }
 
-/// <summary>La forma del JSON: la colocación aplanada y las medidas de la página.</summary>
+/// <summary>
+/// La forma del JSON: la colocación aplanada y las medidas de la página. <see cref="Rotacion"/> es nullable para que un
+/// colocacion.json anterior a la rotación (sin esa clave) se lea como giro 0.
+/// </summary>
 internal sealed record DatosDeColocacion(
     int Pagina,
     double Izquierda,
@@ -63,7 +66,8 @@ internal sealed record DatosDeColocacion(
     double Arriba,
     int NumeroDePaginas,
     double AnchoPagina,
-    double AltoPagina)
+    double AltoPagina,
+    int? Rotacion)
 {
     public static DatosDeColocacion De(ColocacionRecordada c) => new(
         c.Colocacion.Pagina,
@@ -73,11 +77,13 @@ internal sealed record DatosDeColocacion(
         c.Colocacion.Rectangulo.Arriba,
         c.NumeroDePaginas,
         c.AnchoPagina,
-        c.AltoPagina);
+        c.AltoPagina,
+        c.Rotacion);
 
     public ColocacionRecordada A() => new(
         new Colocacion(Pagina, new CajaPdf(Izquierda, Abajo, Derecha, Arriba)),
         NumeroDePaginas,
         AnchoPagina,
-        AltoPagina);
+        AltoPagina,
+        Rotacion ?? 0);
 }

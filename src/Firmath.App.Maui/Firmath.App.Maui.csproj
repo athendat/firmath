@@ -58,8 +58,6 @@
 
 	<ItemGroup>
 		<Compile Include="..\Shared\FirmathServiceCollectionExtensions.cs" Link="Shared\FirmathServiceCollectionExtensions.cs" />
-		<!-- La colocación recordada en archivo: el mismo código que Windows, sin nada de Windows (ruta en AppDataDirectory). -->
-		<Compile Include="..\Firmath.Windows.Common\Ajustes\ArchivoDeColocacionRecordada.cs" Link="Shared\ArchivoDeColocacionRecordada.cs" />
 	</ItemGroup>
 
 </Project>

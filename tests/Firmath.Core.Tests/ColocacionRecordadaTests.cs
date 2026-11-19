@@ -76,6 +76,18 @@ public sealed class ColocacionRecordadaTests : IDisposable
     }
 
     [Fact]
+    public void Con_distinta_rotacion_y_mismo_tamano_visible_no_propone_nada()
+    {
+        // Las dos páginas se ven de 612×792, pero una está girada 180°: la colocación guardada caería al revés.
+        var original = e.Pdf(paginas: 1);
+        Firmar(original, e.Ruta("uno.pdf"), Colocar(original, 1), recordar: true);
+
+        var girada = e.Pdf("girada.pdf", paginas: 1, rotacion: 180);
+
+        Assert.Null(colocar.Recordada(motor.Abrir(girada), recordarColocacion: true));
+    }
+
+    [Fact]
     public void Con_el_ajuste_apagado_no_propone_ni_guarda()
     {
         var original = e.Pdf(paginas: 1);

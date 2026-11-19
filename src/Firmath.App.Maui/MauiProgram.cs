@@ -2,6 +2,7 @@ using Firmath.App.Maui.Servicios;
 using Firmath.App.Maui.Vistas;
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
+using Firmath.Infrastructure.Ajustes;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
@@ -12,7 +13,6 @@ using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
-using Firmath.Windows.Common.Ajustes;
 
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.LifecycleEvents;
