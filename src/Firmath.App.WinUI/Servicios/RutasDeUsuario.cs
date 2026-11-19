@@ -1,3 +1,4 @@
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Servicios;
 
 using Windows.Storage;
@@ -9,7 +10,7 @@ public sealed class RutasDeUsuario : IRutasDeUsuario
 {
     /// <inheritdoc />
     public string CarpetaDeFirmados { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Firmados");
+        CarpetasDeFirmados.Predeterminada(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
 
     /// <summary>
     /// La carpeta de datos de la app (LocalState del paquete MSIX). Sin identidad de paquete (perfil

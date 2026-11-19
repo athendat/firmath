@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Windows: la carpeta por defecto de los firmados pasa de `Documentos\Firmados` a `%APPDATA%\FIRMATH\Firmados`, fuera de las carpetas que el Acceso controlado a carpetas de Defender bloquea. Un ajuste guardado con la carpeta antigua se migra; una carpeta elegida por el usuario se conserva, y los firmados ya hechos no se mueven.
+
 ## [0.1.0] - 2026-11-19
 
 Primera versión: la fase 1 completa (Windows y Android). Quedan pendientes las comprobaciones manuales de `docs/comprobacion-manual-fase-1.md`.
