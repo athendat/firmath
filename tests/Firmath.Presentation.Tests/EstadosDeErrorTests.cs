@@ -23,6 +23,7 @@ public sealed class EstadosDeErrorTests
         { ErrorDeFirma.SinPermisoParaGuardar, "Sin permiso para guardar", GravedadDeError.Error, "Elegir carpeta" },
         { ErrorDeFirma.SinEspacio, "Sin espacio en el disco", GravedadDeError.Error, "Elegir carpeta" },
         { ErrorDeFirma.ComprobacionFallida, "No se pudo firmar", GravedadDeError.Error, "Volver a intentar" },
+        { ErrorDeFirma.EncimaDeOtraFirma, "No se pudo firmar", GravedadDeError.Error, "Volver a intentar" },
     };
 
     public static TheoryData<ErrorDeCertificado, string, GravedadDeError, string> ErroresDeCertificado => new()

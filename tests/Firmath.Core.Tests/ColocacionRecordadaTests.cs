@@ -24,7 +24,7 @@ public sealed class ColocacionRecordadaTests : IDisposable
     public void Dispose() => e.Dispose();
 
     private FirmarDocumento Firmador() =>
-        new(motor, new FirmanteCmsCades(), new VerificadorDeCms(), new TsaQueNoSeUsa(), new RelojFijo(), almacen);
+        new(motor, new FirmanteCmsCades(), new VerificadorDeCms(), new TsaQueNoSeUsa(), new RelojFijo(), almacen, new RevocacionDePrueba());
 
     private Colocacion Colocar(string original, int pagina) =>
         colocar.Ejecutar(motor.Abrir(original), pagina, Area).Colocacion!;

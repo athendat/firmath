@@ -45,4 +45,13 @@ public sealed partial class MesaPage : Page
             await ViewModel.AbrirPdfAsync(ruta);
         }
     }
+
+    // Dentro de una plantilla tipada el comando no se alcanza con x:Bind: cada fila lleva su reciente en Tag.
+    private void Reciente_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).Tag is RecienteDeMesa reciente)
+        {
+            ViewModel.AbrirRecienteCommand.Execute(reciente);
+        }
+    }
 }

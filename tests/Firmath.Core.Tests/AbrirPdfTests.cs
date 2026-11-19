@@ -42,4 +42,22 @@ public sealed class AbrirPdfTests
 
         Assert.Equal(fallo, new AbrirPdf(motor).Ejecutar("a.pdf", null).Fallo);
     }
+
+    [Fact]
+    public void El_resultado_trae_el_documento_abierto()
+    {
+        var documento = new DocumentoPdf([], [], NivelDocMdp.SinCertificacion);
+
+        var r = new AbrirPdf(new MotorQueDevuelve(documento)).Ejecutar("a.pdf", null);
+
+        Assert.Same(documento, r.Documento);
+    }
+
+    [Fact]
+    public void Con_un_fallo_no_hay_documento()
+    {
+        var r = new AbrirPdf(new MotorQueDevuelve(null, FalloPdf.Ilegible)).Ejecutar("a.pdf", null);
+
+        Assert.Null(r.Documento);
+    }
 }

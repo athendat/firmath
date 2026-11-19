@@ -336,4 +336,32 @@ public sealed partial class FirmarInvisibleTests : IDisposable
         Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
         Assert.True(_e.Sesion.HayCertificado);
     }
+
+    [Fact]
+    public async Task Con_comprobar_en_linea_encendido_un_certificado_revocado_no_firma_y_se_explica_como_certificado_que_ya_no_sirve()
+    {
+        _e.Revocacion.Estado = Firmath.Core.Verificacion.EstadoDeRevocacion.Revocado;
+        var vm = await LlegarAConfirmarAsync();
+        vm.Contrasena = CertificadosDePrueba.Contrasena;
+
+        await vm.FirmarCommand.ExecuteAsync(null);
+
+        Assert.Same(vm, _e.Navegacion.Visible);
+        Assert.Equal("Certificado vencido o revocado", vm.ErrorPalabra);
+        Assert.Equal(1, _e.Revocacion.Consultas);
+    }
+
+    [Fact]
+    public async Task Con_comprobar_en_linea_apagado_firma_sin_consultar_la_revocacion()
+    {
+        _e.Revocacion.Estado = Firmath.Core.Verificacion.EstadoDeRevocacion.Revocado;
+        _e.AlmacenAjustes.Guardar(_e.AlmacenAjustes.Cargar(_e.Carpeta) with { ComprobarEnLinea = false });
+        var vm = await LlegarAConfirmarAsync();
+        vm.Contrasena = CertificadosDePrueba.Contrasena;
+
+        await vm.FirmarCommand.ExecuteAsync(null);
+
+        Assert.IsType<FirmadoViewModel>(_e.Navegacion.Visible);
+        Assert.Equal(0, _e.Revocacion.Consultas);
+    }
 }

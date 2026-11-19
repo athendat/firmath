@@ -94,7 +94,7 @@ public sealed record FirmaPdfLeida(IReadOnlyList<long> RangoDeBytes, byte[] Cms,
 
     /// <summary>
     /// Los bytes que cubre la firma, [a, a+b) + [c, c+d), o null si el rango no tiene la forma de una firma PDF:
-    /// empieza en 0, el hueco entre los dos tramos es exactamente <c>&lt;…&gt;</c> (/Contents) y no se sale del archivo.
+    /// empieza en 0, el hueco entre los dos tramos es exactamente <c>&lt;…&gt;</c> (/Contents) con solo dígitos hexadecimales y espacios, y no se sale del archivo.
     /// </summary>
     public byte[]? BytesFirmados(byte[] pdf)
     {
@@ -103,8 +103,14 @@ public sealed record FirmaPdfLeida(IReadOnlyList<long> RangoDeBytes, byte[] Cms,
         long a = RangoDeBytes[0], b = RangoDeBytes[1], c = RangoDeBytes[2], d = RangoDeBytes[3];
         if (a != 0 || b <= 0 || d < 0 || c <= b + 1 || c + d > pdf.Length) return null;
         if (pdf[b] != (byte)'<' || pdf[c - 1] != (byte)'>') return null;
+        for (long i = b + 1; i < c - 1; i++)
+            if (!EsHexadecimalOEspacio(pdf[i])) return null;
         return [.. pdf.AsSpan(0, (int)b), .. pdf.AsSpan((int)c, (int)d)];
     }
+
+    private static bool EsHexadecimalOEspacio(byte x) =>
+        x is >= (byte)'0' and <= (byte)'9' or >= (byte)'a' and <= (byte)'f' or >= (byte)'A' and <= (byte)'F'
+            or (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n' or (byte)'\f' or 0;
 }
 
 /// <summary>Algoritmo de resumen de la firma; lo elige Core según la clave del certificado.</summary>

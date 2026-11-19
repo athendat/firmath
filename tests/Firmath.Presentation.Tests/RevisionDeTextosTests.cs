@@ -121,4 +121,12 @@ public sealed partial class RevisionDeTextosTests
 
         Assert.Equal(["CrearFirmaPage.xaml.cs"], hojas);
     }
+
+    [Fact]
+    public void La_vista_previa_de_Crear_firma_en_el_telefono_usa_el_nombre_escrito_y_no_uno_fijo()
+    {
+        var xaml = File.ReadAllText(Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui", "Vistas", "CrearFirmaPage.xaml"));
+
+        Assert.DoesNotContain("Text=\"María\"", xaml, StringComparison.Ordinal);
+    }
 }
