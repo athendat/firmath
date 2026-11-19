@@ -13,6 +13,11 @@ on:
         description: "Crear también el GitHub Release (solo si se lanza sobre una etiqueta vX.Y.Z)"
         type: boolean
         default: false
+      runner:
+        description: "Runner donde compilar: pagath (dev-lazaro-vps-runner) o docker (vps-runner-1)"
+        type: choice
+        options: [pagath, docker]
+        default: pagath
 
 concurrency:
   group: release-android-${{ github.ref }}
@@ -33,7 +38,7 @@ defaults:
 jobs:
   build:
     name: Compilar, probar y firmar el APK
-    runs-on: [self-hosted, linux, x64, pagath]
+    runs-on: [self-hosted, linux, x64, "${{ inputs.runner || 'pagath' }}"]
     timeout-minutes: 90
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -131,49 +136,47 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/firmath-release.keystore"
           test -s "$RUNNER_TEMP/firmath-release.keystore"
 
-      # Las contraseñas llegan por variables de entorno (prefijo env:), nunca en la línea de comandos. El alias no admite env:.
-      - name: Publicar el APK firmado
+      # Un APK por ABI (arm64-v8a y armeabi-v7a), no universal: cada uno pesa menos. No se incluye x64, que
+      # solo sirve para emuladores. Se compila un ABI detrás de otro (no los dos en paralelo): ILLink y crossgen2
+      # gastan mucha memoria y con los dos a la vez el job moría cancelado a mitad de la publicación. Mientras
+      # tanto se registra la memoria libre cada 30 s.
+      # Las contraseñas llegan por variables de entorno (prefijo env:), nunca en la línea de comandos;
+      # el alias no admite env:.
+      - name: Publicar los APK firmados, uno por ABI
         env:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
-        run: |
-          set -euo pipefail
-          dotnet publish src/Firmath.App.Maui/Firmath.App.Maui.csproj -f net11.0-android -c Release \
-            -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" -p:JavaSdkDirectory="$JAVA_HOME" \
-            -p:ApplicationVersion="$VERSION_CODE" \
-            -v:n \
-            -p:FirmathSinX64=true \
-            -p:AndroidCreatePackagePerAbi=true \
-            -p:AndroidKeyStore=true \
-            -p:AndroidSigningKeyStore="$RUNNER_TEMP/firmath-release.keystore" \
-            -p:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS" \
-            -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD \
-            -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD
-
-      # Un APK por ABI (arm64-v8a y armeabi-v7a), no universal: cada uno pesa menos. No se incluye x64, que
-      # solo sirve para emuladores.
-      - name: Reunir los APK, renombrarlos y calcular las sumas SHA-256
-        env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/firmath-release"
           rm -rf "$out"; mkdir -p "$out"
-          mapfile -t apks < <(find src/Firmath.App.Maui/bin/Release -name '*-Signed.apk' -path '*publish*' | sort)
-          echo "APK firmados encontrados:"; printf '  %s\n' "${apks[@]}"
-          for apk in "${apks[@]}"; do
-            case "$(basename "$apk")" in
-              *arm64*) abi=arm64-v8a ;;
-              *armeabi*|*arm*) abi=armeabi-v7a ;;
-              *) echo "::error::ABI desconocida: $apk"; exit 1 ;;
-            esac
-            cp "$apk" "$out/FIRMATH-$VERSION-android-$abi.apk"
+          free -m
+          (while true; do sleep 30; echo "[memoria] $(free -m | awk '/Mem:/ {print "libre=" $4 " disponible=" $7 " MB"} /Swap:/ {print "swap usada=" $3 " MB"}' | tr '\n' ' ')"; done) &
+          monitor=$!
+          trap 'kill $monitor 2>/dev/null || true' EXIT
+          for par in android-arm64:arm64-v8a android-arm:armeabi-v7a; do
+            rid=${par%%:*}; abi=${par##*:}
+            echo "::group::Publicar $abi ($rid)"
+            find src/Firmath.App.Maui/bin -name '*-Signed.apk' -delete 2>/dev/null || true
+            dotnet publish src/Firmath.App.Maui/Firmath.App.Maui.csproj -f net11.0-android -c Release -m:1 \
+              -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" -p:JavaSdkDirectory="$JAVA_HOME" \
+              -p:ApplicationVersion="$VERSION_CODE" \
+              -p:AndroidRids="$rid" \
+              -p:AndroidKeyStore=true \
+              -p:AndroidSigningKeyStore="$RUNNER_TEMP/firmath-release.keystore" \
+              -p:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS" \
+              -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD \
+              -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD
+            echo "::endgroup::"
+            mapfile -t apks < <(find src/Firmath.App.Maui/bin/Release -name '*-Signed.apk' | sort)
+            if [[ ${#apks[@]} -ne 1 ]]; then
+              echo "::error::Se esperaba un APK firmado para $abi y hay ${#apks[@]}:"; printf '  %s\n' "${apks[@]}"; exit 1
+            fi
+            cp "${apks[0]}" "$out/FIRMATH-$VERSION-android-$abi.apk"
           done
-          if [[ $(find "$out" -name '*.apk' | wc -l) -ne 2 ]]; then
-            echo "::error::Se esperaban 2 APK (arm64-v8a y armeabi-v7a)."; exit 1
-          fi
           (cd "$out" && sha256sum ./*.apk | sed 's| \./| |' > SHA256SUMS.txt && cat SHA256SUMS.txt)
           cp "$RUNNER_TEMP/notas.md" "$out/notas.md"
 
