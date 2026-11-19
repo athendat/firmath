@@ -15,7 +15,7 @@
 
   <Identity
     Name="ATHENDAT.FIRMATH"
-    Publisher="CN=ATHENDAT, O=ATHENDAT, C=CU"
+    Publisher="CN=ATHENDAT, O=ATHENDAT, C=CU, OID.2.25.311729368913984317654407730594956997722=1"
     Version="0.1.0.0" />
 
   <mp:PhoneIdentity PhoneProductId="05b84b88-70bb-4a5a-ac94-4dc4afb1537e" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>

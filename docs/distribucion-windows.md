@@ -1,23 +1,32 @@
 # Distribución de FIRMATH para Windows
 
 FIRMATH para Windows es una app WinUI 3 empaquetada como **MSIX de proyecto único** (`src/Firmath.App.WinUI`),
-solo para **x64**, **self-contained** (el paquete lleva el runtime de .NET y el del Windows App SDK) y firmada con
-un **certificado propio de ATHENDAT**. Se publica en los GitHub Releases del repositorio (privado por ahora).
+solo para **x64** y **sin firmar**. Se publica en los GitHub Releases del repositorio (privado por ahora) en dos
+variantes (completa y sin runtime) y se instala con el script `Instalar-FIRMATH.ps1`, que ejecuta
+`Add-AppxPackage -AllowUnsigned`.
 
 ## Identidad del paquete
 
 | Campo | Valor |
 |---|---|
 | `Identity/@Name` | `ATHENDAT.FIRMATH` |
-| `Identity/@Publisher` | `CN=ATHENDAT, O=ATHENDAT, C=CU` |
+| `Identity/@Publisher` | `CN=ATHENDAT, O=ATHENDAT, C=CU, OID.2.25.311729368913984317654407730594956997722=1` |
 | `PublisherDisplayName` | `ATHENDAT` |
 | `Application/@Id` | `App` |
 | Familia del paquete | `ATHENDAT.FIRMATH_<hash del Publisher>` |
 | AUMID | `<familia>!App` |
 
-El `Publisher` del manifiesto tiene que ser **idéntico** al sujeto del certificado que firma el paquete; si no,
-Windows lo rechaza. Cambiar `Name` o `Publisher` crea otra familia de paquete: Windows la trata como otra app
-(no actualiza la anterior y sus datos locales no pasan). Por eso no deben cambiarse tras el primer lanzamiento.
+El `OID.2.25.311729368913984317654407730594956997722=1` del `Publisher` es lo que Windows exige para dejar
+registrar un paquete sin firmar con `-AllowUnsigned`; sin él, Windows lo rechaza. Es el valor del ejemplo de
+Microsoft Learn («Create an unsigned MSIX package»,
+<https://learn.microsoft.com/windows/msix/package/unsigned-package>). Por diseño, **un paquete sin firmar nunca
+tiene la misma identidad que uno firmado**: eso impide que se haga pasar por uno firmado.
+
+Consecuencia: el día que FIRMATH pase a un paquete firmado (certificado de una autoridad de confianza, Azure
+Trusted Signing o la Microsoft Store) habrá que quitar el OID y poner como `Publisher` el sujeto exacto del
+certificado, y eso crea **otra familia de paquete = otra app** para Windows: no actualiza la anterior, hay que
+desinstalarla y sus datos locales no pasan. Cambiar `Name` o `Publisher` por cualquier otra razón tiene el mismo
+efecto, así que no deben tocarse tras el primer lanzamiento.
 
 Nada del código fija la familia ni el AUMID: la DLL del menú del Explorador
 (`src/Firmath.ShellExtension/FirmarConFirmath.cpp`) los calcula con `GetCurrentPackageFamilyName` + `!App`, y la
@@ -31,81 +40,65 @@ confirmar nada: si el manifiesto confirmado está desfasado, el build lo corrige
 workflow solo avisa. El MSIX no admite sufijos: `1.2.0-beta.1` da un paquete `1.2.0.0` (el nombre del archivo
 sí lleva el sufijo).
 
-## Certificado de firma
+## Las dos variantes
 
-- Autofirmado, sujeto `CN=ATHENDAT, O=ATHENDAT, C=CU`, RSA 4096, SHA-256, uso «Firma de código»
-  (1.3.6.1.5.5.7.3.3), válido del 2026-11-19 al 2031-11-19.
-- Huella (SHA-1): `5ECB3D11AEE2E13DA7DA5346541C56129E0E7030`.
-- La parte pública está en el repositorio: `tools/firma-windows/FIRMATH-ATHENDAT.cer`.
-- El `.pfx` (clave privada) y su contraseña **no** están en el repositorio. La copia maestra está fuera de él,
-  con un `LEEME.txt` que explica qué hacer; en GitHub están en los secretos del repositorio
-  `WINDOWS_CERT_PFX_BASE64` (el `.pfx` en Base64) y `WINDOWS_CERT_PASSWORD`.
-- Las firmas llevan sello de tiempo RFC 3161 (DigiCert), así que los paquetes ya publicados siguen siendo válidos
-  después de que caduque el certificado.
+| Archivo del Release | Qué lleva | Qué necesita el equipo |
+|---|---|---|
+| `FIRMATH-<versión>-windows-x64.msix` | Todo: runtime de .NET y runtime del Windows App SDK (self-contained). Unos 116 MB. | Nada más. **Es la recomendada.** |
+| `FIRMATH-<versión>-windows-x64-sin-runtime.msix` | Solo la app (unos 43 MB). | El **Windows App Runtime 2.x** (mínimo 2.6.5, x64) y el **.NET 10 Runtime** (x64), instalados antes. |
 
-### Renovar el certificado (antes de noviembre de 2031)
+La variante sin runtime **no incluye ni se publica con ningún instalador de Microsoft**: quien la elija tiene que
+bajar esos componentes de los sitios oficiales:
 
-1. Generar un certificado nuevo con **el mismo sujeto** (así el `Publisher` y la familia del paquete no cambian
-   y las actualizaciones siguen funcionando), por ejemplo:
+- Windows App Runtime (runtime del Windows App SDK): <https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads>
+- .NET 10 Runtime: <https://dotnet.microsoft.com/download/dotnet/10.0>
 
-   ```powershell
-   New-SelfSignedCertificate -Type Custom -Subject 'CN=ATHENDAT, O=ATHENDAT, C=CU' `
-     -KeyAlgorithm RSA -KeyLength 4096 -HashAlgorithm SHA256 -KeyUsage DigitalSignature `
-     -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(5) `
-     -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}') `
-     -CertStoreLocation Cert:\CurrentUser\My
-   ```
-
-2. Exportar el `.pfx` (con contraseña nueva) y el `.cer`; guardarlos fuera del repositorio y actualizar el
-   `LEEME.txt`; borrar el certificado del almacén `CurrentUser\My`.
-3. Reemplazar `tools/firma-windows/FIRMATH-ATHENDAT.cer` y añadir la huella nueva a `$HuellasAceptadas` en
-   `tools/firma-windows/Instalar-certificado-FIRMATH.ps1`.
-4. Actualizar los secretos (sin que los valores salgan por pantalla):
-
-   ```powershell
-   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\FIRMATH-ATHENDAT.pfx")) | gh secret set WINDOWS_CERT_PFX_BASE64 --repo athendat/firmath
-   Get-Content .\contraseña.txt -Raw | gh secret set WINDOWS_CERT_PASSWORD --repo athendat/firmath
-   ```
-
-5. Cada equipo tendrá que instalar el `.cer` nuevo (con el script) antes de la primera actualización firmada
-   con él.
-
-Si la clave se filtra: quitar el certificado de `TrustedPeople` en los equipos, generar uno nuevo y seguir los
-pasos anteriores.
+`Instalar-FIRMATH.ps1` comprueba los dos (el paquete declara la dependencia `Microsoft.WindowsAppRuntime.2`
+con `MinVersion` 2.6.5.0) y, si falta alguno, se detiene con un mensaje en español y esos enlaces.
 
 ## Instalar FIRMATH en un equipo
 
-Archivos de cada Release: `FIRMATH-<versión>-windows-x64.msix`, `FIRMATH-ATHENDAT.cer`,
-`Instalar-certificado-FIRMATH.ps1` y `SHA256SUMS-windows.txt`.
+Archivos de cada Release: los dos `.msix`, `Instalar-FIRMATH.ps1` y `SHA256SUMS-windows.txt`.
 
-1. **Una vez por equipo:** descargar `FIRMATH-ATHENDAT.cer` e `Instalar-certificado-FIRMATH.ps1` en la misma
-   carpeta y ejecutar el script (clic derecho > «Ejecutar con PowerShell», o
-   `powershell -ExecutionPolicy Bypass -File .\Instalar-certificado-FIRMATH.ps1`). Pide permisos de
-   administrador, comprueba que el `.cer` es el de ATHENDAT (sujeto y huella) y lo añade a
-   *Equipo local > Personas de confianza* (`LocalMachine\TrustedPeople`).
-2. Abrir el `.msix` (lo instala el Instalador de aplicaciones de Windows) o, en PowerShell,
-   `Add-AppxPackage .\FIRMATH-<versión>-windows-x64.msix`.
-3. Para actualizar basta con instalar el MSIX de la versión nueva: misma familia, versión mayor.
+Requisitos: **Windows 11, o Windows 10 21H2 (compilación 19044) o posterior**, x64, y una cuenta de
+administrador. Las versiones anteriores no admiten instalar paquetes sin firmar. (Aunque el manifiesto declara
+como mínimo 1809, las apps self-contained empaquetadas en MSIX no funcionan en 1809: limitación del Windows App SDK.)
 
-Opcional: comprobar el archivo con `Get-FileHash -Algorithm SHA256` frente a `SHA256SUMS-windows.txt`.
+1. Descargar el `.msix` elegido y `Instalar-FIRMATH.ps1` en la misma carpeta.
+2. Ejecutar el script: clic derecho > «Ejecutar con PowerShell», o
+   `powershell -ExecutionPolicy Bypass -File .\Instalar-FIRMATH.ps1`. Se vuelve a lanzar solo como
+   administrador (Windows pide confirmación), comprueba la versión de Windows y, en la variante sin runtime, los
+   componentes necesarios, y ejecuta `Add-AppxPackage <msix> -AllowUnsigned`. Si hay varios `.msix` en la
+   carpeta usa el completo; para elegir otro: `-Ruta .\FIRMATH-<versión>-windows-x64-sin-runtime.msix`.
+3. Para instalar a mano, sin el script, en un PowerShell **como administrador**:
+   `Add-AppxPackage .\FIRMATH-<versión>-windows-x64.msix -AllowUnsigned`. Hace falta ser administrador porque un
+   paquete sin firmar con código ejecutable se instala para todos los usuarios. No se debe contar con el doble clic en el `.msix`: el Instalador de aplicaciones
+   de Windows está pensado para paquetes firmados.
 
-Requisitos: Windows 10 1903 (18362) o posterior, o Windows 11, x64. Aunque el manifiesto declara como mínimo
-1809 (17763), las apps self-contained empaquetadas en MSIX no funcionan en 1809 (limitación del Windows App SDK).
-La instalación de paquetes de fuera de la Tienda («sideloading») viene activada por omisión desde Windows 10
-2004; en versiones anteriores puede hacer falta activarla en *Configuración > Para programadores*.
+Opcional: comprobar los archivos con `Get-FileHash -Algorithm SHA256` frente a `SHA256SUMS-windows.txt`.
+
+**Actualizar:** descargar el MSIX de la versión nueva (de la misma variante) y volver a ejecutar el script con
+él. Misma familia, versión mayor: Windows actualiza sobre la instalada (el script cierra FIRMATH si está abierto)
+y conserva los datos. Si la versión no es mayor, el script la reemplaza igualmente
+(`-ForceUpdateFromAnyVersion`). Como no hay `.appinstaller` ni firma, no hay actualización automática.
+
+**Desinstalar:** *Configuración > Aplicaciones* o `Get-AppxPackage ATHENDAT.FIRMATH | Remove-AppxPackage -AllUsers`
+en PowerShell como administrador.
 
 ## El workflow `release-windows.yml`
 
 - **Disparadores:** la etiqueta `vX.Y.Z` (la misma del lanzamiento de Android) y `workflow_dispatch` con
-  `publicar` (falso por omisión). A mano, sin `publicar`, compila, prueba, firma y deja el MSIX como artefacto
-  `lanzamiento-windows` del workflow, sin tocar ningún Release.
+  `publicar` (falso por omisión). A mano, sin `publicar`, compila, prueba y deja los MSIX como artefacto
+  `lanzamiento-windows` del workflow, sin tocar ningún Release. (La rama `release/windows` también lo dispara:
+  es **temporal**, para probarlo antes de fusionarlo; quitar ese disparador al fusionar.)
 - **Runner:** `windows-latest` de GitHub (Windows Server 2025 con Visual Studio 2026).
 - **Pasos:** comprueba que la etiqueta coincide con la versión; prueba (`Windows.Common.Tests` y las demás
-  baterías); crea el MSIX x64 Release self-contained sin firmar; comprueba la identidad, la versión y que lleva
-  `Firmath.ShellExtension.dll`; lo firma con `signtool` (el `.pfx` se descodifica en `$RUNNER_TEMP` y se borra
-  siempre al final) y sello de tiempo `/tr http://timestamp.digicert.com /td sha256`; verifica la firma (y que
-  el firmante es el `.cer` del repositorio); lo renombra a `FIRMATH-<versión>-windows-x64.msix` y escribe
-  `SHA256SUMS-windows.txt`.
+  baterías); crea los dos MSIX x64 Release sin firmar (completo y `-p:SelfContained=false
+  -p:WindowsAppSDKSelfContained=false`); en cada uno comprueba identidad (nombre, `Publisher` con el OID,
+  versión, x64), que lleva `Firmath.ShellExtension.dll`, que no lleva `AppxSignature.p7x` y que lleva (o no)
+  el runtime según la variante; los renombra a `FIRMATH-<versión>-windows-x64.msix` y
+  `FIRMATH-<versión>-windows-x64-sin-runtime.msix`, añade `Instalar-FIRMATH.ps1` y escribe
+  `SHA256SUMS-windows.txt`. No usa certificados ni secretos.
 - **Release:** el job `release` (solo con etiqueta) es idempotente porque el workflow de Android crea el Release
   de la misma etiqueta: si ya existe, sube los archivos con `gh release upload --clobber`; si no, espera hasta
   unos 15 minutos a que aparezca y, si no aparece, lo crea él con el mismo título (`FIRMATH <versión>`) y las
@@ -126,26 +119,31 @@ herramientas de C++ v145, así que no hace falta nada más. Si el runner (o un e
 `dotnet publish`/`dotnet build` de la app (el csproj se lo pasa al proyecto de C++). Para no depender de cambios
 de imagen, se puede fijar `runs-on: windows-2025-vs2026`.
 
-## Compilar y firmar a mano
+## Compilar a mano
 
 ```powershell
+# Completo (self-contained)
 dotnet publish src/Firmath.App.WinUI/Firmath.App.WinUI.csproj -c Release -r win-x64 -p:Platform=x64 `
   -p:GenerateAppxPackageOnBuild=true -p:AppxPackageSigningEnabled=false -p:AppxBundle=Never `
-  -p:UapAppxPackageBuildMode=SideloadOnly -p:AppxPackageDir="$env:TEMP\firmath-msix\"
-& "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe" sign /fd SHA256 `
-  /f <ruta>\FIRMATH-ATHENDAT.pfx /p <contraseña> /tr http://timestamp.digicert.com /td sha256 <ruta del .msix>
+  -p:UapAppxPackageBuildMode=SideloadOnly -p:AppxPackageDir="$env:TEMP\firmath-msix\completa\"
+
+# Sin runtime
+dotnet publish src/Firmath.App.WinUI/Firmath.App.WinUI.csproj -c Release -r win-x64 -p:Platform=x64 `
+  -p:SelfContained=false -p:WindowsAppSDKSelfContained=false `
+  -p:GenerateAppxPackageOnBuild=true -p:AppxPackageSigningEnabled=false -p:AppxBundle=Never `
+  -p:UapAppxPackageBuildMode=SideloadOnly -p:AppxPackageDir="$env:TEMP\firmath-msix\sin-runtime\"
 ```
 
 Hace falta Visual Studio con las herramientas de C++ para que el paquete lleve el menú del Explorador. El
-despliegue de desarrollo (`winapp run` sobre la salida de Debug) no necesita el certificado.
+despliegue de desarrollo (`winapp run` sobre la salida de Debug) crea su propia identidad de depuración y no
+depende del `Publisher` del manifiesto ni de ningún certificado.
 
-**Desarrollo y lanzamiento en el mismo equipo.** El despliegue de desarrollo (`winapp run`) y el MSIX publicado
-tienen la misma identidad (`ATHENDAT.FIRMATH`), así que en un equipo solo puede haber uno de los dos: registrar
-uno sustituye al otro. Además, todos los paquetes de FIRMATH declaran el mismo CLSID para «Firmar con FIRMATH»:
-si quedan dos paquetes distintos registrados a la vez (por ejemplo, el de desarrollo con la identidad antigua y
-uno de prueba), al quitar uno el menú del Explorador puede desaparecer también para el otro. Solución: dejar un
-solo paquete (`Get-AppxPackage *FIRMATH*`, `Get-AppxPackage 05b84b88* | Remove-AppxPackage` para el de la
-identidad antigua), volver a desplegar y, si el menú no aparece, reiniciar el Explorador de Windows.
+**Desarrollo y lanzamiento en el mismo equipo.** El MSIX publicado (`ATHENDAT.FIRMATH`) y el despliegue de
+desarrollo (`winapp run`, que registra su propio paquete de depuración) son paquetes distintos, pero todos los
+paquetes de FIRMATH declaran el mismo CLSID para «Firmar con FIRMATH»: si quedan dos registrados a la vez, al
+quitar uno el menú del Explorador puede desaparecer también para el otro. Solución: dejar un solo paquete
+(`Get-AppxPackage *FIRMATH*`; el de desarrollo se ve por su nombre, un GUID), volver a desplegar y, si el menú no
+aparece, reiniciar el Explorador de Windows.
 
 ## Pendiente: distribución pública y actualización automática
 
@@ -155,14 +153,20 @@ al público:
 1. **Alojamiento público** de los archivos: hacer público el repositorio (o uno solo de lanzamientos, p. ej.
    `athendat/firmath-releases`, al que el workflow suba los archivos con un token con permiso sobre él), o
    subirlos a un servidor web propio de ATHENDAT. Las URL tienen que ser estables y HTTPS.
-2. **Archivo `.appinstaller`** para la actualización automática: un XML que apunta al MSIX y dice cada cuánto
-   comprobar actualizaciones. Ejemplo (las URL son de ejemplo):
+2. **Firmar el paquete.** Microsoft indica que la instalación sin firma es para probar, no para distribuir
+   ampliamente, y un `.appinstaller` (actualización automática) solo funciona con paquetes firmados. Opciones:
+   certificado de firma de código de una autoridad de confianza pública, Azure Trusted Signing o la
+   Microsoft Store (que firma ella misma). Implica un `Publisher` nuevo, **una identidad de app nueva** (ver
+   «Identidad del paquete») y migrar a los usuarios.
+3. **Archivo `.appinstaller`** (ya con paquete firmado): un XML que apunta al MSIX y dice cada cuánto comprobar
+   actualizaciones. Ejemplo (las URL y el `Publisher` son de ejemplo; el `Publisher` real será el sujeto del
+   certificado):
 
    ```xml
    <?xml version="1.0" encoding="utf-8"?>
    <AppInstaller xmlns="http://schemas.microsoft.com/appx/appinstaller/2021"
                  Version="0.2.0.0" Uri="https://descargas.example/firmath/FIRMATH.appinstaller">
-     <MainPackage Name="ATHENDAT.FIRMATH" Publisher="CN=ATHENDAT, O=ATHENDAT, C=CU"
+     <MainPackage Name="ATHENDAT.FIRMATH" Publisher="CN=<sujeto del certificado>"
                   Version="0.2.0.0" ProcessorArchitecture="x64"
                   Uri="https://descargas.example/firmath/FIRMATH-0.2.0-windows-x64.msix" />
      <UpdateSettings>
@@ -181,9 +185,4 @@ al público:
      `Add-AppxPackage -AppInstallerFile <url>`); el protocolo `ms-appinstaller:` del navegador está desactivado
      por omisión en Windows, así que el enlace web debe ser a la descarga del archivo.
    - El MSIX self-contained no tiene dependencias, así que el `.appinstaller` no necesita `<Dependencies>`.
-3. **Confianza:** con el certificado autofirmado cada equipo sigue necesitando el `.cer` en
-   `TrustedPeople`. Para que no haga falta, firmar con un certificado de firma de código de una autoridad de
-   confianza pública (o Azure Trusted Signing) cuyo sujeto sea el mismo `Publisher`; si el sujeto cambia, cambia
-   la familia del paquete y hay que migrar a los usuarios. Alternativa: publicar en la Microsoft Store, que
-   firma el paquete ella misma.
 4. Opcional: un manifiesto de WinGet que apunte al MSIX público.
