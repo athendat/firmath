@@ -31,6 +31,11 @@ public static class PresentationServiceCollectionExtensions
         // Textos de «Recordar» y Mis certificados: los de escritorio; Android registra los del teléfono.
         services.TryAddSingleton<ITextosDeCertificados, TextosDeCertificadosDeEscritorio>();
 
+        // Los textos que cambian según la plataforma: los de escritorio; Android registra los del teléfono.
+        services.TryAddSingleton<ITextosDeBienvenida, TextosDeBienvenidaDeEscritorio>();
+        services.TryAddSingleton<ITextosDeCrearFirma, TextosDeCrearFirmaDeEscritorio>();
+        services.TryAddSingleton<Colocar.ITextosDeColocar, Colocar.TextosDeColocarDeEscritorio>();
+
         // Los recientes en memoria por defecto; cada plataforma registra el suyo después (como con ICertificateStore).
         services.TryAddSingleton<IRecentDocumentsStore, AlmacenDeRecientesEnMemoria>();
         // Por defecto el firmado se queda en la carpeta elegida; Android registra el suyo (MediaStore).

@@ -29,4 +29,11 @@ public sealed class TextosMovilTests
         Assert.Equal("Cancelar", TextosMovil.Cancelar);
         Assert.Equal("Compartir", TextosMovil.Compartir);
     }
+
+    [Fact]
+    public void Crear_mi_firma_ofrece_la_camara_y_la_galeria()
+    {
+        Assert.Equal("Fotografiar mi firma", TextosMovil.Fotografiar);
+        Assert.Equal("Elegir de la galería", TextosMovil.ElegirDeLaGaleria);
+    }
 }

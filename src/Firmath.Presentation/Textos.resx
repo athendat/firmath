@@ -903,4 +903,70 @@
   <data name="Colocar_Cambiar" xml:space="preserve">
     <value>Cambiar</value>
   </data>
+  <data name="MovilFirma_BienvenidaCuerpo" xml:space="preserve">
+    <value>Abre un PDF, coloca tu firma y fírmalo con tu certificado cubano. Todo pasa en tu teléfono, sin conexión.</value>
+  </data>
+  <data name="MovilFirma_BienvenidaNecesitaCertificado" xml:space="preserve">
+    <value>Tu certificado .p12 o .pfx, guardado en el teléfono</value>
+  </data>
+  <data name="MovilFirma_LienzoAccesible" xml:space="preserve">
+    <value>Lienzo para dibujar tu firma con el dedo</value>
+  </data>
+  <data name="MovilFirma_LienzoVacio" xml:space="preserve">
+    <value>Firma aquí con el dedo</value>
+  </data>
+  <data name="MovilFirma_LienzoAyuda" xml:space="preserve">
+    <value>Gira el teléfono para tener más espacio.</value>
+  </data>
+  <data name="MovilFirma_ImagenZona" xml:space="preserve">
+    <value>Fotografiar mi firma en papel</value>
+  </data>
+  <data name="MovilFirma_ImagenFormatos" xml:space="preserve">
+    <value>o elegir una imagen de la galería</value>
+  </data>
+  <data name="MovilFirma_ColocarEtapa" xml:space="preserve">
+    <value>Paso 2 de 3 · Colocar</value>
+  </data>
+  <data name="MovilFirma_PistaInicial" xml:space="preserve">
+    <value>Toca donde quieres que aparezca tu firma. Pellizca para ampliar.</value>
+  </data>
+  <data name="MovilFirma_PistaColocada" xml:space="preserve">
+    <value>Firma colocada en la página {0}. Arrástrala o usa las esquinas para cambiar su tamaño.</value>
+  </data>
+  <data name="MovilFirma_RecuadroAccesible" xml:space="preserve">
+    <value>Tu firma colocada. Arrástrala con el dedo.</value>
+  </data>
+  <data name="MovilFirma_InvisibleTexto" xml:space="preserve">
+    <value>Firmar sin que se vea en la página</value>
+  </data>
+  <data name="MovilFirma_CambiarApariencia" xml:space="preserve">
+    <value>Cambiar</value>
+  </data>
+  <data name="MovilFirma_AvisoAntes" xml:space="preserve">
+    <value>Ya tiene </value>
+  </data>
+  <data name="MovilFirma_AvisoDe" xml:space="preserve">
+    <value> de {0}</value>
+  </data>
+  <data name="MovilFirma_AvisoFin" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="MovilFirma_VerFirmas" xml:space="preserve">
+    <value>Ver</value>
+  </data>
+  <data name="MovilFirma_PaginaDeTotal" xml:space="preserve">
+    <value>Página {0} de {1}</value>
+  </data>
+  <data name="MovilFirma_PaginaAnterior" xml:space="preserve">
+    <value>Página anterior</value>
+  </data>
+  <data name="MovilFirma_PaginaSiguiente" xml:space="preserve">
+    <value>Página siguiente</value>
+  </data>
+  <data name="MovilFirma_ElegirDeLaGaleria" xml:space="preserve">
+    <value>Elegir de la galería</value>
+  </data>
+  <data name="MovilFirma_Fotografiar" xml:space="preserve">
+    <value>Fotografiar mi firma</value>
+  </data>
 </root>

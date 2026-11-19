@@ -31,6 +31,12 @@ public static class TextosMovil
 
     public static string Cancelar => Textos.Movil_Cancelar;
 
+    /// <summary>Crear mi firma, pestaña Imagen: la opción de la cámara.</summary>
+    public static string Fotografiar => Textos.MovilFirma_Fotografiar;
+
+    /// <summary>Crear mi firma, pestaña Imagen: la opción de la galería.</summary>
+    public static string ElegirDeLaGaleria => Textos.MovilFirma_ElegirDeLaGaleria;
+
     /// <summary>Botón principal de Firmado.</summary>
     public static string Compartir => Textos.Movil_Compartir;
 }

@@ -24,7 +24,8 @@ public sealed partial class CrearFirmaViewModel(
     IClock reloj,
     IAppearanceRenderer renderizador,
     ISelectorDeImagenes selector,
-    INavigationService navegacion) : ObservableObject, INavegable
+    INavigationService navegacion,
+    ITextosDeCrearFirma textos) : ObservableObject, INavegable
 {
     private static readonly byte[] FirmaPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
@@ -50,11 +51,11 @@ public sealed partial class CrearFirmaViewModel(
 
     public string ImagenTexto { get; } = Textos.CrearFirma_Imagen;
 
-    public string LienzoAccesible { get; } = Textos.CrearFirma_LienzoAccesible;
+    public string LienzoAccesible { get; } = textos.LienzoAccesible;
 
-    public string LienzoVacio { get; } = Textos.CrearFirma_LienzoVacio;
+    public string LienzoVacio { get; } = textos.LienzoVacio;
 
-    public string LienzoAyuda { get; } = Textos.CrearFirma_LienzoAyuda;
+    public string LienzoAyuda { get; } = textos.LienzoAyuda;
 
     public string BorrarTexto { get; } = Textos.CrearFirma_Borrar;
 
@@ -62,9 +63,9 @@ public sealed partial class CrearFirmaViewModel(
 
     public string EstiloDeLetraAccesible { get; } = Textos.CrearFirma_EstiloDeLetra;
 
-    public string ImagenZona { get; } = Textos.CrearFirma_ImagenZona;
+    public string ImagenZona { get; } = textos.ImagenZona;
 
-    public string ImagenFormatos { get; } = Textos.CrearFirma_ImagenFormatos;
+    public string ImagenFormatos { get; } = textos.ImagenFormatos;
 
     public string ImagenAviso { get; } = Textos.CrearFirma_ImagenAviso;
 

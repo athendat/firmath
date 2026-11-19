@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Bienvenida (móvil): solo la primera vez. La hoja con la firma y el sello, "Tu firma, con validez legal, en
+     tres pasos.", lo que hace falta (certificado y contraseña) y "Empezar" al pie. -->
+<ContentPage
+    x:Class="Firmath.App.Maui.Vistas.BienvenidaPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:bienvenida="clr-namespace:Firmath.Presentation.Bienvenida;assembly=Firmath.Presentation"
+    xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
+    x:DataType="bienvenida:BienvenidaViewModel">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="24,52,24,16">
+                <Label Style="{StaticResource marca}" Text="FIRMATH" />
+
+                <!-- La hoja, ligeramente girada, con la firma y el sello de firma válida. -->
+                <Grid Margin="0,28,0,24" HorizontalOptions="Center">
+                    <Border
+                        Padding="22,22,22,18"
+                        BackgroundColor="{DynamicResource papel-hoja}"
+                        HeightRequest="220"
+                        Rotation="-2"
+                        Shadow="{DynamicResource sombra-hoja}"
+                        Stroke="{DynamicResource pliegue}"
+                        StrokeShape="RoundRectangle 8"
+                        StrokeThickness="1"
+                        WidthRequest="236">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="7">
+                            <Label
+                                FontFamily="{StaticResource fuente-serif}"
+                                FontSize="13"
+                                Text="{Binding DocumentoTitulo}" />
+                            <BoxView
+                                Grid.Row="1"
+                                CornerRadius="2"
+                                HeightRequest="4"
+                                Color="{DynamicResource pliegue}" />
+                            <BoxView
+                                Grid.Row="2"
+                                Margin="0,0,18,0"
+                                CornerRadius="2"
+                                HeightRequest="4"
+                                Color="{DynamicResource pliegue}" />
+                            <BoxView
+                                Grid.Row="3"
+                                Margin="0,0,70,0"
+                                CornerRadius="2"
+                                HeightRequest="4"
+                                Color="{DynamicResource pliegue}" />
+                            <VerticalStackLayout Grid.Row="4" Spacing="3" VerticalOptions="End">
+                                <formas:Path
+                                    Aspect="Uniform"
+                                    Data="M12 62c10-30 26-48 34-40 9 9-12 46-4 50 10 5 22-38 34-36 10 2-2 30 8 31 11 1 18-26 28-24 9 2 2 22 12 22 12 0 20-30 34-30 10 0 6 20 16 18 9-2 20-18 30-20"
+                                    HeightRequest="44"
+                                    HorizontalOptions="Start"
+                                    SemanticProperties.Description="{Binding FirmaAccesible}"
+                                    Stroke="{DynamicResource tinta}"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeThickness="2.6"
+                                    WidthRequest="140" />
+                                <BoxView
+                                    HeightRequest="1"
+                                    HorizontalOptions="Start"
+                                    WidthRequest="150"
+                                    Color="{DynamicResource grafito-suave}" />
+                                <Label
+                                    FontSize="10"
+                                    Text="{Binding DocumentoFirmante}"
+                                    TextColor="{DynamicResource grafito-suave}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                    <Border
+                        Margin="0,0,16,22"
+                        HeightRequest="52"
+                        HorizontalOptions="End"
+                        Rotation="-8"
+                        SemanticProperties.Description="{Binding SelloAccesible}"
+                        Stroke="{DynamicResource sello-valido}"
+                        StrokeShape="RoundRectangle 26"
+                        StrokeThickness="1.5"
+                        VerticalOptions="End"
+                        WidthRequest="52">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="22"
+                            HorizontalOptions="Center"
+                            Text="✓"
+                            TextColor="{DynamicResource sello-valido}"
+                            VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <Label
+                    FontFamily="{StaticResource fuente-serif}"
+                    FontSize="34"
+                    LineHeight="1.1"
+                    Text="{Binding Titulo}"
+                    TextColor="{DynamicResource tinta-profunda}" />
+                <Label
+                    Margin="0,14,0,0"
+                    FontSize="16"
+                    LineHeight="1.5"
+                    Text="{Binding Cuerpo}" />
+
+                <Border
+                    Margin="0,20,0,0"
+                    Padding="16"
+                    Style="{StaticResource tarjeta}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="14"
+                            Text="{Binding QueNecesitas}" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <formas:Path
+                                Aspect="Uniform"
+                                Data="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M14 10h4 M14 14h3"
+                                HeightRequest="18"
+                                Stroke="{DynamicResource tinta}"
+                                StrokeLineCap="Round"
+                                StrokeThickness="1.5"
+                                VerticalOptions="Center"
+                                WidthRequest="20" />
+                            <Label
+                                Grid.Column="1"
+                                LineHeight="1.4"
+                                Text="{Binding NecesitaCertificado}"
+                                VerticalOptions="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <formas:Path
+                                Aspect="Uniform"
+                                Data="M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z M8 11V8a4 4 0 0 1 8 0v3"
+                                HeightRequest="20"
+                                Stroke="{DynamicResource tinta}"
+                                StrokeLineCap="Round"
+                                StrokeThickness="1.5"
+                                VerticalOptions="Center"
+                                WidthRequest="16" />
+                            <Label
+                                Grid.Column="1"
+                                LineHeight="1.4"
+                                Text="{Binding NecesitaContrasena}"
+                                VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Al pie, al alcance del pulgar. -->
+        <VerticalStackLayout
+            Grid.Row="1"
+            Padding="24,12,24,32"
+            Spacing="12">
+            <Button Command="{Binding EmpezarCommand}" Text="{Binding EmpezarTexto}" />
+            <Label
+                FontSize="13"
+                HorizontalTextAlignment="Center"
+                Text="{Binding Tiempo}"
+                TextColor="{DynamicResource grafito-suave}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>
