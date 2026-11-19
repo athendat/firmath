@@ -44,6 +44,11 @@ public partial class ImportarCertificadoPage : ContentPage
             case nameof(ImportarCertificadoViewModel.MuestraContrasena) when _vm!.MuestraContrasena:
                 CampoContrasena.Focus();
                 break;
+            case nameof(ImportarCertificadoViewModel.MuestraTarjeta) when _vm!.MuestraTarjeta:
+                // Certificado listo: el campo desaparece, pero el teclado seguía abierto y tapaba "Continuar".
+                CampoContrasena.Unfocus();
+                _ = CampoContrasena.HideSoftInputAsync(CancellationToken.None);
+                break;
             default:
                 break;
         }
