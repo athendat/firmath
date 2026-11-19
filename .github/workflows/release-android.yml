@@ -225,6 +225,16 @@ jobs:
           cd "$RUNNER_TEMP/firmath-release"
           flags=()
           if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease); fi
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "FIRMATH $VERSION" --notes-file notas.md "${flags[@]}" \
-            "FIRMATH-$VERSION-android-arm64-v8a.apk" "FIRMATH-$VERSION-android-armeabi-v7a.apk" SHA256SUMS.txt
+          files=("FIRMATH-$VERSION-android-arm64-v8a.apk" "FIRMATH-$VERSION-android-armeabi-v7a.apk" SHA256SUMS.txt)
+          # El workflow de Windows adjunta su MSIX al mismo Release y puede crearlo antes: si ya existe,
+          # se suben los archivos encima (--clobber); si no, se crea. Reintentos por si ambos compiten.
+          for intento in 1 2 3 4 5; do
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber && break
+            else
+              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+                --title "FIRMATH $VERSION" --notes-file notas.md "${flags[@]}" "${files[@]}" && break
+            fi
+            if [[ $intento -eq 5 ]]; then echo "::error::No se pudo publicar el Release."; exit 1; fi
+            echo "Reintentando ($intento)..."; sleep $((intento * 5))
+          done
