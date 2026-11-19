@@ -40,6 +40,7 @@ public sealed class RecientesDeVerificarTests : IDisposable
 
         var vm = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
         Assert.True(vm.HayError);
+        Assert.Equal("Archivo no encontrado", vm.ErrorPalabra);
         Assert.Equal("Ya no encontramos este archivo.", vm.ErrorFrase);
         Assert.Equal(GravedadDeError.Aviso, vm.ErrorGravedad);
         Assert.Equal("Elegir otro PDF", vm.ErrorSalida);
@@ -52,5 +53,62 @@ public sealed class RecientesDeVerificarTests : IDisposable
         Assert.Same(_e.Mesa, _e.Navegacion.Visible);
         Assert.Empty(_e.Mesa.Recientes);
         Assert.False(_e.Mesa.HayRecientes);
+    }
+}
+
+/// <summary>S3: en Android el reciente guarda una URI de MediaStore, que se resuelve a una copia local antes de verificar.</summary>
+public sealed class RecientesConUriTests : IDisposable
+{
+    private const string Uri = "content://media/external/file/7";
+
+    private readonly EscenarioDeVerificacion _e = new();
+
+    public void Dispose() => _e.Dispose();
+
+    [Fact]
+    public async Task Un_reciente_con_URI_se_verifica_con_el_nombre_guardado()
+    {
+        _e.Uris.Archivos[Uri] = _e.Firmar(_e.Confiable, "copia-en-cache.pdf");
+        _e.AlmacenDeRecientes.Guardar([new RecienteDeFirmado(Uri, "Contrato_firmado.pdf", 3, DateTimeOffset.UtcNow)]);
+        await _e.Navegacion.IniciarAsync();
+
+        await _e.Mesa.AbrirRecienteCommand.ExecuteAsync(_e.Mesa.Recientes[0]);
+
+        var vm = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
+        Assert.Equal([Uri], _e.Uris.Consultadas);
+        Assert.Equal("Contrato_firmado.pdf", vm.NombreDelArchivo);
+        Assert.Equal("Válida", Assert.Single(vm.Firmas).Palabra);
+        Assert.Single(_e.AlmacenDeRecientes.Leer());
+    }
+
+    [Fact]
+    public async Task Un_reciente_con_URI_que_ya_no_se_puede_abrir_sale_de_la_lista()
+    {
+        _e.AlmacenDeRecientes.Guardar([new RecienteDeFirmado(Uri, "Contrato_firmado.pdf", 3, DateTimeOffset.UtcNow)]);
+        await _e.Navegacion.IniciarAsync();
+
+        await _e.Mesa.AbrirRecienteCommand.ExecuteAsync(_e.Mesa.Recientes[0]);
+
+        var vm = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
+        Assert.Equal("Archivo no encontrado", vm.ErrorPalabra);
+        Assert.Equal("Ya no encontramos este archivo.", vm.ErrorFrase);
+        Assert.Empty(_e.AlmacenDeRecientes.Leer());
+    }
+
+    [Fact]
+    public async Task Firmar_este_documento_desde_Verificar_usa_la_copia_local_y_no_la_URI()
+    {
+        var local = _e.Firmar(_e.Confiable, "copia-en-cache.pdf");
+        _e.Uris.Archivos[Uri] = local;
+        _e.AlmacenDeRecientes.Guardar([new RecienteDeFirmado(Uri, "Contrato_firmado.pdf", 3, DateTimeOffset.UtcNow)]);
+        await _e.Navegacion.IniciarAsync();
+        await _e.Mesa.AbrirRecienteCommand.ExecuteAsync(_e.Mesa.Recientes[0]);
+        var vm = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
+
+        await vm.FirmarEsteCommand.ExecuteAsync(null);
+
+        // Sin certificado en la sesión, abrir el PDF pasa por Importar con la copia local. Si hubiera usado la URI, la
+        // Mesa habría mostrado "PDF dañado" en lugar de seguir.
+        Assert.IsType<Firmath.Presentation.Importar.ImportarCertificadoViewModel>(_e.Navegacion.Visible);
     }
 }

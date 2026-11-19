@@ -248,7 +248,7 @@ public sealed partial class ImportarCertificadoViewModel(
         Contrasena = string.Empty;
         Titular = _datos.Titular;
         Emisor = _datos.Emisor;
-        ValidoHasta = _datos.ValidoHasta.ToString("d 'de' MMMM 'de' yyyy", Espanol);
+        ValidoHasta = _datos.ValidoHasta.ToLocalTime().ToString("d 'de' MMMM 'de' yyyy", Espanol);
         Tipo = _datos.Tipo switch
         {
             TipoDeTitular.PersonaNatural => Textos.Tipo_PersonaNatural,

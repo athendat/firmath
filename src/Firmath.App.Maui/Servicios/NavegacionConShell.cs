@@ -1,4 +1,5 @@
 using Firmath.App.Maui.Vistas;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Bienvenida;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Colocar;
@@ -8,6 +9,7 @@ using Firmath.Presentation.Firmado;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Verificar;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -31,6 +33,8 @@ public sealed class NavegacionConShell : NavegacionBase
         [typeof(BienvenidaViewModel)] = typeof(BienvenidaPage),
         [typeof(CrearFirmaViewModel)] = typeof(CrearFirmaPage),
         [typeof(ColocarViewModel)] = typeof(ColocarPage),
+        [typeof(AjustesViewModel)] = typeof(AjustesPage),
+        [typeof(VerificarViewModel)] = typeof(VerificarPage),
     };
 
     private readonly IServiceProvider _servicios;

@@ -34,6 +34,7 @@ public static class PresentationServiceCollectionExtensions
         // Los textos que cambian según la plataforma: los de escritorio; Android registra los del teléfono.
         services.TryAddSingleton<ITextosDeBienvenida, TextosDeBienvenidaDeEscritorio>();
         services.TryAddSingleton<ITextosDeCrearFirma, TextosDeCrearFirmaDeEscritorio>();
+        services.TryAddSingleton<Ajustes.ITextosDeAjustes, Ajustes.TextosDeAjustesDeEscritorio>();
         services.TryAddSingleton<Colocar.ITextosDeColocar, Colocar.TextosDeColocarDeEscritorio>();
 
         // Los recientes en memoria por defecto; cada plataforma registra el suyo después (como con ICertificateStore).
@@ -61,6 +62,8 @@ public static class PresentationServiceCollectionExtensions
         services.TryAddSingleton<IShellIntegration, SinIntegracionConElShell>();
         services.AddSingleton<AbrirParaFirmar>();
         services.TryAddSingleton<Ajustes.ISettingsStore, Ajustes.AlmacenDeAjustesEnMemoria>();
+        // El reciente es una ruta; Android la sustituye por una que lee MediaStore.
+        services.TryAddSingleton<IResolutorDeDocumentos, ResolutorDeRutaLocal>();
         services.AddTransient<Ajustes.AjustesViewModel>();
         services.AddTransient<Verificar.VerificarViewModel>();
         return services;

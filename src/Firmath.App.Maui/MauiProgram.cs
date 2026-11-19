@@ -6,11 +6,13 @@ using Firmath.Infrastructure.Ajustes;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Bienvenida;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Colocar;
 using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Navegacion;
+using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
 
@@ -73,6 +75,8 @@ public static class MauiProgram
         builder.Services.AddTransient<BienvenidaPage>();
         builder.Services.AddTransient<CrearFirmaPage>();
         builder.Services.AddTransient<ColocarPage>();
+        builder.Services.AddTransient<AjustesPage>();
+        builder.Services.AddTransient<VerificarPage>();
 
         // Servicios de plataforma de Android.
         builder.Services.AddSingleton<Firmath.Presentation.Servicios.IDispatcher, MauiDispatcher>();
@@ -95,6 +99,16 @@ public static class MauiProgram
         builder.Services.AddSingleton<ITextosDeBienvenida, TextosDeBienvenidaMovil>();
         builder.Services.AddSingleton<ITextosDeCrearFirma, TextosDeCrearFirmaMovil>();
         builder.Services.AddSingleton<ITextosDeColocar, TextosDeColocarMovil>();
+
+        // Ajustes y recientes: JSON en AppDataDirectory (sobreviven al cierre de la app). Cada reciente conserva el
+        // permiso persistente de lectura sobre su URI de MediaStore. Abrir un reciente copia su URI a la caché.
+        builder.Services.AddSingleton<ISettingsStore>(_ => new ArchivoDeAjustes(
+            Path.Combine(FileSystem.AppDataDirectory, "ajustes.json")));
+        builder.Services.AddSingleton(_ => new ArchivoDeRecientes(
+            Path.Combine(FileSystem.AppDataDirectory, "recientes.json")));
+        builder.Services.AddSingleton<IRecentDocumentsStore, RecientesEnAndroid>();
+        builder.Services.AddSingleton<IResolutorDeDocumentos, ResolutorDeDocumentosEnAndroid>();
+        builder.Services.AddSingleton<ITextosDeAjustes, TextosDeAjustesMovil>();
 
         // Certificados recordados: AES-GCM con la clave en Android Keystore, en un archivo de AppDataDirectory.
         // La carpeta «certificados» está excluida de la copia de seguridad (reglas_de_copia.xml y extraccion_de_datos.xml).

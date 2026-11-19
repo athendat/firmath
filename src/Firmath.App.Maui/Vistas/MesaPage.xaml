@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- La Mesa móvil: cabecera con el chip del certificado (ámbar si vence pronto; abre Mis certificados),
      el aviso de "vence pronto", la tarjeta "Firmar un documento" con "Abrir PDF" y la pista de Compartir,
-     y "Firmados hace poco" (de momento, sin recientes). Ajustes, los recientes y "Verifícalo" llegan con el
-     ticket 21. -->
+     "Firmados hace poco" (cada fila abre Verificar), el engranaje de Ajustes y, al pie, "¿Recibiste un PDF firmado?
+     Verifícalo". -->
 <ContentPage
     x:Class="Firmath.App.Maui.Vistas.MesaPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -12,10 +12,10 @@
     xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
     x:DataType="mesa:MesaViewModel">
 
-    <Grid RowDefinitions="56,*">
+    <Grid RowDefinitions="56,*,Auto">
         <Grid
             Padding="20,0,8,0"
-            ColumnDefinitions="Auto,*"
+            ColumnDefinitions="Auto,*,Auto"
             ColumnSpacing="8">
             <Label Style="{StaticResource marca}" Text="FIRMATH" />
             <!-- Chip: el certificado con el que se firma; ámbar si vence pronto. Lleva a Mis certificados. -->
@@ -74,6 +74,12 @@
                         VerticalOptions="Center" />
                 </Grid>
             </Border>
+            <Button
+                Grid.Column="2"
+                Command="{Binding AbrirAjustesCommand}"
+                SemanticProperties.Description="{Binding AjustesTexto}"
+                Style="{StaticResource icono}"
+                Text="⚙" />
         </Grid>
 
         <ScrollView Grid.Row="1">
@@ -187,11 +193,88 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <!-- Firmados hace poco: cada fila abre el firmado en Verificar. -->
+                <VerticalStackLayout IsVisible="{Binding HayRecientes}" Spacing="10">
+                    <Label
+                        FontAttributes="Bold"
+                        FontSize="15"
+                        SemanticProperties.HeadingLevel="Level2"
+                        Text="{Binding TituloRecientes}" />
+                    <Border Padding="0" Style="{StaticResource tarjeta}">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Recientes}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="mesa:RecienteDeMesa">
+                                    <VerticalStackLayout>
+                                        <Grid
+                                            Padding="14,8"
+                                            ColumnDefinitions="*,Auto"
+                                            ColumnSpacing="12"
+                                            MinimumHeightRequest="64"
+                                            SemanticProperties.Description="{Binding Aria}">
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type mesa:MesaViewModel}}, Path=AbrirRecienteCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                            </Grid.GestureRecognizers>
+                                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                                <Label
+                                                    LineBreakMode="TailTruncation"
+                                                    MaxLines="1"
+                                                    Text="{Binding Nombre}" />
+                                                <Label Style="{StaticResource nota}">
+                                                    <Label.FormattedText>
+                                                        <FormattedString>
+                                                            <Span Text="{Binding Donde}" />
+                                                            <Span Text=" · " />
+                                                            <Span Text="{Binding Cuando}" />
+                                                        </FormattedString>
+                                                    </Label.FormattedText>
+                                                </Label>
+                                            </VerticalStackLayout>
+                                            <Label
+                                                Grid.Column="1"
+                                                FontSize="18"
+                                                Text="›"
+                                                TextColor="{DynamicResource grafito-suave}"
+                                                VerticalOptions="Center" />
+                                        </Grid>
+                                        <BoxView
+                                            HeightRequest="1"
+                                            IsVisible="{Binding Separador}"
+                                            Color="{DynamicResource pliegue}" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
                 <Label
                     Style="{StaticResource cuerpo}"
                     Text="{Binding SinRecientes}"
-                    TextColor="{DynamicResource grafito-suave}" />
+                    TextColor="{DynamicResource grafito-suave}">
+                    <Label.Triggers>
+                        <DataTrigger
+                            Binding="{Binding HayRecientes}"
+                            TargetType="Label"
+                            Value="True">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
             </VerticalStackLayout>
         </ScrollView>
+
+        <!-- Al pie: verificar un PDF recibido. -->
+        <Button
+            Grid.Row="2"
+            Margin="20,8,20,28"
+            BackgroundColor="Transparent"
+            Command="{Binding VerificarCommand}"
+            FontAttributes="None"
+            FontSize="15"
+            MinimumHeightRequest="48"
+            Text="{Binding VerificarEnlace}"
+            TextColor="{DynamicResource tinta}" />
     </Grid>
 </ContentPage>

@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Verificar (móvil): el archivo con su resumen, una tarjeta por firma (signo, palabra, frase, metadatos y
+     "Detalles técnicos") y, si no hay firmas, "Firmar este documento". Los errores salen en la pantalla, con su salida. -->
+<ContentPage
+    x:Class="Firmath.App.Maui.Vistas.VerificarPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:confirmar="clr-namespace:Firmath.Presentation.Confirmar;assembly=Firmath.Presentation"
+    xmlns:verificar="clr-namespace:Firmath.Presentation.Verificar;assembly=Firmath.Presentation"
+    x:DataType="verificar:VerificarViewModel">
+
+    <Grid RowDefinitions="56,*">
+
+        <Grid Padding="8,0" ColumnDefinitions="Auto,*">
+            <Button
+                Command="{Binding VolverCommand}"
+                SemanticProperties.Description="{Binding VolverTexto}"
+                Style="{StaticResource icono}"
+                Text="‹" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,0,20,32" Spacing="16">
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <Label Style="{StaticResource titulo}" Text="{Binding Titulo}" />
+                    <Button
+                        Grid.Column="1"
+                        Padding="14,0"
+                        Command="{Binding AbrirOtroCommand}"
+                        FontSize="14"
+                        MinimumHeightRequest="44"
+                        Style="{StaticResource secundario}"
+                        Text="{Binding AbrirOtroTexto}"
+                        VerticalOptions="Start" />
+                </Grid>
+
+                <!-- El archivo y su resumen: "3 firmas: 1 válida, 1 no comprobada, 1 con cambios". -->
+                <Border Padding="14,12" Style="{StaticResource tarjeta}">
+                    <Grid>
+                        <VerticalStackLayout Spacing="2">
+                            <Label
+                                FontAttributes="Bold"
+                                LineBreakMode="TailTruncation"
+                                MaxLines="1"
+                                Text="{Binding NombreDelArchivo}" />
+                            <Label
+                                FontSize="13"
+                                IsVisible="{Binding Verificado}"
+                                Text="{Binding Resumen}"
+                                TextColor="{DynamicResource grafito-suave}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <ActivityIndicator
+                    HeightRequest="24"
+                    HorizontalOptions="Center"
+                    IsRunning="{Binding Verificando}"
+                    IsVisible="{Binding Verificando}"
+                    WidthRequest="24"
+                    Color="{DynamicResource grafito-suave}" />
+
+                <!-- Errores: "Ya no encontramos este archivo.", PDF protegido o dañado... -->
+                <Border IsVisible="{Binding HayError}" Style="{StaticResource aviso-de-error}">
+                    <Border.Triggers>
+                        <DataTrigger
+                            Binding="{Binding ErrorGravedad}"
+                            TargetType="Border"
+                            Value="{x:Static confirmar:GravedadDeError.Aviso}">
+                            <Setter Property="Stroke" Value="{DynamicResource ambar}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <VerticalStackLayout Spacing="10">
+                        <Label FontAttributes="Bold" Text="{Binding ErrorPalabra}" />
+                        <Label Text="{Binding ErrorFrase}" />
+                        <VerticalStackLayout IsVisible="{Binding PideContrasenaPdf}" Spacing="6">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="14"
+                                Text="{Binding ContrasenaPdfEtiqueta}" />
+                            <Border Style="{StaticResource campo}">
+                                <Entry
+                                    IsPassword="True"
+                                    ReturnCommand="{Binding ComprobarConContrasenaCommand}"
+                                    SemanticProperties.Description="{Binding ContrasenaPdfEtiqueta}"
+                                    Text="{Binding ContrasenaPdf, Mode=TwoWay}" />
+                            </Border>
+                            <Button Command="{Binding ComprobarConContrasenaCommand}" Text="{Binding ComprobarDeNuevoTexto}" />
+                        </VerticalStackLayout>
+                        <Button
+                            Padding="16,0"
+                            Command="{Binding SalidaCommand}"
+                            HorizontalOptions="Start"
+                            MinimumHeightRequest="44"
+                            Style="{StaticResource secundario}"
+                            Text="{Binding ErrorSalida}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Una tarjeta por firma. -->
+                <VerticalStackLayout
+                    BindableLayout.ItemsSource="{Binding Firmas}"
+                    IsVisible="{Binding HayFirmas}"
+                    Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="verificar:FirmaDeVerificacion">
+                            <Border Padding="14" Style="{StaticResource tarjeta}">
+                                <VerticalStackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                        <!-- Signo en un círculo: ✓ válida, ! no comprobada, ✕ modificada o no válida (nunca solo color). -->
+                                        <Border
+                                            HeightRequest="32"
+                                            Padding="0"
+                                            BackgroundColor="Transparent"
+                                            Stroke="{DynamicResource sello-valido}"
+                                            StrokeShape="RoundRectangle 16"
+                                            StrokeThickness="1.5"
+                                            VerticalOptions="Start"
+                                            WidthRequest="32">
+                                            <Border.Triggers>
+                                                <DataTrigger
+                                                    Binding="{Binding EsNoComprobada}"
+                                                    TargetType="Border"
+                                                    Value="True">
+                                                    <Setter Property="Stroke" Value="{DynamicResource ambar}" />
+                                                </DataTrigger>
+                                                <DataTrigger
+                                                    Binding="{Binding EsRechazada}"
+                                                    TargetType="Border"
+                                                    Value="True">
+                                                    <Setter Property="Stroke" Value="{DynamicResource lacre}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Grid>
+                                                <Label
+                                                    FontAttributes="Bold"
+                                                    FontSize="16"
+                                                    HorizontalOptions="Center"
+                                                    IsVisible="{Binding EsValida}"
+                                                    Text="✓"
+                                                    TextColor="{DynamicResource sello-valido}"
+                                                    VerticalOptions="Center" />
+                                                <Label
+                                                    FontAttributes="Bold"
+                                                    FontSize="16"
+                                                    HorizontalOptions="Center"
+                                                    IsVisible="{Binding EsNoComprobada}"
+                                                    Text="!"
+                                                    TextColor="{DynamicResource ambar}"
+                                                    VerticalOptions="Center" />
+                                                <Label
+                                                    FontAttributes="Bold"
+                                                    FontSize="16"
+                                                    HorizontalOptions="Center"
+                                                    IsVisible="{Binding EsRechazada}"
+                                                    Text="✕"
+                                                    TextColor="{DynamicResource lacre}"
+                                                    VerticalOptions="Center" />
+                                            </Grid>
+                                        </Border>
+
+                                        <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                            <Label
+                                                FontAttributes="Bold"
+                                                FontSize="15"
+                                                Text="{Binding Palabra}">
+                                                <Label.Triggers>
+                                                    <DataTrigger
+                                                        Binding="{Binding EsValida}"
+                                                        TargetType="Label"
+                                                        Value="True">
+                                                        <Setter Property="TextColor" Value="{DynamicResource sello-valido}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger
+                                                        Binding="{Binding EsRechazada}"
+                                                        TargetType="Label"
+                                                        Value="True">
+                                                        <Setter Property="TextColor" Value="{DynamicResource lacre}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                            <Label Style="{StaticResource nota}" Text="{Binding Numeracion}" />
+                                            <Label
+                                                Margin="0,4,0,0"
+                                                Style="{StaticResource cuerpo}"
+                                                Text="{Binding Frase}" />
+                                            <Label Style="{StaticResource nota}" Text="{Binding Metadatos}" />
+                                            <Button
+                                                Padding="0"
+                                                Command="{Binding AlternarDetallesCommand}"
+                                                HorizontalOptions="Start"
+                                                Style="{StaticResource enlace}"
+                                                Text="{Binding AlternarTexto}" />
+                                            <Button
+                                                Padding="0"
+                                                Command="{Binding ComprobarDeNuevoCommand}"
+                                                HorizontalOptions="Start"
+                                                IsVisible="{Binding PuedeComprobarDeNuevo}"
+                                                Style="{StaticResource enlace}"
+                                                Text="{Binding ComprobarDeNuevoTexto}" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+
+                                    <!-- Detalles técnicos: etiqueta y valor, en letra monoespaciada. -->
+                                    <Border
+                                        Padding="12,10"
+                                        BackgroundColor="{DynamicResource papel}"
+                                        IsVisible="{Binding DetallesVisibles}"
+                                        Stroke="Transparent"
+                                        StrokeShape="RoundRectangle 6">
+                                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Detalles}" Spacing="6">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="verificar:DetalleTecnico">
+                                                    <Grid ColumnDefinitions="112,*" ColumnSpacing="10">
+                                                        <Label
+                                                            FontFamily="monospace"
+                                                            FontSize="11"
+                                                            Text="{Binding Etiqueta}"
+                                                            TextColor="{DynamicResource grafito-suave}" />
+                                                        <Label
+                                                            Grid.Column="1"
+                                                            FontFamily="monospace"
+                                                            FontSize="11"
+                                                            Text="{Binding Valor}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- Un PDF sin firmas digitales. -->
+                <Border
+                    Padding="20,28"
+                    IsVisible="{Binding SinFirmas}"
+                    Style="{StaticResource tarjeta}">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="10">
+                        <Label
+                            FontFamily="{StaticResource fuente-serif}"
+                            FontSize="20"
+                            HorizontalTextAlignment="Center"
+                            Text="{Binding SinFirmasTitulo}"
+                            TextColor="{DynamicResource tinta-profunda}" />
+                        <Label
+                            HorizontalTextAlignment="Center"
+                            Text="{Binding SinFirmasAyuda}"
+                            TextColor="{DynamicResource grafito-suave}" />
+                        <Button
+                            Command="{Binding FirmarEsteCommand}"
+                            HorizontalOptions="Center"
+                            Style="{StaticResource enlace}"
+                            Text="{Binding FirmarEsteTexto}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

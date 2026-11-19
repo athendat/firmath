@@ -36,4 +36,11 @@ public sealed class TextosMovilTests
         Assert.Equal("Fotografiar mi firma", TextosMovil.Fotografiar);
         Assert.Equal("Elegir de la galería", TextosMovil.ElegirDeLaGaleria);
     }
+
+    [Fact]
+    public void Ajustes_cierra_con_la_marca_y_la_version()
+    {
+        Assert.Equal("FIRMATH", TextosMovil.VersionMarca);
+        Assert.Equal(" 1.0 de ATHENDAT · firmath.cu", TextosMovil.VersionResto);
+    }
 }
