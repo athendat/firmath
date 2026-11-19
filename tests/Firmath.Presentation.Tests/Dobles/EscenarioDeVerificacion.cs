@@ -34,6 +34,9 @@ internal sealed class EscenarioDeVerificacion : IDisposable
             .AddSingleton<IRecentDocumentsStore>(AlmacenDeRecientes)
             .AddSingleton<IDispatcher>(new DispatcherSimulado())
             .AddSingleton<ILanzadorDeArchivos>(new LanzadorSimulado())
+            .AddSingleton<Firmath.Core.Firma.IAparienciaStore>(new AparienciaEnMemoria { Guardada = Escenario.AparienciaDeEjemplo() })
+            .AddSingleton<Firmath.Presentation.Servicios.IAppearanceRenderer, RenderizadorSimulado>()
+            .AddSingleton<Firmath.Presentation.Servicios.ISelectorDeImagenes, SelectorDeImagenesSimulado>()
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Entorno.Ruta("Firmados")))
             .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService))
             .BuildServiceProvider();

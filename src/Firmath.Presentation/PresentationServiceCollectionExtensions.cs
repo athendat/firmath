@@ -1,7 +1,10 @@
+using Firmath.Presentation.Bienvenida;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Confirmar;
+using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Firmado;
 using Firmath.Presentation.Importar;
+using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
@@ -35,6 +38,11 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<ConfirmarViewModel>();
         services.AddTransient<CertificadosViewModel>();
         services.AddTransient<FirmadoViewModel>();
+        services.AddTransient<BienvenidaViewModel>();
+        services.AddTransient<CrearFirmaViewModel>();
+
+        // Qué pantalla ve el usuario al abrir la app.
+        services.AddSingleton<Arranque>();
         services.TryAddSingleton<Ajustes.ISettingsStore, Ajustes.AlmacenDeAjustesEnMemoria>();
         services.AddTransient<Ajustes.AjustesViewModel>();
         services.AddTransient<Verificar.VerificarViewModel>();

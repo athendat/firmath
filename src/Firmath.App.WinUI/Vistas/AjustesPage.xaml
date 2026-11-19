@@ -152,7 +152,7 @@
             </Border>
 
             <Grid>
-                <HyperlinkButton Content="{x:Bind ViewModel.EditarFirmaTexto}" />
+                <HyperlinkButton Command="{x:Bind ViewModel.EditarFirmaCommand}" Content="{x:Bind ViewModel.EditarFirmaTexto}" />
                 <TextBlock
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"

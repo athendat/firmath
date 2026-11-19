@@ -157,6 +157,10 @@ public sealed partial class AjustesViewModel : ObservableObject
         }
     }
 
+    /// <summary>"Editar mi firma": abre Crear mi firma con la apariencia guardada; al guardar vuelve a Ajustes.</summary>
+    [RelayCommand]
+    private Task EditarFirmaAsync() => _navegacion.NavigateTo<CrearFirma.CrearFirmaViewModel>();
+
     [RelayCommand]
     private Task VolverALaMesaAsync() => _navegacion.VolverALaMesaAsync();
 
