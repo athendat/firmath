@@ -46,6 +46,21 @@ public sealed class ColocarFirma(IColocacionRecordadaStore recordadas)
         return mismoTamano && mismoGiro ? guardada.Colocacion : null;
     }
 
+    /// <summary>
+    /// La regla de ADR 0003 «no firmar encima de otra firma»: el área de la firma nueva, que viene en espacio de usuario
+    /// del PDF, se superpone con la de una firma del documento en la misma página.
+    /// </summary>
+    internal static bool EstaEncimaDeOtraFirma(DocumentoPdf documento, Colocacion colocacion)
+    {
+        var pagina = documento.Paginas.FirstOrDefault(p => p.Numero == colocacion.Pagina);
+        if (pagina is null) return false;
+        var geometria = GeometriaPagina.De(pagina);
+        return EstaEncimaDeOtraFirma(documento, colocacion.Pagina, geometria, geometria.AVista(colocacion.Rectangulo));
+    }
+
+    private static bool EstaEncimaDeOtraFirma(DocumentoPdf documento, int pagina, GeometriaPagina geometria, AreaEnPagina area) =>
+        documento.CamposDeFirma.Any(c => c.Pagina == pagina && c.Rectangulo is { } r && geometria.AVista(r).SeSuperpone(area));
+
     /// <summary>Firma visible en <paramref name="pagina"/> (1..n), con el área tal como se ve la página.</summary>
     public ResultadoDeColocacion Ejecutar(DocumentoPdf documento, int pagina, AreaEnPagina area)
     {
@@ -56,9 +71,7 @@ public sealed class ColocarFirma(IColocacionRecordadaStore recordadas)
         if (area.Vacia) return new(null, ErrorDeColocacion.AreaVacia);
 
         var geometria = GeometriaPagina.De(datos);
-        bool encima = documento.CamposDeFirma.Any(c =>
-            c.Pagina == pagina && c.Rectangulo is { } r && geometria.AVista(r).SeSuperpone(area));
-        if (encima) return new(null, ErrorDeColocacion.EncimaDeOtraFirma);
+        if (EstaEncimaDeOtraFirma(documento, pagina, geometria, area)) return new(null, ErrorDeColocacion.EncimaDeOtraFirma);
 
         return new(new Colocacion(pagina, geometria.AUsuario(area)), null);
     }

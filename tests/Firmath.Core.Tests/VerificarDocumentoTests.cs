@@ -45,7 +45,7 @@ public sealed class VerificarDocumentoTests : IDisposable
     private string Firmado(string? origen = null, string nombre = "firmado.pdf", byte[]? p12 = null, string? contrasenaPdf = null)
     {
         using var c = Abrir(p12 ?? pki.Hoja());
-        var r = new FirmarDocumento(motor, firmanteCms, new VerificadorDeCms(), new TsaQueNoSeUsa(), reloj, new AlmacenDeColocacionEnMemoria())
+        var r = new FirmarDocumento(motor, firmanteCms, new VerificadorDeCms(), new TsaQueNoSeUsa(), reloj, new AlmacenDeColocacionEnMemoria(), new RevocacionDePrueba())
             .Ejecutar(new SolicitudDeFirma(origen ?? e.Pdf(), e.Ruta(nombre), c) { ContrasenaPdf = contrasenaPdf });
         Assert.Null(r.Error);
         return r.RutaDelFirmado!;
@@ -269,7 +269,7 @@ public sealed class VerificarDocumentoTests : IDisposable
         var antes = Unica(uno);
         using var c2 = Abrir(pki.Hoja(TipoClave.P384, "CN=Segunda Persona, O=Pruebas FIRMATH, C=CU"));
         var dos = e.Ruta("etiquetado-dos.pdf");
-        var r = new FirmarDocumento(motor, firmanteCms, new VerificadorDeCms(), new TsaQueNoSeUsa(), reloj, new AlmacenDeColocacionEnMemoria())
+        var r = new FirmarDocumento(motor, firmanteCms, new VerificadorDeCms(), new TsaQueNoSeUsa(), reloj, new AlmacenDeColocacionEnMemoria(), new RevocacionDePrueba())
             .Ejecutar(new SolicitudDeFirma(uno, dos, c2)
             {
                 Colocacion = new Colocacion(1, CajaPdf.DesdeTamano(320, 600, 200, 70)),

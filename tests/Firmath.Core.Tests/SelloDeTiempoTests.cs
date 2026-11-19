@@ -44,7 +44,7 @@ public sealed class SelloDeTiempoTests : IDisposable
     private ResultadoDeFirma Firmar(bool anadirSello, string? direccion)
     {
         using var c = new LectorPkcs12().Leer(pki.Hoja(), CertificadosDePrueba.Contrasena).Certificado!;
-        return new FirmarDocumento(motor, new FirmanteCmsCades(), new VerificadorDeCms(), tsa, reloj, new AlmacenDeColocacionEnMemoria())
+        return new FirmarDocumento(motor, new FirmanteCmsCades(), new VerificadorDeCms(), tsa, reloj, new AlmacenDeColocacionEnMemoria(), new RevocacionDePrueba())
             .Ejecutar(new SolicitudDeFirma(e.Pdf(), e.Ruta("firmado.pdf"), c) { AnadirSelloDeTiempo = anadirSello, DireccionDelSello = direccion });
     }
 
