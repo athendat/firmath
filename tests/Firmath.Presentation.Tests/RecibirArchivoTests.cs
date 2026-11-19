@@ -59,7 +59,7 @@ public sealed class RecibirArchivoTests : IDisposable
     }
 
     [Fact]
-    public async Task Un_archivo_que_no_es_un_certificado_se_trata_como_PDF_y_su_error_sale_al_firmar()
+    public async Task Un_archivo_que_no_es_un_certificado_ni_un_PDF_se_explica_en_la_Mesa()
     {
         await _e.Navegacion.IniciarAsync();
         var recibido = _e.Entorno.Ruta("foto.jpg");
@@ -67,8 +67,8 @@ public sealed class RecibirArchivoTests : IDisposable
 
         await _e.Mesa.RecibirArchivoAsync(recibido);
 
-        // Sin certificado en la sesión, Abrir PDF pasa antes por Importar, sin archivo elegido.
-        var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
-        Assert.Equal(FaseDeImportacion.ElegirArchivo, importar.Fase);
+        Assert.Same(_e.Mesa, _e.Navegacion.Visible);
+        Assert.True(_e.Mesa.HayError);
+        Assert.Equal("Conviértelo a PDF y ábrelo aquí", _e.Mesa.ErrorFrase);
     }
 }
