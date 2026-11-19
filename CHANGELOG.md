@@ -25,6 +25,7 @@ Primera versión: la fase 1 completa (Windows y Android). Quedan pendientes las 
 - Motor PDF intercambiable con las reglas del producto en Core: miPDFlib (el que se usa) e iText (respaldo), con una batería de contrato común (ADR 0001 y 0003).
 - Versión única del producto en `Directory.Build.props`, de la que salen la versión de Android (versionName y versionCode) y la del paquete MSIX.
 - Esqueleto de la app WPF (fase 2).
+- Integración continua (compila y prueba en Linux) y lanzamiento de Android: al subir la etiqueta `v0.1.0` se publica dos APK firmados (arm64-v8a y armeabi-v7a) y sus sumas SHA-256 en un GitHub Release.
 
 [Sin publicar]: https://github.com/athendat/firmath/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/athendat/firmath/releases/tag/v0.1.0

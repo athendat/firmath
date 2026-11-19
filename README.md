@@ -102,7 +102,36 @@ FIRMATH usa [Versionado Semántico](https://semver.org/lang/es/) con **una sola 
 - Windows: la versión del paquete MSIX es `X.Y.Z.0`; el build sincroniza `Package.appxmanifest`;
 - la versión que se ve en Ajustes.
 
-Para publicar una versión: sube `VersionPrefix`, anota los cambios en [`CHANGELOG.md`](CHANGELOG.md) y crea la etiqueta `vX.Y.Z`. La automatización con GitHub Actions es: lanzamiento de Android al subir la etiqueta, y CI en cada push.
+Para publicar una versión: sube `VersionPrefix` (y `VersionSuffix` si es una versión previa), añade la sección `## [X.Y.Z]` al [`CHANGELOG.md`](CHANGELOG.md), súbelo a `main` y crea y sube la etiqueta `vX.Y.Z`:
+
+```bash
+git tag -a v0.1.0 -m "FIRMATH 0.1.0"
+git push origin v0.1.0
+```
+
+## Integración continua y lanzamientos
+
+Dos workflows de GitHub Actions, en `.github/workflows/`:
+
+- **`ci.yml`**: en cada push a `main` y en cada pull request compila y prueba en Linux lo que no depende de Windows, según el filtro de solución `Firmath.Linux.slnf` (Core, Infrastructure, Presentation, los motores PDF y sus pruebas, para net10.0 y net11.0). Quedan fuera WinUI, WPF, `Windows.Common`, sus pruebas y el menú del Explorador (C++), que solo compilan en Windows, y la app MAUI, que se compila en el lanzamiento.
+- **`release-android.yml`**: al subir una etiqueta `vX.Y.Z` (o `vX.Y.Z-sufijo`) comprueba que coincide con `Directory.Build.props` y que el `CHANGELOG.md` tiene la sección de esa versión (si no, falla), instala la carga de trabajo y el SDK de Android, ejecuta las pruebas, firma el APK y crea el GitHub Release con las notas del `CHANGELOG.md`. Es una versión previa si lleva sufijo.
+
+El Release lleva tres archivos: `FIRMATH-<versión>-android-arm64-v8a.apk`, `FIRMATH-<versión>-android-armeabi-v7a.apk` y `SHA256SUMS.txt`. Son **dos APK por ABI, no un APK universal** (cada uno pesa menos): el de arm64-v8a sirve en casi todos los teléfonos actuales y el de armeabi-v7a en los de 32 bits. No se incluye x64, que solo sirve en emuladores; el build de Release normal (`dotnet build -c Release`) sigue generando los tres ABI, y el lanzamiento los acota con `-p:FirmathSinX64=true -p:AndroidCreatePackagePerAbi=true`. `versionName` es la versión del producto y `versionCode` sale de la etiqueta (`mayor*10000 + menor*100 + parche`). También se puede lanzar a mano (Actions, «Lanzamiento de Android», o `gh workflow run release-android.yml -f publicar=false`): compila, firma, verifica con `apksigner` y sube los APK como artefacto del workflow, sin crear el Release.
+
+### Firma de Android
+
+El APK se firma con una clave propia de ATHENDAT que **no está en el repositorio**. Los workflows la leen de estos secretos del repositorio: `ANDROID_KEYSTORE_BASE64` (el almacén en base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. El almacén se decodifica en el directorio temporal del job y se borra siempre al terminar; las contraseñas viajan por variables de entorno, nunca en la línea de comandos. Si se pierde la clave no se podrán publicar más actualizaciones de la misma app, así que conserva una copia segura (gestor de contraseñas o copia de seguridad cifrada). Huella SHA-256 del certificado de firma:
+
+`2D:4F:FE:DE:B1:B1:C5:40:CB:6B:E7:9E:D2:55:75:6B:35:D7:D5:84:E4:EC:83:44:DC:69:7B:DA:62:5B:A5:60`
+
+### Requisitos del runner
+
+Los workflows usan `runs-on: [self-hosted, linux, x64]`: el runner de la organización `dev-lazaro-vps-runner`, del grupo `dev-lazaro-vps` (acceso a repositorios seleccionados; `athendat/firmath` debe estar en la lista). Es un servicio de usuario sin permisos de administrador, así que todo se instala sin ellos:
+
+- Los SDK de .NET 10 y 11 se descargan en cada job (`actions/setup-dotnet`, en un directorio temporal) y `dotnet workload restore` instala ahí la carga de trabajo de Android. Hace falta salida a NuGet y a los servidores de .NET.
+- JDK 17 (Temurin) con `actions/setup-java`.
+- El SDK de Android se instala con `InstallAndroidDependencies` en `$RUNNER_TOOL_CACHE/firmath-android-sdk` (la caché de herramientas del runner), así persiste entre lanzamientos y solo se descarga la primera vez. Reserva unos 10 GB libres: SDK de Android, SDK y cargas de trabajo de .NET por ejecución, y la compilación del APK.
+- Además Git, Bash, `base64`, `sha256sum` y `awk`; `gh` ya lo trae el runner. Los lanzamientos se serializan por etiqueta, pero dos ejecuciones simultáneas comparten la caché del SDK de Android.
 
 ## Estado
 
