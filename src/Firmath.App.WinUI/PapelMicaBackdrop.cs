@@ -23,6 +23,7 @@ public sealed partial class PapelMicaBackdrop : SystemBackdrop
 
     private MicaController? _mica;
     private SystemBackdropConfiguration? _configuracion;
+    private ICompositionSupportsSystemBackdrop? _destino;
     private bool _oscuro;
 
     /// <summary>Si el sistema admite Mica (Windows 11).</summary>
@@ -32,42 +33,55 @@ public sealed partial class PapelMicaBackdrop : SystemBackdrop
     public void AplicarTema(bool oscuro)
     {
         _oscuro = oscuro;
-        Tenir();
+        if (_configuracion is not null)
+        {
+            _configuracion.Theme = _oscuro ? SystemBackdropTheme.Dark : SystemBackdropTheme.Light;
+        }
+
+        // El tinte de un MicaController conectado no se puede cambiar en caliente (cerraba la app
+        // unos segundos después): se crea un controlador nuevo con el tinte del tema.
+        if (_destino is not null)
+        {
+            Desconectar(_destino);
+            Conectar(_destino);
+        }
     }
 
     protected override void OnTargetConnected(ICompositionSupportsSystemBackdrop connectedTarget, XamlRoot xamlRoot)
     {
         base.OnTargetConnected(connectedTarget, xamlRoot);
         _configuracion = GetDefaultSystemBackdropConfiguration(connectedTarget, xamlRoot);
-        _mica = new MicaController { Kind = MicaKind.Base };
-        Tenir();
-        _mica.SetSystemBackdropConfiguration(_configuracion);
-        _mica.AddSystemBackdropTarget(connectedTarget);
+        _configuracion.Theme = _oscuro ? SystemBackdropTheme.Dark : SystemBackdropTheme.Light;
+        _destino = connectedTarget;
+        Conectar(connectedTarget);
     }
 
     protected override void OnTargetDisconnected(ICompositionSupportsSystemBackdrop disconnectedTarget)
     {
         base.OnTargetDisconnected(disconnectedTarget);
-        _mica?.RemoveSystemBackdropTarget(disconnectedTarget);
-        _mica?.Dispose();
-        _mica = null;
+        Desconectar(disconnectedTarget);
+        _destino = null;
     }
 
-    private void Tenir()
+    private void Conectar(ICompositionSupportsSystemBackdrop destino)
     {
-        if (_mica is null)
-        {
-            return;
-        }
-
         var papel = _oscuro ? PapelOscuro : PapelClaro;
-        _mica.TintColor = papel;
-        _mica.TintOpacity = OpacidadDelTinte;
-        _mica.LuminosityOpacity = 1f;
-        _mica.FallbackColor = papel;
-        if (_configuracion is not null)
+        _mica = new MicaController
         {
-            _configuracion.Theme = _oscuro ? SystemBackdropTheme.Dark : SystemBackdropTheme.Light;
-        }
+            Kind = MicaKind.Base,
+            TintColor = papel,
+            TintOpacity = OpacidadDelTinte,
+            LuminosityOpacity = 1f,
+            FallbackColor = papel,
+        };
+        _mica.SetSystemBackdropConfiguration(_configuracion);
+        _mica.AddSystemBackdropTarget(destino);
+    }
+
+    private void Desconectar(ICompositionSupportsSystemBackdrop destino)
+    {
+        _mica?.RemoveSystemBackdropTarget(destino);
+        _mica?.Dispose();
+        _mica = null;
     }
 }
