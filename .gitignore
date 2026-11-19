@@ -489,3 +489,20 @@ $RECYCLE.BIN/
 # Salidas de prototipos
 .scratch/**/out/
 *.apk
+
+# Secretos: certificados reales, claves y almacenes de firma. Los certificados de prueba se generan en tiempo de ejecución.
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Disposiciones de paquetes MSIX/AppX
+AppX/
+*.appxsym
+*.msixupload
+*.msixbundle
