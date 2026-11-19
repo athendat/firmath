@@ -19,15 +19,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="Assets\SplashScreen.scale-200.png" />
-    <Content Include="Assets\LockScreenLogo.scale-200.png" />
-    <Content Include="Assets\Square150x150Logo.scale-200.png" />
-    <Content Include="Assets\Square44x44Logo.scale-200.png" />
-    <Content Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
-    <Content Include="Assets\Square44x44Logo.targetsize-48_altform-lightunplated.png" />
-    <Content Include="Assets\StoreLogo.png" />
+    <!-- Logos MSIX e icono: los genera tools/iconos/generar-iconos.py a partir de los SVG de esa carpeta. -->
+    <Content Include="Assets\*.png" />
     <Content Include="Assets\AppIcon.ico" />
-    <Content Include="Assets\Wide310x150Logo.scale-200.png" />
     <!-- Fuentes OFL: Fraunces (instancias estáticas Medium y SemiBold), Caveat, Nothing You Could Do
          y Reenie Beanie, con sus licencias. -->
     <Content Include="Assets\Fuentes\*.ttf" />
