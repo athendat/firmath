@@ -43,6 +43,13 @@ jobs:
         with:
           persist-credentials: false
 
+      # /tmp puede ser pequeño (en el runner se llenó al descomprimir el SDK de Android): los archivos
+      # temporales van al directorio temporal del job, que sí tiene espacio y se limpia solo.
+      - name: Usar el directorio temporal del job y mostrar el espacio libre
+        run: |
+          echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          df -h /tmp "$RUNNER_TEMP" "$RUNNER_TOOL_CACHE" || true
+
       - name: Comprobar que la etiqueta coincide con la versión del producto
         id: version
         env:
