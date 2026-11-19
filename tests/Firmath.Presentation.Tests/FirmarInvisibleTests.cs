@@ -17,7 +17,7 @@ public sealed partial class FirmarInvisibleTests : IDisposable
 
     public void Dispose() => _e.Dispose();
 
-    [GeneratedRegex(@"^Documentos\\Firmados · María Pérez Díaz · \d{2}/\d{2}/\d{4}, \d{2}:\d{2}$")]
+    [GeneratedRegex(@"^FIRMATH\\Firmados · María Pérez Díaz · \d{2}/\d{2}/\d{4}, \d{2}:\d{2}$")]
     private static partial Regex DetalleDeFirmado();
 
     private async Task<ConfirmarViewModel> LlegarAConfirmarAsync(string nombrePdf = "Contrato.pdf", string? pdf = null)
@@ -46,7 +46,7 @@ public sealed partial class FirmarInvisibleTests : IDisposable
         Assert.Equal("La contraseña de tu certificado. No la guardamos.", vm.ContrasenaAyuda);
         Assert.Equal("Guardar como", vm.GuardarComoEtiqueta);
         Assert.Equal("Contrato_firmado.pdf", vm.NombreDelFirmado);
-        Assert.Equal("En Documentos\\Firmados. Tu original sigue igual.", vm.GuardarAyuda);
+        Assert.Equal("En FIRMATH\\Firmados. Tu original sigue igual.", vm.GuardarAyuda);
         Assert.Equal("Firmar documento", vm.TextoDelBoton);
     }
 

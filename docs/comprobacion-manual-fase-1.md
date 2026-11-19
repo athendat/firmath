@@ -97,8 +97,9 @@ Solo a mano. El certificado `.p12` personal nunca se copia al repositorio ni se 
 
 ## 9. Acceso controlado a carpetas
 
-- [ ] Con «Acceso controlado a carpetas» activado (Seguridad de Windows > Protección contra virus y amenazas > Protección contra ransomware), firmar con la carpeta por defecto `Documentos\Firmados`: ¿se guarda o Windows lo bloquea?
+- [ ] Con «Acceso controlado a carpetas» activado (Seguridad de Windows > Protección contra virus y amenazas > Protección contra ransomware), firmar con la carpeta por defecto `%APPDATA%\FIRMATH\Firmados` (fuera de las carpetas protegidas): ¿se guarda sin que Windows lo bloquee?
 - [ ] Si lo bloquea, el mensaje es el de «Sin permiso para guardar», con salida «Elegir carpeta» y sin ventana emergente. Anota qué ocurre y si hay que pedir al usuario que permita la app.
+- [ ] Con un ajuste guardado de una versión anterior (`ajustes.json` con `CarpetaDeFirmados` igual a `Documentos\Firmados`), la app usa `%APPDATA%\FIRMATH\Firmados`. Una carpeta que el usuario eligió se mantiene. Los firmados ya hechos no se mueven.
 
 ## 10. Android
 
