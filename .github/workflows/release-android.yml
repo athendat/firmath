@@ -186,7 +186,8 @@ jobs:
           apksigner=$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner -type f | sort -V | tail -n1)
           for apk in "$RUNNER_TEMP"/firmath-release/*.apk; do
             echo "== $(basename "$apk")"
-            "$apksigner" verify --print-certs "$apk" | grep -E 'Signer #1 certificate (DN|SHA-256)'
+            "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/verify.txt" 2>&1 || { cat "$RUNNER_TEMP/verify.txt"; exit 1; }
+            grep -E "^Verifies|Signer #1 certificate (DN|SHA-256)|v[0-9] scheme" "$RUNNER_TEMP/verify.txt"
           done
 
       - name: Subir los archivos del lanzamiento
