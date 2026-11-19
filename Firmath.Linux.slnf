@@ -2,16 +2,16 @@
   "solution": {
     "path": "Firmath.slnx",
     "projects": [
-      "src\Firmath.Core\Firmath.Core.csproj",
-      "src\Firmath.Infrastructure\Firmath.Infrastructure.csproj",
-      "src\Firmath.Pdf.IText\Firmath.Pdf.IText.csproj",
-      "src\Firmath.Pdf.MiPdf\Firmath.Pdf.MiPdf.csproj",
-      "src\Firmath.Presentation\Firmath.Presentation.csproj",
-      "tests\Firmath.Core.Tests\Firmath.Core.Tests.csproj",
-      "tests\Firmath.Infrastructure.Tests\Firmath.Infrastructure.Tests.csproj",
-      "tests\Firmath.Pdf.Contract.Tests\Firmath.Pdf.Contract.Tests.csproj",
-      "tests\Firmath.Presentation.Tests\Firmath.Presentation.Tests.csproj",
-      "tests\Firmath.Pruebas.Comun\Firmath.Pruebas.Comun.csproj"
+      "src\\Firmath.Core\\Firmath.Core.csproj",
+      "src\\Firmath.Infrastructure\\Firmath.Infrastructure.csproj",
+      "src\\Firmath.Pdf.IText\\Firmath.Pdf.IText.csproj",
+      "src\\Firmath.Pdf.MiPdf\\Firmath.Pdf.MiPdf.csproj",
+      "src\\Firmath.Presentation\\Firmath.Presentation.csproj",
+      "tests\\Firmath.Core.Tests\\Firmath.Core.Tests.csproj",
+      "tests\\Firmath.Infrastructure.Tests\\Firmath.Infrastructure.Tests.csproj",
+      "tests\\Firmath.Pdf.Contract.Tests\\Firmath.Pdf.Contract.Tests.csproj",
+      "tests\\Firmath.Presentation.Tests\\Firmath.Presentation.Tests.csproj",
+      "tests\\Firmath.Pruebas.Comun\\Firmath.Pruebas.Comun.csproj"
     ]
   }
 }
