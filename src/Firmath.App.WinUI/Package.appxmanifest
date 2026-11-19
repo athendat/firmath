@@ -45,11 +45,11 @@
       <uap:VisualElements
         DisplayName="FIRMATH"
         Description="FIRMATH"
-        BackgroundColor="transparent"
+        BackgroundColor="#1E2C6E"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
-        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#1E2C6E" />
       </uap:VisualElements>
 
       <!-- «Firmar con FIRMATH» en el Explorador. Siempre activo: no es un ajuste. -->
