@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Importar certificado (móvil): elegir el archivo en Archivos o llegar con Compartir → FIRMATH,
-     escribir la contraseña y ver "Certificado listo". "Continuar" va al pie. La casilla "Recordar este
-     certificado" llega con Mis certificados (ticket 19). -->
+     escribir la contraseña y ver "Certificado listo", con la casilla "Recordar este certificado en este
+     teléfono" (marcada por defecto). "Continuar" va al pie. -->
 <ContentPage
     x:Class="Firmath.App.Maui.Vistas.ImportarCertificadoPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -188,6 +188,26 @@
                             <VerticalStackLayout Grid.Row="1" Spacing="2">
                                 <Label Style="{StaticResource nota}" Text="{Binding EtiquetaValidoHasta}" />
                                 <Label FontSize="15" Text="{Binding ValidoHasta}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <!-- Se guarda cifrado en el almacén seguro del teléfono; la contraseña nunca. -->
+                        <Grid
+                            ColumnDefinitions="Auto,*"
+                            ColumnSpacing="8"
+                            MinimumHeightRequest="48">
+                            <CheckBox
+                                x:Name="CasillaRecordar"
+                                IsChecked="{Binding Recordar, Mode=TwoWay}"
+                                SemanticProperties.Description="{Binding RecordarTexto}"
+                                VerticalOptions="Start"
+                                Color="{DynamicResource tinta}" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <VerticalStackLayout.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="AlTocarRecordar" />
+                                </VerticalStackLayout.GestureRecognizers>
+                                <Label FontSize="15" Text="{Binding RecordarTexto}" />
+                                <Label Style="{StaticResource nota}" Text="{Binding RecordarAyuda}" />
                             </VerticalStackLayout>
                         </Grid>
                     </VerticalStackLayout>

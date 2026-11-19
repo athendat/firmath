@@ -1,6 +1,9 @@
 using Firmath.App.Maui.Servicios;
 using Firmath.App.Maui.Vistas;
+using Firmath.Core.Certificados;
+using Firmath.Infrastructure.Certificados;
 using Firmath.Pdf.MiPdf;
+using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
@@ -52,6 +55,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<AppShell>();
         builder.Services.AddSingleton<MesaPage>();
         builder.Services.AddTransient<ImportarCertificadoPage>();
+        builder.Services.AddTransient<CertificadosPage>();
         builder.Services.AddTransient<ConfirmarPage>();
         builder.Services.AddTransient<FirmadoPage>();
 
@@ -64,6 +68,14 @@ public static class MauiProgram
         builder.Services.AddSingleton<IShareService>(s => s.GetRequiredService<ArchivosEnAndroid>());
         builder.Services.AddSingleton<ILanzadorDeArchivos>(s => s.GetRequiredService<ArchivosEnAndroid>());
         builder.Services.AddSingleton<ArchivosRecibidos>();
+
+        // Certificados recordados: AES-GCM con la clave en Android Keystore, en un archivo de AppDataDirectory.
+        // La carpeta «certificados» está excluida de la copia de seguridad (reglas_de_copia.xml y extraccion_de_datos.xml).
+        builder.Services.AddSingleton<ICifradorDeBytes, CifradorConKeystore>();
+        builder.Services.AddSingleton<ICertificateStore>(s => new AlmacenDeCertificadosCifrado(
+            Path.Combine(FileSystem.AppDataDirectory, "certificados"),
+            s.GetRequiredService<ICifradorDeBytes>()));
+        builder.Services.AddSingleton<ITextosDeCertificados, TextosDeCertificadosMovil>();
 
 #if DEBUG
         builder.Logging.AddDebug();
