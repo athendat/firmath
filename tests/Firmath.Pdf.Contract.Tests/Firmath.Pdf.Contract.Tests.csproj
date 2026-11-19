@@ -22,6 +22,8 @@
     <ProjectReference Include="..\..\src\Firmath.Infrastructure\Firmath.Infrastructure.csproj" />
     <ProjectReference Include="..\Firmath.Pruebas.Comun\Firmath.Pruebas.Comun.csproj" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <!-- Dibuja las páginas firmadas por cualquier motor para comprobar la apariencia; nunca firma ni verifica. -->
+    <PackageReference Include="miPDFlib.Rendering" />
   </ItemGroup>
 
 </Project>

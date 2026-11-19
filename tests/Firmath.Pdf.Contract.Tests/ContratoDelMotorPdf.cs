@@ -87,6 +87,51 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.Equal(rect, Redondear(campo.Rectangulo!.Value));
     }
 
+    public static TheoryData<int, bool> PaginasGiradas => new() { { 0, true }, { 90, false }, { 90, true }, { 180, false }, { 270, true } };
+
+    [Theory]
+    [MemberData(nameof(PaginasGiradas))]
+    public void La_apariencia_se_ve_derecha_y_dentro_del_area_con_CropBox_y_pagina_girada(int rotacion, bool conCropBox)
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var original = e.Pdf(paginas: 1, rotacion: rotacion, cropBox: conCropBox ? (50, 100, 562, 742) : null);
+        var area = new Core.Firma.AreaEnPagina(60, 80, 180, 60); // vista: origen arriba a la izquierda, página ya girada
+        var geometria = Core.Firma.GeometriaPagina.De(CrearMotor().Abrir(original).Paginas[0]);
+        var destino = e.Ruta("girada.pdf");
+
+        CrearMotor().Firmar(Peticion(original, destino, c) with
+        {
+            Colocacion = new Colocacion(1, geometria.AUsuario(area)),
+            AparienciaPng = Entorno.Png(),
+        });
+
+        Assert.True(Assert.Single(VerificadorIndependiente.Verificar(File.ReadAllBytes(destino))).Integra);
+        var (dentro, fuera, centroX) = Dibujo.Azules(destino, area);
+        Assert.True(dentro > 500, $"La imagen de la firma debe verse dentro del área (azules dentro: {dentro}).");
+        Assert.Equal(0, fuera);
+        Assert.True(centroX < area.X + (area.Ancho / 2), "El píxel opaco (el izquierdo) del PNG debe verse a la izquierda: la apariencia va derecha.");
+    }
+
+    [Fact]
+    public void Abrir_lista_los_campos_de_firma_vacios_y_firmar_no_los_reutiliza()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var conCampos = e.Ruta("campos.pdf");
+        File.WriteAllBytes(conCampos, Dibujo.AnadirCamposDeFirmaVacios(File.ReadAllBytes(e.Pdf())));
+        var destino = e.Ruta("campos-firmado.pdf");
+
+        var campos = CrearMotor().Abrir(conCampos).CamposDeFirma;
+        CrearMotor().Firmar(Peticion(conCampos, destino, c));
+
+        Assert.Equal(
+            [new CampoDeFirmaPdf("Vacio1", 1, new CajaPdf(100, 200, 300, 260), false), new CampoDeFirmaPdf("Vacio2", 2, new CajaPdf(50, 50, 150, 100), false)],
+            campos.Select(f => f with { Rectangulo = Redondear(f.Rectangulo!.Value) }));
+        var despues = CrearMotor().Abrir(destino).CamposDeFirma;
+        Assert.Equal(3, despues.Count);
+        Assert.Equal(["Vacio1", "Vacio2"], despues.Where(f => !f.Firmado).Select(f => f.Nombre));
+        Assert.Equal(0, Assert.Single(despues, f => f.Firmado).Pagina);
+    }
+
     [Fact]
     public void Una_firma_invisible_aparece_como_campo_firmado_sin_pagina()
     {
