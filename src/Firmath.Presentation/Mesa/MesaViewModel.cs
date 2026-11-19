@@ -28,7 +28,7 @@ public sealed record RecienteDeMesa(string Ruta, string Nombre, string Donde, st
 /// <summary>La Mesa: pantalla principal y raíz de la navegación.</summary>
 public sealed partial class MesaViewModel(
     IFilePicker selector,
-    IPdfEngine motor,
+    AbrirPdf abrir,
     CertificadoEnSesion sesion,
     INavigationService navegacion,
     IRecentDocumentsStore almacenDeRecientes,
@@ -278,9 +278,10 @@ public sealed partial class MesaViewModel(
         var contrasena = string.IsNullOrEmpty(contrasenaPdf) ? null : contrasenaPdf;
 
         // Abrir el PDF lee el archivo y puede reparar su estructura: fuera del hilo de la interfaz.
-        var fallo = await Task.Run(() => ComprobarApertura(ruta, contrasena)).ConfigureAwait(true);
-        if (fallo is { } descripcion)
+        var apertura = await Task.Run(() => abrir.Ejecutar(ruta, contrasena)).ConfigureAwait(true);
+        if (apertura.Fallo is { } fallo)
         {
+            var descripcion = DescribirApertura(fallo);
             _rutaPendiente = ruta;
             MostrarError(descripcion);
             ContrasenaPdf = string.Empty;
@@ -316,20 +317,6 @@ public sealed partial class MesaViewModel(
         else
         {
             await ElegirPdfAsync().ConfigureAwait(true);
-        }
-    }
-
-    /// <summary>Qué falla al abrir el PDF, o null si se abre bien. Un PDF que el motor tuvo que reparar cuenta como dañado.</summary>
-    private ConfirmarViewModel.DescripcionDeError? ComprobarApertura(string ruta, string? contrasena)
-    {
-        try
-        {
-            var documento = motor.Abrir(ruta, contrasena);
-            return documento.Reparado ? ConfirmarViewModel.Describir(ErrorDeFirma.PdfDanado) : null;
-        }
-        catch (PdfEngineException ex)
-        {
-            return DescribirApertura(ex.Fallo);
         }
     }
 

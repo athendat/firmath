@@ -275,13 +275,7 @@ public sealed partial class VerificarViewModel(
             AlgoritmoHash.Sha512 => "SHA-512",
             _ => f.OidResumen ?? string.Empty,
         };
-        var algoritmo = f.OidFirma switch
-        {
-            "1.2.840.113549.1.1.1" or "1.2.840.113549.1.1.11" or "1.2.840.113549.1.1.12" or "1.2.840.113549.1.1.13" => "RSA",
-            { } oid when oid.StartsWith("1.2.840.10045.", StringComparison.Ordinal) => "ECDSA",
-            { } oid => oid,
-            null => string.Empty,
-        };
+        var algoritmo = Algoritmo(f);
         var huella = f.Huella is { Length: > 4 } b
             ? $"{hash} · {Convert.ToHexStringLower(b[..2])}…{Convert.ToHexStringLower(b[^2..])}"
             : hash;
@@ -298,6 +292,20 @@ public sealed partial class VerificarViewModel(
             new(Textos.Verificar_DetalleHora, hora),
         ];
     }
+
+    /// <summary>"RSA 2048" o "ECDSA P-256"; si la clave no se reconoce, el nombre del algoritmo o su OID.</summary>
+    private static string Algoritmo(FirmaVerificada f) => f.Clave switch
+    {
+        { Algoritmo: AlgoritmoDeClave.Rsa, Bits: > 0 } rsa => $"RSA {rsa.Bits}",
+        { Algoritmo: AlgoritmoDeClave.Ecdsa, Curva: { } curva } => $"ECDSA {curva}",
+        _ => f.OidFirma switch
+        {
+            "1.2.840.113549.1.1.1" or "1.2.840.113549.1.1.11" or "1.2.840.113549.1.1.12" or "1.2.840.113549.1.1.13" => "RSA",
+            { } oid when oid.StartsWith("1.2.840.10045.", StringComparison.Ordinal) => "ECDSA",
+            { } oid => oid,
+            null => string.Empty,
+        },
+    };
 
     private static string Nivel(NivelDeFirma nivel) => nivel switch
     {

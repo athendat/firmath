@@ -90,6 +90,23 @@
                         Style="{StaticResource nota}"
                         Text="{x:Bind ViewModel.Detalle, Mode=OneWay}" />
                 </StackPanel>
+                <!-- Con el sello de tiempo pedido y la TSA caída: firmado igual, y se avisa. -->
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="{StaticResource esp-2}"
+                    Visibility="{x:Bind ViewModel.HayAvisoDeSello, Mode=OneWay}">
+                    <FontIcon
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        Foreground="{ThemeResource ambar}"
+                        Glyph="&#xE783;" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource ambar}"
+                        Style="{StaticResource cuerpo}"
+                        Text="{x:Bind ViewModel.AvisoDeSello}" />
+                </StackPanel>
                 <StackPanel
                     HorizontalAlignment="Center"
                     Orientation="Horizontal"

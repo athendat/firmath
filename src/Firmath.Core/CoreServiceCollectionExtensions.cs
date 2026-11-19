@@ -20,6 +20,7 @@ public static class CoreServiceCollectionExtensions
         services.AddTransient<ColocarFirma>();
         services.AddTransient<FirmarDocumento>();
         services.AddTransient<VerificarDocumento>();
+        services.AddTransient<AbrirPdf>();
         return services;
     }
 

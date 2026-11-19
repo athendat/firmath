@@ -30,6 +30,37 @@ public enum MotivoDelEstado
     RevocacionNoComprobada,
 }
 
+/// <summary>Algoritmo de la clave pública del firmante.</summary>
+public enum AlgoritmoDeClave { Desconocido, Rsa, Ecdsa }
+
+/// <summary>
+/// La clave del firmante para los detalles técnicos: RSA con su tamaño en bits (2048) o ECDSA con su curva
+/// (<see cref="Curva"/> = «P-256», «P-384» o «P-521»; null si es otra).
+/// </summary>
+public sealed record ClaveDeFirma(AlgoritmoDeClave Algoritmo, int Bits, string? Curva)
+{
+    public static ClaveDeFirma De(X509Certificate2 certificado)
+    {
+        ArgumentNullException.ThrowIfNull(certificado);
+        using var rsa = certificado.GetRSAPublicKey();
+        if (rsa is not null) return new(AlgoritmoDeClave.Rsa, rsa.KeySize, null);
+        using var ec = certificado.GetECDsaPublicKey();
+        if (ec is not null)
+        {
+            var curva = ec.ExportParameters(false).Curve.Oid?.Value switch
+            {
+                "1.2.840.10045.3.1.7" => "P-256",
+                "1.3.132.0.34" => "P-384",
+                "1.3.132.0.35" => "P-521",
+                _ => null,
+            };
+            return new(AlgoritmoDeClave.Ecdsa, ec.KeySize, curva);
+        }
+
+        return new(AlgoritmoDeClave.Desconocido, 0, null);
+    }
+}
+
 /// <summary>Formato de la firma para los detalles técnicos.</summary>
 public enum NivelDeFirma { PadesBB, PadesBT, PadesBLT, PadesBLTA, Pkcs7 }
 
@@ -48,6 +79,9 @@ public sealed record FirmaVerificada(int Numero, string Campo, int Pagina, Estad
     public DatosDelCertificado? Firmante { get; init; }
 
     public AlgoritmoHash? Hash { get; init; }
+
+    /// <summary>El algoritmo y el tamaño (o la curva) de la clave del firmante.</summary>
+    public ClaveDeFirma? Clave { get; init; }
 
     public string? OidResumen { get; init; }
 
@@ -127,6 +161,7 @@ public sealed class VerificarDocumento(
             Nivel = Nivel(firma, cms, posteriores),
             Firmante = cms.Firmante is { } f ? ReglasDeCertificado.Datos(f) : null,
             Hash = cms.Hash,
+            Clave = cms.Firmante is { } k ? ClaveDeFirma.De(k) : null,
             OidResumen = cms.OidResumen,
             OidFirma = cms.OidFirma,
             Huella = cms.Huella,

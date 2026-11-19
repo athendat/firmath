@@ -54,7 +54,7 @@ internal sealed class NavegacionSimulada : NavegacionBase
             tipo == typeof(MesaViewModel)
                 ? new MesaViewModel(
                     new FilePickerSimulado(),
-                    new MiPdfEngine(),
+                    new Firmath.Core.Pdf.AbrirPdf(new MiPdfEngine()),
                     new CertificadoEnSesion(),
                     Navegacion!,
                     new AlmacenDeRecientesEnMemoria(),
