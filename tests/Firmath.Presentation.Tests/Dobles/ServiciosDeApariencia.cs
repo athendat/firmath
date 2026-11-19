@@ -18,6 +18,9 @@ internal sealed class RenderizadorSimulado : IAppearanceRenderer
 
     public bool Falla { get; set; }
 
+    /// <summary>Si no es null, el PNG que se devuelve (por ejemplo, uno de verdad para que el motor lo dibuje).</summary>
+    public byte[]? Devolver { get; set; }
+
     public SolicitudDeApariencia Ultima => Solicitudes[^1];
 
     public Task<byte[]> GenerarPngAsync(SolicitudDeApariencia solicitud)
@@ -25,7 +28,7 @@ internal sealed class RenderizadorSimulado : IAppearanceRenderer
         Solicitudes.Add(solicitud);
         return Falla
             ? Task.FromException<byte[]>(new InvalidOperationException("Sin motor de dibujo"))
-            : Task.FromResult(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, (byte)Solicitudes.Count });
+            : Task.FromResult(Devolver ?? new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, (byte)Solicitudes.Count });
     }
 }
 
