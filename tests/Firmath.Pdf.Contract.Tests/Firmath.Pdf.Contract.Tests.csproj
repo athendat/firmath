@@ -35,6 +35,9 @@
     <Compile Include="..\Firmath.Core.Tests\VerificarDocumentoTests.cs" Link="S1\VerificarDocumentoTests.cs" />
     <Compile Include="..\Firmath.Core.Tests\RelojFijo.cs" Link="S1\RelojFijo.cs" />
     <Compile Include="..\Firmath.Core.Tests\TsaQueNoSeUsa.cs" Link="S1\TsaQueNoSeUsa.cs" />
+    <Compile Include="..\Firmath.Core.Tests\RevocacionDePrueba.cs" Link="S1\RevocacionDePrueba.cs" />
+    <Compile Include="..\Firmath.Core.Tests\FirmarDocumentoReglasTests.cs" Link="S1\FirmarDocumentoReglasTests.cs" />
+    <Compile Include="..\Firmath.Core.Tests\BytesFirmadosTests.cs" Link="S1\BytesFirmadosTests.cs" />
   </ItemGroup>
 
 </Project>
