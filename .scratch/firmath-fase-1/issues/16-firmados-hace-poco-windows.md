@@ -4,7 +4,7 @@
 
 **Blocked by:** 08
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `IRecentDocumentsStore` en Core, implementado en Windows.Common. Guarda ruta, nombre, página o "Sin firma visible", y fecha. Como máximo 10, el más reciente primero.
 - [ ] FirmarDocumento añade el firmado a recientes.
@@ -13,3 +13,7 @@
 - [ ] Pruebas:
   - S1: el límite de 10 y el orden.
   - S3: abrir un reciente y el caso del archivo que no existe.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: b1809a6 Fusiona ticket 16: firmados hace poco en Windows. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

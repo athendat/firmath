@@ -4,7 +4,7 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `IRevocationChecker` en Infrastructure prueba primero OCSP y, si falla, CRL, con BouncyCastle. Recibe si la comprobación está permitida (el ajuste "Comprobar certificados en línea"). Si no lo está, o no hay red, devuelve "no comprobado".
 - [ ] VerificarDocumento consulta la revocación siempre a fecha de hoy. Un certificado revocado da No válida aunque la hora declarada sea anterior.
@@ -15,3 +15,7 @@
   - S1, con una TSA local (BouncyCastle `TimeStampResponseGenerator`): B-T correcto y verificado con su hora garantizada; la TSA que falla da B-B con la indicación; sin dirección no hay conexión.
   - La implementación de OCSP/CRL se prueba con respuestas generadas en local con BouncyCastle.
   - S2: la parte de sello de tiempo de la batería de contrato.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: 7544de1 Fusiona ticket 04: revocación y sello de tiempo. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

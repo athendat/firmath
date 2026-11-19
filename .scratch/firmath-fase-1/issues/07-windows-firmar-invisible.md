@@ -4,7 +4,7 @@
 
 **Blocked by:** 02, 06
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] ViewModels en Presentation para Importar certificado, Mesa, Confirmar y Firmado, sobre los casos de uso del ticket 02. Los textos van en .resx, exactamente como en el diseño de Windows.
 - [ ] `IFilePicker` e `IDispatcher` en WinUI.
@@ -16,3 +16,7 @@
 - [ ] Desde Firmado, "Firmar otro" vuelve a la Mesa y Atrás no regresa a Confirmar.
 - [ ] Prueba S3: el flujo Importar → Mesa → Confirmar → Firmado, con contraseña incorrecta, Continuar activo o no, y "Firmando…".
 - [ ] Comprobación manual: firmar un PDF real desde la app.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: e43c49c Fusiona ticket 07: Windows, firmar invisible. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

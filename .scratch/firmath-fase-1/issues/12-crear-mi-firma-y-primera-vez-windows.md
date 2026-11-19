@@ -4,7 +4,7 @@
 
 **Blocked by:** 07
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] CrearApariencia en Core guarda el trazo, o el texto con su estilo, o la imagen, más las opciones (nombre, fecha y hora, lugar, motivo y logo) y el logo.
 - [ ] `IAppearanceRenderer` en Presentation, implementado en WinUI, genera un PNG transparente a 300 ppp con el trazo o el texto en tinta y las líneas de datos.
@@ -14,3 +14,7 @@
 - [ ] Pruebas:
   - S1: guardar y recuperar la apariencia.
   - S3: Bienvenida solo la primera vez, el flujo Bienvenida → Importar → Crear → Mesa y las líneas de la vista previa según las opciones.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: 6389181 Fusiona ticket 12: crear mi firma y primera vez en Windows. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 07
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `ISettingsStore` en Core, implementado en Windows.Common.
 - [ ] Valores por defecto: carpeta Documentos\Firmados, sufijo "_firmado", tema Del sistema, recordar colocación activado, comprobar en línea activado, sello de tiempo activado y dirección vacía.
@@ -12,3 +12,7 @@
 - [ ] El tema se aplica al momento. El ejemplo "Contrato.pdf → Contrato_firmado.pdf" se actualiza con el sufijo. Están "Editar mi firma" (su pantalla llega en el ticket 12), la versión y "Volver a Firmar".
 - [ ] Confirmar propone el nombre con el sufijo y la carpeta guardados. FirmarDocumento y VerificarDocumento leen los ajustes de sello de tiempo y de comprobación en línea.
 - [ ] Pruebas S3: los valores por defecto, que persisten y que el sufijo llega a "Guardar como".
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: c1454a0 Fusiona ticket 09: ajustes en Windows. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

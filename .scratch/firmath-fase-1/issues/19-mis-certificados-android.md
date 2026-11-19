@@ -4,10 +4,14 @@
 
 **Blocked by:** 11, 18
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `ICertificateStore` en MAUI guarda los bytes del `.p12` cifrados con AES-GCM, con la clave en Android Keystore. La contraseña nunca se guarda.
 - [ ] Casilla "Recordar este certificado en este teléfono" con su texto del diseño.
 - [ ] Pantalla Mis certificados con los textos del diseño móvil ("Guardados cifrados en el almacén seguro del teléfono…"), "Añadir", "Usar por defecto" y "Quitar".
 - [ ] Etiqueta de la cabecera y aviso de "vence pronto" en la Mesa, con los mismos textos que en Windows ("Renuévalo").
 - [ ] Comprobación manual: recordar, reiniciar la app y firmar con el certificado recordado.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: 73efece Fusiona ticket 19: mis certificados en Android. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Puerto `IPdfEngine` en Core (operaciones para firmar):
   - `Abrir(ruta, contraseñaPdf?)` → páginas y su geometría (MediaBox, CropBox y rotación), campos de firma con página y rectángulo, y nivel DocMDP.
@@ -32,3 +32,7 @@
     - el solapamiento rechazado y el bloqueo por DocMDP;
     - el rechazo por uso de firma, por vencimiento y por contraseña.
   - S2: el inicio de la batería abstracta de contrato, con firma incremental visible e invisible, segunda firma que conserva la primera, campos existentes con página y rectángulo, y el verificador independiente del ByteRange y del CMS portado de la demo, ejecutada contra `MiPdfEngine`.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: 2bb68a5 Fusiona ticket 02: firmar en Core y miPDFlib. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

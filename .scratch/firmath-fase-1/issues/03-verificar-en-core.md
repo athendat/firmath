@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `IPdfEngine.Abrir` informa además de si el PDF está cifrado, si se reparó al abrirlo y de la lista de revisiones con el tipo de cada cambio: firma, sello de documento, DSS, metadatos u otro. Hay que deducirla en `MiPdfEngine`, porque miPDFlib no la ofrece.
 - [ ] `IPdfEngine.LeerFirma(campo)` → ByteRange, bytes del CMS y SubFilter.
@@ -29,3 +29,7 @@
     - un PDF truncado → dañado;
     - firmar y verificar un PDF cifrado.
   - S2: manipulación (byte dentro del ByteRange, relleno de `/Contents`, revisión añadida), tipos de cambio por revisión, DocMDP, PDF cifrado y PKCS#7.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: e0b82b6 Fusiona ticket 03: verificar en Core. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 07
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] VerificarViewModel sobre VerificarDocumento (ticket 03). Lleva los textos del diseño de Windows: palabras de estado, frases, metadatos y el resumen ("3 firmas: 1 válida, 1 no comprobada, 1 con cambios").
 - [ ] Pantalla Verificar en WinUI:
@@ -15,3 +15,7 @@
   - "Abrir otro PDF" y "Volver a Firmar".
 - [ ] El enlace "¿Recibiste un PDF firmado? Verifícalo" en la Mesa.
 - [ ] Prueba S3: cada estado con sus textos, el resumen y un PDF sin firmas.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: cb5f323 Fusiona ticket 08: verificar en Windows. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

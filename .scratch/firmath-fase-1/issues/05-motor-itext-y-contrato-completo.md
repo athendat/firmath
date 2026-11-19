@@ -4,7 +4,7 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `ITextEngine`, con iText 9.8 y su adaptador de BouncyCastle, portado de la demo de ComiteCelimar (`FirmaPdfIText`, `VerificacionPdfIText`, `EstructuraPdf`). Sin reglas de FIRMATH dentro: solo hechos y operaciones de bajo nivel.
 - [ ] La batería de contrato es abstracta y se ejecuta contra `MiPdfEngine` y contra `ITextEngine`. Cubre las 35 pruebas del prototipo de evaluación:
@@ -20,3 +20,7 @@
 - [ ] Las diferencias entre motores se resuelven en el adaptador, no en Core, para que la batería pase igual con los dos.
 - [ ] Las pruebas S1 de los tickets 02 a 04 también pasan si se registra `ITextEngine` en lugar de `MiPdfEngine`, con una ejecución parametrizada o una categoría aparte.
 - [ ] Ninguna app referencia `Firmath.Pdf.IText`. El motor se elige al compilar con `AddFirmathPdf<TMotor>()`.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: 83ebcf0 Fusiona ticket 05: motor iText y contrato completo. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] ResourceDictionary claro ("Papel") y oscuro ("Papel nocturno") en cada app, con los tokens del sistema de diseño y sus mismos nombres: color, espaciado, sombra y duraciones.
 - [ ] WinUI:
@@ -19,3 +19,7 @@
 - [ ] Hay una MesaViewModel mínima con su vista en cada app.
 - [ ] Prueba S3: la navegación de la pila (avanzar y vaciar hasta la Mesa) con un `INavigationService` simulado.
 - [ ] Las animaciones respetan la reducción de movimiento del sistema.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: d62f588 Fusiona ticket 06: sistema de diseño y navegación. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.

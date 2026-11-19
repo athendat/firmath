@@ -4,7 +4,7 @@
 
 **Blocked by:** 08, 12
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] `IPdfPageRenderer` en Windows.Common, con Windows.Data.Pdf. Las páginas se ven con su color real.
 - [ ] ColocarViewModel sobre ColocarFirma (ticket 02). FirmarDocumento recibe la colocación y el PNG de `IAppearanceRenderer`.
@@ -18,3 +18,7 @@
 - [ ] Continuar solo se activa con la apariencia colocada o la firma invisible elegida. Confirmar muestra la página y "Cambiar".
 - [ ] Prueba S3: Continuar activo o no, el aviso de firmas existentes, el bloqueo por DocMDP y la firma visible de principio a fin.
 - [ ] Comprobación manual: firmar con apariencia visible y abrir el firmado.
+
+## Comments
+
+- 2026-11-19: Fusionado en firmath-fase-1: dd7486a Fusiona ticket 13: colocar una firma visible en Windows. Revisado contra la spec, el ticket y las ADR; compilación sin avisos y pruebas en verde.
