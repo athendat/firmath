@@ -28,12 +28,14 @@ public static class PresentationServiceCollectionExtensions
         // El resto de pantallas se crean nuevas cada vez que se abren.
         services.AddTransient<ImportarCertificadoViewModel>();
         services.AddTransient<ConfirmarViewModel>();
+        services.AddTransient<CertificadosViewModel>();
         services.AddTransient<FirmadoViewModel>();
         services.AddTransient<BienvenidaViewModel>();
         services.AddTransient<CrearFirmaViewModel>();
 
         // Qué pantalla ve el usuario al abrir la app.
         services.AddSingleton<Arranque>();
+        services.AddTransient<Verificar.VerificarViewModel>();
         return services;
     }
 }

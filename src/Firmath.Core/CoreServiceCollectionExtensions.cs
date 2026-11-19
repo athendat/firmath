@@ -16,6 +16,7 @@ public static class CoreServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         services.AddTransient<ImportarCertificado>();
         services.AddTransient<CrearApariencia>();
+        services.AddTransient<GestionarCertificados>();
         services.AddTransient<ColocarFirma>();
         services.AddTransient<FirmarDocumento>();
         services.AddTransient<VerificarDocumento>();

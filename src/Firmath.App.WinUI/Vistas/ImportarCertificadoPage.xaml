@@ -176,6 +176,14 @@
                         <TextBlock Grid.Row="3" Style="{StaticResource nota}" Text="{x:Bind ViewModel.EtiquetaTipo}" />
                         <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Tipo, Mode=OneWay}" />
                     </Grid>
+
+                    <!-- Viene marcada; el .p12 se guarda cifrado con la cuenta de Windows y la contraseña nunca. -->
+                    <CheckBox IsChecked="{x:Bind ViewModel.Recordar, Mode=TwoWay}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.RecordarTexto}" />
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.RecordarAyuda}" />
+                        </StackPanel>
+                    </CheckBox>
                 </StackPanel>
             </Border>
 

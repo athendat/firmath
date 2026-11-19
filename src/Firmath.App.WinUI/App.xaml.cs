@@ -1,4 +1,5 @@
 using Firmath.App.WinUI.Servicios;
+using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
 using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
@@ -6,6 +7,7 @@ using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
+using Firmath.Windows.Common.Certificados;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -52,6 +54,9 @@ public partial class App : Application
         builder.Services.AddSingleton<IAppearanceRenderer, RenderizadorDeApariencia>();
         builder.Services.AddSingleton<IAparienciaStore>(_ => new AparienciaEnArchivo(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FIRMATH", "apariencia.json")));
+
+        // Los certificados recordados, cifrados con DPAPI de la cuenta (reemplaza al almacén en memoria).
+        builder.Services.AddSingleton<ICertificateStore>(_ => new AlmacenDeCertificadosDpapi(Path.Combine(CarpetaDeDatos.Ruta, "certificados")));
         _host = builder.Build();
     }
 
@@ -70,7 +75,8 @@ public partial class App : Application
         // Del sistema hasta que los Ajustes guarden el tema elegido.
         _host.Services.GetRequiredService<IThemeService>().Aplicar(Tema.DelSistema);
 
-        // La Mesa; encima, la Bienvenida la primera vez o Importar si falta el certificado.
+        // La Mesa (con el certificado predeterminado, si hay recordados); encima, la Bienvenida la primera vez
+        // o Importar si falta el certificado.
         await _host.Services.GetRequiredService<Arranque>().IniciarAsync().ConfigureAwait(true);
     }
 }

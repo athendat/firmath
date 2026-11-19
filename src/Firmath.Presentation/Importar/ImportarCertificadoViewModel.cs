@@ -28,12 +28,13 @@ public enum FaseDeImportacion
 
 /// <summary>
 /// Importar certificado. El certificado se abre para comprobarlo y mostrar sus datos, pero solo se
-/// recuerda en memoria al pulsar Continuar, y sin la contraseña. Recibe como parámetro la ruta del PDF
+/// recuerda al pulsar Continuar (en esta sesión y, si la casilla sigue marcada, en el equipo), y sin la contraseña. Recibe como parámetro la ruta del PDF
 /// que se quería firmar (o nada), para seguir con él al terminar.
 /// </summary>
 public sealed partial class ImportarCertificadoViewModel(
     ImportarCertificado importar,
     CrearApariencia apariencia,
+    GestionarCertificados gestion,
     CertificadoEnSesion sesion,
     IFilePicker selector,
     IDispatcher despachador,
@@ -85,6 +86,10 @@ public sealed partial class ImportarCertificadoViewModel(
 
     public string EtiquetaTipo { get; } = Textos.Importar_EtiquetaTipo;
 
+    public string RecordarTexto { get; } = Textos.Certificados_Recordar;
+
+    public string RecordarAyuda { get; } = Textos.Certificados_RecordarAyuda;
+
     public string AtrasTexto { get; } = Textos.Importar_Atras;
 
     public string ContinuarTexto { get; } = Textos.Importar_Continuar;
@@ -116,6 +121,10 @@ public sealed partial class ImportarCertificadoViewModel(
     /// <summary>Mientras se arrastra un archivo sobre la zona (borde en tinta y fondo lavado).</summary>
     [ObservableProperty]
     private bool _arrastrando;
+
+    /// <summary>Recordar el certificado en este equipo (cifrado; la contraseña nunca se guarda). Viene marcada.</summary>
+    [ObservableProperty]
+    private bool _recordar = true;
 
     [ObservableProperty]
     private string _titular = string.Empty;
@@ -253,6 +262,19 @@ public sealed partial class ImportarCertificadoViewModel(
     [RelayCommand(CanExecute = nameof(PuedeContinuar))]
     private async Task ContinuarAsync()
     {
+        if (Recordar)
+        {
+            try
+            {
+                gestion.Recordar(_pkcs12!, _datos!);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                ErrorDelArchivo = Textos.Certificados_ErrorAlGuardar;
+                return;
+            }
+        }
+
         sesion.Elegir(_pkcs12!, _datos!);
 
         // Con un PDF esperando se sigue con él; sin firma creada todavía, se pasa a crearla (2 de 2);

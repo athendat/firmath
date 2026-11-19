@@ -44,14 +44,15 @@ public sealed class VerificarDocumentoTests : IDisposable
     private string Firmado(string? origen = null, string nombre = "firmado.pdf", byte[]? p12 = null, string? contrasenaPdf = null)
     {
         using var c = Abrir(p12 ?? pki.Hoja());
-        var r = new FirmarDocumento(motor, firmanteCms, new VerificadorDeCms(), reloj)
+        var r = new FirmarDocumento(motor, firmanteCms, new VerificadorDeCms(), new TsaQueNoSeUsa(), reloj)
             .Ejecutar(new SolicitudDeFirma(origen ?? e.Pdf(), e.Ruta(nombre), c) { ContrasenaPdf = contrasenaPdf });
         Assert.Null(r.Error);
         return r.RutaDelFirmado!;
     }
 
     /// <summary>Firma directamente con el motor, sin las reglas de FirmarDocumento (para certificados que FIRMATH no admite).</summary>
-    private string FirmadoPorElMotor(byte[] p12, DateTimeOffset horaDeclarada, TsaDePrueba? tsa = null, string nombre = "motor.pdf")
+    /// <param name="huellaAjena">El sello se pide sobre otra huella: un token íntegro que no corresponde a esta firma.</param>
+    private string FirmadoPorElMotor(byte[] p12, DateTimeOffset horaDeclarada, TsaDePrueba? tsa = null, string nombre = "motor.pdf", bool huellaAjena = false)
     {
         using var c = Abrir(p12);
         var destino = e.Ruta(nombre);
@@ -60,7 +61,7 @@ public sealed class VerificarDocumentoTests : IDisposable
         {
             CertificadoFirmante = c.Certificado.RawData,
             HoraDeclarada = horaDeclarada,
-            SellarTiempo = tsa is null ? null : (huella, h) => tsa.Sellar(huella, Nombre(h)),
+            SellarTiempo = tsa is null ? null : (huella, h) => tsa.Sellar(huellaAjena ? new byte[huella.Length] : huella, Nombre(h)),
         });
         return destino;
     }
@@ -72,9 +73,9 @@ public sealed class VerificarDocumentoTests : IDisposable
         _ => System.Security.Cryptography.HashAlgorithmName.SHA256,
     };
 
-    private FirmaVerificada Unica(string ruta, string? contrasenaPdf = null)
+    private FirmaVerificada Unica(string ruta, string? contrasenaPdf = null, bool comprobarEnLinea = true)
     {
-        var r = CasoDeUso().Ejecutar(ruta, contrasenaPdf);
+        var r = CasoDeUso().Ejecutar(ruta, contrasenaPdf, comprobarEnLinea);
         Assert.Null(r.Error);
         return Assert.Single(r.Firmas);
     }
@@ -119,6 +120,41 @@ public sealed class VerificarDocumentoTests : IDisposable
 
         Assert.Equal(EstadoDeFirma.NoValida, firma.Estado);
         Assert.Equal(MotivoDelEstado.CertificadoRevocado, firma.Motivo);
+    }
+
+    [Fact]
+    public void Un_certificado_revocado_es_No_valido_aunque_la_hora_declarada_sea_antigua_porque_se_consulta_a_fecha_de_hoy()
+    {
+        revocacion.Estado = EstadoDeRevocacion.Revocado;
+        var p12 = pki.Hoja(desde: Ahora.AddYears(-2), hasta: Ahora.AddDays(-1));
+        reloj.Ahora = Ahora.AddDays(30);
+
+        var firma = Unica(FirmadoPorElMotor(p12, Ahora.AddDays(-200)));
+
+        Assert.Equal(EstadoDeFirma.NoValida, firma.Estado);
+        Assert.Equal(MotivoDelEstado.CertificadoRevocado, firma.Motivo);
+        Assert.Equal(Ahora.AddDays(30), revocacion.AFecha);
+    }
+
+    [Fact]
+    public void Con_el_ajuste_de_comprobar_en_linea_apagado_la_revocacion_no_se_permite_y_es_No_comprobada()
+    {
+        var firma = Unica(Firmado(), comprobarEnLinea: false);
+
+        Assert.Equal(EstadoDeFirma.NoComprobada, firma.Estado);
+        Assert.Equal(MotivoDelEstado.RevocacionNoComprobada, firma.Motivo);
+        Assert.False(revocacion.Permitida);
+    }
+
+    [Fact]
+    public void Con_el_ajuste_encendido_la_revocacion_se_consulta_para_el_firmante_con_su_cadena()
+    {
+        var firma = Unica(Firmado());
+
+        Assert.Equal(EstadoDeFirma.Valida, firma.Estado);
+        Assert.True(revocacion.Permitida);
+        Assert.Equal("CN=Titular de prueba, O=Pruebas FIRMATH, C=CU", revocacion.Consultado!.Subject);
+        Assert.Equal([pki.Intermedio.Thumbprint, pki.Raiz.Thumbprint], revocacion.Cadena!.Skip(1).Select(c => c.Thumbprint));
     }
 
     [Fact]
@@ -263,7 +299,8 @@ public sealed class VerificarDocumentoTests : IDisposable
     {
         var p12 = pki.Hoja(desde: Ahora.AddYears(-2), hasta: Ahora.AddDays(-1));
         var horaDelSello = Ahora.AddDays(-8);
-        var tsa = new TsaDePrueba { Hora = horaDelSello };
+        var tsa = pki.Tsa();
+        tsa.Hora = horaDelSello;
 
         var firma = Unica(FirmadoPorElMotor(p12, Ahora, tsa));
 
@@ -271,6 +308,36 @@ public sealed class VerificarDocumentoTests : IDisposable
         Assert.Equal(NivelDeFirma.PadesBT, firma.Nivel);
         Assert.Equal(horaDelSello, firma.Hora);
         Assert.True(firma.HoraConSello);
+    }
+
+    [Fact]
+    public void La_hora_de_un_sello_integro_de_una_TSA_de_autoridad_desconocida_no_cuenta_para_la_vigencia()
+    {
+        var p12 = pki.Hoja(desde: Ahora.AddYears(-2), hasta: Ahora.AddDays(-1));
+        var tsa = new TsaDePrueba { Hora = Ahora.AddDays(-8) };
+
+        var firma = Unica(FirmadoPorElMotor(p12, Ahora, tsa));
+
+        Assert.Equal(EstadoDeFirma.NoValida, firma.Estado);
+        Assert.Equal(MotivoDelEstado.CertificadoVencido, firma.Motivo);
+        Assert.Equal(NivelDeFirma.PadesBT, firma.Nivel);
+        Assert.False(firma.HoraConSello);
+        Assert.Equal(Ahora, firma.Hora);
+    }
+
+    [Fact]
+    public void Un_sello_que_no_corresponde_a_la_firma_no_da_hora_y_la_firma_queda_en_B_B()
+    {
+        var p12 = pki.Hoja(desde: Ahora.AddYears(-2), hasta: Ahora.AddDays(-1));
+        var tsa = pki.Tsa();
+        tsa.Hora = Ahora.AddDays(-8);
+
+        var firma = Unica(FirmadoPorElMotor(p12, Ahora, tsa, huellaAjena: true));
+
+        Assert.Equal(EstadoDeFirma.NoValida, firma.Estado);
+        Assert.Equal(MotivoDelEstado.CertificadoVencido, firma.Motivo);
+        Assert.Equal(NivelDeFirma.PadesBB, firma.Nivel);
+        Assert.False(firma.HoraConSello);
     }
 
     [Fact]
@@ -358,10 +425,20 @@ public sealed class VerificarDocumentoTests : IDisposable
 
         public X509Certificate2? Consultado { get; private set; }
 
-        public EstadoDeRevocacion Consultar(X509Certificate2 certificado, IReadOnlyList<X509Certificate2> cadena)
+        public IReadOnlyList<X509Certificate2>? Cadena { get; private set; }
+
+        public DateTimeOffset? AFecha { get; private set; }
+
+        public bool? Permitida { get; private set; }
+
+        /// <summary>Cumple el contrato del puerto: sin permiso, «no comprobado» sin consultar nada.</summary>
+        public EstadoDeRevocacion Consultar(X509Certificate2 certificado, IReadOnlyList<X509Certificate2> cadena, DateTimeOffset aFecha, bool permitida)
         {
             Consultado = certificado;
-            return Estado;
+            Cadena = cadena;
+            AFecha = aFecha;
+            Permitida = permitida;
+            return permitida ? Estado : EstadoDeRevocacion.NoComprobado;
         }
     }
 }
