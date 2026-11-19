@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Cambiado
+
+- El motor PDF por defecto de las apps pasa de miPDFlib a iText 9.8: Adobe Acrobat mostraba «Expected a dict object» al verificar los PDF firmados con miPDFlib. miPDFlib sigue en la solución como alternativa (ADR 0001).
+
 ## [0.1.0] - 2026-11-19
 
 Primera versión: la fase 1 completa (Windows y Android). Quedan pendientes las comprobaciones manuales de `docs/comprobacion-manual-fase-1.md`.

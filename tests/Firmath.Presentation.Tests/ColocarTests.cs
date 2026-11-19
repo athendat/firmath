@@ -1,6 +1,6 @@
 using Firmath.Presentation.Colocar;
 using Firmath.Core.Pdf;
-using Firmath.Pdf.MiPdf;
+using Firmath.Pdf.IText;
 using Firmath.Presentation.Confirmar;
 using Firmath.Core.Verificacion;
 using Firmath.Presentation.CrearFirma;
@@ -195,7 +195,7 @@ public sealed class ColocarTests : IDisposable
         var firmado = File.ReadAllBytes(Path.Combine(_e.Carpeta, "Contrato_firmado.pdf"));
         Assert.True(Assert.Single(VerificadorIndependiente.Verificar(firmado)).Integra);
         Assert.Matches(@"/Subtype\s*/Image", System.Text.Encoding.Latin1.GetString(firmado));
-        var campo = Assert.Single(new MiPdfEngine().Abrir(Path.Combine(_e.Carpeta, "Contrato_firmado.pdf"), null).CamposDeFirma);
+        var campo = Assert.Single(new ITextPdfEngine().Abrir(Path.Combine(_e.Carpeta, "Contrato_firmado.pdf"), null).CamposDeFirma);
         Assert.Equal(3, campo.Pagina);
         // En el espacio del PDF el origen está abajo: 792 − 564 − 72 = 156.
         Assert.Equal(new CajaPdf(210, 156, 390, 228), campo.Rectangulo);
@@ -331,7 +331,7 @@ public sealed class ColocarTests : IDisposable
         Assert.True(Assert.Single(VerificadorIndependiente.Verificar(File.ReadAllBytes(ruta))).Integra);
         Assert.DoesNotMatch(@"/Subtype\s*/Image", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(ruta)));
         Assert.Empty(_e.Renderizador.Solicitudes);
-        var campo = Assert.Single(new MiPdfEngine().Abrir(ruta, null).CamposDeFirma);
+        var campo = Assert.Single(new ITextPdfEngine().Abrir(ruta, null).CamposDeFirma);
         Assert.True(campo.Rectangulo is null || campo.Rectangulo.Value.Vacia);
     }
 

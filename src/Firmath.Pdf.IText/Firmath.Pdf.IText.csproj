@@ -4,7 +4,7 @@
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
   </PropertyGroup>
 
-  <!-- Motor PDF de respaldo (ADR 0001): se elige con AddFirmathPdf<ITextPdfEngine>() y no se incluye en las apps.
+  <!-- Motor PDF por defecto de las apps (ADR 0001, cambio del 19-nov-2026): AddFirmath<ITextPdfEngine>().
        Ningún tipo de iText ni de BouncyCastle sale de este proyecto (ADR 0003). -->
   <ItemGroup>
     <PackageReference Include="itext" />

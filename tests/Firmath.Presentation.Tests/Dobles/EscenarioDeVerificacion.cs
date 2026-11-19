@@ -5,7 +5,7 @@ using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
 using Firmath.Core.Verificacion;
 using Firmath.Infrastructure.Certificados;
-using Firmath.Pdf.MiPdf;
+using Firmath.Pdf.IText;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
@@ -30,7 +30,7 @@ internal sealed class EscenarioDeVerificacion : IDisposable
         Confiable = new PkiDePrueba("Confiable");
         Tsa = new TsaSimulada(Confiable.Tsa());
         _proveedor = new ServiceCollection()
-            .AddFirmath<MiPdfEngine>()
+            .AddFirmath<ITextPdfEngine>()
             .AddSingleton(new AnclasDeConfianza([Confiable.Raiz]))
             .AddSingleton<IRevocationChecker>(Revocacion)
             .AddSingleton<Firmath.Presentation.Ajustes.ISettingsStore>(AlmacenAjustes)

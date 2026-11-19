@@ -1,7 +1,7 @@
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
-using Firmath.Pdf.MiPdf;
+using Firmath.Pdf.IText;
 using Firmath.Presentation;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -26,7 +26,7 @@ public sealed class ComposicionDeLasAppsTests
     [Fact]
     public void La_composicion_compartida_resuelve_los_ViewModels_del_flujo_de_firmar()
     {
-        using var proveedor = ConServiciosDePlataforma(new ServiceCollection().AddFirmath<MiPdfEngine>())
+        using var proveedor = ConServiciosDePlataforma(new ServiceCollection().AddFirmath<ITextPdfEngine>())
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
         Assert.NotNull(proveedor.GetRequiredService<Mesa.MesaViewModel>());
@@ -46,16 +46,16 @@ public sealed class ComposicionDeLasAppsTests
     [Fact]
     public void La_composicion_compartida_de_las_apps_registra_el_motor_elegido_y_se_valida()
     {
-        using var proveedor = ConServiciosDePlataforma(new ServiceCollection().AddFirmath<MiPdfEngine>())
+        using var proveedor = ConServiciosDePlataforma(new ServiceCollection().AddFirmath<ITextPdfEngine>())
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
-        Assert.IsType<MiPdfEngine>(proveedor.GetRequiredService<IPdfEngine>());
+        Assert.IsType<ITextPdfEngine>(proveedor.GetRequiredService<IPdfEngine>());
     }
 
     [Fact]
     public void La_composicion_compartida_resuelve_los_casos_de_uso_de_firmar()
     {
-        using var proveedor = ConServiciosDePlataforma(new ServiceCollection().AddFirmath<MiPdfEngine>())
+        using var proveedor = ConServiciosDePlataforma(new ServiceCollection().AddFirmath<ITextPdfEngine>())
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
         Assert.NotNull(proveedor.GetRequiredService<ImportarCertificado>());

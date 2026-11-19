@@ -19,7 +19,9 @@ internal static class RevisionesIText
     {
         List<DocumentRevision> revisiones;
         using (var lector = ITextPdfEngine.LectorDe(pdf, contrasena))
-            revisiones = [.. new PdfRevisionsReader(lector).GetAllRevisions()];
+            revisiones = [.. new PdfRevisionsReader(lector).GetAllRevisions()
+                .Where(r => !EsLaCabeceraLinealizada(pdf, r.GetEofOffset()))
+                .OrderBy(r => r.GetEofOffset())];
 
         var fines = revisiones.Select(r => FinConSaltoDeLinea(pdf, r.GetEofOffset())).ToList();
         if (fines.Count == 0) fines.Add(pdf.Length);
@@ -46,6 +48,17 @@ internal static class RevisionesIText
             anterior?.Close();
         }
         return resultado;
+    }
+
+    /// <summary>
+    /// La primera parte de un PDF linealizado acaba en un <c>startxref 0</c>: no es una revisión, sino la xref de la
+    /// primera página, y recortado ahí el archivo no se puede abrir. iText la da además fuera de orden.
+    /// </summary>
+    private static bool EsLaCabeceraLinealizada(byte[] pdf, long eof)
+    {
+        int fin = (int)Math.Min(eof, pdf.Length);
+        var cola = System.Text.Encoding.Latin1.GetString(pdf, Math.Max(0, fin - 40), Math.Min(40, fin));
+        return System.Text.RegularExpressions.Regex.IsMatch(cola, @"startxref\s+0\s*(%%EOF)?\s*$");
     }
 
     private static PdfDocument Abrir(byte[] pdf, long fin, string? contrasena) =>
@@ -108,6 +121,8 @@ internal static class RevisionesIText
         int numCatalogo = catalogo.GetIndirectReference()?.GetObjNumber() ?? -1;
         int numInfo = (actual.GetTrailer().Get(PdfName.Info, false) as PdfIndirectReference)?.GetObjNumber() ?? -1;
         int numAcroForm = (catalogo.Get(PdfName.AcroForm, false) as PdfIndirectReference)?.GetObjNumber() ?? -1;
+        // iText, en modo anexo, regenera el XMP (fecha de modificación y productor) al firmar; Adobe también lo hace.
+        int numMetadatos = (catalogo.Get(PdfName.Metadata, false) as PdfIndirectReference)?.GetObjNumber() ?? -1;
 
         var delCampo = new HashSet<int>();
         foreach (var n in numeros)
@@ -130,7 +145,7 @@ internal static class RevisionesIText
             if (nuevo is PdfStream s && (PdfName.XRef.Equals(s.GetAsName(PdfName.Type)) || PdfName.ObjStm.Equals(s.GetAsName(PdfName.Type)))) continue;
             if (Iguales(viejo, nuevo)) continue;
 
-            bool permitido = n == numFirma || n == numInfo || delCampo.Contains(n) || estructura.Contains(n) || delDss.Contains(n)
+            bool permitido = n == numFirma || n == numInfo || n == numMetadatos || delCampo.Contains(n) || estructura.Contains(n) || delDss.Contains(n)
                 || arraysDeAnotaciones.Contains(n)
                 || (viejo is null && delAcroForm.Contains(n))
                 || (viejo is null && !delDocumento.Contains(n)) // objeto nuevo que nada referencia: no afecta al documento

@@ -64,7 +64,7 @@
 		<ProjectReference Include="..\Firmath.Core\Firmath.Core.csproj" />
 		<ProjectReference Include="..\Firmath.Infrastructure\Firmath.Infrastructure.csproj" />
 		<ProjectReference Include="..\Firmath.Presentation\Firmath.Presentation.csproj" />
-		<ProjectReference Include="..\Firmath.Pdf.MiPdf\Firmath.Pdf.MiPdf.csproj" />
+		<ProjectReference Include="..\Firmath.Pdf.IText\Firmath.Pdf.IText.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -5,7 +5,7 @@ using Firmath.Core.Firma;
 using Firmath.Infrastructure.Ajustes;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Infrastructure.Firma;
-using Firmath.Pdf.MiPdf;
+using Firmath.Pdf.IText;
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Bienvenida;
 using Firmath.Presentation.Certificados;
@@ -58,7 +58,7 @@ public static class MauiProgram
 #endif
         });
 
-        builder.Services.AddFirmath<MiPdfEngine>();
+        builder.Services.AddFirmath<ITextPdfEngine>();
         builder.Services.AddSingleton<IColocacionRecordadaStore>(_ => new ArchivoDeColocacionRecordada(
             Path.Combine(FileSystem.AppDataDirectory, "colocacion.json")));
 
