@@ -969,4 +969,10 @@
   <data name="MovilFirma_Fotografiar" xml:space="preserve">
     <value>Fotografiar mi firma</value>
   </data>
+  <data name="Recordar_PistaColocada" xml:space="preserve">
+    <value>Tu firma ya está colocada en la página {0}, donde la pusiste la última vez. Puedes moverla o cambiar su tamaño.</value>
+  </data>
+  <data name="Recordar_PistaColocadaMovil" xml:space="preserve">
+    <value>Tu firma ya está colocada en la página {0}, donde la pusiste la última vez. Arrástrala si quieres moverla.</value>
+  </data>
 </root>

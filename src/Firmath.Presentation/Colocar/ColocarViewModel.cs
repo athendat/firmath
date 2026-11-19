@@ -94,6 +94,9 @@ public sealed partial class ColocarViewModel(
     private double _proporcion = ProporcionPorDefecto;
     private int[] _paginas = [];
 
+    /// <summary>La apariencia está en la colocación recordada y el usuario no la ha puesto de nuevo.</summary>
+    private bool _colocacionRecordada;
+
     public string Etapa { get; } = textos.Etapa;
 
     public string PasosAccesible { get; } = Textos.Colocar_Pasos;
@@ -227,7 +230,7 @@ public sealed partial class ColocarViewModel(
     public string Pista => FirmarInvisible
         ? Textos.Colocar_PistaInvisible
         : HayRecuadro
-            ? Formato.Aplicar(textos.PistaColocada, _paginaDeLaFirma)
+            ? Formato.Aplicar(_colocacionRecordada ? textos.PistaRecordada : textos.PistaColocada, _paginaDeLaFirma)
             : textos.PistaInicial;
 
     /// <summary>Continuar solo con la apariencia bien colocada o la firma invisible elegida.</summary>
@@ -263,7 +266,14 @@ public sealed partial class ColocarViewModel(
             return new MiniaturaDePagina(p.Numero, ancho, alto);
         })];
 
-        await MostrarPaginaAsync(documento.Paginas.Count > 0 ? documento.Paginas[0].Numero : 1).ConfigureAwait(true);
+        // Con el ajuste encendido y un PDF parecido al último firmado, la apariencia ya está donde la puso la última vez.
+        var recordada = colocar.Recordada(documento, almacenDeAjustes.Cargar(rutas.CarpetaDeFirmados).RecordarColocacion);
+        await MostrarPaginaAsync(recordada?.Pagina ?? (documento.Paginas.Count > 0 ? documento.Paginas[0].Numero : 1)).ConfigureAwait(true);
+        if (recordada is not null)
+        {
+            ProponerColocacion(recordada);
+        }
+
         if (documento.CamposDeFirma.Any(c => c.Firmado))
         {
             await AvisarDeFirmasAsync().ConfigureAwait(true);
@@ -290,6 +300,19 @@ public sealed partial class ColocarViewModel(
         Refrescar();
     }
 
+    /// <summary>
+    /// Pone la apariencia en la colocación recordada, en la página visible. ColocarFirma ya comprobó que sirve en este
+    /// documento; si el recuadro pisa una firma existente, Ajustar lo deja sin colocar y no se puede continuar.
+    /// </summary>
+    private void ProponerColocacion(Colocacion propuesta)
+    {
+        var pagina = _documento!.Paginas.First(p => p.Numero == propuesta.Pagina);
+        var area = GeometriaPagina.De(pagina).AVista(propuesta.Rectangulo);
+        _paginaDeLaFirma = propuesta.Pagina;
+        Ajustar(area.X, area.Y, area.Ancho, area.Alto);
+        _colocacionRecordada = _colocacion is not null;
+    }
+
     // ----- Recuadro -----
 
     /// <summary>Un clic en la página: la apariencia aparece centrada en ese punto (en puntos de la página).</summary>
@@ -303,6 +326,7 @@ public sealed partial class ColocarViewModel(
         var ancho = Math.Min(AnchoInicial, AnchoDePagina * 0.8);
         var alto = ancho / _proporcion;
         _paginaDeLaFirma = PaginaVisible;
+        _colocacionRecordada = false;
         Ajustar(x - (ancho / 2), y - (alto / 2), ancho, alto);
     }
 
@@ -360,6 +384,7 @@ public sealed partial class ColocarViewModel(
     private void Quitar()
     {
         _paginaDeLaFirma = 0;
+        _colocacionRecordada = false;
         _colocacion = null;
         EncimaDeOtraFirma = false;
         Refrescar();

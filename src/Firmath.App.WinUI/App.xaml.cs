@@ -1,6 +1,7 @@
 using Firmath.App.WinUI.Servicios;
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
+using Firmath.Infrastructure.Ajustes;
 using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
 using Firmath.Presentation.Ajustes;
@@ -62,6 +63,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IAparienciaStore>(_ => new AparienciaEnArchivo(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FIRMATH", "apariencia.json")));
         builder.Services.AddSingleton<ISettingsStore>(_ => new ArchivoDeAjustes(Path.Combine(RutasDeUsuario.CarpetaDeDatos, "ajustes.json")));
+        builder.Services.AddSingleton<IColocacionRecordadaStore>(_ => new ArchivoDeColocacionRecordada(Path.Combine(RutasDeUsuario.CarpetaDeDatos, "colocacion.json")));
         builder.Services.AddSingleton<IRecentDocumentsStore>(_ => AlmacenDeRecientesWindows.ParaLocalState());
 
         // Los certificados recordados, cifrados con DPAPI de la cuenta (reemplaza al almacén en memoria).

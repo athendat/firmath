@@ -2,6 +2,7 @@ using Firmath.App.Maui.Servicios;
 using Firmath.App.Maui.Vistas;
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
+using Firmath.Infrastructure.Ajustes;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
@@ -56,6 +57,8 @@ public static class MauiProgram
         });
 
         builder.Services.AddFirmath<MiPdfEngine>();
+        builder.Services.AddSingleton<IColocacionRecordadaStore>(_ => new ArchivoDeColocacionRecordada(
+            Path.Combine(FileSystem.AppDataDirectory, "colocacion.json")));
 
         builder.Services.AddSingleton<Movimiento>();
         builder.Services.AddSingleton<INavigationService, NavegacionConShell>();

@@ -3,6 +3,7 @@ using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Infrastructure.Cms;
+using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.MiPdf;
 using Firmath.Pruebas.Comun;
 
@@ -16,7 +17,7 @@ public sealed class FirmarDocumentoTests : IDisposable
 
     public void Dispose() => e.Dispose();
 
-    private FirmarDocumento CasoDeUso() => new(motor, new FirmanteCmsCades(), new VerificadorDeCms(), new TsaQueNoSeUsa(), reloj);
+    private FirmarDocumento CasoDeUso() => new(motor, new FirmanteCmsCades(), new VerificadorDeCms(), new TsaQueNoSeUsa(), reloj, new AlmacenDeColocacionEnMemoria());
 
     private static CertificadoAbierto Abrir(byte[] p12) =>
         new LectorPkcs12().Leer(p12, CertificadosDePrueba.Contrasena).Certificado!;

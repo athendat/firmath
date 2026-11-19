@@ -14,6 +14,9 @@ public interface ITextosDeColocar
     /// <summary>La pista con la firma colocada; lleva la página en {0}.</summary>
     string PistaColocada { get; }
 
+    /// <summary>La pista con la firma ya colocada desde la colocación recordada; lleva la página en {0}.</summary>
+    string PistaRecordada { get; }
+
     string RecuadroAccesible { get; }
 
     string InvisibleTexto { get; }
@@ -42,6 +45,8 @@ public sealed class TextosDeColocarDeEscritorio : ITextosDeColocar
 
     public string PistaColocada => Textos.Colocar_PistaColocada;
 
+    public string PistaRecordada => Textos.Recordar_PistaColocada;
+
     public string RecuadroAccesible => Textos.Colocar_RecuadroAccesible;
 
     public string InvisibleTexto => Textos.Colocar_Invisible;
@@ -67,6 +72,8 @@ public sealed class TextosDeColocarMovil : ITextosDeColocar
     public string PistaInicial => Textos.MovilFirma_PistaInicial;
 
     public string PistaColocada => Textos.MovilFirma_PistaColocada;
+
+    public string PistaRecordada => Textos.Recordar_PistaColocadaMovil;
 
     public string RecuadroAccesible => Textos.MovilFirma_RecuadroAccesible;
 
