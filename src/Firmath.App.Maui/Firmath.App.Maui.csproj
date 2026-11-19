@@ -30,6 +30,12 @@
 		<RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
 	</PropertyGroup>
 
+	<!-- Debug: ensamblados dentro del APK. Fast Deployment (empujarlos sueltos) falla en MIUI con XA0129 y la app
+	     cae al arrancar sin Xamarin.Google.Android.Material. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+		<EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<!-- Icono y pantalla de inicio de FIRMATH: pluma y firma en papel sobre fondo tinta. Los SVG sin fondo
 		     los genera tools/iconos/generar-iconos.py. -->
