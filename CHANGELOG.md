@@ -1,0 +1,30 @@
+# Registro de cambios
+
+Todos los cambios notables de FIRMATH se anotan aquí.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/). Las etiquetas de lanzamiento son `vX.Y.Z`.
+
+## [Sin publicar]
+
+## [0.1.0] - 2026-11-19
+
+Primera versión: la fase 1 completa (Windows y Android). Quedan pendientes las comprobaciones manuales de `docs/comprobacion-manual-fase-1.md`.
+
+### Añadido
+
+- Firmar un PDF en tres pasos (abrir, colocar y firmar) con un certificado .p12 o .pfx de las autoridades cubanas, sin conexión y sin que el documento salga del equipo. El original nunca se modifica.
+- Apariencia de la firma dibujada con el dedo, el ratón o el lápiz, escrita con tres estilos de letra manuscrita o tomada de una imagen, con nombre, fecha y hora, lugar, motivo y logo opcionales; también firma invisible.
+- Firmas PAdES incrementales: una segunda firma conserva la primera. El hash se elige según la clave del certificado y se rechazan los certificados que no permiten firmar documentos, los PDF con DocMDP P=1 y los PDF reparados al abrirlos.
+- Sello de tiempo RFC 3161 y comprobación de revocación (OCSP/CRL) opcionales.
+- Verificar firmas de un PDF recibido, con cuatro estados en español llano (Válida, No comprobada, Documento modificado, No válida) y los detalles técnicos en una sección plegable.
+- Confianza solo en las autoridades cubanas incluidas (Softel, Tecnomática, Segurmática, XETID y DATYS), igual en Windows y en Android y sin usar el almacén del sistema (ADR 0002).
+- Mis certificados: certificados recordados y cifrados en el equipo (DPAPI en Windows, Android Keystore en el móvil). La contraseña nunca se guarda.
+- Windows (WinUI 3): arrastrar y soltar, menú «Firmar con FIRMATH» del Explorador, instancia única, Mica en Windows 11 y temas claro y oscuro.
+- Android (.NET MAUI): abrir un PDF o un certificado desde otras apps con Compartir, y distribución por APK.
+- Ajustes: guardado al instante, recordar la colocación, comprobación en línea, sello de tiempo y versión de la aplicación.
+- Motor PDF intercambiable con las reglas del producto en Core: miPDFlib (el que se usa) e iText (respaldo), con una batería de contrato común (ADR 0001 y 0003).
+- Versión única del producto en `Directory.Build.props`, de la que salen la versión de Android (versionName y versionCode) y la del paquete MSIX.
+- Esqueleto de la app WPF (fase 2).
+
+[Sin publicar]: https://github.com/athendat/firmath/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/athendat/firmath/releases/tag/v0.1.0

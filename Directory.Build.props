@@ -1,5 +1,14 @@
 <Project>
   <!-- Ajustes comunes a todos los proyectos de FIRMATH. -->
+
+  <!-- Versión única del producto (SemVer). Para subirla basta con cambiar VersionPrefix (X.Y.Z); VersionSuffix
+       es opcional (por ejemplo `beta.1`). Todos los proyectos la heredan; la app de Android y el paquete MSIX
+       derivan de aquí su versión. Las etiquetas de lanzamiento son vX.Y.Z. -->
+  <PropertyGroup>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionSuffix></VersionSuffix>
+  </PropertyGroup>
+
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

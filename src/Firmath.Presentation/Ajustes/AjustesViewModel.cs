@@ -77,7 +77,8 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     public string EditarFirmaTexto { get; } = Textos.Ajustes_EditarFirma;
 
-    public string Version { get; } = Textos.Ajustes_Version;
+    /// <summary>La versión del producto (SemVer, de Directory.Build.props), sin el commit que añade el SDK tras el «+».</summary>
+    public string Version { get; } = Textos.Ajustes_Version.Replace("{0}", VersionDelProducto(), StringComparison.Ordinal);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HayError))]
@@ -209,5 +210,17 @@ public sealed partial class AjustesViewModel : ObservableObject
         }
 
         return true;
+    }
+
+    private static string VersionDelProducto()
+    {
+        var ensamblado = typeof(AjustesViewModel).Assembly;
+        var informativa = ensamblado
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), inherit: false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>()
+            .FirstOrDefault()?.InformationalVersion;
+        var version = informativa ?? ensamblado.GetName().Version?.ToString(3) ?? "?";
+        var mas = version.IndexOf('+', StringComparison.Ordinal);
+        return mas >= 0 ? version[..mas] : version;
     }
 }

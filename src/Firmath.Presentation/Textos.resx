@@ -478,7 +478,7 @@
     <value>Editar mi firma</value>
   </data>
   <data name="Ajustes_Version" xml:space="preserve">
-    <value>FIRMATH 1.0 de ATHENDAT · firmath.cu</value>
+    <value>FIRMATH {0} de ATHENDAT · firmath.cu</value>
   </data>
   <data name="Verificar_Titulo" xml:space="preserve">
     <value>Verificar firmas</value>

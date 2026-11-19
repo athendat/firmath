@@ -138,7 +138,7 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal("Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu PC.", ajustes.SelloAyuda);
         Assert.Equal("Dirección del servicio de sellado", ajustes.DireccionEtiqueta);
         Assert.Equal("Editar mi firma", ajustes.EditarFirmaTexto);
-        Assert.Equal("FIRMATH 1.0 de ATHENDAT · firmath.cu", ajustes.Version);
+        Assert.Matches(@"^FIRMATH \d+\.\d+\.\d+(-[0-9A-Za-z.-]+)? de ATHENDAT · firmath\.cu$", ajustes.Version);
     }
 
     [Fact]

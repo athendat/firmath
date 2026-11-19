@@ -84,6 +84,37 @@
     <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
   </PropertyGroup>
 
+  <!--
+    La versión del paquete MSIX sale de la del producto (Directory.Build.props): VersionPrefix + ".0" (el cuarto número
+    lo reserva la Tienda). El MSIX de proyecto único no tiene propiedad para esto: lee Package.appxmanifest tal cual,
+    así que antes de empaquetar se sincroniza el atributo Version de <Identity> en ese archivo (solo si difiere, y
+    conservando codificación y saltos de línea). Tras subir la versión, el primer build deja el manifiesto listo para
+    confirmar.
+  -->
+  <UsingTask TaskName="SincronizarVersionDelManifiesto" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Manifiesto ParameterType="System.String" Required="true" />
+      <Version ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var bytes = File.ReadAllBytes(Manifiesto);
+        var bom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+        var texto = new UTF8Encoding(false).GetString(bytes, bom ? 3 : 0, bytes.Length - (bom ? 3 : 0));
+        var nuevo = Regex.Replace(texto, "(<Identity\\b[^>]*?\\bVersion=\")[^\"]*(\")", "${1}" + Version + "${2}", RegexOptions.Singleline);
+        if (nuevo != texto) File.WriteAllText(Manifiesto, nuevo, new UTF8Encoding(bom));
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="VersionDelPaquete" BeforeTargets="PrepareForBuild" Condition="'$(EnableMsixTooling)' == 'true'">
+    <SincronizarVersionDelManifiesto Manifiesto="$(MSBuildProjectDirectory)\Package.appxmanifest" Version="$(VersionPrefix).0" />
+  </Target>
+
   <!-- Publish Properties -->
   <PropertyGroup>
     <PublishReadyToRun Condition="'$(Configuration)' == 'Debug'">False</PublishReadyToRun>
