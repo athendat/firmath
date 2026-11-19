@@ -8,6 +8,11 @@
     <ApplicationIcon Condition="Exists('Assets\AppIcon.ico')">Assets\AppIcon.ico</ApplicationIcon>
     <Platforms>x86;x64;ARM64</Platforms>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString().ToLowerInvariant())</RuntimeIdentifier>
+    <!-- Sin -p:Platform (AnyCPU), la plataforma sale del RID: así `dotnet build` y `-p:Platform=x64` dan el mismo árbol de salida
+         (bin\<plataforma>\...) y el paquete lleva Firmath.ShellExtension.dll en los dos casos. -->
+    <Platform Condition="('$(Platform)' == '' or '$(Platform)' == 'AnyCPU') and '$(RuntimeIdentifier)' == 'win-x86'">x86</Platform>
+    <Platform Condition="('$(Platform)' == '' or '$(Platform)' == 'AnyCPU') and '$(RuntimeIdentifier)' == 'win-arm64'">ARM64</Platform>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
     <PublishProfile Condition="Exists('Properties\PublishProfiles\win-$(Platform).pubxml')">win-$(Platform).pubxml</PublishProfile>
     <UseWinUI>true</UseWinUI>
     <WinUISDKReferences>false</WinUISDKReferences>
@@ -95,8 +100,8 @@
     clásico del manifiesto sigue funcionando.
   -->
   <PropertyGroup>
-    <PlataformaDelMenu Condition="'$(RuntimeIdentifier)' == 'win-x86'">Win32</PlataformaDelMenu>
-    <PlataformaDelMenu Condition="'$(RuntimeIdentifier)' == 'win-arm64'">ARM64</PlataformaDelMenu>
+    <PlataformaDelMenu Condition="'$(Platform)' == 'x86'">Win32</PlataformaDelMenu>
+    <PlataformaDelMenu Condition="'$(Platform)' == 'ARM64'">ARM64</PlataformaDelMenu>
     <PlataformaDelMenu Condition="'$(PlataformaDelMenu)' == ''">x64</PlataformaDelMenu>
     <ProyectoDelMenu>$(MSBuildThisFileDirectory)..\Firmath.ShellExtension\Firmath.ShellExtension.vcxproj</ProyectoDelMenu>
     <DllDelMenu>$(MSBuildThisFileDirectory)..\Firmath.ShellExtension\bin\$(PlataformaDelMenu)\$(Configuration)\Firmath.ShellExtension.dll</DllDelMenu>

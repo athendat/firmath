@@ -196,8 +196,8 @@
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch"
                                         AutomationProperties.Name="{x:Bind Aria}"
-                                        Command="{Binding ElementName=Pagina, Path=ViewModel.AbrirRecienteCommand}"
-                                        CommandParameter="{Binding}">
+                                        Click="Reciente_Click"
+                                        Tag="{x:Bind}">
                                         <Grid ColumnSpacing="{StaticResource esp-4}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
