@@ -14,3 +14,10 @@ public interface INavegable
 #pragma warning disable CA1040 // Interfaz de marca: la regla de la pila depende solo del tipo.
 public interface IVaciaLaPila;
 #pragma warning restore CA1040
+
+/// <summary>Un ViewModel que se pone al día cuando se vuelve a su pantalla desde otra que tenía encima.</summary>
+public interface IAlVolver
+{
+    /// <summary>Se llama al volver a mostrar la pantalla (por ejemplo, tras "Cambiar apariencia").</summary>
+    void AlVolver();
+}

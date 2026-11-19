@@ -789,4 +789,103 @@
   <data name="Movil_Cancelar" xml:space="preserve">
     <value>Cancelar</value>
   </data>
+  <data name="Colocar_Etapa" xml:space="preserve">
+    <value>Paso 2 de 3</value>
+  </data>
+  <data name="Colocar_Pasos" xml:space="preserve">
+    <value>Pasos</value>
+  </data>
+  <data name="Colocar_PasoAbrir" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Colocar_PasoHecho" xml:space="preserve">
+    <value>, hecho</value>
+  </data>
+  <data name="Colocar_PasoColocar" xml:space="preserve">
+    <value>Colocar</value>
+  </data>
+  <data name="Colocar_PasoFirmar" xml:space="preserve">
+    <value>Firmar</value>
+  </data>
+  <data name="Colocar_Cancelar" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Colocar_Paginas" xml:space="preserve">
+    <value>Páginas</value>
+  </data>
+  <data name="Colocar_Pagina" xml:space="preserve">
+    <value>Página {0}</value>
+  </data>
+  <data name="Colocar_PistaInicial" xml:space="preserve">
+    <value>Haz clic donde quieres que aparezca tu firma</value>
+  </data>
+  <data name="Colocar_PistaColocada" xml:space="preserve">
+    <value>Firma colocada en la página {0}. Puedes moverla o cambiar su tamaño.</value>
+  </data>
+  <data name="Colocar_PistaInvisible" xml:space="preserve">
+    <value>Firmarás sin firma visible. Tu certificado firma el documento igual.</value>
+  </data>
+  <data name="Colocar_TuFirma" xml:space="preserve">
+    <value>Tu firma</value>
+  </data>
+  <data name="Colocar_CambiarApariencia" xml:space="preserve">
+    <value>Cambiar apariencia</value>
+  </data>
+  <data name="Colocar_Invisible" xml:space="preserve">
+    <value>Firmar sin que se vea la firma en la página</value>
+  </data>
+  <data name="Colocar_InvisibleAyuda" xml:space="preserve">
+    <value>La firma con tu certificado se añade igual.</value>
+  </data>
+  <data name="Colocar_AyudaMover" xml:space="preserve">
+    <value>Arrástrala o muévela con las flechas. Usa las esquinas para cambiar su tamaño.</value>
+  </data>
+  <data name="Colocar_AyudaEncima" xml:space="preserve">
+    <value>No se puede colocar encima de una firma existente.</value>
+  </data>
+  <data name="Colocar_Continuar" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="Colocar_Atras" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+  <data name="Colocar_FirmaExistente" xml:space="preserve">
+    <value>Firma existente</value>
+  </data>
+  <data name="Colocar_RecuadroAccesible" xml:space="preserve">
+    <value>Tu firma colocada. Muévela con las flechas.</value>
+  </data>
+  <data name="Colocar_Quitar" xml:space="preserve">
+    <value>Quitar firma</value>
+  </data>
+  <data name="Colocar_AvisoAntes" xml:space="preserve">
+    <value>Este PDF ya tiene </value>
+  </data>
+  <data name="Colocar_AvisoUnaValida" xml:space="preserve">
+    <value>1 firma válida</value>
+  </data>
+  <data name="Colocar_AvisoUnaNoComprobada" xml:space="preserve">
+    <value>1 firma no comprobada</value>
+  </data>
+  <data name="Colocar_AvisoUnaModificada" xml:space="preserve">
+    <value>1 firma con cambios</value>
+  </data>
+  <data name="Colocar_AvisoUnaNoValida" xml:space="preserve">
+    <value>1 firma no válida</value>
+  </data>
+  <data name="Colocar_AvisoDe" xml:space="preserve">
+    <value> de {0}. </value>
+  </data>
+  <data name="Colocar_AvisoFin" xml:space="preserve">
+    <value>. </value>
+  </data>
+  <data name="Colocar_VerFirmas" xml:space="preserve">
+    <value>Ver firmas</value>
+  </data>
+  <data name="Colocar_ResumenConPagina" xml:space="preserve">
+    <value>Firmarás {0} en la página {1}, con el certificado de {2}.</value>
+  </data>
+  <data name="Colocar_Cambiar" xml:space="preserve">
+    <value>Cambiar</value>
+  </data>
 </root>

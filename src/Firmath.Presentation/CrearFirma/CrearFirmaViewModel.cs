@@ -1,6 +1,3 @@
-using System.Globalization;
-using System.Text;
-
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -30,9 +27,6 @@ public sealed partial class CrearFirmaViewModel(
     INavigationService navegacion) : ObservableObject, INavegable
 {
     private static readonly byte[] FirmaPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
-
-    private static readonly CompositeFormat FormatoPor = CompositeFormat.Parse(Textos.CrearFirma_LineaPor);
-    private static readonly CompositeFormat FormatoMotivo = CompositeFormat.Parse(Textos.CrearFirma_LineaMotivo);
 
     private readonly List<List<PuntoDeTrazo>> _trazos = [];
     private byte[]? _imagen;
@@ -234,34 +228,8 @@ public sealed partial class CrearFirmaViewModel(
     };
 
     /// <summary>Las líneas de datos que acompañan a la firma, según las opciones marcadas.</summary>
-    public IReadOnlyList<string> Lineas
-    {
-        get
-        {
-            var lineas = new List<string> { Textos.CrearFirma_LineaFirmado };
-            if (OpcionNombre && sesion.Datos?.Titular is { Length: > 0 } titular)
-            {
-                lineas.Add(string.Format(CultureInfo.CurrentCulture, FormatoPor, titular));
-            }
-
-            if (OpcionFecha)
-            {
-                lineas.Add(reloj.Ahora.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
-            }
-
-            if (OpcionMotivo && !string.IsNullOrWhiteSpace(Motivo))
-            {
-                lineas.Add(string.Format(CultureInfo.CurrentCulture, FormatoMotivo, Motivo.Trim()));
-            }
-
-            if (OpcionLugar && !string.IsNullOrWhiteSpace(Lugar))
-            {
-                lineas.Add(Lugar.Trim());
-            }
-
-            return lineas;
-        }
-    }
+    public IReadOnlyList<string> Lineas => LineasDeApariencia.Componer(
+        OpcionNombre, sesion.Datos?.Titular, OpcionFecha, reloj.Ahora, OpcionMotivo, Motivo, OpcionLugar, Lugar);
 
     /// <summary>La última actualización de la vista previa; las pruebas la esperan.</summary>
     internal Task VistaPreviaPendiente { get; private set; } = Task.CompletedTask;

@@ -33,6 +33,7 @@ internal sealed class Escenario : IDisposable
         Lanzador = new LanzadorSimulado();
         Imagenes = new SelectorDeImagenesSimulado();
         Renderizador = new RenderizadorSimulado();
+        Paginas = new RenderizadorDePaginasSimulado();
         Apariencias = new AparienciaEnMemoria();
         Reloj = new RelojSimulado();
         if (!primeraVez)
@@ -56,6 +57,7 @@ internal sealed class Escenario : IDisposable
             .AddSingleton<ILanzadorDeArchivos>(Lanzador)
             .AddSingleton<ISelectorDeImagenes>(Imagenes)
             .AddSingleton<IAppearanceRenderer>(Renderizador)
+            .AddSingleton<IPdfPageRenderer>(Paginas)
             .AddSingleton<IAparienciaStore>(Apariencias)
             .AddSingleton<IClock>(Reloj)
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
@@ -82,6 +84,9 @@ internal sealed class Escenario : IDisposable
     public SelectorDeImagenesSimulado Imagenes { get; }
 
     public RenderizadorSimulado Renderizador { get; }
+
+    /// <summary>El visor de páginas de escritorio; sin él (como en Android) no hay Colocar.</summary>
+    public RenderizadorDePaginasSimulado Paginas { get; }
 
     public AparienciaEnMemoria Apariencias { get; }
 
@@ -121,6 +126,15 @@ internal sealed class Escenario : IDisposable
         importar.Contrasena = CertificadosDePrueba.Contrasena;
         await importar.AbrirCertificadoCommand.ExecuteAsync(null).ConfigureAwait(true);
         await importar.ContinuarCommand.ExecuteAsync(null).ConfigureAwait(true);
+    }
+
+    /// <summary>En Colocar, elige la firma invisible y continúa: el camino corto hasta Confirmar.</summary>
+    public async Task<Confirmar.ConfirmarViewModel> SeguirSinFirmaVisibleAsync()
+    {
+        var colocar = Assert.IsType<Colocar.ColocarViewModel>(Navegacion.Visible);
+        colocar.FirmarInvisible = true;
+        await colocar.ContinuarCommand.ExecuteAsync(null).ConfigureAwait(true);
+        return Assert.IsType<Confirmar.ConfirmarViewModel>(Navegacion.Visible);
     }
 
     public void Dispose()

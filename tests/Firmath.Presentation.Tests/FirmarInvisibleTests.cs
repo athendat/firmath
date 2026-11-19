@@ -26,7 +26,7 @@ public sealed partial class FirmarInvisibleTests : IDisposable
         await _e.ElegirCertificadoAsync();
         _e.Picker.Pdf = pdf ?? _e.Entorno.Pdf(nombrePdf);
         await _e.Mesa.ElegirPdfCommand.ExecuteAsync(null);
-        return Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        return await _e.SeguirSinFirmaVisibleAsync();
     }
 
     [Fact]
@@ -174,7 +174,7 @@ public sealed partial class FirmarInvisibleTests : IDisposable
         await _e.Navegacion.VolverALaMesaAsync();
         _e.Picker.Pdf = _e.Entorno.Ruta("Contrato.pdf");
         await _e.Mesa.ElegirPdfCommand.ExecuteAsync(null);
-        var segunda = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        var segunda = await _e.SeguirSinFirmaVisibleAsync();
         segunda.Contrasena = CertificadosDePrueba.Contrasena;
 
         await segunda.FirmarCommand.ExecuteAsync(null);
@@ -219,7 +219,7 @@ public sealed partial class FirmarInvisibleTests : IDisposable
         _e.Sesion.Elegir(vencido, MesaViewModelTests.DatosDe("María Pérez Díaz"));
         _e.Picker.Pdf = _e.Entorno.Pdf();
         await _e.Mesa.ElegirPdfCommand.ExecuteAsync(null);
-        var vm = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
+        var vm = await _e.SeguirSinFirmaVisibleAsync();
         vm.Contrasena = CertificadosDePrueba.Contrasena;
 
         await vm.FirmarCommand.ExecuteAsync(null);
@@ -250,7 +250,7 @@ public sealed partial class FirmarInvisibleTests : IDisposable
 
         var nuevo = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
         Assert.Contains("Ana Soto Leal", nuevo.Resumen, StringComparison.Ordinal);
-        Assert.Equal([typeof(MesaViewModel), typeof(ConfirmarViewModel)], _e.Navegacion.Pila);
+        Assert.Equal([typeof(MesaViewModel), typeof(Colocar.ColocarViewModel), typeof(ConfirmarViewModel)], _e.Navegacion.Pila);
     }
 
     [Fact]
@@ -267,7 +267,7 @@ public sealed partial class FirmarInvisibleTests : IDisposable
         await e.ElegirCertificadoAsync();
         e.Picker.Pdf = e.Entorno.Pdf();
         await e.Mesa.ElegirPdfCommand.ExecuteAsync(null);
-        var vm = Assert.IsType<ConfirmarViewModel>(e.Navegacion.Visible);
+        var vm = await e.SeguirSinFirmaVisibleAsync();
         vm.Contrasena = CertificadosDePrueba.Contrasena;
 
         await vm.FirmarCommand.ExecuteAsync(null);
@@ -327,13 +327,13 @@ public sealed partial class FirmarInvisibleTests : IDisposable
     }
 
     [Fact]
-    public async Task Atras_en_Confirmar_vuelve_a_la_Mesa_con_el_certificado_aun_en_memoria()
+    public async Task Atras_en_Confirmar_vuelve_a_Colocar_con_el_certificado_aun_en_memoria()
     {
         var vm = await LlegarAConfirmarAsync();
 
         await vm.AtrasCommand.ExecuteAsync(null);
 
-        Assert.Same(_e.Mesa, _e.Navegacion.Visible);
+        Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
         Assert.True(_e.Sesion.HayCertificado);
     }
 }

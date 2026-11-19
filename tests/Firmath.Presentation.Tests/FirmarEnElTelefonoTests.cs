@@ -24,7 +24,9 @@ public sealed partial class FirmarEnElTelefonoTests : IDisposable
     {
         _e = new Escenario(plataforma: s => s
             .AddSingleton<IGuardadoDeFirmados>(_guardado)
-            .AddSingleton<IShareService>(_compartir));
+            .AddSingleton<IShareService>(_compartir)
+            // Android todavía no muestra páginas: sin Colocar, de la Mesa a Confirmar.
+            .AddSingleton<IPdfPageRenderer>(new SinPaginas()));
     }
 
     public void Dispose() => _e.Dispose();

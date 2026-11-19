@@ -59,7 +59,8 @@ internal sealed class NavegacionSimulada : NavegacionBase
                     Navegacion!,
                     new AlmacenDeRecientesEnMemoria(),
                     new RelojDelSistema(),
-                    new GestionarCertificados(new AlmacenDeCertificadosEnMemoria(), new RelojDelSistema()))
+                    new GestionarCertificados(new AlmacenDeCertificadosEnMemoria(), new RelojDelSistema()),
+                    new Colocar.ContinuarConElPdf(Navegacion!, new Servicios.SinPaginas()))
                 : Activator.CreateInstance(tipo)!;
     }
 }
