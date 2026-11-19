@@ -1,0 +1,71 @@
+using Firmath.Presentation.Ajustes;
+using Firmath.Presentation.Recientes;
+using Firmath.Presentation.Temas;
+using Firmath.Pruebas.Comun;
+
+namespace Firmath.Presentation.Tests;
+
+/// <summary>
+/// Los ajustes y los recientes sobreviven al cierre de la app (en Android, lo que antes se perdía en cada arranque):
+/// otra instancia del almacén sobre el mismo archivo ve lo guardado.
+/// </summary>
+public sealed class AlmacenesEnArchivoTests : IDisposable
+{
+    private readonly Entorno _entorno = new();
+
+    public void Dispose() => _entorno.Dispose();
+
+    [Fact]
+    public void Los_ajustes_guardados_se_leen_al_reabrir_la_app()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+        var elegidos = new AjustesDeUsuario("Archivos › FIRMATH › Firmados", "_v2", Tema.Oscuro, RecordarColocacion: false, ComprobarEnLinea: false, AnadirSelloDeTiempo: false, "https://tsa.ejemplo.test");
+        new ArchivoDeAjustes(ruta).Guardar(elegidos);
+
+        var despues = new ArchivoDeAjustes(ruta).Cargar("otra");
+
+        Assert.Equal(elegidos, despues);
+    }
+
+    [Fact]
+    public void Sin_archivo_o_con_el_archivo_danado_se_usan_los_valores_de_la_primera_vez()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+        var predeterminados = AjustesDeUsuario.Predeterminados("carpeta");
+        Assert.Equal(predeterminados, new ArchivoDeAjustes(ruta).Cargar("carpeta"));
+
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+        File.WriteAllText(ruta, "{ esto no es json");
+
+        Assert.Equal(predeterminados, new ArchivoDeAjustes(ruta).Cargar("carpeta"));
+    }
+
+    [Fact]
+    public void Los_recientes_guardados_se_leen_al_reabrir_la_app_con_su_URI_y_sus_datos()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "recientes.json");
+        var fecha = new DateTimeOffset(2026, 11, 3, 15, 20, 0, TimeSpan.FromHours(-5));
+        IReadOnlyList<RecienteDeFirmado> lista =
+        [
+            new("content://media/external/file/7", "Contrato_firmado.pdf", 3, fecha),
+            new("content://media/external/file/5", "Acta_firmado.pdf", null, fecha.AddDays(-1)),
+        ];
+        new ArchivoDeRecientes(ruta).Guardar(lista);
+
+        var despues = new ArchivoDeRecientes(ruta).Leer();
+
+        Assert.Equal(lista, despues);
+    }
+
+    [Fact]
+    public void Sin_archivo_o_con_el_archivo_danado_no_hay_recientes()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "recientes.json");
+        Assert.Empty(new ArchivoDeRecientes(ruta).Leer());
+
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+        File.WriteAllText(ruta, "[ roto");
+
+        Assert.Empty(new ArchivoDeRecientes(ruta).Leer());
+    }
+}

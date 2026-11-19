@@ -112,7 +112,7 @@ public sealed class ArchivosRecibidos(MesaViewModel mesa)
             : intent.GetParcelableExtra(Intent.ExtraStream) as AndroidUri;
 #pragma warning restore CA1422
 
-    private static string CopiarALaCache(ContentResolver resolver, AndroidUri uri)
+    internal static string CopiarALaCache(ContentResolver resolver, AndroidUri uri)
     {
         var carpeta = Path.Combine(CarpetaDeRecibidos, Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(carpeta);

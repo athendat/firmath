@@ -1,14 +1,12 @@
 using System.Text.Json;
 
-using Firmath.Presentation.Recientes;
-
-namespace Firmath.Windows.Common;
+namespace Firmath.Presentation.Recientes;
 
 /// <summary>
-/// Los firmados recientes en un JSON de LocalState. Se escribe en un temporal y luego se renombra sobre el
+/// Los firmados recientes en un JSON de la carpeta de datos de la app (Windows y Android). Se escribe en un temporal y luego se renombra sobre el
 /// original, así que un corte a mitad de escritura no deja la lista a medias.
 /// </summary>
-public sealed class AlmacenDeRecientesWindows : IRecentDocumentsStore
+public sealed class ArchivoDeRecientes : IRecentDocumentsStore
 {
     private static readonly JsonSerializerOptions Opciones = new() { WriteIndented = true };
 
@@ -16,15 +14,11 @@ public sealed class AlmacenDeRecientesWindows : IRecentDocumentsStore
     private readonly Lock _cerrojo = new();
 
     /// <param name="ruta">El archivo JSON donde se guarda la lista.</param>
-    public AlmacenDeRecientesWindows(string ruta)
+    public ArchivoDeRecientes(string ruta)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ruta);
         _ruta = ruta;
     }
-
-    /// <summary>El almacén en LocalState de la app empaquetada.</summary>
-    public static AlmacenDeRecientesWindows ParaLocalState() =>
-        new(Path.Combine(global::Windows.Storage.ApplicationData.Current.LocalFolder.Path, "recientes.json"));
 
     /// <inheritdoc />
     public IReadOnlyList<RecienteDeFirmado> Leer()

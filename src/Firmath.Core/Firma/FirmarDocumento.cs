@@ -185,11 +185,10 @@ public sealed class FirmarDocumento(
     private static string RenombrarSinSobrescribir(string temporal, string destino)
     {
         var carpeta = Path.GetDirectoryName(Path.GetFullPath(destino))!;
-        var nombre = Path.GetFileNameWithoutExtension(destino);
-        var extension = Path.GetExtension(destino);
+        var nombre = Path.GetFileName(destino);
         for (int n = 1; ; n++)
         {
-            var candidato = n == 1 ? destino : Path.Combine(carpeta, $"{nombre} ({n}){extension}");
+            var candidato = Path.Combine(carpeta, NombresDeFirmado.Candidato(nombre, n));
             if (File.Exists(candidato)) continue;
             try
             {

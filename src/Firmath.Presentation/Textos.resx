@@ -978,4 +978,25 @@
   <data name="Revocacion_FirmadoSinSello" xml:space="preserve">
     <value>Firmado sin sello de tiempo: la hora es la de tu equipo.</value>
   </data>
+  <data name="MovilVerificar_PalabraArchivoNoEncontrado" xml:space="preserve">
+    <value>Archivo no encontrado</value>
+  </data>
+  <data name="MovilVerificar_AjustesCarpetaEtiqueta" xml:space="preserve">
+    <value>Dónde se guardan los firmados</value>
+  </data>
+  <data name="MovilVerificar_AjustesTemaAyuda" xml:space="preserve">
+    <value>El PDF siempre se ve con su color real.</value>
+  </data>
+  <data name="MovilVerificar_AjustesComprobarAyuda" xml:space="preserve">
+    <value>Solo consulta si un certificado fue revocado. El documento nunca sale de tu teléfono.</value>
+  </data>
+  <data name="MovilVerificar_AjustesSelloAyuda" xml:space="preserve">
+    <value>Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu teléfono.</value>
+  </data>
+  <data name="MovilVerificar_VersionMarca" xml:space="preserve">
+    <value>FIRMATH</value>
+  </data>
+  <data name="MovilVerificar_VersionResto" xml:space="preserve">
+    <value> 1.0 de ATHENDAT · firmath.cu</value>
+  </data>
 </root>

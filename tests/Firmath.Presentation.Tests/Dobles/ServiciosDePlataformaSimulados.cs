@@ -94,3 +94,21 @@ internal sealed class CompartirSimulado : IShareService
         return Task.CompletedTask;
     }
 }
+
+/// <summary>
+/// El resolutor de Android simulado: cada URI <c>content://</c> apunta a un archivo local de la prueba, o a nada. Una ruta
+/// normal se resuelve como en escritorio.
+/// </summary>
+internal sealed class ResolutorDeUriSimulado : IResolutorDeDocumentos
+{
+    public Dictionary<string, string> Archivos { get; } = [];
+
+    public List<string> Consultadas { get; } = [];
+
+    public Task<string?> ObtenerRutaLocalAsync(string ruta)
+    {
+        Consultadas.Add(ruta);
+        var local = Archivos.TryGetValue(ruta, out var copia) ? copia : ruta;
+        return Task.FromResult<string?>(File.Exists(local) ? local : null);
+    }
+}

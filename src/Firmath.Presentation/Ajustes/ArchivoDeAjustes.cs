@@ -1,13 +1,12 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Temas;
 
-namespace Firmath.Windows.Common.Ajustes;
+namespace Firmath.Presentation.Ajustes;
 
 /// <summary>
-/// <see cref="ISettingsStore"/> de Windows: un JSON (ajustes.json) en la carpeta de datos de la app. Escribe en un
+/// <see cref="ISettingsStore"/> en un JSON (ajustes.json) en la carpeta de datos de la app (Windows y Android). Escribe en un
 /// temporal y lo mueve encima, para que un fallo a mitad no deje el archivo a medias.
 /// </summary>
 public sealed class ArchivoDeAjustes(string ruta) : ISettingsStore
