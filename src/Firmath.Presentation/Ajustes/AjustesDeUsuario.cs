@@ -12,7 +12,10 @@ public sealed record AjustesDeUsuario(
     bool AnadirSelloDeTiempo,
     string DireccionDelSello)
 {
-    /// <summary>Los valores de la primera vez: la carpeta de la plataforma, "_firmado", tema del sistema y los interruptores encendidos.</summary>
+    /// <summary>
+    /// Los valores de la primera vez: la carpeta de la plataforma, "_firmado", tema del sistema, Recordar colocación y
+    /// Sello de tiempo encendidos, y Comprobar certificados en línea apagado (no sale a la red hasta que el usuario lo enciende).
+    /// </summary>
     public static AjustesDeUsuario Predeterminados(string carpetaDeFirmados) =>
-        new(carpetaDeFirmados, "_firmado", Tema.DelSistema, RecordarColocacion: true, ComprobarEnLinea: true, AnadirSelloDeTiempo: true, DireccionDelSello: string.Empty);
+        new(carpetaDeFirmados, "_firmado", Tema.DelSistema, RecordarColocacion: true, ComprobarEnLinea: false, AnadirSelloDeTiempo: true, DireccionDelSello: string.Empty);
 }

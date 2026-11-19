@@ -71,13 +71,13 @@ public sealed class CrearFirmaViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Empieza_en_Dibujar_con_las_opciones_del_diseno_y_sin_nada_que_guardar()
+    public async Task Empieza_en_Dibujar_con_todas_las_opciones_apagadas_y_sin_nada_que_guardar()
     {
         var vm = await LlegarAsync();
 
         Assert.True(vm.EsDibujar);
         Assert.Equal(
-            [true, true, false, true, false],
+            [false, false, false, false, false],
             [vm.OpcionNombre, vm.OpcionFecha, vm.OpcionMotivo, vm.OpcionLugar, vm.OpcionLogo]);
         Assert.False(vm.HayTrazo);
         Assert.False(vm.GuardarCommand.CanExecute(null));
@@ -116,13 +116,45 @@ public sealed class CrearFirmaViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Con_ninguna_opcion_marcada_la_peticion_no_lleva_lineas_ni_Firmado_digitalmente()
+    {
+        var vm = await LlegarAsync();
+
+        await DibujarAsync(vm);
+        await vm.VistaPreviaPendiente;
+
+        Assert.Empty(vm.Lineas);
+        Assert.Empty(_e.Renderizador.Ultima.Lineas);
+        Assert.True(vm.HayVistaPrevia);
+    }
+
+    [Fact]
+    public async Task Solo_el_logo_se_pide_al_generador_sin_lineas()
+    {
+        _e.Imagenes.Imagen = Imagen("logo.png", Png);
+        var vm = await LlegarAsync();
+        await DibujarAsync(vm);
+
+        vm.OpcionLogo = true;
+        await vm.LogoPendiente;
+        await vm.VistaPreviaPendiente;
+
+        Assert.Equal(Png, _e.Renderizador.Ultima.Logo);
+        Assert.Empty(_e.Renderizador.Ultima.Lineas);
+    }
+
+    [Fact]
     public async Task Las_lineas_de_la_vista_previa_siguen_las_opciones_marcadas()
     {
         var vm = await LlegarAsync();
         _e.Reloj.Ahora = new DateTimeOffset(2026, 11, 10, 18, 24, 0, TimeSpan.Zero);
         await DibujarAsync(vm);
 
-        // Por defecto: nombre, fecha y hora y lugar (sin escribir todavía, no hay línea de lugar).
+        // Nombre, fecha y lugar marcados; el lugar sin escribir todavía no añade línea.
+        vm.OpcionNombre = true;
+        vm.OpcionFecha = true;
+        vm.OpcionLugar = true;
+        await vm.VistaPreviaPendiente;
         Assert.Equal(["Firmado digitalmente", "por María Pérez Díaz", "10/11/2026 18:24"], vm.Lineas);
 
         vm.Lugar = "La Habana";
@@ -139,8 +171,8 @@ public sealed class CrearFirmaViewModelTests : IDisposable
         vm.OpcionMotivo = false;
         vm.OpcionLugar = false;
         await vm.VistaPreviaPendiente;
-        Assert.Equal(["Firmado digitalmente"], vm.Lineas);
-        Assert.Equal(["Firmado digitalmente"], _e.Renderizador.Ultima.Lineas);
+        Assert.Empty(vm.Lineas);
+        Assert.Empty(_e.Renderizador.Ultima.Lineas);
     }
 
     [Fact]
@@ -243,6 +275,9 @@ public sealed class CrearFirmaViewModelTests : IDisposable
     {
         var vm = await LlegarAsync();
         await DibujarAsync(vm);
+        vm.OpcionNombre = true;
+        vm.OpcionFecha = true;
+        vm.OpcionLugar = true;
         vm.Lugar = "La Habana";
         var solicitudesAntes = _e.Renderizador.Solicitudes.Count;
 
@@ -251,7 +286,7 @@ public sealed class CrearFirmaViewModelTests : IDisposable
         var guardada = _e.Apariencias.Guardada!;
         Assert.Equal(TipoDeApariencia.Trazo, guardada.Tipo);
         Assert.Equal(new PuntoDeTrazo(30, 40), guardada.Trazos[0][1]);
-        Assert.Equal("La Habana", guardada.Opciones.LugarTexto);
+        Assert.Equal(new OpcionesDeApariencia(true, true, true, false, false, "La Habana", string.Empty), guardada.Opciones);
         Assert.True(_e.Renderizador.Solicitudes.Count > solicitudesAntes); // el PNG final se genera al guardar
         Assert.Equal(4, _e.Renderizador.Ultima.Lineas.Count);
         Assert.Equal("La Habana", _e.Renderizador.Ultima.Lineas[^1]);

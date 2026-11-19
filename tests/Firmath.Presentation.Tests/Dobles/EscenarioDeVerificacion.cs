@@ -33,6 +33,7 @@ internal sealed class EscenarioDeVerificacion : IDisposable
             .AddFirmath<MiPdfEngine>()
             .AddSingleton(new AnclasDeConfianza([Confiable.Raiz]))
             .AddSingleton<IRevocationChecker>(Revocacion)
+            .AddSingleton<Firmath.Presentation.Ajustes.ISettingsStore>(AlmacenAjustes)
             .AddSingleton<ITimestampClient>(Tsa)
             .AddSingleton<IFilePicker>(Picker)
             .AddSingleton<IResolutorDeDocumentos>(Uris)
@@ -46,6 +47,7 @@ internal sealed class EscenarioDeVerificacion : IDisposable
             .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService))
             .BuildServiceProvider();
         Navegacion = (NavegacionSimulada)_proveedor.GetRequiredService<INavigationService>();
+        AlmacenAjustes.Guardar(AlmacenAjustes.Cargar(Entorno.Ruta("Firmados")) with { ComprobarEnLinea = true });
     }
 
     public Entorno Entorno { get; } = new();
@@ -61,6 +63,9 @@ internal sealed class EscenarioDeVerificacion : IDisposable
     public ResolutorDeUriSimulado Uris { get; } = new();
 
     public AlmacenDeRecientesEnMemoria AlmacenDeRecientes { get; } = new();
+
+    /// <summary>Los ajustes de la prueba: parte con «Comprobar certificados en línea» encendido, para que cada prueba lo diga si cambia.</summary>
+    public AlmacenDeAjustesSimulado AlmacenAjustes { get; } = new();
 
     public RevocacionSimulada Revocacion { get; }
 

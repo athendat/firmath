@@ -57,7 +57,12 @@ public sealed class RenderizadorDeApariencia : IAppearanceRenderer
         var logoAncho = logo is null ? 0 : (float)logo.Size.Width * AltoDelLogo / (float)logo.Size.Height;
         var columnaAncho = Math.Max(anchoDeTexto, logoAncho);
         var columnaAlto = (logo is null ? 0 : AltoDelLogo + 4) + (solicitud.Lineas.Count * AltoDeLinea);
-        var ancho = Margen + BloqueAncho + 12 + 1 + 12 + columnaAncho + Margen;
+        // Sin datos ni logo no hay columna a la derecha: la firma ocupa toda la apariencia, sin separador ni hueco reservado.
+        var conLineas = solicitud.Lineas.Count > 0;
+        var hayColumna = conLineas || logo is not null;
+        var columnaX = Margen + BloqueAncho + 12;
+        var contenidoX = columnaX + (conLineas ? 13 : 0); // separador (1) y hueco (12) solo si hay líneas
+        var ancho = hayColumna ? contenidoX + columnaAncho + Margen : Margen + BloqueAncho + Margen;
         var alto = Math.Max(BloqueAlto + (2 * Margen), columnaAlto + (2 * Margen));
 
         using var destino = new CanvasRenderTarget(dispositivo, ancho, alto, Ppp);
@@ -84,22 +89,28 @@ public sealed class RenderizadorDeApariencia : IAppearanceRenderer
                     break;
             }
 
-            // Separador y líneas de datos a su derecha.
-            var x = (float)(Margen + BloqueAncho + 12);
-            var altoColumna = Math.Min(alto - (2 * Margen), Math.Max(columnaAlto, BloqueAlto));
-            var arriba = (alto - altoColumna) / 2;
-            sesion.DrawLine(x, arriba, x, arriba + altoColumna, Pliegue, 1);
-            var y = (alto - columnaAlto) / 2;
-            if (logo is not null)
+            // Separador, logo y líneas de datos a su derecha. Sin datos ni logo, no se dibuja ni separador ni texto.
+            if (hayColumna)
             {
-                sesion.DrawImage(logo, new Rect(x + 13, y, logoAncho, AltoDelLogo));
-                y += AltoDelLogo + 4;
-            }
+                var altoColumna = Math.Min(alto - (2 * Margen), Math.Max(columnaAlto, BloqueAlto));
+                var arriba = (alto - altoColumna) / 2;
+                if (conLineas)
+                {
+                    sesion.DrawLine(columnaX, arriba, columnaX, arriba + altoColumna, Pliegue, 1);
+                }
 
-            foreach (var linea in solicitud.Lineas)
-            {
-                sesion.DrawText(linea, x + 13, y, Grafito, formatoLinea);
-                y += AltoDeLinea;
+                var y = (alto - columnaAlto) / 2;
+                if (logo is not null)
+                {
+                    sesion.DrawImage(logo, new Rect(contenidoX, y, logoAncho, AltoDelLogo));
+                    y += AltoDelLogo + 4;
+                }
+
+                foreach (var linea in solicitud.Lineas)
+                {
+                    sesion.DrawText(linea, contenidoX, y, Grafito, formatoLinea);
+                    y += AltoDeLinea;
+                }
             }
         }
 

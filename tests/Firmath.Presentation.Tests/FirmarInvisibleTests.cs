@@ -341,6 +341,7 @@ public sealed partial class FirmarInvisibleTests : IDisposable
     public async Task Con_comprobar_en_linea_encendido_un_certificado_revocado_no_firma_y_se_explica_como_certificado_que_ya_no_sirve()
     {
         _e.Revocacion.Estado = Firmath.Core.Verificacion.EstadoDeRevocacion.Revocado;
+        _e.AlmacenAjustes.Guardar(_e.AlmacenAjustes.Cargar(_e.Carpeta) with { ComprobarEnLinea = true });
         var vm = await LlegarAConfirmarAsync();
         vm.Contrasena = CertificadosDePrueba.Contrasena;
 

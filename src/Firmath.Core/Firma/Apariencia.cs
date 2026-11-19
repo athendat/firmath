@@ -16,8 +16,8 @@ public readonly record struct PuntoDeTrazo(double X, double Y);
 public sealed record OpcionesDeApariencia(
     bool Nombre, bool FechaYHora, bool Lugar, bool Motivo, bool Logo, string LugarTexto, string MotivoTexto)
 {
-    /// <summary>Las del diseño: nombre, fecha y hora y lugar.</summary>
-    public static OpcionesDeApariencia PorDefecto { get; } = new(true, true, true, false, false, string.Empty, string.Empty);
+    /// <summary>Las de una apariencia nueva: ningún dato acompaña a la firma hasta que el usuario lo marca.</summary>
+    public static OpcionesDeApariencia PorDefecto { get; } = new(false, false, false, false, false, string.Empty, string.Empty);
 }
 
 /// <summary>
