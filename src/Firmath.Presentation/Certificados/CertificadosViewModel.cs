@@ -77,17 +77,18 @@ public sealed class CertificadoItem(
 public sealed partial class CertificadosViewModel(
     GestionarCertificados gestion,
     CertificadoEnSesion sesion,
-    INavigationService navegacion) : ObservableObject, INavegable
+    INavigationService navegacion,
+    ITextosDeCertificados textos) : ObservableObject, INavegable
 {
     private string? _pdfPendiente;
 
     public string Titulo { get; } = Textos.Certificados_Titulo;
 
-    public string Indicacion { get; } = Textos.Certificados_Indicacion;
+    public string Indicacion { get; } = textos.Indicacion;
 
     public string VolverTexto { get; } = Textos.Certificados_Volver;
 
-    public string AnadirTexto { get; } = Textos.Certificados_Anadir;
+    public string AnadirTexto { get; } = textos.Anadir;
 
     public string PredeterminadoTexto { get; } = Textos.Certificados_Predeterminado;
 
