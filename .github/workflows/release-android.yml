@@ -131,7 +131,7 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/firmath-release.keystore"
           test -s "$RUNNER_TEMP/firmath-release.keystore"
 
-      # Las contraseñas llegan por variables de entorno (prefijo env:), nunca en la línea de comandos.
+      # Las contraseñas llegan por variables de entorno (prefijo env:), nunca en la línea de comandos. El alias no admite env:.
       - name: Publicar el APK firmado
         env:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -148,7 +148,7 @@ jobs:
             -p:AndroidCreatePackagePerAbi=true \
             -p:AndroidKeyStore=true \
             -p:AndroidSigningKeyStore="$RUNNER_TEMP/firmath-release.keystore" \
-            -p:AndroidSigningKeyAlias=env:ANDROID_KEY_ALIAS \
+            -p:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS" \
             -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD \
             -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD
 
