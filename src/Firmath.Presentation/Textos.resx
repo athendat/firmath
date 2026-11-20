@@ -18,6 +18,9 @@
   <data name="Mesa_Indicacion" xml:space="preserve">
     <value>Abre el PDF, coloca tu firma y fírmalo. Tres pasos.</value>
   </data>
+  <data name="Mesa_LineaDePaso" xml:space="preserve">
+    <value>Paso 1 de 3 · Abre el PDF</value>
+  </data>
   <data name="Mesa_SinRecientes" xml:space="preserve">
     <value>Aquí verás los documentos que firmes. Tu original nunca se toca: siempre guardamos una copia nueva.</value>
   </data>

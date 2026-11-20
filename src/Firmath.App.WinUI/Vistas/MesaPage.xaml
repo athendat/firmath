@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- La Mesa: la tarjeta "Firmar un documento" con la zona para soltar o elegir el PDF, y "Firmados hace poco" sin recientes. -->
+<!-- La Mesa: título y paso sobre el fondo, la zona para soltar o elegir el PDF y "Firmados hace poco". -->
 <Page
     x:Name="Pagina"
     x:Class="Firmath.App.WinUI.Vistas.MesaPage"
@@ -15,135 +15,119 @@
             Padding="{StaticResource esp-8-margen}"
             Spacing="{StaticResource esp-6}">
 
-            <!-- Aviso: el certificado vence en 30 días o menos. Lleva a Mis certificados. -->
-            <Button
-                Padding="16,12"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Left"
-                Background="{ThemeResource papel-hoja}"
-                BorderBrush="{ThemeResource ambar}"
-                BorderThickness="1.5"
-                Command="{x:Bind ViewModel.AbrirMisCertificadosCommand}"
-                CornerRadius="8"
-                Visibility="{x:Bind ViewModel.HayAviso, Mode=OneWay}">
-                <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
-                    <FontIcon
-                        VerticalAlignment="Top"
-                        FontSize="18"
-                        Foreground="{ThemeResource ambar}"
-                        Glyph="&#xE7BA;" />
+            <!-- Título y paso, directamente sobre el fondo; el enlace a Verificar a la derecha del título. -->
+            <Grid ColumnSpacing="{StaticResource esp-4}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="{StaticResource esp-1}">
+                    <TextBlock Style="{StaticResource titulo}" Text="{x:Bind ViewModel.Titulo}" />
+                    <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.LineaDePaso}" />
+                </StackPanel>
+                <HyperlinkButton
+                    Grid.Column="1"
+                    VerticalAlignment="Bottom"
+                    Command="{x:Bind ViewModel.VerificarCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                        <FontIcon FontSize="16" Glyph="&#xE73E;" />
+                        <TextBlock Text="{x:Bind ViewModel.VerificarEnlace}" />
+                    </StackPanel>
+                </HyperlinkButton>
+            </Grid>
+
+            <!-- Errores al abrir el PDF, con su frase y su salida. Nunca una ventana emergente. -->
+            <InfoBar
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.HayError, Mode=OneWay}"
+                Message="{x:Bind ViewModel.ErrorFrase, Mode=OneWay}"
+                Severity="{x:Bind local:Vista.SeveridadDe(ViewModel.ErrorGravedad), Mode=OneWay}"
+                Title="{x:Bind ViewModel.ErrorPalabra, Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button Command="{x:Bind ViewModel.SalidaCommand}" Content="{x:Bind ViewModel.ErrorSalida, Mode=OneWay}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <StackPanel
+                Spacing="{StaticResource esp-2}"
+                Visibility="{x:Bind ViewModel.PideContrasenaPdf, Mode=OneWay}">
+                <PasswordBox
+                    Header="{x:Bind ViewModel.ContrasenaPdfEtiqueta}"
+                    Password="{x:Bind ViewModel.ContrasenaPdf, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <Button
+                    HorizontalAlignment="Left"
+                    Command="{x:Bind ViewModel.AbrirConContrasenaCommand}"
+                    Content="{x:Bind ViewModel.AbrirPdfTexto}" />
+            </StackPanel>
+
+            <!-- Zona de arrastre: discontinua; al arrastrar, borde de 2 px en tinta y fondo lavado. -->
+            <Grid
+                x:Name="Zona"
+                Height="{x:Bind ViewModel.AltoDeLaZona, Mode=OneWay}"
+                AllowDrop="True"
+                DragLeave="Zona_DragLeave"
+                DragOver="Zona_DragOver"
+                Drop="Zona_Drop">
+                <Rectangle
+                    RadiusX="8"
+                    RadiusY="8"
+                    Stroke="{ThemeResource grafito-suave}"
+                    StrokeDashArray="4 3"
+                    StrokeThickness="1.5"
+                    Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}" />
+                <Rectangle
+                    Fill="{ThemeResource tinta-lavada}"
+                    RadiusX="8"
+                    RadiusY="8"
+                    Stroke="{ThemeResource tinta}"
+                    StrokeThickness="2"
+                    Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="{StaticResource esp-1}">
                     <TextBlock
-                        MaxWidth="660"
-                        Foreground="{ThemeResource grafito}"
-                        Style="{StaticResource cuerpo}">
-                        <Run FontWeight="SemiBold" Text="{x:Bind ViewModel.AvisoFrase, Mode=OneWay}" />
-                        <Run Text="{x:Bind ViewModel.AvisoResto, Mode=OneWay}" />
-                    </TextBlock>
-                </StackPanel>
-            </Button>
-
-            <Border
-                Shadow="{StaticResource sombra-hoja}"
-                Style="{StaticResource superficie}"
-                Translation="0,0,16">
-                <StackPanel Spacing="{StaticResource esp-4}">
-                    <StackPanel Spacing="{StaticResource esp-2}">
-                        <TextBlock Style="{StaticResource titulo}" Text="{x:Bind ViewModel.Titulo}" />
-                        <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Indicacion}" />
-                    </StackPanel>
-
-                    <!-- Errores al abrir el PDF, con su frase y su salida. Nunca una ventana emergente. -->
-                    <InfoBar
-                        IsClosable="False"
-                        IsOpen="{x:Bind ViewModel.HayError, Mode=OneWay}"
-                        Message="{x:Bind ViewModel.ErrorFrase, Mode=OneWay}"
-                        Severity="{x:Bind local:Vista.SeveridadDe(ViewModel.ErrorGravedad), Mode=OneWay}"
-                        Title="{x:Bind ViewModel.ErrorPalabra, Mode=OneWay}">
-                        <InfoBar.ActionButton>
-                            <Button Command="{x:Bind ViewModel.SalidaCommand}" Content="{x:Bind ViewModel.ErrorSalida, Mode=OneWay}" />
-                        </InfoBar.ActionButton>
-                    </InfoBar>
-
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource subtitulo}"
+                        Text="{x:Bind ViewModel.ZonaSoltar}"
+                        Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource subtitulo}"
+                        Text="{x:Bind ViewModel.ZonaTitulo}"
+                        Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}" />
                     <StackPanel
-                        Spacing="{StaticResource esp-2}"
-                        Visibility="{x:Bind ViewModel.PideContrasenaPdf, Mode=OneWay}">
-                        <PasswordBox
-                            Header="{x:Bind ViewModel.ContrasenaPdfEtiqueta}"
-                            Password="{x:Bind ViewModel.ContrasenaPdf, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <Button
-                            HorizontalAlignment="Left"
-                            Command="{x:Bind ViewModel.AbrirConContrasenaCommand}"
-                            Content="{x:Bind ViewModel.AbrirPdfTexto}" />
-                    </StackPanel>
-
-                    <!-- Zona de arrastre: discontinua; al arrastrar, borde de 2 px en tinta y fondo lavado. -->
-                    <Grid
-                        x:Name="Zona"
-                        MinHeight="360"
-                        AllowDrop="True"
-                        DragLeave="Zona_DragLeave"
-                        DragOver="Zona_DragOver"
-                        Drop="Zona_Drop">
-                        <Rectangle
-                            RadiusX="8"
-                            RadiusY="8"
-                            Stroke="{ThemeResource grafito-suave}"
-                            StrokeDashArray="4 3"
-                            StrokeThickness="1.5"
-                            Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}" />
-                        <Rectangle
-                            Fill="{ThemeResource tinta-lavada}"
-                            RadiusX="8"
-                            RadiusY="8"
-                            Stroke="{ThemeResource tinta}"
-                            StrokeThickness="2"
-                            Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
-                        <StackPanel
-                            HorizontalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Orientation="Horizontal"
+                        Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}">
+                        <TextBlock
                             VerticalAlignment="Center"
-                            Spacing="{StaticResource esp-1}">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Style="{StaticResource subtitulo}"
-                                Text="{x:Bind ViewModel.ZonaSoltar}"
-                                Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Style="{StaticResource subtitulo}"
-                                Text="{x:Bind ViewModel.ZonaTitulo}"
-                                Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}" />
-                            <StackPanel
-                                HorizontalAlignment="Center"
-                                Orientation="Horizontal"
-                                Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}">
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    Style="{StaticResource cuerpo}"
-                                    Text="{x:Bind ViewModel.ZonaAntes}" />
-                                <HyperlinkButton
-                                    Padding="0"
-                                    Command="{x:Bind ViewModel.ElegirPdfCommand}"
-                                    Content="{x:Bind ViewModel.ZonaElegir}" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Grid>
+                            Style="{StaticResource cuerpo}"
+                            Text="{x:Bind ViewModel.ZonaAntes}" />
+                        <HyperlinkButton
+                            Padding="0"
+                            Command="{x:Bind ViewModel.ElegirPdfCommand}"
+                            Content="{x:Bind ViewModel.ZonaElegir}" />
+                    </StackPanel>
                 </StackPanel>
-            </Border>
+            </Grid>
 
-            <!-- Firmados hace poco: con recientes, la lista (el más reciente primero); sin ellos, el texto de ayuda. -->
-            <Border
-                Style="{StaticResource superficie}"
+            <!-- Firmados hace poco: con recientes, la lista (el más reciente primero) en filas de 56 px; sin ellos, el texto de ayuda. -->
+            <StackPanel
+                Spacing="{StaticResource esp-2}"
                 Visibility="{x:Bind local:Vista.Visible(ViewModel.HayRecientes), Mode=OneWay}">
-                <StackPanel Spacing="{StaticResource esp-2}">
-                    <TextBlock Style="{StaticResource subtitulo}" Text="{x:Bind ViewModel.TituloRecientes}" />
+                <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.TituloRecientes}" />
+                <Border Padding="0" Style="{StaticResource superficie}">
                     <ItemsControl ItemsSource="{x:Bind ViewModel.Recientes, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RecienteDeMesa">
-                                <Border BorderBrush="{ThemeResource grafito-suave}" BorderThickness="{x:Bind local:Vista.GrosorDeSeparador(Separador)}">
+                                <Border BorderBrush="{ThemeResource pliegue}" BorderThickness="{x:Bind local:Vista.GrosorDeSeparador(Separador)}">
                                     <Button
-                                        Padding="0,8"
+                                        Height="56"
+                                        Padding="16,0"
                                         Background="Transparent"
                                         BorderThickness="0"
+                                        CornerRadius="0"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch"
                                         AutomationProperties.Name="{x:Bind Aria}"
@@ -151,15 +135,31 @@
                                         Tag="{x:Bind}">
                                         <Grid ColumnSpacing="{StaticResource esp-4}">
                                             <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="140" />
-                                                <ColumnDefinition Width="100" />
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="120" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind Nombre}" />
-                                            <TextBlock Grid.Column="1" Style="{StaticResource nota}" Text="{x:Bind Donde}" />
+                                            <FontIcon
+                                                VerticalAlignment="Center"
+                                                FontSize="18"
+                                                Foreground="{ThemeResource tinta}"
+                                                Glyph="&#xE8A5;" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource cuerpo}"
+                                                Text="{x:Bind Nombre}"
+                                                TextTrimming="CharacterEllipsis" />
                                             <TextBlock
                                                 Grid.Column="2"
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource nota}"
+                                                Text="{x:Bind Donde}" />
+                                            <TextBlock
+                                                Grid.Column="3"
                                                 HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
                                                 Style="{StaticResource nota}"
                                                 Text="{x:Bind Cuando}" />
                                         </Grid>
@@ -168,18 +168,15 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </StackPanel>
-            </Border>
+                </Border>
+            </StackPanel>
 
             <TextBlock
-                Style="{StaticResource nota}"
+                Foreground="{ThemeResource grafito-suave}"
+                Style="{StaticResource cuerpo}"
                 Text="{x:Bind ViewModel.SinRecientes}"
                 Visibility="{x:Bind local:Vista.Oculto(ViewModel.HayRecientes), Mode=OneWay}" />
 
-            <HyperlinkButton
-                HorizontalAlignment="Center"
-                Command="{x:Bind ViewModel.VerificarCommand}"
-                Content="{x:Bind ViewModel.VerificarEnlace}" />
         </StackPanel>
     </ScrollViewer>
 </Page>
