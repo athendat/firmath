@@ -16,7 +16,8 @@ public static class CoreServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         services.AddTransient<ImportarCertificado>();
         services.AddTransient<CrearApariencia>();
-        services.AddTransient<GestionarCertificados>();
+        // Singleton: la tarjeta de la barra y Mis certificados comparten el aviso de cambios.
+        services.AddSingleton<GestionarCertificados>();
         services.AddTransient<ColocarFirma>();
         services.AddTransient<FirmarDocumento>();
         services.AddTransient<VerificarDocumento>();

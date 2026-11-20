@@ -1033,4 +1033,19 @@
   <data name="Barra_Ajustes" xml:space="preserve">
     <value>Ajustes</value>
   </data>
+  <data name="Tarjeta_SinCertificado" xml:space="preserve">
+    <value>Sin certificado predeterminado</value>
+  </data>
+  <data name="Tarjeta_Invitacion" xml:space="preserve">
+    <value>Importa un certificado para firmar.</value>
+  </data>
+  <data name="Tarjeta_Vigente" xml:space="preserve">
+    <value>Vigente hasta {0}</value>
+  </data>
+  <data name="Tarjeta_VencePronto" xml:space="preserve">
+    <value>Vence pronto · hasta {0}</value>
+  </data>
+  <data name="Tarjeta_AccesibleSinCertificado" xml:space="preserve">
+    <value>Sin certificado predeterminado. Importar certificado</value>
+  </data>
 </root>
