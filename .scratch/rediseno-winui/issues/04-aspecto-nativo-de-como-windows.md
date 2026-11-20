@@ -17,15 +17,15 @@ La tipografía sigue siendo la de FIRMATH. Papel y Papel nocturno se ven exactam
 
 **Status:** ready-for-agent
 
-- [ ] Hay un diccionario de recursos para Como Windows con las mismas claves y tipos que Papel y Papel nocturno, apuntando a los recursos de Windows (rellenos de superficie y de tarjeta, colores de texto, trazos y acento). Las pantallas no se duplican.
-- [ ] La redefinición de las claves de acento con la tinta de FIRMATH solo se aplica en Papel y Papel nocturno. En Como Windows, botones primarios, selección, interruptores y foco usan el acento del usuario, y lo siguen si cambia.
-- [ ] El azul tinta de la marca tiene una clave propia que no depende del acento. La usan la tinta de las vistas previas de la apariencia y cualquier elemento de marca.
-- [ ] En Como Windows, la ventana usa Mica base sin tinte, con la barra de título y las zonas laterales transparentes. Las tarjetas usan el relleno de tarjeta del sistema. No se usa Mica Alt.
+- [x] Hay un diccionario de recursos para Como Windows con las mismas claves y tipos que Papel y Papel nocturno, apuntando a los recursos de Windows (rellenos de superficie y de tarjeta, colores de texto, trazos y acento). Las pantallas no se duplican.
+- [x] La redefinición de las claves de acento con la tinta de FIRMATH solo se aplica en Papel y Papel nocturno. En Como Windows, botones primarios, selección, interruptores y foco usan el acento del usuario, y lo siguen si cambia.
+- [x] El azul tinta de la marca tiene una clave propia que no depende del acento. La usan la tinta de las vistas previas de la apariencia y cualquier elemento de marca.
+- [x] En Como Windows, la ventana usa Mica base sin tinte, con la barra de título y las zonas laterales transparentes. Las tarjetas usan el relleno de tarjeta del sistema. No se usa Mica Alt.
 - [ ] En Windows 10, Como Windows usa el fondo sólido base del sistema.
-- [ ] El cambio claro/oscuro del sistema se aplica en caliente en Como Windows.
-- [ ] Papel y Papel nocturno conservan su Mica teñido de papel y su paleta sin cambios.
-- [ ] La tipografía de FIRMATH (Fraunces en los títulos y en la palabra FIRMATH, Segoe UI Variable en el resto) es común a los tres temas.
-- [ ] El documento se ve siempre con sus colores reales.
-- [ ] La prueba estática de recursos XAML exige que Como Windows defina las mismas claves con los mismos tipos que Papel y Papel nocturno, y que la clave de marca no dependa del acento.
-- [ ] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
-- [ ] Verificado a mano en los tres temas, con dos acentos distintos de Windows, con capturas.
+- [x] El cambio claro/oscuro del sistema se aplica en caliente en Como Windows.
+- [x] Papel y Papel nocturno conservan su Mica teñido de papel y su paleta sin cambios.
+- [x] La tipografía de FIRMATH (Fraunces en los títulos y en la palabra FIRMATH, Segoe UI Variable en el resto) es común a los tres temas.
+- [x] El documento se ve siempre con sus colores reales.
+- [x] La prueba estática de recursos XAML exige que Como Windows defina las mismas claves con los mismos tipos que Papel y Papel nocturno, y que la clave de marca no dependa del acento.
+- [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+- [x] Verificado a mano en los tres temas, con dos acentos distintos de Windows, con capturas.

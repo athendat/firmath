@@ -20,6 +20,9 @@
     <Color x:Key="grafito-suave-color">#6B6B72</Color>
     <Color x:Key="sello-valido-color">#2E6B4F</Color>
     <Color x:Key="ambar-color">#A86A12</Color>
+    <!-- Tinta de marca: el azul de FIRMATH en la palabra FIRMATH y en la tinta de las vistas previas de la firma.
+         No es el acento: en Como Windows tiene este mismo valor. -->
+    <Color x:Key="tinta-marca-color">#1E2C6E</Color>
     <Color x:Key="lacre-color">#A3322B</Color>
 
     <SolidColorBrush x:Key="tinta" Color="{StaticResource tinta-color}" />
@@ -35,6 +38,7 @@
     <SolidColorBrush x:Key="sello-valido" Color="{StaticResource sello-valido-color}" />
     <SolidColorBrush x:Key="ambar" Color="{StaticResource ambar-color}" />
     <SolidColorBrush x:Key="lacre" Color="{StaticResource lacre-color}" />
+    <SolidColorBrush x:Key="tinta-marca" Color="{StaticResource tinta-marca-color}" />
 
     <!-- Fluent: texto, superficies, bordes, foco y estados -->
     <StaticResource x:Key="TextFillColorPrimary" ResourceKey="grafito-color" />

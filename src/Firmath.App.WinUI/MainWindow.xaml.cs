@@ -1,17 +1,27 @@
+using Firmath.App.WinUI.Servicios;
+using Firmath.Presentation.Temas;
+
+using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 
+using Windows.UI.ViewManagement;
+
 namespace Firmath.App.WinUI;
 
 /// <summary>
-/// Ventana principal: el splash como capa mientras la app se inicializa, barra de título propia, Mica teñido con papel (papel liso en Windows 10) y
-/// el Frame donde se navega entre pantallas.
+/// Ventana principal: el splash como capa mientras la app se inicializa, barra de título propia, el material del tema y el Frame donde se
+/// navega entre pantallas. El material es Mica base sin tinte en Como Windows y Mica teñido con papel en Papel y Papel nocturno; en
+/// Windows 10, el fondo sólido del tema.
 /// </summary>
 public sealed partial class MainWindow : Window
 {
-    private readonly PapelMicaBackdrop? _mica;
+    // Se guarda para que no se recoja: avisa cuando el usuario cambia el acento o el modo claro/oscuro de Windows.
+    private readonly UISettings _coloresDeWindows = new();
+    private PapelMicaBackdrop? _papelMica;
+    private bool _comoWindows = true;
 
     public MainWindow()
     {
@@ -28,13 +38,22 @@ public sealed partial class MainWindow : Window
 
         if (PapelMicaBackdrop.Disponible)
         {
-            _mica = new PapelMicaBackdrop();
-            SystemBackdrop = _mica;
             Raiz.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         }
 
+        PonerElMaterial();
         Raiz.ActualThemeChanged += (_, _) => AlCambiarElTema();
         AlCambiarElTema();
+
+        // En Como Windows, el acento sigue al de Windows sin reiniciar. El aviso llega fuera del hilo de interfaz.
+        _coloresDeWindows.ColorValuesChanged += (_, _) => DispatcherQueue.TryEnqueue(() =>
+        {
+            if (_comoWindows)
+            {
+                PaletaDelTema.RenovarFluent();
+                Refrescar(Raiz.RequestedTheme);
+            }
+        });
     }
 
     /// <summary>El Frame de las pantallas.</summary>
@@ -57,17 +76,66 @@ public sealed partial class MainWindow : Window
         Raiz.Children.Remove(Splash);
     }
 
-    /// <summary>Aplica el tema al contenido de la ventana (Default = el del sistema).</summary>
-    internal void AplicarTema(ElementTheme tema)
+    /// <summary>
+    /// Aplica el tema de FIRMATH: sus colores, su material y su modo (Como Windows sigue el claro u oscuro de Windows).
+    /// </summary>
+    internal void AplicarTema(Tema tema)
     {
-        Raiz.RequestedTheme = tema;
+        _comoWindows = tema == Tema.ComoWindows;
+        PaletaDelTema.Aplicar(_comoWindows);
+        PonerElMaterial();
+        Refrescar(tema switch
+        {
+            Tema.Claro => ElementTheme.Light,
+            Tema.Oscuro => ElementTheme.Dark,
+            _ => ElementTheme.Default,
+        });
         AlCambiarElTema();
+    }
+
+    /// <summary>
+    /// Pone el modo y hace que todo el contenido vuelva a resolver sus ThemeResource con los diccionarios y el acento actuales:
+    /// solo lo hace al cambiar su tema efectivo, así que pasa un instante por el contrario (en el mismo fotograma, sin verse).
+    /// </summary>
+    private void Refrescar(ElementTheme modo)
+    {
+        Raiz.RequestedTheme = Raiz.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+        Raiz.RequestedTheme = modo;
+    }
+
+    /// <summary>Mica base sin tinte en Como Windows (nunca Mica Alt) y Mica teñido con papel en Papel y Papel nocturno.</summary>
+    private void PonerElMaterial()
+    {
+        if (!PapelMicaBackdrop.Disponible)
+        {
+            return;
+        }
+
+        if (_comoWindows)
+        {
+            if (SystemBackdrop is not MicaBackdrop)
+            {
+                SystemBackdrop = new MicaBackdrop { Kind = MicaKind.Base };
+            }
+        }
+        else
+        {
+            _papelMica ??= new PapelMicaBackdrop();
+            if (!ReferenceEquals(SystemBackdrop, _papelMica))
+            {
+                SystemBackdrop = _papelMica;
+            }
+        }
     }
 
     private void AlCambiarElTema()
     {
         var oscuro = Raiz.ActualTheme == ElementTheme.Dark;
-        _mica?.AplicarTema(oscuro);
+        if (!_comoWindows)
+        {
+            _papelMica?.AplicarTema(oscuro);
+        }
+
         AppWindow.TitleBar.PreferredTheme = Raiz.RequestedTheme switch
         {
             ElementTheme.Light => TitleBarTheme.Light,

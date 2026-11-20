@@ -170,21 +170,19 @@ public sealed partial class CapaDelSplash : UserControl
         }
     }
 
-    /// <summary>El color de texto secundario del tema efectivo de la capa.</summary>
+    /// <summary>El color de texto secundario (grafito-suave) del tema efectivo de la capa.</summary>
     private Color ColorDelTexto()
     {
         var clave = ActualTheme == ElementTheme.Dark ? "Dark" : "Light";
         var recursos = Application.Current.Resources;
         if (recursos.ThemeDictionaries.TryGetValue(clave, out var tema)
             && tema is ResourceDictionary diccionario
-            && diccionario.TryGetValue("TextFillColorSecondaryBrush", out var pincel)
+            && diccionario.TryGetValue("grafito-suave", out var pincel)
             && pincel is SolidColorBrush solido)
         {
             return solido.Color;
         }
 
-        return recursos.TryGetValue("TextFillColorSecondaryBrush", out var general) && general is SolidColorBrush s
-            ? s.Color
-            : ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+        return ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
     }
 }
