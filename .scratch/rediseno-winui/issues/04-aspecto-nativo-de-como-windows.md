@@ -15,7 +15,7 @@ La tipografía sigue siendo la de FIRMATH. Papel y Papel nocturno se ven exactam
 
 **Blocked by:** 03 ("Del sistema" pasa a "Como Windows", con control segmentado).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Hay un diccionario de recursos para Como Windows con las mismas claves y tipos que Papel y Papel nocturno, apuntando a los recursos de Windows (rellenos de superficie y de tarjeta, colores de texto, trazos y acento). Las pantallas no se duplican.
 - [x] La redefinición de las claves de acento con la tinta de FIRMATH solo se aplica en Papel y Papel nocturno. En Como Windows, botones primarios, selección, interruptores y foco usan el acento del usuario, y lo siguen si cambia.
@@ -29,3 +29,7 @@ La tipografía sigue siendo la de FIRMATH. Papel y Papel nocturno se ven exactam
 - [x] La prueba estática de recursos XAML exige que Como Windows defina las mismas claves con los mismos tipos que Papel y Papel nocturno, y que la clave de marca no dependa del acento.
 - [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
 - [x] Verificado a mano en los tres temas, con dos acentos distintos de Windows, con capturas.
+
+## Comments
+
+- 2026-11-20: Hecho. Implementación `c6bcd22` (Opus 5.5), fusionada en `main` con el commit `2df36a8`. Revisión: build x64 con 0 errores y 0 advertencias, y todas las pruebas en verde (Windows.Common 29). El agente lo verificó en la app: los tres temas, los acentos morado y azul, el cambio en caliente de claro a oscuro, y Papel y Papel nocturno idénticos píxel a píxel. Capturas en `C:\Temp\firmath-t04\capturas`. Falta verificar a mano: Windows 10, cambiar el acento desde la Configuración de Windows y la revisión visual (en oscuro, los bordes de tarjeta y la línea base del lienzo son muy tenues).
