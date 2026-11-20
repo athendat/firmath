@@ -44,7 +44,8 @@ Los agentes van **uno a uno, en este orden**, cada uno en su propio worktree. No
 ## Avisos para los agentes
 
 - **Verificación visual** (tickets 02 y 04, y en general cualquier cambio visual): hay que desplegar con una disposición que incluya `Assets/`, es decir, ejecutarla desde Visual Studio o con el MSIX de `tools/instalador-windows/Publicar-FIRMATH.ps1`. Registrar a mano la salida de `dotnet build` (`Add-AppxPackage -Register …\win-x64\AppxManifest.xml`) deja fuera `Assets/`: el logo y las fuentes Fraunces no aparecen.
-- **Paquete firmado**: en el equipo está instalado el paquete firmado `ATHENDAT.FIRMATH 0.1.0.0`. El paquete de desarrollo tiene otra identidad. No desinstalar el firmado.
+- **Paquetes instalados**: estamos en desarrollo. Se puede desinstalar, registrar o reemplazar cualquier paquete de FIRMATH del equipo para probar, también el firmado `ATHENDAT.FIRMATH 0.1.0.0`. Antes, copia fuera del repo el `LocalState` que haga falta conservar.
+- **Pruebas de interfaz a la vista**: el agente que cambia la interfaz abre la app delante del usuario, la recorre (con UI Automation o como prefiera) y comprueba el cambio. Las capturas son solo de la ventana de FIRMATH, por su HWND, nunca del escritorio entero, y se guardan fuera del repo. Al terminar se cierra la app.
 - **Certificado personal**: no usar nunca el certificado personal `.p12` de Descargas, ni en el repo ni en las pruebas.
 - **Ventanas emergentes**: el repo prohíbe mostrar errores en ventanas emergentes, y una prueba lo comprueba.
 - **Acento redefinido**: hoy `App.xaml` redefine las claves `SystemAccentColor*` con la tinta de FIRMATH. El ticket 04 lo limita a Papel y Papel nocturno y crea una clave de marca propia.
