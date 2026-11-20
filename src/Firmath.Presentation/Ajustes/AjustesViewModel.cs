@@ -57,6 +57,9 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     public string ComoWindowsTexto { get; } = Textos.Ajustes_ComoWindows;
 
+    /// <summary>Texto del tercer tema en la app Android (MAUI). Solo lo usa Android, hasta la etapa 2 del rediseño.</summary>
+    public string TemaDelSistemaAndroidTexto { get; } = Textos.Ajustes_TemaDelSistemaAndroid;
+
     public string RecordarEtiqueta { get; } = Textos.Ajustes_RecordarEtiqueta;
 
     public string RecordarAyuda { get; } = Textos.Ajustes_RecordarAyuda;

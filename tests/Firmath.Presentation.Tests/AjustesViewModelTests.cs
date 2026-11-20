@@ -119,6 +119,15 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
+    public void El_tercer_tema_de_Android_se_llama_Del_sistema_y_Windows_sigue_como_Como_Windows()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        Assert.Equal("Del sistema", ajustes.TemaDelSistemaAndroidTexto);
+        Assert.Equal("Como Windows", ajustes.ComoWindowsTexto);
+    }
+
+    [Fact]
     public void Los_textos_son_los_del_diseno_mas_los_aprobados()
     {
         var ajustes = _e.Crear<AjustesViewModel>();

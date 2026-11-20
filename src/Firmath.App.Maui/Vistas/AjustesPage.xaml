@@ -140,9 +140,9 @@
                                     <Button
                                         Grid.Column="2"
                                         Command="{Binding ElegirComoWindowsCommand}"
-                                        SemanticProperties.Description="{Binding ComoWindowsTexto}"
+                                        SemanticProperties.Description="{Binding TemaDelSistemaAndroidTexto}"
                                         Style="{StaticResource opcion-de-tema}"
-                                        Text="{Binding ComoWindowsTexto}">
+                                        Text="{Binding TemaDelSistemaAndroidTexto}">
                                         <Button.Triggers>
                                             <DataTrigger
                                                 Binding="{Binding EsComoWindows}"
