@@ -33,8 +33,8 @@ Capas, de dentro hacia fuera, bajo `src/`:
 | --- | --- |
 | `Firmath.Core` | Casos de uso y reglas del producto (firmar, verificar, elegir el hash, estados de las firmas) y los puertos que usan. No conoce ninguna biblioteca PDF ni ninguna interfaz. |
 | `Firmath.Infrastructure` | Lo que no depende del motor PDF: CMS, PKCS#12, OCSP/CRL y sello de tiempo, con BouncyCastle; almacenes de ajustes y certificados. |
-| `Firmath.Pdf.MiPdf` | Motor PDF que se usa (miPDFlib, Apache-2.0). |
-| `Firmath.Pdf.IText` | Motor PDF de respaldo (iText), portado de la demo; no se incluye en las apps. |
+| `Firmath.Pdf.IText` | Motor PDF por defecto de las apps (iText 9.8), portado de la demo. |
+| `Firmath.Pdf.MiPdf` | Motor PDF alternativo (miPDFlib, Apache-2.0); no se incluye en las apps, pero conserva sus pruebas. |
 | `Firmath.Presentation` | ViewModels, navegación y textos en español, compartidos por todas las apps. |
 | `Firmath.App.WinUI` | App de Windows (WinUI 3). |
 | `Firmath.App.Maui` | App de Android (.NET MAUI). |

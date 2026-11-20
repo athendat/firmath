@@ -3,7 +3,7 @@ using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
 using Firmath.Infrastructure.Ajustes;
 using Firmath.Infrastructure.Firma;
-using Firmath.Pdf.MiPdf;
+using Firmath.Pdf.IText;
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Navegacion;
@@ -45,7 +45,7 @@ public partial class App : Application
         InitializeComponent();
 
         var builder = Host.CreateApplicationBuilder();
-        builder.Services.AddFirmath<MiPdfEngine>();
+        builder.Services.AddFirmath<ITextPdfEngine>();
         builder.Services.AddSingleton<MainWindow>();
         builder.Services.AddSingleton<Movimiento>();
         builder.Services.AddSingleton<INavigationService, NavegacionConFrame>();

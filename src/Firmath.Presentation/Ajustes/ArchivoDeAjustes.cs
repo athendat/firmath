@@ -9,9 +9,15 @@ namespace Firmath.Presentation.Ajustes;
 /// <see cref="ISettingsStore"/> en un JSON (ajustes.json) en la carpeta de datos de la app (Windows y Android). Escribe en un
 /// temporal y lo mueve encima, para que un fallo a mitad no deje el archivo a medias.
 /// </summary>
-public sealed class ArchivoDeAjustes(string ruta) : ISettingsStore
+/// <param name="ruta">El archivo de ajustes.</param>
+/// <param name="carpetasAntiguas">Las carpetas por defecto de versiones anteriores; por defecto, <see cref="CarpetasDeFirmados.AntiguasPredeterminadas"/>.</param>
+public sealed class ArchivoDeAjustes(string ruta, IReadOnlyList<string>? carpetasAntiguas = null) : ISettingsStore
 {
     /// <inheritdoc />
+    /// <remarks>
+    /// Si la carpeta guardada es exactamente una de las antiguas por defecto, se usa <paramref name="carpetaPorDefecto"/>: es un valor
+    /// que nunca eligió el usuario. Cualquier otra carpeta guardada se conserva.
+    /// </remarks>
     public AjustesDeUsuario Cargar(string carpetaPorDefecto)
     {
         ArgumentNullException.ThrowIfNull(carpetaPorDefecto);
@@ -24,7 +30,18 @@ public sealed class ArchivoDeAjustes(string ruta) : ISettingsStore
         try
         {
             var datos = JsonSerializer.Deserialize(File.ReadAllText(ruta), ContextoDeAjustes.Default.DatosDeAjustes);
-            return datos is null ? predeterminados : datos.A(predeterminados);
+            if (datos is null)
+            {
+                return predeterminados;
+            }
+
+            var antiguas = carpetasAntiguas ?? CarpetasDeFirmados.AntiguasPredeterminadas;
+            if (datos.CarpetaDeFirmados is { } guardada && antiguas.Any(a => CarpetasDeFirmados.SonLaMisma(guardada, a)))
+            {
+                datos = datos with { CarpetaDeFirmados = null };
+            }
+
+            return datos.A(predeterminados);
         }
         catch (JsonException)
         {

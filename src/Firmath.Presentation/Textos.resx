@@ -148,7 +148,7 @@
     <value>En {0}. Tu original sigue igual.</value>
   </data>
   <data name="Confirmar_CarpetaPorDefecto" xml:space="preserve">
-    <value>Documentos\Firmados</value>
+    <value>FIRMATH\Firmados</value>
   </data>
   <data name="Confirmar_Atras" xml:space="preserve">
     <value>Atrás</value>

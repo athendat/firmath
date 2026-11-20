@@ -1,7 +1,7 @@
 using Firmath.Core.Certificados;
 using Firmath.Infrastructure;
 using Firmath.Infrastructure.Certificados;
-using Firmath.Pdf.MiPdf;
+using Firmath.Pdf.IText;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
@@ -54,7 +54,7 @@ internal sealed class NavegacionSimulada : NavegacionBase
             tipo == typeof(MesaViewModel)
                 ? new MesaViewModel(
                     new FilePickerSimulado(),
-                    new Firmath.Core.Pdf.AbrirPdf(new MiPdfEngine()),
+                    new Firmath.Core.Pdf.AbrirPdf(new ITextPdfEngine()),
                     new CertificadoEnSesion(),
                     Navegacion!,
                     new AlmacenDeRecientesEnMemoria(),

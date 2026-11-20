@@ -2,7 +2,7 @@ using Firmath.Core;
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
 using Firmath.Core.Verificacion;
-using Firmath.Pdf.MiPdf;
+using Firmath.Pdf.IText;
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Mesa;
@@ -44,7 +44,7 @@ internal sealed class Escenario : IDisposable
         AlmacenAjustes = new AlmacenDeAjustesSimulado();
         Temas = new TemaSimulado();
 
-        var servicios = new ServiceCollection().AddFirmath<MiPdfEngine>();
+        var servicios = new ServiceCollection().AddFirmath<ITextPdfEngine>();
         if (almacen is not null)
         {
             // El de la plataforma (aquí, uno de la prueba) reemplaza al de memoria de la composición.
