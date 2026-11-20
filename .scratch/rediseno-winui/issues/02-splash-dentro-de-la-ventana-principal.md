@@ -6,7 +6,7 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 1–11).
 
 **Blocked by:** 01 (Ventana maximizada que recuerda su estado).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] El splash es una capa dentro de la ventana principal, no una ventana aparte. Se elimina la ventana de bienvenida de 520×320 y el cambio sin commit del tiempo mínimo.
 - [x] La ventana solo se muestra cuando la capa ya está pintada: no aparece ningún fotograma negro.
@@ -19,3 +19,7 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 1–11).
 - [x] Si la inicialización falla, el error se muestra dentro de la capa con un botón para cerrar la app, nunca en una ventana emergente. La prueba que prohíbe ventanas emergentes de error sigue pasando.
 - [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
 - [x] Verificado a mano con un despliegue que incluya los recursos (Visual Studio o el MSIX de `Publicar-FIRMATH.ps1`), en tema claro y oscuro, con capturas.
+
+## Comments
+
+- 2026-11-20: Hecho. Implementación `4b9482b` (Opus 5.5), fusionada en `main` con el commit `e84921b`. Revisión: build x64 con 0 errores y 0 advertencias, y todas las pruebas en verde (Presentation 270). El agente lo verificó con la app abierta: tema claro, tema oscuro y error forzado; capturas de la ventana en `C:\Temp\firmath-capturas`. Falta verificar a mano: con «Efectos de animación» desactivados y en Windows 10.
