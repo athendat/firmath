@@ -11,7 +11,7 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 50–56).
 
 **Blocked by:** 06 (Tarjeta del certificado al pie de la barra).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Se quita la tarjeta que envuelve el título y la zona de arrastre.
 - [x] Bajo el título aparece "Paso 1 de 3 · Abre el PDF", y a la derecha del título el enlace a Verificar con su texto del diseño.
@@ -20,3 +20,7 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 50–56).
 - [x] Cada fila de "Firmados hace poco" mide 56 px y muestra icono, nombre, dónde quedó la firma ("Página N" o "Sin firma visible") y cuándo, en hora local con el formato relativo que ya usa la app. Al pulsarla se abre en Verificar.
 - [x] Pruebas en Presentation: línea de paso, altura según recientes y datos de cada fila.
 - [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+
+## Comments
+
+- 2026-11-20: Hecho. Implementación `14586eb` y `e785948` (Sonnet 5.5, rebasada sobre `f227aff`), fusionada en `main` con el commit `a04db1d`. También se quitó el aviso grande de vencimiento de la Mesa WinUI: el diseño no lo tiene y la tarjeta de la barra ya avisa. Lo decidió el usuario en el ticket 06. Revisión: build x64 con 0 errores y 0 advertencias, y todas las pruebas en verde (Presentation 296). Verificado a la vista, con recientes y sin ellos: zonas de 280 y 420 px, filas de 56 px y una fila que abre Verificar. Android no se compiló, por decisión del usuario.
