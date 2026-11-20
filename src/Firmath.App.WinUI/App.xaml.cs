@@ -74,7 +74,7 @@ public partial class App : Application
     }
 
     /// <summary>Lo mínimo que se ve la bienvenida, para que no parpadee.</summary>
-    private static readonly TimeSpan TiempoMinimoDeBienvenida = TimeSpan.FromMilliseconds(700);
+    private static readonly TimeSpan TiempoMinimoDeBienvenida = TimeSpan.FromMilliseconds(2000);
 
     protected override async void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
@@ -117,6 +117,7 @@ public partial class App : Application
             return;
         }
 
+        if (Window.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter maximizable) maximizable.Maximize();
         Window.Activate();
         await bienvenida.OcultarAsync().ConfigureAwait(true);
     }
