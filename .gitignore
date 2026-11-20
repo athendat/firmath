@@ -506,3 +506,6 @@ AppX/
 *.appxsym
 *.msixupload
 *.msixbundle
+
+# Salida de tools/instalador-windows (MSIX firmado, .cer, instalador .exe)
+tools/instalador-windows/salida/
