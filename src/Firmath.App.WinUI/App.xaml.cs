@@ -106,7 +106,7 @@ public partial class App : Application
             // La ventana abre como el usuario la dejó (maximizada la primera vez) y lo recuerda al cerrar.
             EstadoDeLaVentana.Aplicar(Window.AppWindow, ajustes.Ventana);
             Window.AppWindow.Closing += (_, _) =>
-                EstadoDeLaVentana.Guardar(almacen, carpetaPorDefecto, EstadoDeLaVentana.Leer(Window.AppWindow, WindowHandle));
+                EstadoDeLaVentana.Guardar(almacen, carpetaPorDefecto, EstadoDeLaVentana.Leer(Window.AppWindow));
             _host.Services.GetRequiredService<IThemeService>().Aplicar(tema);
 
             // La Mesa (con el certificado predeterminado, si hay recordados); encima, la Bienvenida la primera vez

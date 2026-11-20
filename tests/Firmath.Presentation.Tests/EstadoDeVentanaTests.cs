@@ -85,4 +85,43 @@ public sealed class EstadoDeVentanaTests : IDisposable
         Assert.Null(ajustes.Ventana);
         Assert.Equal("_x", ajustes.SufijoDelFirmado);
     }
+
+    // Monitor 1: escala 1, de 0 a 1920 px. Monitor 2: escala 1,5, de 1920 a 3840 px (origen en 1920).
+    private static readonly MonitorEnDip Monitor1 = new(OrigenX: 0, OrigenY: 0, Escala: 1.0);
+    private static readonly MonitorEnDip Monitor2 = new(OrigenX: 1920, OrigenY: 0, Escala: 1.5);
+    private static readonly Rectangulo AreaPx1 = new(0, 0, 1920, 1040);
+    private static readonly Rectangulo AreaPx2 = new(1920, 0, 1920, 1000);
+
+    [Fact]
+    public void Monitores_de_distinta_escala_no_se_solapan_en_dip()
+    {
+        var area1 = Monitor1.ADip(AreaPx1);
+        var area2 = Monitor2.ADip(AreaPx2);
+
+        Assert.Equal(new Rectangulo(1920, 0, 1280, 1000 / 1.5), area2);
+        Assert.Equal(0, MonitorEnDip.Solape(area1, area2));
+    }
+
+    [Fact]
+    public void Una_ventana_en_el_monitor_2_vuelve_a_los_mismos_pixeles_en_el_monitor_2()
+    {
+        var enPx = new Rectangulo(2000, 100, 900, 600);
+        var monitores = new[]
+        {
+            (Area: Monitor1.ADip(AreaPx1), Conversion: Monitor1),
+            (Area: Monitor2.ADip(AreaPx2), Conversion: Monitor2),
+        };
+        var guardado = new EstadoDeVentana(Maximizada: false, Monitor2.ADip(enPx));
+
+        var plan = PlanDeVentana.Decidir(guardado, monitores.Select(m => m.Area).ToList());
+        var elegido = monitores.MaxBy(m => MonitorEnDip.Solape(m.Area, plan.Rectangulo!));
+        var resultado = elegido.Conversion.APixeles(plan.Rectangulo!);
+
+        Assert.False(plan.Maximizada);
+        Assert.Equal(Monitor2, elegido.Conversion);
+        Assert.Equal(enPx.X, resultado.X, 6);
+        Assert.Equal(enPx.Y, resultado.Y, 6);
+        Assert.Equal(enPx.Ancho, resultado.Ancho, 6);
+        Assert.Equal(enPx.Alto, resultado.Alto, 6);
+    }
 }
