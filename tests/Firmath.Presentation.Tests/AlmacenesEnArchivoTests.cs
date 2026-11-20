@@ -38,6 +38,25 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     }
 
     [Fact]
+    public void El_tema_Del_sistema_guardado_por_versiones_anteriores_se_lee_como_Como_Windows()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+        File.WriteAllText(ruta, """{ "CarpetaDeFirmados": "carpeta", "Tema": "DelSistema" }""");
+
+        Assert.Equal(Tema.ComoWindows, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
+    }
+
+    [Fact]
+    public void El_tema_Como_Windows_se_guarda_y_se_lee_igual()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+        new ArchivoDeAjustes(ruta).Guardar(AjustesDeUsuario.Predeterminados("carpeta") with { Tema = Tema.ComoWindows });
+
+        Assert.Equal(Tema.ComoWindows, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
+    }
+
+    [Fact]
     public void Un_ajuste_de_comprobar_en_linea_guardado_en_true_sigue_en_true()
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");

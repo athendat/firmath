@@ -77,7 +77,7 @@ public sealed class ArchivoDeAjustes(string ruta, IReadOnlyList<string>? carpeta
 internal sealed record DatosDeAjustes(
     string? CarpetaDeFirmados,
     string? SufijoDelFirmado,
-    Tema? Tema,
+    string? Tema,
     bool? RecordarColocacion,
     bool? ComprobarEnLinea,
     bool? AnadirSelloDeTiempo,
@@ -85,17 +85,26 @@ internal sealed record DatosDeAjustes(
     EstadoDeVentana? Ventana = null)
 {
     public static DatosDeAjustes De(AjustesDeUsuario a) => new(
-        a.CarpetaDeFirmados, a.SufijoDelFirmado, a.Tema, a.RecordarColocacion, a.ComprobarEnLinea, a.AnadirSelloDeTiempo, a.DireccionDelSello, a.Ventana);
+        a.CarpetaDeFirmados, a.SufijoDelFirmado, a.Tema.ToString(), a.RecordarColocacion, a.ComprobarEnLinea, a.AnadirSelloDeTiempo, a.DireccionDelSello, a.Ventana);
 
     public AjustesDeUsuario A(AjustesDeUsuario p) => new(
         CarpetaDeFirmados ?? p.CarpetaDeFirmados,
         SufijoDelFirmado ?? p.SufijoDelFirmado,
-        Tema ?? p.Tema,
+        LeerTema(Tema) ?? p.Tema,
         RecordarColocacion ?? p.RecordarColocacion,
         ComprobarEnLinea ?? p.ComprobarEnLinea,
         AnadirSelloDeTiempo ?? p.AnadirSelloDeTiempo,
         DireccionDelSello ?? p.DireccionDelSello,
         Ventana);
+
+    /// <summary>"DelSistema" es el nombre que tenía Como Windows en versiones anteriores y se sigue leyendo como tal.</summary>
+    private static Tema? LeerTema(string? texto) => texto switch
+    {
+        null => null,
+        "DelSistema" => Temas.Tema.ComoWindows,
+        _ when Enum.TryParse<Tema>(texto, out var tema) && Enum.IsDefined(tema) => tema,
+        _ => null,
+    };
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, Converters = [typeof(JsonStringEnumConverter<Tema>)])]

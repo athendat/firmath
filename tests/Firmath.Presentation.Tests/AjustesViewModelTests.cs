@@ -23,7 +23,7 @@ public sealed class AjustesViewModelTests : IDisposable
 
         Assert.Equal(_e.Carpeta, ajustes.Carpeta);
         Assert.Equal("_firmado", ajustes.Sufijo);
-        Assert.Equal(Tema.DelSistema, ajustes.TemaElegido);
+        Assert.Equal(Tema.ComoWindows, ajustes.TemaElegido);
         Assert.True(ajustes.RecordarColocacion);
         Assert.False(ajustes.ComprobarEnLinea);
         Assert.True(ajustes.AnadirSelloDeTiempo);
@@ -119,6 +119,15 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
+    public void El_tercer_tema_de_Android_se_llama_Del_sistema_y_Windows_sigue_como_Como_Windows()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        Assert.Equal("Del sistema", ajustes.TemaDelSistemaAndroidTexto);
+        Assert.Equal("Como Windows", ajustes.ComoWindowsTexto);
+    }
+
+    [Fact]
     public void Los_textos_son_los_del_diseno_mas_los_aprobados()
     {
         var ajustes = _e.Crear<AjustesViewModel>();
@@ -131,7 +140,7 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal("Tema", ajustes.TemaEtiqueta);
         Assert.Equal("Claro", ajustes.ClaroTexto);
         Assert.Equal("Oscuro", ajustes.OscuroTexto);
-        Assert.Equal("Del sistema", ajustes.DelSistemaTexto);
+        Assert.Equal("Como Windows", ajustes.ComoWindowsTexto);
         Assert.Equal("Recordar dónde coloco la firma", ajustes.RecordarEtiqueta);
         Assert.Equal("Comprobar certificados en línea", ajustes.ComprobarEtiqueta);
         Assert.Equal("Añadir sello de tiempo", ajustes.SelloEtiqueta);

@@ -7,6 +7,55 @@
     xmlns:local="using:Firmath.App.WinUI.Vistas"
     Background="Transparent">
 
+    <Page.Resources>
+        <!-- Un segmento del control segmentado: un RadioButton (flechas, Tab y lector de pantalla) con aspecto de pastilla. -->
+        <Style x:Key="segmento" TargetType="RadioButton">
+            <Setter Property="MinWidth" Value="104" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{ThemeResource grafito}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid x:Name="Raiz" Background="Transparent" CornerRadius="6">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CheckStates">
+                                    <VisualState x:Name="Unchecked" />
+                                    <VisualState x:Name="Checked">
+                                        <VisualState.Setters>
+                                            <Setter Target="Raiz.Background" Value="{ThemeResource tinta-media}" />
+                                            <Setter Target="Contenido.Foreground" Value="{ThemeResource sobre-tinta}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Indeterminate" />
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Raiz.Background" Value="{ThemeResource tinta-lavada}" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed" />
+                                    <VisualState x:Name="Disabled" />
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <ContentPresenter
+                                x:Name="Contenido"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
     <ScrollViewer>
         <StackPanel
             MaxWidth="760"
@@ -75,20 +124,41 @@
                         <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.TemaEtiqueta}" />
                         <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.TemaAyuda}" />
                         <!-- Selector de tema: se aplica al momento a todas las ventanas. -->
-                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
-                            <RadioButton
-                                Command="{x:Bind ViewModel.ElegirClaroCommand}"
-                                Content="{x:Bind ViewModel.ClaroTexto}"
-                                IsChecked="{x:Bind ViewModel.EsClaro, Mode=OneWay}" />
-                            <RadioButton
-                                Command="{x:Bind ViewModel.ElegirOscuroCommand}"
-                                Content="{x:Bind ViewModel.OscuroTexto}"
-                                IsChecked="{x:Bind ViewModel.EsOscuro, Mode=OneWay}" />
-                            <RadioButton
-                                Command="{x:Bind ViewModel.ElegirDelSistemaCommand}"
-                                Content="{x:Bind ViewModel.DelSistemaTexto}"
-                                IsChecked="{x:Bind ViewModel.EsDelSistema, Mode=OneWay}" />
-                        </StackPanel>
+                        <Border
+                            HorizontalAlignment="Left"
+                            Background="{ThemeResource papel}"
+                            BorderBrush="{ThemeResource pliegue}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="2">
+                            <StackPanel
+                                AutomationProperties.Name="{x:Bind ViewModel.TemaEtiqueta}"
+                                PreviewKeyDown="TemaTecla"
+                                Orientation="Horizontal"
+                                Spacing="2">
+                                <RadioButton
+                                    Checked="TemaMarcado"
+                                    Content="{x:Bind ViewModel.ClaroTexto}"
+                                    GroupName="Tema"
+                                    IsChecked="{x:Bind ViewModel.EsClaro, Mode=OneWay}"
+                                    Style="{StaticResource segmento}"
+                                    Tag="Claro" />
+                                <RadioButton
+                                    Checked="TemaMarcado"
+                                    Content="{x:Bind ViewModel.OscuroTexto}"
+                                    GroupName="Tema"
+                                    IsChecked="{x:Bind ViewModel.EsOscuro, Mode=OneWay}"
+                                    Style="{StaticResource segmento}"
+                                    Tag="Oscuro" />
+                                <RadioButton
+                                    Checked="TemaMarcado"
+                                    Content="{x:Bind ViewModel.ComoWindowsTexto}"
+                                    GroupName="Tema"
+                                    IsChecked="{x:Bind ViewModel.EsComoWindows, Mode=OneWay}"
+                                    Style="{StaticResource segmento}"
+                                    Tag="ComoWindows" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
 
                     <Rectangle Height="1" Fill="{ThemeResource pliegue}" />

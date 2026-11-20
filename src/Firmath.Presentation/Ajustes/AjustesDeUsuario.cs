@@ -19,5 +19,5 @@ public sealed record AjustesDeUsuario(
     /// Sello de tiempo encendidos, y Comprobar certificados en línea apagado (no sale a la red hasta que el usuario lo enciende).
     /// </summary>
     public static AjustesDeUsuario Predeterminados(string carpetaDeFirmados) =>
-        new(carpetaDeFirmados, "_firmado", Tema.DelSistema, RecordarColocacion: true, ComprobarEnLinea: false, AnadirSelloDeTiempo: true, DireccionDelSello: string.Empty);
+        new(carpetaDeFirmados, "_firmado", Tema.ComoWindows, RecordarColocacion: true, ComprobarEnLinea: false, AnadirSelloDeTiempo: true, DireccionDelSello: string.Empty);
 }

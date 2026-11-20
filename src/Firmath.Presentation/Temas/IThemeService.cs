@@ -3,8 +3,8 @@ namespace Firmath.Presentation.Temas;
 /// <summary>El tema de la app que elige el usuario en Ajustes.</summary>
 public enum Tema
 {
-    /// <summary>Sigue el tema claro u oscuro del sistema (por defecto).</summary>
-    DelSistema,
+    /// <summary>Como Windows: adopta el aspecto del sistema, claro u oscuro (por defecto).</summary>
+    ComoWindows,
 
     /// <summary>Papel.</summary>
     Claro,
