@@ -21,6 +21,7 @@ public sealed class ComposicionDeLasAppsTests
         .AddSingleton<Servicios.IRutasDeUsuario>(new Dobles.RutasSimuladas("."))
         .AddSingleton<Ajustes.ISettingsStore>(new Dobles.AlmacenDeAjustesSimulado())
         .AddSingleton<Temas.IThemeService>(new Dobles.TemaSimulado())
+        .AddSingleton<Servicios.IVersionDelProducto>(new Dobles.VersionSimulada("0.1.0"))
         .AddSingleton<Navegacion.INavigationService, Dobles.NavegacionSimulada>(sp => new Dobles.NavegacionSimulada(sp.GetRequiredService));
 
     [Fact]

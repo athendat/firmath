@@ -65,6 +65,7 @@ internal sealed class Escenario : IDisposable
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
             .AddSingleton<ISettingsStore>(AlmacenAjustes)
             .AddSingleton<IThemeService>(Temas)
+            .AddSingleton<IVersionDelProducto>(new VersionSimulada("2.4.7"))
             .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService));
         plataforma?.Invoke(servicios);
         _proveedor = servicios.BuildServiceProvider();
