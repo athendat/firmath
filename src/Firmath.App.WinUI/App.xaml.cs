@@ -73,25 +73,51 @@ public partial class App : Application
         _host = builder.Build();
     }
 
+    /// <summary>Lo mínimo que se ve la bienvenida, para que no parpadee.</summary>
+    private static readonly TimeSpan TiempoMinimoDeBienvenida = TimeSpan.FromMilliseconds(700);
+
     protected override async void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
-        _host.Start();
         DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
-        Window = _host.Services.GetRequiredService<MainWindow>();
-        Window.Closed += (_, _) =>
+        var bienvenida = new PantallaDeBienvenida();
+        var entrada = bienvenida.MostrarAsync();
+
+        try
         {
-            _host.StopAsync().GetAwaiter().GetResult();
-            _host.Dispose();
-        };
+            var minimo = Task.Delay(TiempoMinimoDeBienvenida);
+
+            // Los servicios se arrancan fuera del hilo de interfaz; la ventana y las pantallas, en él.
+            await Task.Run(_host.Start).ConfigureAwait(true);
+            await entrada.ConfigureAwait(true);
+
+            Window = _host.Services.GetRequiredService<MainWindow>();
+            Window.Closed += (_, _) =>
+            {
+                _host.StopAsync().GetAwaiter().GetResult();
+                _host.Dispose();
+            };
+
+            // El tema que el usuario guardó en Ajustes (Del sistema si nunca lo cambió).
+            var carpetaPorDefecto = _host.Services.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados;
+            var tema = _host.Services.GetRequiredService<ISettingsStore>().Cargar(carpetaPorDefecto).Tema;
+            _host.Services.GetRequiredService<IThemeService>().Aplicar(tema);
+
+            // La Mesa (con el certificado predeterminado, si hay recordados); encima, la Bienvenida la primera vez
+            // o Importar si falta el certificado. Después, el PDF de «Firmar con FIRMATH», si la app se abrió con uno.
+            await _host.Services.GetRequiredService<Arranque>().IniciarAsync().ConfigureAwait(true);
+            await minimo.ConfigureAwait(true);
+        }
+#pragma warning disable CA1031 // Cualquier fallo de arranque se muestra al usuario; no puede quedarse detrás de la bienvenida.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            // El error se lee en la propia bienvenida, sin ventana emergente.
+            await bienvenida.MostrarErrorAsync(ex.Message).ConfigureAwait(true);
+            Exit();
+            return;
+        }
+
         Window.Activate();
-
-        // El tema que el usuario guardó en Ajustes (Del sistema si nunca lo cambió).
-        var carpetaPorDefecto = _host.Services.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados;
-        var tema = _host.Services.GetRequiredService<ISettingsStore>().Cargar(carpetaPorDefecto).Tema;
-        _host.Services.GetRequiredService<IThemeService>().Aplicar(tema);
-
-        // La Mesa (con el certificado predeterminado, si hay recordados); encima, la Bienvenida la primera vez
-        // o Importar si falta el certificado. Después, el PDF de «Firmar con FIRMATH», si la app se abrió con uno.
-        await _host.Services.GetRequiredService<Arranque>().IniciarAsync().ConfigureAwait(true);
+        await bienvenida.OcultarAsync().ConfigureAwait(true);
     }
 }
