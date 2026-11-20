@@ -32,6 +32,26 @@ public sealed class RecientesTests : IDisposable
     }
 
     [Fact]
+    public void La_Mesa_dice_en_que_paso_estas()
+    {
+        Assert.Equal("Paso 1 de 3 · Abre el PDF", _e.Mesa.LineaDePaso);
+    }
+
+    [Fact]
+    public async Task La_zona_de_arrastre_mide_420_sin_recientes_y_280_con_ellos_y_las_filas_56()
+    {
+        await _e.Navegacion.IniciarAsync();
+        Assert.Equal(420, _e.Mesa.AltoDeLaZona);
+
+        _e.AlmacenDeRecientes.Guardar(
+            [new RecienteDeFirmado(@"C:\Docs\A_firmado.pdf", "A_firmado.pdf", 1, Local(2026, 11, 6, 10, 42))]);
+        _e.Mesa.RecargarRecientes();
+
+        Assert.Equal(280, _e.Mesa.AltoDeLaZona);
+        Assert.Equal(56, _e.Mesa.AltoDeFila);
+    }
+
+    [Fact]
     public async Task La_Mesa_lista_los_recientes_con_su_pagina_o_sin_firma_visible_y_su_fecha()
     {
         _e.AlmacenDeRecientes.Guardar(

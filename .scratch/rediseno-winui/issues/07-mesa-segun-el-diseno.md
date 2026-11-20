@@ -13,10 +13,10 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 50–56).
 
 **Status:** ready-for-agent
 
-- [ ] Se quita la tarjeta que envuelve el título y la zona de arrastre.
-- [ ] Bajo el título aparece "Paso 1 de 3 · Abre el PDF", y a la derecha del título el enlace a Verificar con su texto del diseño.
-- [ ] La zona de arrastre mide 280 px con recientes y 420 px sin ellos. Su texto y su estado al arrastrar no cambian.
-- [ ] Sin recientes se muestra el texto "Aquí verás los documentos que firmes. Tu original nunca se toca: siempre guardamos una copia nueva."
-- [ ] Cada fila de "Firmados hace poco" mide 56 px y muestra icono, nombre, dónde quedó la firma ("Página N" o "Sin firma visible") y cuándo, en hora local con el formato relativo que ya usa la app. Al pulsarla se abre en Verificar.
-- [ ] Pruebas en Presentation: línea de paso, altura según recientes y datos de cada fila.
-- [ ] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+- [x] Se quita la tarjeta que envuelve el título y la zona de arrastre.
+- [x] Bajo el título aparece "Paso 1 de 3 · Abre el PDF", y a la derecha del título el enlace a Verificar con su texto del diseño.
+- [x] La zona de arrastre mide 280 px con recientes y 420 px sin ellos. Su texto y su estado al arrastrar no cambian.
+- [x] Sin recientes se muestra el texto "Aquí verás los documentos que firmes. Tu original nunca se toca: siempre guardamos una copia nueva."
+- [x] Cada fila de "Firmados hace poco" mide 56 px y muestra icono, nombre, dónde quedó la firma ("Página N" o "Sin firma visible") y cuándo, en hora local con el formato relativo que ya usa la app. Al pulsarla se abre en Verificar.
+- [x] Pruebas en Presentation: línea de paso, altura según recientes y datos de cada fila.
+- [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
