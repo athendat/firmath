@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 using Firmath.App.WinUI.Servicios;
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
@@ -73,58 +75,107 @@ public partial class App : Application
         _host = builder.Build();
     }
 
-    /// <summary>Lo mínimo que se ve la bienvenida, para que no parpadee.</summary>
-    private static readonly TimeSpan TiempoMinimoDeBienvenida = TimeSpan.FromMilliseconds(2000);
+    /// <summary>Lo más que se espera a que el splash esté pintado antes de mostrar la ventana.</summary>
+    private static readonly TimeSpan EsperaDelPrimerFotograma = TimeSpan.FromSeconds(1);
 
     protected override async void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
         DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
-        var bienvenida = new PantallaDeBienvenida();
-        var entrada = bienvenida.MostrarAsync();
+        var animar = !_host.Services.GetRequiredService<Movimiento>().Reducido;
 
+        // La ventana principal, con el splash como capa. Se oculta (cloak de DWM) hasta que la capa está pintada: así
+        // colocarla, maximizarla y aplicar el tema no dejan ver ningún fotograma negro ni un tamaño intermedio.
+        var ventana = _host.Services.GetRequiredService<MainWindow>();
+        Window = ventana;
+        var splash = ventana.CapaDelSplash;
+        splash.CerrarPedido += (_, _) => Cerrar();
+        Window.Closed += (_, _) =>
+        {
+            _host.StopAsync().GetAwaiter().GetResult();
+            _host.Dispose();
+        };
+        Ocultar(WindowHandle, true);
+
+        // El tema y el estado de la ventana se aplican antes de mostrarla. Si fallan, la ventana abre igual (maximizada,
+        // con el tema de Windows) y el fallo se ve en el splash.
+        string? errorPrevio = null;
         try
         {
-            var minimo = Task.Delay(TiempoMinimoDeBienvenida);
-
-            // Los servicios se arrancan fuera del hilo de interfaz; la ventana y las pantallas, en él.
-            await Task.Run(_host.Start).ConfigureAwait(true);
-            await entrada.ConfigureAwait(true);
-
-            Window = _host.Services.GetRequiredService<MainWindow>();
-            Window.Closed += (_, _) =>
-            {
-                _host.StopAsync().GetAwaiter().GetResult();
-                _host.Dispose();
-            };
-
-            // El tema que el usuario guardó en Ajustes (Del sistema si nunca lo cambió).
-            var carpetaPorDefecto = _host.Services.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados;
-            var almacen = _host.Services.GetRequiredService<ISettingsStore>();
-            var ajustes = almacen.Cargar(carpetaPorDefecto);
-            var tema = ajustes.Tema;
-
-            // La ventana abre como el usuario la dejó (maximizada la primera vez) y lo recuerda al cerrar.
-            EstadoDeLaVentana.Aplicar(Window.AppWindow, ajustes.Ventana);
-            Window.AppWindow.Closing += (_, _) =>
-                EstadoDeLaVentana.Guardar(almacen, carpetaPorDefecto, EstadoDeLaVentana.Leer(Window.AppWindow));
-            _host.Services.GetRequiredService<IThemeService>().Aplicar(tema);
-
-            // La Mesa (con el certificado predeterminado, si hay recordados); encima, la Bienvenida la primera vez
-            // o Importar si falta el certificado. Después, el PDF de «Firmar con FIRMATH», si la app se abrió con uno.
-            await _host.Services.GetRequiredService<Arranque>().IniciarAsync().ConfigureAwait(true);
-            await minimo.ConfigureAwait(true);
+            AplicarAjustesDeLaVentana();
         }
-#pragma warning disable CA1031 // Cualquier fallo de arranque se muestra al usuario; no puede quedarse detrás de la bienvenida.
+#pragma warning disable CA1031 // Cualquier fallo de arranque se muestra en el splash; nunca en una ventana emergente.
         catch (Exception ex)
 #pragma warning restore CA1031
         {
-            // El error se lee en la propia bienvenida, sin ventana emergente.
-            await bienvenida.MostrarErrorAsync(ex.Message).ConfigureAwait(true);
-            Exit();
+            errorPrevio = SplashDeArranque.ErrorAlIniciar(ex);
+        }
+
+        splash.PrepararEntrada(animar);
+        Window.Activate();
+        await splash.PintadaAsync(EsperaDelPrimerFotograma).ConfigureAwait(true);
+        Ocultar(WindowHandle, false);
+        await splash.EntrarAsync(animar).ConfigureAwait(true);
+
+        var resultado = errorPrevio is not null
+            ? new ResultadoDelSplash(errorPrevio)
+            : await new SplashDeArranque(espera => Task.Delay(espera))
+                .EjecutarAsync(InicializarAsync, splash.MostrarIndicador).ConfigureAwait(true);
+
+        if (resultado.Error is { } error)
+        {
+            // El error se lee en el propio splash, con un botón para cerrar la app.
+            splash.MostrarError(error);
             return;
         }
 
-        Window.Activate();
-        await bienvenida.OcultarAsync().ConfigureAwait(true);
+        await ventana.OcultarSplashAsync(animar).ConfigureAwait(true);
     }
+
+    /// <summary>
+    /// La inicialización que cubre el splash: los servicios se arrancan fuera del hilo de interfaz; las pantallas, en él. Muestra
+    /// la Mesa (con el certificado predeterminado, si hay recordados); encima, la Bienvenida la primera vez o Importar si falta
+    /// el certificado. Después, el PDF de «Firmar con FIRMATH», si la app se abrió con uno.
+    /// </summary>
+    private async Task InicializarAsync()
+    {
+        await Task.Run(_host.Start).ConfigureAwait(true);
+        await _host.Services.GetRequiredService<Arranque>().IniciarAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// El tema que el usuario guardó en Ajustes (Del sistema si nunca lo cambió) y el estado de la ventana: abre como el
+    /// usuario la dejó (maximizada la primera vez) y lo recuerda al cerrar.
+    /// </summary>
+    private void AplicarAjustesDeLaVentana()
+    {
+        var carpetaPorDefecto = _host.Services.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados;
+        var almacen = _host.Services.GetRequiredService<ISettingsStore>();
+        var ajustes = almacen.Cargar(carpetaPorDefecto);
+
+        EstadoDeLaVentana.Aplicar(Window.AppWindow, ajustes.Ventana);
+        Window.AppWindow.Closing += (_, _) =>
+            EstadoDeLaVentana.Guardar(almacen, carpetaPorDefecto, EstadoDeLaVentana.Leer(Window.AppWindow));
+        _host.Services.GetRequiredService<IThemeService>().Aplicar(ajustes.Tema);
+    }
+
+    /// <summary>«Cerrar FIRMATH» en el error del splash.</summary>
+    private void Cerrar()
+    {
+        Window.Close();
+        Exit();
+    }
+
+    /// <summary>Oculta o muestra la ventana con el cloak de DWM: sigue componiéndose, pero no se ve.</summary>
+    private static void Ocultar(nint hwnd, bool oculta)
+    {
+        var valor = oculta ? 1 : 0;
+        _ = DwmSetWindowAttribute(hwnd, AtributoDeCloak, ref valor, sizeof(int));
+    }
+
+    // DWMWA_CLOAK.
+    private const uint AtributoDeCloak = 13;
+
+    [LibraryImport("dwmapi.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static partial int DwmSetWindowAttribute(nint hwnd, uint atributo, ref int valor, int tamano);
 }

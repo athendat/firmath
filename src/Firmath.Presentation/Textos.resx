@@ -999,4 +999,19 @@
   <data name="MovilVerificar_VersionResto" xml:space="preserve">
     <value> 1.0 de ATHENDAT · firmath.cu</value>
   </data>
+  <data name="Splash_NoPudoIniciarse" xml:space="preserve">
+    <value>FIRMATH no pudo iniciarse. {0}</value>
+  </data>
+  <data name="Splash_TardaDemasiado" xml:space="preserve">
+    <value>FIRMATH está tardando demasiado en iniciarse. Ciérrala y vuelve a abrirla.</value>
+  </data>
+  <data name="Splash_Cerrar" xml:space="preserve">
+    <value>Cerrar FIRMATH</value>
+  </data>
+  <data name="Splash_Iniciando" xml:space="preserve">
+    <value>FIRMATH se está iniciando</value>
+  </data>
+  <data name="Splash_DesarrolladoPor" xml:space="preserve">
+    <value>Desarrollado por ATHENDAT</value>
+  </data>
 </root>

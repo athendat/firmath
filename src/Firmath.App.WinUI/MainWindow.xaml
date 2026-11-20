@@ -3,6 +3,7 @@
     x:Class="Firmath.App.WinUI.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Firmath.App.WinUI"
     Title="FIRMATH">
 
     <!-- Papel liso de fondo; con Mica (Windows 11) la ventana lo vuelve transparente. -->
@@ -13,7 +14,7 @@
         </Grid.RowDefinitions>
 
         <!-- Barra de título propia: "FIRMATH" en Fraunces y tinta, sin icono hasta que exista el logotipo. -->
-        <Border BorderBrush="{ThemeResource pliegue}" BorderThickness="0,0,0,1">
+        <Border x:Name="Cabecera" BorderBrush="{ThemeResource pliegue}" BorderThickness="0,0,0,1">
             <TitleBar x:Name="BarraDeTitulo" MinHeight="36">
                 <TitleBar.LeftHeader>
                     <TextBlock
@@ -26,5 +27,9 @@
         </Border>
 
         <Frame x:Name="RootFrame" Grid.Row="1" />
+
+        <!-- El splash: tapa la ventana entera mientras la app se inicializa y después se funde con la pantalla inicial.
+             La cabecera y el Frame empiezan invisibles (en el código) para que no se vean a través de su fondo transparente. -->
+        <local:CapaDelSplash x:Name="Splash" Grid.RowSpan="2" />
     </Grid>
 </Window>
