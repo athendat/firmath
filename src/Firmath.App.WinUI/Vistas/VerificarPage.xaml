@@ -14,7 +14,9 @@
             Padding="{StaticResource esp-8-margen}"
             Spacing="{StaticResource esp-4}">
 
+            <!-- Solo cuando se abre de paso desde el flujo de firma (sin barra lateral): ahí no hay otra salida. -->
             <HyperlinkButton
+                x:Name="Volver"
                 Padding="0"
                 Command="{x:Bind ViewModel.VolverCommand}"
                 Content="{x:Bind ViewModel.VolverTexto}" />

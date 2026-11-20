@@ -1018,4 +1018,19 @@
   <data name="Splash_DesarrolladoPor" xml:space="preserve">
     <value>Desarrollado por ATHENDAT</value>
   </data>
+  <data name="Barra_Secciones" xml:space="preserve">
+    <value>Secciones</value>
+  </data>
+  <data name="Barra_Firmar" xml:space="preserve">
+    <value>Firmar</value>
+  </data>
+  <data name="Barra_Verificar" xml:space="preserve">
+    <value>Verificar</value>
+  </data>
+  <data name="Barra_MisCertificados" xml:space="preserve">
+    <value>Mis certificados</value>
+  </data>
+  <data name="Barra_Ajustes" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
 </root>

@@ -1,9 +1,12 @@
 using Firmath.App.WinUI.Servicios;
+using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Temas;
 
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 
@@ -12,9 +15,9 @@ using Windows.UI.ViewManagement;
 namespace Firmath.App.WinUI;
 
 /// <summary>
-/// Ventana principal: el splash como capa mientras la app se inicializa, barra de título propia, el material del tema y el Frame donde se
-/// navega entre pantallas. El material es Mica base sin tinte en Como Windows y Mica teñido con papel en Papel y Papel nocturno; en
-/// Windows 10, el fondo sólido del tema.
+/// Ventana principal: el splash como capa mientras la app se inicializa, barra de título propia, el material del tema, la barra lateral
+/// con los destinos de primer nivel y el Frame donde se navega entre pantallas. El material es Mica base sin tinte en Como Windows
+/// y Mica teñido con papel en Papel y Papel nocturno; en Windows 10, el fondo sólido del tema.
 /// </summary>
 public sealed partial class MainWindow : Window
 {
@@ -23,13 +26,18 @@ public sealed partial class MainWindow : Window
     private PapelMicaBackdrop? _papelMica;
     private bool _comoWindows = true;
 
+    // Mientras la ventana marca el destino actual, la selección no es una elección del usuario.
+    private bool _marcando;
+
     public MainWindow()
     {
         InitializeComponent();
 
         // Mientras se ve el splash, solo se ve el splash.
         Cabecera.Opacity = 0;
-        RootFrame.Opacity = 0;
+        Barra.Opacity = 0;
+
+        PrepararLaBarra();
 
         // En el constructor, para que no se vea un instante la barra del sistema.
         ExtendsContentIntoTitleBar = true;
@@ -62,6 +70,26 @@ public sealed partial class MainWindow : Window
     /// <summary>La capa del splash.</summary>
     internal CapaDelSplash CapaDelSplash => Splash;
 
+    /// <summary>El usuario eligió un destino en la barra lateral (con el ratón, o con el teclado y Enter).</summary>
+    internal event EventHandler<DestinoPrincipal>? DestinoElegido;
+
+    /// <summary>
+    /// Muestra u oculta la barra lateral y marca el destino actual. La navegación lo llama tras cada cambio de pantalla.
+    /// </summary>
+    internal void MostrarBarra(bool visible, DestinoPrincipal? actual)
+    {
+        Barra.IsPaneVisible = visible;
+        _marcando = true;
+        try
+        {
+            Barra.SelectedItem = actual is { } destino ? ElementoDe(destino) : null;
+        }
+        finally
+        {
+            _marcando = false;
+        }
+    }
+
     /// <summary>
     /// Funde el splash con la pantalla inicial: la capa sale mientras la cabecera y el Frame entran, en la misma ventana. Con
     /// «Efectos de animación» desactivado, el cambio es directo. Al terminar, la capa deja de existir.
@@ -72,8 +100,73 @@ public sealed partial class MainWindow : Window
         await Task.WhenAll(
             CapaDelSplash.Fundir(Splash, 0, animar, ms),
             CapaDelSplash.Fundir(Cabecera, 1, animar, ms),
-            CapaDelSplash.Fundir(RootFrame, 1, animar, ms)).ConfigureAwait(true);
+            CapaDelSplash.Fundir(Barra, 1, animar, ms)).ConfigureAwait(true);
         Raiz.Children.Remove(Splash);
+    }
+
+    /// <summary>Pone a cada destino su nombre, y a la barra el suyo para el lector de pantalla.</summary>
+    private void PrepararLaBarra()
+    {
+        foreach (var destino in Enum.GetValues<DestinoPrincipal>())
+        {
+            ElementoDe(destino).Content = TextosDeLaBarra.De(destino);
+        }
+
+        // La lista de destinos se anuncia como la navegación de secciones (un punto de referencia de navegación), no la
+        // NavigationView entera, que también contiene la pantalla.
+        Barra.Loaded += (_, _) =>
+        {
+            if (Descendiente(Barra, "MenuItemsHost") is { } lista)
+            {
+                AutomationProperties.SetName(lista, TextosDeLaBarra.Secciones);
+                AutomationProperties.SetLandmarkType(lista, AutomationLandmarkType.Navigation);
+            }
+        };
+    }
+
+    private NavigationViewItem ElementoDe(DestinoPrincipal destino) => destino switch
+    {
+        DestinoPrincipal.Firmar => DestinoFirmar,
+        DestinoPrincipal.Verificar => DestinoVerificar,
+        DestinoPrincipal.MisCertificados => DestinoMisCertificados,
+        _ => DestinoAjustes,
+    };
+
+    private void AlElegirDestino(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        // El destino se reconoce por su elemento: así ningún valor de .NET tiene que viajar por XAML.
+        if (_marcando || args.SelectedItem is not NavigationViewItem elegido)
+        {
+            return;
+        }
+
+        foreach (var destino in Enum.GetValues<DestinoPrincipal>())
+        {
+            if (ReferenceEquals(ElementoDe(destino), elegido))
+            {
+                DestinoElegido?.Invoke(this, destino);
+                return;
+            }
+        }
+    }
+
+    private static FrameworkElement? Descendiente(DependencyObject raiz, string nombre)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(raiz); i++)
+        {
+            var hijo = VisualTreeHelper.GetChild(raiz, i);
+            if (hijo is FrameworkElement { Name: var n } elemento && n == nombre)
+            {
+                return elemento;
+            }
+
+            if (Descendiente(hijo, nombre) is { } encontrado)
+            {
+                return encontrado;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

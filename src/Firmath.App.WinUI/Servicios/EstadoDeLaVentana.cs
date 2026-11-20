@@ -120,11 +120,9 @@ internal static partial class EstadoDeLaVentana
     {
         var lista = new List<(Rectangulo, MonitorEnDip)>();
 
-        // Bucle con índice: la proyección de C# de WinAppSDK falla al enumerar DisplayArea.FindAll() con foreach o LINQ.
-        var areas = DisplayArea.FindAll();
-        for (var i = 0; i < areas.Count; i++)
+        // DisplayArea.FindAll() no se usa: su vector no lo sabe leer la proyección de C# (CsWinRT lanza al crear el contenedor).
+        foreach (var area in AreasDeMonitores())
         {
-            var area = areas[i];
             var conversion = ConversionDe(area);
             var trabajo = area.WorkArea;
             lista.Add((conversion.ADip(new Rectangulo(trabajo.X, trabajo.Y, trabajo.Width, trabajo.Height)), conversion));
@@ -132,6 +130,49 @@ internal static partial class EstadoDeLaVentana
 
         return lista;
     }
+
+    /// <summary>Un DisplayArea por monitor, con los HMONITOR de Win32 (EnumDisplayMonitors) y <c>GetFromDisplayId</c>.</summary>
+    private static List<DisplayArea> AreasDeMonitores()
+    {
+        var areas = new List<DisplayArea>();
+        foreach (var hmonitor in HMonitores())
+        {
+            areas.Add(DisplayArea.GetFromDisplayId(Win32Interop.GetDisplayIdFromMonitor(hmonitor)));
+        }
+
+        return areas;
+    }
+
+    /// <summary>Los HMONITOR de todos los monitores. El callback los apila en <see cref="_hmonitores"/>, que solo vive durante la llamada.</summary>
+    private static unsafe List<nint> HMonitores()
+    {
+        _hmonitores = [];
+        try
+        {
+            // Si la enumeración falla, la lista queda vacía y la ventana se maximiza (como con cualquier otro fallo).
+            return EnumDisplayMonitors(0, 0, &AlEnumerarMonitor, 0) != 0 ? _hmonitores : [];
+        }
+        finally
+        {
+            _hmonitores = null;
+        }
+    }
+
+    // Solo se usa en el hilo de interfaz, durante HMonitores().
+    private static List<nint>? _hmonitores;
+
+    /// <summary>Callback de EnumDisplayMonitors (MONITORENUMPROC): guarda cada HMONITOR y sigue enumerando.</summary>
+    [UnmanagedCallersOnly]
+    private static int AlEnumerarMonitor(nint hmonitor, nint hdc, nint rectangulo, nint datos)
+    {
+        _hmonitores?.Add(hmonitor);
+        return 1;
+    }
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static unsafe partial int EnumDisplayMonitors(
+        nint hdc, nint rectanguloDeRecorte, delegate* unmanaged<nint, nint, nint, nint, int> callback, nint datos);
 
     private static MonitorEnDip ConversionDe(DisplayArea area) => new(
         area.OuterBounds.X, area.OuterBounds.Y, EscalaDelMonitor(Win32Interop.GetMonitorFromDisplayId(area.DisplayId)));

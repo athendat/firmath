@@ -15,8 +15,6 @@
             Padding="{StaticResource esp-8-margen}"
             Spacing="{StaticResource esp-6}">
 
-            <!-- Cabecera: la etiqueta del certificado (ámbar si vence pronto) lleva a Mis certificados; a la derecha, el engranaje abre Ajustes. -->
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{StaticResource esp-2}">
             <!-- Cabecera: la etiqueta del certificado (ámbar si vence pronto) lleva a Mis certificados. -->
             <Grid HorizontalAlignment="Right" Visibility="{x:Bind ViewModel.HayEtiquetaDeCertificado, Mode=OneWay}">
             <Button
@@ -51,18 +49,6 @@
                 IsHitTestVisible="False"
                 Visibility="{x:Bind ViewModel.EtiquetaDeCertificadoAmbar, Mode=OneWay}" />
             </Grid>
-            <!-- El engranaje abre Ajustes; la Mesa no tiene más controles fuera de la tarjeta. -->
-            <Button
-                Width="40"
-                Height="40"
-                Padding="0"
-                HorizontalAlignment="Right"
-                AutomationProperties.Name="{x:Bind ViewModel.AjustesTexto}"
-                Command="{x:Bind ViewModel.AbrirAjustesCommand}"
-                ToolTipService.ToolTip="{x:Bind ViewModel.AjustesTexto}">
-                <FontIcon FontSize="16" Glyph="&#xE713;" />
-            </Button>
-            </StackPanel>
 
             <!-- Aviso: el certificado vence en 30 días o menos. Lleva a Mis certificados. -->
             <Button
