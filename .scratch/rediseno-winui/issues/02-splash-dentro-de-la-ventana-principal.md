@@ -8,14 +8,14 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 1–11).
 
 **Status:** ready-for-agent
 
-- [ ] El splash es una capa dentro de la ventana principal, no una ventana aparte. Se elimina la ventana de bienvenida de 520×320 y el cambio sin commit del tiempo mínimo.
-- [ ] La ventana solo se muestra cuando la capa ya está pintada: no aparece ningún fotograma negro.
-- [ ] Centrados: el símbolo de FIRMATH (unos 64 px) y debajo la palabra FIRMATH en la tipografía de marca.
-- [ ] Abajo, discreta: la imagen "Desarrollado por ATHENDAT" (el PNG blanco sobre transparente que ya está en los recursos), usada como máscara y teñida con el color de texto del tema efectivo. Se ve oscura en tema claro y clara en tema oscuro.
-- [ ] El fondo es el material del tema activo: Mica sin tinte en Como Windows (tras el ticket 04) y Mica teñido de papel en Papel y Papel nocturno. En Windows 10, fondo sólido.
-- [ ] El splash no muestra versión ni barra de progreso. Si la inicialización pasa de 3 s, aparece un indicador de progreso pequeño.
-- [ ] Se ve como mínimo 2 s.
-- [ ] Entra y sale con un fundido. Con "Efectos de animación" desactivado en Windows, aparece y desaparece sin animar.
-- [ ] Si la inicialización falla, el error se muestra dentro de la capa con un botón para cerrar la app, nunca en una ventana emergente. La prueba que prohíbe ventanas emergentes de error sigue pasando.
-- [ ] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
-- [ ] Verificado a mano con un despliegue que incluya los recursos (Visual Studio o el MSIX de `Publicar-FIRMATH.ps1`), en tema claro y oscuro, con capturas.
+- [x] El splash es una capa dentro de la ventana principal, no una ventana aparte. Se elimina la ventana de bienvenida de 520×320 y el cambio sin commit del tiempo mínimo.
+- [x] La ventana solo se muestra cuando la capa ya está pintada: no aparece ningún fotograma negro.
+- [x] Centrados: el símbolo de FIRMATH (unos 64 px) y debajo la palabra FIRMATH en la tipografía de marca.
+- [x] Abajo, discreta: la imagen "Desarrollado por ATHENDAT" (el PNG blanco sobre transparente que ya está en los recursos), usada como máscara y teñida con el color de texto del tema efectivo. Se ve oscura en tema claro y clara en tema oscuro.
+- [x] El fondo es el material del tema activo: Mica sin tinte en Como Windows (tras el ticket 04) y Mica teñido de papel en Papel y Papel nocturno. En Windows 10, fondo sólido.
+- [x] El splash no muestra versión ni barra de progreso. Si la inicialización pasa de 3 s, aparece un indicador de progreso pequeño.
+- [x] Se ve como mínimo 2 s.
+- [x] Entra y sale con un fundido. Con "Efectos de animación" desactivado en Windows, aparece y desaparece sin animar.
+- [x] Si la inicialización falla, el error se muestra dentro de la capa con un botón para cerrar la app, nunca en una ventana emergente. La prueba que prohíbe ventanas emergentes de error sigue pasando.
+- [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+- [x] Verificado a mano con un despliegue que incluya los recursos (Visual Studio o el MSIX de `Publicar-FIRMATH.ps1`), en tema claro y oscuro, con capturas.
