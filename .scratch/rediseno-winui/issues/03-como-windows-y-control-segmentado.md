@@ -8,10 +8,10 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 16–18, 31–33).
 
 **Status:** ready-for-agent
 
-- [ ] El valor del tema se llama Como Windows en el dominio, los textos y los ajustes. Usar el vocabulario del glosario (sección Interfaz).
-- [ ] Como Windows es el valor por defecto en instalaciones nuevas.
-- [ ] Los ajustes guardados con el valor antiguo se leen como Como Windows.
-- [ ] En Ajustes, el tema se elige con un control segmentado de tres opciones, con el elegido destacado. El cambio se aplica al instante y se guarda, como hoy.
-- [ ] El control segmentado se recorre con teclado y anuncia cada opción y cuál está elegida al lector de pantalla.
-- [ ] Pruebas en Presentation: valor por defecto, lectura del valor antiguo y etiqueta "Como Windows".
-- [ ] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+- [x] El valor del tema se llama Como Windows en el dominio, los textos y los ajustes. Usar el vocabulario del glosario (sección Interfaz).
+- [x] Como Windows es el valor por defecto en instalaciones nuevas.
+- [x] Los ajustes guardados con el valor antiguo se leen como Como Windows.
+- [x] En Ajustes, el tema se elige con un control segmentado de tres opciones, con el elegido destacado. El cambio se aplica al instante y se guarda, como hoy.
+- [x] El control segmentado se recorre con teclado y anuncia cada opción y cuál está elegida al lector de pantalla.
+- [x] Pruebas en Presentation: valor por defecto, lectura del valor antiguo y etiqueta "Como Windows".
+- [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.

@@ -23,7 +23,7 @@ internal sealed class AlmacenDeAjustesSimulado : AlmacenDeAjustesEnMemoria
 /// <summary>Tema que anota qué se aplicó, sin tocar ninguna ventana.</summary>
 internal sealed class TemaSimulado : IThemeService
 {
-    public Tema Actual { get; private set; } = Tema.DelSistema;
+    public Tema Actual { get; private set; } = Tema.ComoWindows;
 
     public void Aplicar(Tema tema)
     {

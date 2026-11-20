@@ -444,8 +444,8 @@
   <data name="Ajustes_Oscuro" xml:space="preserve">
     <value>Oscuro</value>
   </data>
-  <data name="Ajustes_DelSistema" xml:space="preserve">
-    <value>Del sistema</value>
+  <data name="Ajustes_ComoWindows" xml:space="preserve">
+    <value>Como Windows</value>
   </data>
   <data name="Ajustes_RecordarEtiqueta" xml:space="preserve">
     <value>Recordar dónde coloco la firma</value>
