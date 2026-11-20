@@ -151,6 +151,14 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
+    public void El_pie_muestra_la_version_que_da_la_plataforma()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        Assert.Equal("FIRMATH 2.4.7 de ATHENDAT · firmath.cu", ajustes.Version);
+    }
+
+    [Fact]
     public void El_sufijo_no_admite_caracteres_que_no_valen_en_un_nombre_de_archivo()
     {
         var ajustes = _e.Crear<AjustesViewModel>();

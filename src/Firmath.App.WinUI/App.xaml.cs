@@ -56,6 +56,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IDispatcher>(_ => new WinUiDispatcher(DispatcherQueue));
         builder.Services.AddSingleton<ILanzadorDeArchivos, LanzadorDeArchivos>();
         builder.Services.AddSingleton<IRutasDeUsuario, RutasDeUsuario>();
+        builder.Services.AddSingleton<IVersionDelProducto, VersionDelPaquete>();
         builder.Services.AddSingleton<ISelectorDeImagenes, WinUiSelectorDeImagenes>();
         builder.Services.AddSingleton<IAppearanceRenderer, RenderizadorDeApariencia>();
 

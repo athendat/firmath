@@ -18,6 +18,7 @@ public sealed partial class AjustesViewModel : ObservableObject
     private readonly IThemeService _temas;
     private readonly INavigationService _navegacion;
     private readonly ITextosDeAjustes _textos;
+    private readonly string _version;
     private AjustesDeUsuario _ajustes;
 
     /// <summary>Carga los ajustes guardados, o los predeterminados, al crear la pantalla.</summary>
@@ -27,13 +28,15 @@ public sealed partial class AjustesViewModel : ObservableObject
         IFilePicker selector,
         IThemeService temas,
         INavigationService navegacion,
-        ITextosDeAjustes textos)
+        ITextosDeAjustes textos,
+        IVersionDelProducto producto)
     {
         _almacen = almacen;
         _selector = selector;
         _temas = temas;
         _navegacion = navegacion;
         _textos = textos;
+        _version = producto.Version;
         _ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
     }
 
@@ -80,8 +83,8 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     public string EditarFirmaTexto { get; } = Textos.Ajustes_EditarFirma;
 
-    /// <summary>La versión del producto (SemVer, de Directory.Build.props), sin el commit que añade el SDK tras el «+».</summary>
-    public string Version { get; } = Textos.Ajustes_Version.Replace("{0}", VersionDelProducto(), StringComparison.Ordinal);
+    /// <summary>El pie «FIRMATH X.Y.Z de ATHENDAT · firmath.cu», con la versión que da la plataforma.</summary>
+    public string Version => Textos.Ajustes_Version.Replace("{0}", _version, StringComparison.Ordinal);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HayError))]
@@ -213,17 +216,5 @@ public sealed partial class AjustesViewModel : ObservableObject
         }
 
         return true;
-    }
-
-    private static string VersionDelProducto()
-    {
-        var ensamblado = typeof(AjustesViewModel).Assembly;
-        var informativa = ensamblado
-            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), inherit: false)
-            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>()
-            .FirstOrDefault()?.InformationalVersion;
-        var version = informativa ?? ensamblado.GetName().Version?.ToString(3) ?? "?";
-        var mas = version.IndexOf('+', StringComparison.Ordinal);
-        return mas >= 0 ? version[..mas] : version;
     }
 }
