@@ -6,6 +6,7 @@ using Firmath.Presentation.Firmado;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Mesa;
+using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
 
@@ -27,6 +28,10 @@ public static class PresentationServiceCollectionExtensions
 
         // El certificado elegido, solo en memoria y mientras dure la app.
         services.AddSingleton<CertificadoEnSesion>();
+
+        // La tarjeta del certificado predeterminado (barra lateral de Windows): escucha los cambios de certificados desde que arranca.
+        services.TryAddSingleton<Func<INavigationService>>(sp => () => sp.GetRequiredService<INavigationService>());
+        services.AddSingleton<Certificados.TarjetaDelCertificado>();
 
         // Textos de «Recordar» y Mis certificados: los de escritorio; Android registra los del teléfono.
         services.TryAddSingleton<ITextosDeCertificados, TextosDeCertificadosDeEscritorio>();

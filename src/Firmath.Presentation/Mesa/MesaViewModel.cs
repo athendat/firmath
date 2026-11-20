@@ -194,18 +194,7 @@ public sealed partial class MesaViewModel(
 
         var estado = certificados.EstadoDe(datos);
         EtiquetaDeCertificadoAmbar = estado == EstadoDeCertificado.VencePronto;
-        (EtiquetaDeCertificado, EtiquetaDeCertificadoAccesible) = estado switch
-        {
-            EstadoDeCertificado.Vigente => (
-                Formato.Aplicar(Textos.Certificados_EtiquetaVigente, datos.Titular, FechasEnEspanol.MesCorto(datos.ValidoHasta)),
-                Formato.Aplicar(Textos.Certificados_EtiquetaAccesibleVigente, datos.Titular, FechasEnEspanol.MesYAnio(datos.ValidoHasta))),
-            EstadoDeCertificado.VencePronto => (
-                Formato.Aplicar(Textos.Certificados_EtiquetaVencePronto, datos.Titular),
-                Formato.Aplicar(Textos.Certificados_EtiquetaAccesibleVencePronto, datos.Titular)),
-            _ => (
-                Formato.Aplicar(Textos.Certificados_EtiquetaVencido, datos.Titular),
-                Formato.Aplicar(Textos.Certificados_EtiquetaAccesibleVencido, datos.Titular)),
-        };
+        (EtiquetaDeCertificado, EtiquetaDeCertificadoAccesible) = EtiquetaDelCertificado.De(estado, datos);
     }
 
     private void ActualizarAviso(IReadOnlyList<CertificadoListado> recordados)

@@ -31,6 +31,9 @@ public sealed class GestionarCertificados(ICertificateStore almacen, IClock relo
     /// <summary>Días o menos que faltan para que un certificado pase a «Vence pronto».</summary>
     public const int DiasDeAviso = 30;
 
+    /// <summary>Se avisa cuando cambian los certificados recordados o su predeterminado (la tarjeta de la barra lo escucha).</summary>
+    public event EventHandler? Cambiado;
+
     public IReadOnlyList<CertificadoListado> Listar() =>
         [.. almacen.Listar().Select(g => new CertificadoListado(g, EstadoDe(g.Datos)))];
 
@@ -44,6 +47,7 @@ public sealed class GestionarCertificados(ICertificateStore almacen, IClock relo
         ArgumentNullException.ThrowIfNull(datos);
         var hayPredeterminado = almacen.Listar().Any(g => g.Predeterminado && g.Datos.Huella != datos.Huella);
         almacen.Guardar(new CertificadoGuardado(datos, pkcs12, !hayPredeterminado));
+        Cambiado?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Marca un certificado como predeterminado. Uno vencido no se puede marcar.</summary>
@@ -63,6 +67,7 @@ public sealed class GestionarCertificados(ICertificateStore almacen, IClock relo
         }
 
         almacen.Guardar(elegido with { Predeterminado = true });
+        Cambiado?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Quita un certificado. Si era el predeterminado, la marca pasa al primero que siga sirviendo.</summary>
@@ -76,6 +81,8 @@ public sealed class GestionarCertificados(ICertificateStore almacen, IClock relo
         {
             almacen.Guardar(siguiente with { Predeterminado = true });
         }
+
+        Cambiado?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>El estado de un certificado hoy, esté o no recordado.</summary>

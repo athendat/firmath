@@ -8,10 +8,10 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 36–39, 57).
 
 **Status:** ready-for-agent
 
-- [ ] La tarjeta muestra el titular y "Vigente hasta …" del certificado predeterminado, y se actualiza si cambia el predeterminado.
-- [ ] Si el certificado vence pronto, la tarjeta lo avisa con icono y palabra, reutilizando la lógica de la píldora actual.
-- [ ] Sin certificado predeterminado, la tarjeta invita a importar uno y lleva a Importar certificado.
-- [ ] Pulsar la tarjeta lleva a Mis certificados.
-- [ ] La píldora del certificado desaparece de la Mesa.
-- [ ] Pruebas en Presentation para los tres estados (vigente, vence pronto, sin certificado), partiendo de las pruebas de "mi certificado en la Mesa".
-- [ ] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+- [x] La tarjeta muestra el titular y "Vigente hasta …" del certificado predeterminado, y se actualiza si cambia el predeterminado.
+- [x] Si el certificado vence pronto, la tarjeta lo avisa con icono y palabra, reutilizando la lógica de la píldora actual.
+- [x] Sin certificado predeterminado, la tarjeta invita a importar uno y lleva a Importar certificado.
+- [x] Pulsar la tarjeta lleva a Mis certificados.
+- [x] La píldora del certificado desaparece de la Mesa.
+- [x] Pruebas en Presentation para los tres estados (vigente, vence pronto, sin certificado), partiendo de las pruebas de "mi certificado en la Mesa".
+- [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
