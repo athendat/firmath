@@ -70,6 +70,64 @@
                 </NavigationViewItem>
             </NavigationView.MenuItems>
 
+            <!-- El certificado predeterminado, al pie de la barra (ticket 06). Pulsarla lleva a Mis certificados, o a Importar si no hay
+                 ninguno. En modo compacto se queda solo el icono (el texto se oculta en el código). -->
+            <NavigationView.PaneFooter>
+                <Button
+                    x:Name="BotonDeLaTarjeta"
+                    Margin="8,8,8,12"
+                    Padding="10,8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Background="{ThemeResource papel-hoja}"
+                    BorderBrush="{ThemeResource pliegue}"
+                    BorderThickness="1"
+                    Command="{x:Bind TarjetaDelCertificado.AbrirCommand}"
+                    CornerRadius="8"
+                    AutomationProperties.Name="{x:Bind TarjetaDelCertificado.Accesible, Mode=OneWay}">
+                    <Grid ColumnSpacing="{StaticResource esp-3}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid VerticalAlignment="Center">
+                            <FontIcon
+                                FontSize="18"
+                                Foreground="{ThemeResource sello-valido}"
+                                Glyph="&#xE73E;"
+                                Visibility="{x:Bind TarjetaDelCertificado.MostrarVigente, Mode=OneWay}" />
+                            <FontIcon
+                                FontSize="18"
+                                Foreground="{ThemeResource ambar}"
+                                Glyph="&#xE7BA;"
+                                Visibility="{x:Bind TarjetaDelCertificado.MostrarAviso, Mode=OneWay}" />
+                            <FontIcon
+                                FontSize="18"
+                                Foreground="{ThemeResource grafito}"
+                                Glyph="&#xE710;"
+                                Visibility="{x:Bind TarjetaDelCertificado.MostrarImportar, Mode=OneWay}" />
+                        </Grid>
+                        <StackPanel
+                            x:Name="TextoDeLaTarjeta"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource grafito}"
+                                Style="{StaticResource cuerpo}"
+                                Text="{x:Bind TarjetaDelCertificado.Titular, Mode=OneWay}"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                Foreground="{ThemeResource grafito}"
+                                Style="{StaticResource nota}"
+                                Text="{x:Bind TarjetaDelCertificado.Linea, Mode=OneWay}"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+            </NavigationView.PaneFooter>
+
             <Frame x:Name="RootFrame" />
         </NavigationView>
 

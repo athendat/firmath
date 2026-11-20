@@ -1,4 +1,5 @@
 using Firmath.App.WinUI.Servicios;
+using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Temas;
 
@@ -29,8 +30,9 @@ public sealed partial class MainWindow : Window
     // Mientras la ventana marca el destino actual, la selección no es una elección del usuario.
     private bool _marcando;
 
-    public MainWindow()
+    public MainWindow(TarjetaDelCertificado tarjetaDelCertificado)
     {
+        TarjetaDelCertificado = tarjetaDelCertificado;
         InitializeComponent();
 
         // Mientras se ve el splash, solo se ve el splash.
@@ -38,6 +40,10 @@ public sealed partial class MainWindow : Window
         Barra.Opacity = 0;
 
         PrepararLaBarra();
+
+        // En modo compacto, la tarjeta se queda con su icono: el texto se oculta.
+        Barra.DisplayModeChanged += (_, args) => AplicarModoDeLaTarjeta(args.DisplayMode);
+        Barra.Loaded += (_, _) => AplicarModoDeLaTarjeta(Barra.DisplayMode);
 
         // En el constructor, para que no se vea un instante la barra del sistema.
         ExtendsContentIntoTitleBar = true;
@@ -63,6 +69,9 @@ public sealed partial class MainWindow : Window
             }
         });
     }
+
+    /// <summary>La tarjeta del certificado predeterminado, al pie de la barra.</summary>
+    public TarjetaDelCertificado TarjetaDelCertificado { get; }
 
     /// <summary>El Frame de las pantallas.</summary>
     internal Frame Marco => RootFrame;
@@ -122,6 +131,15 @@ public sealed partial class MainWindow : Window
                 AutomationProperties.SetLandmarkType(lista, AutomationLandmarkType.Navigation);
             }
         };
+    }
+
+    // En compacto, la barra tiene 48 px: la tarjeta deja solo el icono, con poco margen y relleno para que quepa.
+    private void AplicarModoDeLaTarjeta(NavigationViewDisplayMode modo)
+    {
+        var compacto = modo is NavigationViewDisplayMode.Compact or NavigationViewDisplayMode.Minimal;
+        TextoDeLaTarjeta.Visibility = compacto ? Visibility.Collapsed : Visibility.Visible;
+        BotonDeLaTarjeta.Margin = compacto ? new Thickness(4, 4, 4, 8) : new Thickness(8, 8, 8, 12);
+        BotonDeLaTarjeta.Padding = compacto ? new Thickness(0, 8, 0, 8) : new Thickness(10, 8, 10, 8);
     }
 
     private NavigationViewItem ElementoDe(DestinoPrincipal destino) => destino switch
