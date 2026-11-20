@@ -101,6 +101,7 @@
                         Orientation="Horizontal"
                         Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}">
                         <TextBlock
+                            Margin="0,0,4,0"
                             VerticalAlignment="Center"
                             Style="{StaticResource cuerpo}"
                             Text="{x:Bind ViewModel.ZonaAntes}" />
