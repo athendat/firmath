@@ -1,0 +1,145 @@
+using System.Runtime.InteropServices;
+
+using Firmath.Presentation.Ajustes;
+using Firmath.Presentation.Ventana;
+
+using Microsoft.UI;
+using Microsoft.UI.Windowing;
+using Windows.Graphics;
+
+namespace Firmath.App.WinUI.Servicios;
+
+/// <summary>
+/// Lleva a WinUI el estado de la ventana: lo coloca al abrir y lo guarda al cerrar. La decisión (qué hacer según lo guardado y
+/// los monitores) está en <see cref="PlanDeVentana"/>, y la conversión entre píxeles y DIP en <see cref="MonitorEnDip"/>; aquí
+/// solo se obtienen los monitores y su escala. El estado de la ventana nunca impide arrancar ni cerrar la app.
+/// </summary>
+internal static partial class EstadoDeLaVentana
+{
+    private const double DpiBase = 96.0;
+
+    /// <summary>Coloca la ventana según lo guardado: maximizada la primera vez, si el rectángulo ya no cae en un monitor, o si falla.</summary>
+    public static void Aplicar(AppWindow ventana, EstadoDeVentana? guardado)
+    {
+        if (ColocarSegunGuardado(ventana, guardado))
+        {
+            return;
+        }
+
+        if (ventana.Presenter is OverlappedPresenter presentador)
+        {
+            presentador.Maximize();
+        }
+    }
+
+    /// <summary>El estado actual de la ventana, o <c>null</c> si está minimizada o no se puede leer (no cambia lo guardado).</summary>
+    public static EstadoDeVentana? Leer(AppWindow ventana)
+    {
+        try
+        {
+            return LeerEstado(ventana);
+        }
+#pragma warning disable CA1031 // Un fallo al leer el estado de la ventana no debe impedir cerrar la app.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Guarda el estado de la ventana en los ajustes del usuario. Cualquier fallo se ignora: no impide cerrar la app.</summary>
+    public static void Guardar(ISettingsStore almacen, string carpetaPorDefecto, EstadoDeVentana? estado)
+    {
+        if (estado is null)
+        {
+            return;
+        }
+
+        try
+        {
+            almacen.Guardar(almacen.Cargar(carpetaPorDefecto) with { Ventana = estado });
+        }
+#pragma warning disable CA1031 // Se pierde solo el recuerdo de la ventana; abre maximizada la próxima vez.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+        }
+    }
+
+    /// <summary>Devuelve <c>true</c> si colocó la ventana según lo guardado; <c>false</c> si debe maximizarse.</summary>
+    private static bool ColocarSegunGuardado(AppWindow ventana, EstadoDeVentana? guardado)
+    {
+        try
+        {
+            var monitores = Monitores();
+            if (monitores.Count == 0)
+            {
+                return false;
+            }
+
+            var plan = PlanDeVentana.Decidir(guardado, monitores.Select(m => m.Area).ToList());
+            if (plan.Rectangulo is not { } r)
+            {
+                return false;
+            }
+
+            var monitor = monitores.MaxBy(m => MonitorEnDip.Solape(m.Area, r)).Conversion;
+            var px = monitor.APixeles(r);
+            ventana.MoveAndResize(new RectInt32(
+                (int)Math.Round(px.X), (int)Math.Round(px.Y), (int)Math.Round(px.Ancho), (int)Math.Round(px.Alto)));
+            return true;
+        }
+#pragma warning disable CA1031 // Ante cualquier fallo con los monitores, la ventana abre maximizada en vez de impedir el arranque.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            return false;
+        }
+    }
+
+    private static EstadoDeVentana? LeerEstado(AppWindow ventana)
+    {
+        if (ventana.Presenter is not OverlappedPresenter presentador || presentador.State == OverlappedPresenterState.Minimized)
+        {
+            return null;
+        }
+
+        if (presentador.State == OverlappedPresenterState.Maximized)
+        {
+            return new EstadoDeVentana(Maximizada: true, null);
+        }
+
+        // Se convierte con el monitor donde está la ventana, anclado en su origen.
+        var monitor = ConversionDe(DisplayArea.GetFromWindowId(ventana.Id, DisplayAreaFallback.Nearest));
+        var enPx = new Rectangulo(ventana.Position.X, ventana.Position.Y, ventana.Size.Width, ventana.Size.Height);
+        return new EstadoDeVentana(false, monitor.ADip(enPx));
+    }
+
+    /// <summary>Áreas de trabajo de cada monitor en DIP, junto con la conversión de ese monitor.</summary>
+    private static List<(Rectangulo Area, MonitorEnDip Conversion)> Monitores()
+    {
+        var lista = new List<(Rectangulo, MonitorEnDip)>();
+
+        // Bucle con índice: la proyección de C# de WinAppSDK falla al enumerar DisplayArea.FindAll() con foreach o LINQ.
+        var areas = DisplayArea.FindAll();
+        for (var i = 0; i < areas.Count; i++)
+        {
+            var area = areas[i];
+            var conversion = ConversionDe(area);
+            var trabajo = area.WorkArea;
+            lista.Add((conversion.ADip(new Rectangulo(trabajo.X, trabajo.Y, trabajo.Width, trabajo.Height)), conversion));
+        }
+
+        return lista;
+    }
+
+    private static MonitorEnDip ConversionDe(DisplayArea area) => new(
+        area.OuterBounds.X, area.OuterBounds.Y, EscalaDelMonitor(Win32Interop.GetMonitorFromDisplayId(area.DisplayId)));
+
+    private static double EscalaDelMonitor(nint monitor) =>
+        GetDpiForMonitor(monitor, 0, out var dpiX, out _) == 0 ? dpiX / DpiBase : 1.0;
+
+    [LibraryImport("shcore.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static partial int GetDpiForMonitor(nint monitor, int tipo, out uint dpiX, out uint dpiY);
+}

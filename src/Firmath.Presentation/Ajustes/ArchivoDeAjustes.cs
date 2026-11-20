@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using Firmath.Presentation.Temas;
+using Firmath.Presentation.Ventana;
 
 namespace Firmath.Presentation.Ajustes;
 
@@ -80,10 +81,11 @@ internal sealed record DatosDeAjustes(
     bool? RecordarColocacion,
     bool? ComprobarEnLinea,
     bool? AnadirSelloDeTiempo,
-    string? DireccionDelSello)
+    string? DireccionDelSello,
+    EstadoDeVentana? Ventana = null)
 {
     public static DatosDeAjustes De(AjustesDeUsuario a) => new(
-        a.CarpetaDeFirmados, a.SufijoDelFirmado, a.Tema, a.RecordarColocacion, a.ComprobarEnLinea, a.AnadirSelloDeTiempo, a.DireccionDelSello);
+        a.CarpetaDeFirmados, a.SufijoDelFirmado, a.Tema, a.RecordarColocacion, a.ComprobarEnLinea, a.AnadirSelloDeTiempo, a.DireccionDelSello, a.Ventana);
 
     public AjustesDeUsuario A(AjustesDeUsuario p) => new(
         CarpetaDeFirmados ?? p.CarpetaDeFirmados,
@@ -92,7 +94,8 @@ internal sealed record DatosDeAjustes(
         RecordarColocacion ?? p.RecordarColocacion,
         ComprobarEnLinea ?? p.ComprobarEnLinea,
         AnadirSelloDeTiempo ?? p.AnadirSelloDeTiempo,
-        DireccionDelSello ?? p.DireccionDelSello);
+        DireccionDelSello ?? p.DireccionDelSello,
+        Ventana);
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, Converters = [typeof(JsonStringEnumConverter<Tema>)])]

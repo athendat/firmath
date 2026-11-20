@@ -99,7 +99,14 @@ public partial class App : Application
 
             // El tema que el usuario guardó en Ajustes (Del sistema si nunca lo cambió).
             var carpetaPorDefecto = _host.Services.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados;
-            var tema = _host.Services.GetRequiredService<ISettingsStore>().Cargar(carpetaPorDefecto).Tema;
+            var almacen = _host.Services.GetRequiredService<ISettingsStore>();
+            var ajustes = almacen.Cargar(carpetaPorDefecto);
+            var tema = ajustes.Tema;
+
+            // La ventana abre como el usuario la dejó (maximizada la primera vez) y lo recuerda al cerrar.
+            EstadoDeLaVentana.Aplicar(Window.AppWindow, ajustes.Ventana);
+            Window.AppWindow.Closing += (_, _) =>
+                EstadoDeLaVentana.Guardar(almacen, carpetaPorDefecto, EstadoDeLaVentana.Leer(Window.AppWindow));
             _host.Services.GetRequiredService<IThemeService>().Aplicar(tema);
 
             // La Mesa (con el certificado predeterminado, si hay recordados); encima, la Bienvenida la primera vez
@@ -117,7 +124,6 @@ public partial class App : Application
             return;
         }
 
-        if (Window.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter maximizable) maximizable.Maximize();
         Window.Activate();
         await bienvenida.OcultarAsync().ConfigureAwait(true);
     }

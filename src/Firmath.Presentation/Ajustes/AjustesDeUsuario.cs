@@ -1,4 +1,5 @@
 using Firmath.Presentation.Temas;
+using Firmath.Presentation.Ventana;
 
 namespace Firmath.Presentation.Ajustes;
 
@@ -10,7 +11,8 @@ public sealed record AjustesDeUsuario(
     bool RecordarColocacion,
     bool ComprobarEnLinea,
     bool AnadirSelloDeTiempo,
-    string DireccionDelSello)
+    string DireccionDelSello,
+    EstadoDeVentana? Ventana = null)
 {
     /// <summary>
     /// Los valores de la primera vez: la carpeta de la plataforma, "_firmado", tema del sistema, Recordar colocación y

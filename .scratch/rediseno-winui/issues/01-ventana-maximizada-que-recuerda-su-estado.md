@@ -8,11 +8,11 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 12–15).
 
 **Status:** ready-for-agent
 
-- [ ] El estado de la ventana forma parte de los ajustes del usuario: maximizada, o tamaño y posición en píxeles independientes del DPI. Los ajustes guardados sin este dato siguen leyéndose.
-- [ ] Sin estado guardado, la ventana abre maximizada.
-- [ ] Con estado guardado, la ventana se restaura: maximizada si quedó así, y si no con su tamaño y posición.
-- [ ] Si el rectángulo guardado no cae en ningún monitor visible, abre maximizada en el monitor principal.
-- [ ] El estado se guarda al cerrar la ventana.
-- [ ] Pruebas en Presentation para los tres casos (sin estado, con estado, fuera de los monitores), sin depender de WinUI.
-- [ ] El cambio sin commit que maximiza siempre en el arranque queda sustituido por esta lógica.
-- [ ] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+- [x] El estado de la ventana forma parte de los ajustes del usuario: maximizada, o tamaño y posición en píxeles independientes del DPI. Los ajustes guardados sin este dato siguen leyéndose.
+- [x] Sin estado guardado, la ventana abre maximizada.
+- [x] Con estado guardado, la ventana se restaura: maximizada si quedó así, y si no con su tamaño y posición.
+- [x] Si el rectángulo guardado no cae en ningún monitor visible, abre maximizada en el monitor principal.
+- [x] El estado se guarda al cerrar la ventana.
+- [x] Pruebas en Presentation para los tres casos (sin estado, con estado, fuera de los monitores), sin depender de WinUI.
+- [x] El cambio sin commit que maximiza siempre en el arranque queda sustituido por esta lógica.
+- [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
