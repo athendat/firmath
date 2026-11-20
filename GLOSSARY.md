@@ -74,3 +74,21 @@ El documento cambió después de firmarse; esa firma ya no lo respalda.
 
 **No válida**:
 La firma está íntegra pero su certificado estaba revocado, vencido en la fecha de la firma o no permite firmar documentos.
+
+## Interfaz
+
+**Tema**:
+Los colores y materiales de la interfaz de FIRMATH. Nunca cambia cómo se ve el documento, que siempre muestra sus colores reales.
+_Avoid_: apariencia (es la de la firma), modo, skin
+
+**Papel**:
+El tema claro propio de FIRMATH, con la paleta de papel y tinta.
+_Avoid_: tema claro, modo claro
+
+**Papel nocturno**:
+El tema oscuro propio de FIRMATH, con la paleta de papel y tinta para trabajar de noche.
+_Avoid_: tema oscuro, modo oscuro
+
+**Como Windows**:
+El tema que adopta el aspecto nativo de Windows: sus colores, su color de acento y sus materiales, claro u oscuro según el sistema. Conserva la tipografía de FIRMATH.
+_Avoid_: del sistema, modo del sistema, automático

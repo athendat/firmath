@@ -1,0 +1,31 @@
+# 04: Aspecto nativo de Como Windows
+
+Spec: `.scratch/rediseno-winui/spec.md` (historias 19–30).
+
+**What to build:** Con el tema Como Windows, FIRMATH se ve como una app de Windows 11:
+
+- Mica sin tinte en la ventana.
+- Superficies, textos y bordes con los colores de Windows.
+- Tarjetas con el relleno de tarjeta del sistema.
+- El color de acento que el usuario eligió en Windows, actualizado en caliente.
+- Acrylic en lo que flota.
+- Cambio de claro a oscuro siguiendo a Windows, sin reiniciar.
+
+La tipografía sigue siendo la de FIRMATH. Papel y Papel nocturno se ven exactamente como hoy.
+
+**Blocked by:** 03 ("Del sistema" pasa a "Como Windows", con control segmentado).
+
+**Status:** ready-for-agent
+
+- [ ] Hay un diccionario de recursos para Como Windows con las mismas claves y tipos que Papel y Papel nocturno, apuntando a los recursos de Windows (rellenos de superficie y de tarjeta, colores de texto, trazos y acento). Las pantallas no se duplican.
+- [ ] La redefinición de las claves de acento con la tinta de FIRMATH solo se aplica en Papel y Papel nocturno. En Como Windows, botones primarios, selección, interruptores y foco usan el acento del usuario, y lo siguen si cambia.
+- [ ] El azul tinta de la marca tiene una clave propia que no depende del acento. La usan la tinta de las vistas previas de la apariencia y cualquier elemento de marca.
+- [ ] En Como Windows, la ventana usa Mica base sin tinte, con la barra de título y las zonas laterales transparentes. Las tarjetas usan el relleno de tarjeta del sistema. No se usa Mica Alt.
+- [ ] En Windows 10, Como Windows usa el fondo sólido base del sistema.
+- [ ] El cambio claro/oscuro del sistema se aplica en caliente en Como Windows.
+- [ ] Papel y Papel nocturno conservan su Mica teñido de papel y su paleta sin cambios.
+- [ ] La tipografía de FIRMATH (Fraunces en los títulos y en la palabra FIRMATH, Segoe UI Variable en el resto) es común a los tres temas.
+- [ ] El documento se ve siempre con sus colores reales.
+- [ ] La prueba estática de recursos XAML exige que Como Windows defina las mismas claves con los mismos tipos que Papel y Papel nocturno, y que la clave de marca no dependa del acento.
+- [ ] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+- [ ] Verificado a mano en los tres temas, con dos acentos distintos de Windows, con capturas.

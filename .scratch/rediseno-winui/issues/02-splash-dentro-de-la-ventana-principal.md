@@ -1,0 +1,21 @@
+# 02: Splash dentro de la ventana principal
+
+Spec: `.scratch/rediseno-winui/spec.md` (historias 1–11).
+
+**What to build:** Al abrir FIRMATH, la ventana principal (maximizada) muestra un splash al estilo de las apps de escritorio modernas. El fondo es el material del tema activo. En el centro van el símbolo de FIRMATH y, debajo, la palabra FIRMATH en la tipografía de marca. Abajo y discreta va la imagen "Desarrollado por ATHENDAT". Cuando la app termina de inicializarse, el splash se funde con la pantalla inicial dentro de la misma ventana, sin saltos y sin fotograma negro. Sustituye a la ventana pequeña de bienvenida actual.
+
+**Blocked by:** 01 (Ventana maximizada que recuerda su estado).
+
+**Status:** ready-for-agent
+
+- [ ] El splash es una capa dentro de la ventana principal, no una ventana aparte. Se elimina la ventana de bienvenida de 520×320 y el cambio sin commit del tiempo mínimo.
+- [ ] La ventana solo se muestra cuando la capa ya está pintada: no aparece ningún fotograma negro.
+- [ ] Centrados: el símbolo de FIRMATH (unos 64 px) y debajo la palabra FIRMATH en la tipografía de marca.
+- [ ] Abajo, discreta: la imagen "Desarrollado por ATHENDAT" (el PNG blanco sobre transparente que ya está en los recursos), usada como máscara y teñida con el color de texto del tema efectivo. Se ve oscura en tema claro y clara en tema oscuro.
+- [ ] El fondo es el material del tema activo: Mica sin tinte en Como Windows (tras el ticket 04) y Mica teñido de papel en Papel y Papel nocturno. En Windows 10, fondo sólido.
+- [ ] El splash no muestra versión ni barra de progreso. Si la inicialización pasa de 3 s, aparece un indicador de progreso pequeño.
+- [ ] Se ve como mínimo 2 s.
+- [ ] Entra y sale con un fundido. Con "Efectos de animación" desactivado en Windows, aparece y desaparece sin animar.
+- [ ] Si la inicialización falla, el error se muestra dentro de la capa con un botón para cerrar la app, nunca en una ventana emergente. La prueba que prohíbe ventanas emergentes de error sigue pasando.
+- [ ] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+- [ ] Verificado a mano con un despliegue que incluya los recursos (Visual Studio o el MSIX de `Publicar-FIRMATH.ps1`), en tema claro y oscuro, con capturas.
