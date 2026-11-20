@@ -6,7 +6,7 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 12–15). Ticket 01.
 
 **Blocked by:** None.
 
-**Status:** needs-triage
+**Status:** done
 
 ## Cómo se reproduce
 
@@ -18,6 +18,22 @@ Lo encontró el ticket 05 al investigar el issue 10. No se ha cambiado nada.
 
 ## Criterios de aceptación
 
-- [ ] Los monitores se obtienen sin `DisplayArea.FindAll()`, por ejemplo con `EnumDisplayMonitors` y `GetMonitorInfo` de Win32, o con otra llamada que la proyección sepa convertir.
-- [ ] La ventana vuelve con el tamaño y la posición guardados. Si estaba maximizada, vuelve maximizada.
-- [ ] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+- [x] Los monitores se obtienen sin `DisplayArea.FindAll()`, por ejemplo con `EnumDisplayMonitors` y `GetMonitorInfo` de Win32, o con otra llamada que la proyección sepa convertir.
+- [x] La ventana vuelve con el tamaño y la posición guardados. Si estaba maximizada, vuelve maximizada.
+- [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+
+## Comments
+
+Enlace en GitHub: athendat/firmath#3 (no se ha tocado GitHub desde este worktree).
+
+**Cambio:** en `src/Firmath.App.WinUI/Servicios/EstadoDeLaVentana.cs`, `Monitores()` ya no llama a `DisplayArea.FindAll()`. Enumera los HMONITOR con `EnumDisplayMonitors` (`LibraryImport`, con puntero `delegate* unmanaged` a un callback `[UnmanagedCallersOnly]`), y para cada uno toma `DisplayArea.GetFromDisplayId(Win32Interop.GetDisplayIdFromMonitor(hmonitor))`. Se mantienen `MonitorEnDip` y el `try/catch` que maximiza si falla. Si `EnumDisplayMonitors` devuelve error, la lista queda vacía y la ventana se maximiza.
+
+**Verificación en la app (build final, paquete del worktree, escala 125 %):**
+
+1. Ventana reducida a 900×620 px en (60, 60) y cerrada: `ajustes.json` guarda `Rectangulo` 720×496 DIP en (48, 48), `Maximizada: false`.
+2. Reabierta: vuelve a 900×620 px en (60, 60).
+3. Maximizada y cerrada: `ajustes.json` guarda `Maximizada: true`. Reabierta: vuelve maximizada (1938×1158 px en (-9, -9), como la maximizada de Windows).
+
+**Build y pruebas:** `dotnet build src/Firmath.App.WinUI ... -p:Platform=x64`: 0 errores, 0 advertencias. `dotnet build src/Firmath.App.Maui -f net11.0-android -c Debug`: correcto. `dotnet test`: Core 111/111, Infrastructure 54/54, Pdf.Contract 144/144, Presentation 288/288, Windows.Common 29/29.
+
+No se hicieron capturas de esta prueba (se comprobó con el tamaño de la ventana y el JSON).
