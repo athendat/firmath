@@ -11,20 +11,13 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <ResourceDictionary Source="ms-appx:///Temas/Tokens.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- Los colores dependen del tema de FIRMATH: Como Windows (ComoWindowsClaro/Oscuro) o Papel y Papel nocturno,
+                 que además redefinen el acento con la tinta (AcentoDeTinta.xaml). Los pone ServicioDeTema al arrancar y
+                 al cambiar de tema; estos son los del tema por defecto. -->
             <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light" Source="ms-appx:///Temas/Papel.xaml" />
-                <ResourceDictionary x:Key="Dark" Source="ms-appx:///Temas/PapelNocturno.xaml" />
+                <ResourceDictionary x:Key="Light" Source="ms-appx:///Temas/ComoWindowsClaro.xaml" />
+                <ResourceDictionary x:Key="Dark" Source="ms-appx:///Temas/ComoWindowsOscuro.xaml" />
             </ResourceDictionary.ThemeDictionaries>
-
-            <!-- Acento Fluent = tinta. Estas claves no dependen del tema: Fluent toma Dark1 en el tema claro
-                 y Light2 en el oscuro para el relleno de acento, y Dark2/Light3 para los enlaces. -->
-            <Color x:Key="SystemAccentColor">#3D4C9B</Color>
-            <Color x:Key="SystemAccentColorDark1">#1E2C6E</Color>
-            <Color x:Key="SystemAccentColorDark2">#121A45</Color>
-            <Color x:Key="SystemAccentColorDark3">#121A45</Color>
-            <Color x:Key="SystemAccentColorLight1">#7F92E0</Color>
-            <Color x:Key="SystemAccentColorLight2">#9FB0F0</Color>
-            <Color x:Key="SystemAccentColorLight3">#C3CEF6</Color>
 
             <!-- Radios Fluent: 4 px en controles y 8 px en superficies. -->
             <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>

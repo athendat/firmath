@@ -189,12 +189,12 @@
                                         Stroke="{ThemeResource pliegue}"
                                         StrokeDashArray="4 3" />
                                     <Canvas x:Name="Tinta" IsHitTestVisible="False" />
-                                    <!-- Solo para usar su pincel de tinta (con el tema) en los trazos. -->
+                                    <!-- Solo para usar su pincel de tinta de marca (con el tema, nunca el acento) en los trazos. -->
                                     <Rectangle
                                         x:Name="MuestraDeTinta"
                                         Width="0"
                                         Height="0"
-                                        Fill="{ThemeResource tinta}" />
+                                        Fill="{ThemeResource tinta-marca}" />
                                 </Grid>
                             </Border>
                         </Viewbox>
@@ -234,7 +234,7 @@
                                         HorizontalAlignment="Center"
                                         FontFamily="{StaticResource fuente-caveat}"
                                         FontSize="34"
-                                        Foreground="{ThemeResource tinta}"
+                                        Foreground="{ThemeResource tinta-marca}"
                                         Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
                                         TextTrimming="CharacterEllipsis" />
                                     <TextBlock
@@ -253,7 +253,7 @@
                                         HorizontalAlignment="Center"
                                         FontFamily="{StaticResource fuente-nothing-you-could-do}"
                                         FontSize="24"
-                                        Foreground="{ThemeResource tinta}"
+                                        Foreground="{ThemeResource tinta-marca}"
                                         Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
                                         TextTrimming="CharacterEllipsis" />
                                     <TextBlock
@@ -272,7 +272,7 @@
                                         HorizontalAlignment="Center"
                                         FontFamily="{StaticResource fuente-reenie-beanie}"
                                         FontSize="38"
-                                        Foreground="{ThemeResource tinta}"
+                                        Foreground="{ThemeResource tinta-marca}"
                                         Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
                                         TextTrimming="CharacterEllipsis" />
                                     <TextBlock

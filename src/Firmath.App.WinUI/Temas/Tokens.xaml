@@ -81,7 +81,7 @@
         <Setter Property="FontFamily" Value="{StaticResource fuente-marca}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="CharacterSpacing" Value="60" />
-        <Setter Property="Foreground" Value="{ThemeResource tinta}" />
+        <Setter Property="Foreground" Value="{ThemeResource tinta-marca}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 

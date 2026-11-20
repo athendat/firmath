@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Tema «Como Windows», oscuro: las mismas claves que Papel y Papel nocturno, apuntando a los recursos de Windows 11
+     (rellenos de superficie y de tarjeta, colores de texto, trazos y acento del usuario). Así las pantallas no se
+     escriben dos veces: solo cambia el diccionario. No redefine ningún recurso de Fluent, para que mande Windows.
+     Los pinceles usan ThemeResource para seguir en caliente al acento. Si cambia una clave, cámbiala en los cuatro temas. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Tokens -->
+    <StaticResource x:Key="tinta-color" ResourceKey="SystemAccentColorLight3" />
+    <StaticResource x:Key="tinta-profunda-color" ResourceKey="TextFillColorPrimary" />
+    <StaticResource x:Key="tinta-media-color" ResourceKey="SystemAccentColorLight2" />
+    <StaticResource x:Key="tinta-lavada-color" ResourceKey="SystemAccentColorLight2" />
+    <StaticResource x:Key="sobre-tinta-color" ResourceKey="TextOnAccentFillColorPrimary" />
+    <StaticResource x:Key="papel-color" ResourceKey="SolidBackgroundFillColorBase" />
+    <StaticResource x:Key="papel-hoja-color" ResourceKey="CardBackgroundFillColorDefault" />
+    <StaticResource x:Key="pliegue-color" ResourceKey="CardStrokeColorDefault" />
+    <StaticResource x:Key="grafito-color" ResourceKey="TextFillColorPrimary" />
+    <StaticResource x:Key="grafito-suave-color" ResourceKey="TextFillColorSecondary" />
+    <StaticResource x:Key="sello-valido-color" ResourceKey="SystemFillColorSuccess" />
+    <StaticResource x:Key="ambar-color" ResourceKey="SystemFillColorCaution" />
+    <!-- Tinta de marca: el azul de FIRMATH en la palabra FIRMATH y en la tinta de las vistas previas de la firma.
+         No es el acento: no cambia con el color que el usuario elige en Windows. -->
+    <Color x:Key="tinta-marca-color">#9FB0F0</Color>
+    <StaticResource x:Key="lacre-color" ResourceKey="SystemFillColorCritical" />
+
+    <SolidColorBrush x:Key="tinta" Color="{ThemeResource SystemAccentColorLight3}" />
+    <SolidColorBrush x:Key="tinta-profunda" Color="{ThemeResource TextFillColorPrimary}" />
+    <SolidColorBrush x:Key="tinta-media" Color="{ThemeResource SystemAccentColorLight2}" />
+    <!-- Un lavado del acento: se ve sobre la ventana y sobre la página blanca de las vistas previas. -->
+    <SolidColorBrush x:Key="tinta-lavada" Color="{ThemeResource SystemAccentColorLight2}" Opacity="0.2" />
+    <SolidColorBrush x:Key="sobre-tinta" Color="{ThemeResource TextOnAccentFillColorPrimary}" />
+    <SolidColorBrush x:Key="papel" Color="{ThemeResource SolidBackgroundFillColorBase}" />
+    <SolidColorBrush x:Key="papel-hoja" Color="{ThemeResource CardBackgroundFillColorDefault}" />
+    <SolidColorBrush x:Key="pliegue" Color="{ThemeResource CardStrokeColorDefault}" />
+    <SolidColorBrush x:Key="grafito" Color="{ThemeResource TextFillColorPrimary}" />
+    <SolidColorBrush x:Key="grafito-suave" Color="{ThemeResource TextFillColorSecondary}" />
+    <SolidColorBrush x:Key="sello-valido" Color="{ThemeResource SystemFillColorSuccess}" />
+    <SolidColorBrush x:Key="ambar" Color="{ThemeResource SystemFillColorCaution}" />
+    <SolidColorBrush x:Key="lacre" Color="{ThemeResource SystemFillColorCritical}" />
+    <SolidColorBrush x:Key="tinta-marca" Color="{StaticResource tinta-marca-color}" />
+
+</ResourceDictionary>
