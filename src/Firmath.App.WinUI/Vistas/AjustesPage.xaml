@@ -62,11 +62,6 @@
             Padding="{StaticResource esp-8-margen}"
             Spacing="{StaticResource esp-6}">
 
-            <HyperlinkButton
-                HorizontalAlignment="Left"
-                Command="{x:Bind ViewModel.VolverALaMesaCommand}"
-                Content="{x:Bind ViewModel.VolverTexto}" />
-
             <TextBlock Style="{StaticResource display}" Text="{x:Bind ViewModel.Titulo}" />
 
             <!-- Errores de guardar, con su frase y su salida, en la propia pantalla. -->

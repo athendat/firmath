@@ -1,5 +1,7 @@
 using Firmath.Presentation.Certificados;
+using Firmath.Presentation.Navegacion;
 
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 
@@ -20,6 +22,9 @@ public sealed partial class CertificadosPage : Page
     {
         ArgumentNullException.ThrowIfNull(e);
         ViewModel = (CertificadosViewModel)e.Parameter;
+
+        // Con la barra lateral a la vista, ella es la salida; sin ella (abierta de paso desde el flujo de firma), este enlace.
+        Volver.Visibility = Vista.Oculto(App.Services.GetRequiredService<INavigationService>().BarraLateralVisible);
 
         // Al volver de Importar hay certificados nuevos.
         ViewModel.Actualizar();

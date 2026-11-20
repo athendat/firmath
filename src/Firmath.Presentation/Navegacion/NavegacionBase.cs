@@ -8,6 +8,15 @@ namespace Firmath.Presentation.Navegacion;
 /// </summary>
 public abstract class NavegacionBase : INavigationService
 {
+    // Destino de primer nivel → su ViewModel.
+    private static readonly Dictionary<DestinoPrincipal, Type> Destinos = new()
+    {
+        [DestinoPrincipal.Firmar] = typeof(MesaViewModel),
+        [DestinoPrincipal.Verificar] = typeof(Verificar.VerificarViewModel),
+        [DestinoPrincipal.MisCertificados] = typeof(Certificados.CertificadosViewModel),
+        [DestinoPrincipal.Ajustes] = typeof(Ajustes.AjustesViewModel),
+    };
+
     private readonly Func<Type, object> _crearViewModel;
     private readonly List<object> _pila = [];
 
@@ -99,6 +108,46 @@ public abstract class NavegacionBase : INavigationService
         _pila.RemoveRange(1, retiradas);
         RecargarSiEsLaMesa(_pila[0]);
         await MostrarAsync(new CambioDeNavegacion(retiradas, Nueva: false, _pila[0])).ConfigureAwait(true);
+    }
+
+    /// <inheritdoc />
+    public bool BarraLateralVisible => Pila.All(tipo => Destinos.ContainsValue(tipo));
+
+    /// <inheritdoc />
+    public DestinoPrincipal? DestinoActual => BarraLateralVisible
+        ? Destinos.First(d => d.Value == Pila[^1]).Key
+        : null;
+
+    /// <inheritdoc />
+    public async Task IrADestinoAsync(DestinoPrincipal destino)
+    {
+        var tipo = Destinos[destino];
+        if (tipo == typeof(MesaViewModel))
+        {
+            await VolverALaMesaAsync().ConfigureAwait(true);
+            return;
+        }
+
+        if (_pila.Count == 0)
+        {
+            throw new InvalidOperationException("Llama a IniciarAsync antes de navegar.");
+        }
+
+        if (_pila.Count == 2 && _pila[1].GetType() == tipo)
+        {
+            return;
+        }
+
+        var viewModel = _crearViewModel(tipo);
+        if (viewModel is INavegable navegable)
+        {
+            await navegable.AlLlegarAsync(null).ConfigureAwait(true);
+        }
+
+        var retiradas = _pila.Count - 1;
+        _pila.RemoveRange(1, retiradas);
+        _pila.Add(viewModel);
+        await MostrarAsync(new CambioDeNavegacion(retiradas, Nueva: true, viewModel)).ConfigureAwait(true);
     }
 
     /// <summary>

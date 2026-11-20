@@ -26,10 +26,55 @@
             </TitleBar>
         </Border>
 
-        <Frame x:Name="RootFrame" Grid.Row="1" />
+        <!-- La barra lateral (ADR 0004): los cuatro destinos de primer nivel, a la izquierda y debajo de la barra de título. Solo
+             iconos en ventanas estrechas; nunca se esconde tras una hamburguesa. Su fondo y el del contenido son transparentes
+             sobre el material de la ventana. Se oculta en la configuración inicial y en el flujo de firma (en el código). -->
+        <NavigationView
+            x:Name="Barra"
+            Grid.Row="1"
+            CompactModeThresholdWidth="0"
+            ExpandedModeThresholdWidth="1008"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleButtonVisible="False"
+            IsSettingsVisible="False"
+            IsTitleBarAutoPaddingEnabled="False"
+            OpenPaneLength="232"
+            PaneDisplayMode="Auto"
+            SelectionChanged="AlElegirDestino">
+            <NavigationView.Resources>
+                <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+            </NavigationView.Resources>
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="DestinoFirmar">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8A5;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="DestinoVerificar">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE930;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="DestinoMisCertificados">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xEB95;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="DestinoAjustes">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE9E9;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <Frame x:Name="RootFrame" />
+        </NavigationView>
 
         <!-- El splash: tapa la ventana entera mientras la app se inicializa y después se funde con la pantalla inicial.
-             La cabecera y el Frame empiezan invisibles (en el código) para que no se vean a través de su fondo transparente. -->
+             La cabecera y la barra con el Frame empiezan invisibles (en el código) para que no se vean a través de su fondo transparente. -->
         <local:CapaDelSplash x:Name="Splash" Grid.RowSpan="2" />
     </Grid>
 </Window>

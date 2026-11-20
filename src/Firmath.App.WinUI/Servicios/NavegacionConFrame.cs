@@ -18,7 +18,8 @@ namespace Firmath.App.WinUI.Servicios;
 /// <summary>
 /// <see cref="INavigationService"/> sobre el <see cref="Frame"/> de la ventana principal. Las reglas
 /// de la pila son las de Presentation; aquí solo se reflejan en el Frame. Cada página recibe su
-/// ViewModel como parámetro de navegación, y al volver el Frame se lo devuelve.
+/// ViewModel como parámetro de navegación, y al volver el Frame se lo devuelve. Tras cada cambio, la ventana
+/// muestra u oculta la barra lateral y marca el destino actual; elegir un destino en ella lleva a él.
 /// </summary>
 public sealed class NavegacionConFrame : NavegacionBase
 {
@@ -45,6 +46,7 @@ public sealed class NavegacionConFrame : NavegacionBase
     {
         _ventana = ventana;
         _movimiento = movimiento;
+        _ventana.DestinoElegido += (_, destino) => _ = IrADestinoAsync(destino);
     }
 
     private Frame Marco => _ventana.Marco;
@@ -66,6 +68,8 @@ public sealed class NavegacionConFrame : NavegacionBase
             QuitarDeLaCima(cambio.Retiradas - 1);
             Marco.GoBack(transicion);
         }
+
+        _ventana.MostrarBarra(BarraLateralVisible, DestinoActual);
 
         return Task.CompletedTask;
     }

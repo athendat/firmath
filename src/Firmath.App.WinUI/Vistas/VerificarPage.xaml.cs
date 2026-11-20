@@ -1,5 +1,7 @@
+using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Verificar;
 
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 
@@ -20,6 +22,9 @@ public sealed partial class VerificarPage : Page
     {
         ArgumentNullException.ThrowIfNull(e);
         ViewModel = (VerificarViewModel)e.Parameter;
+
+        // Con la barra lateral a la vista, ella es la salida; sin ella (abierta de paso desde el flujo de firma), este enlace.
+        Volver.Visibility = Vista.Oculto(App.Services.GetRequiredService<INavigationService>().BarraLateralVisible);
         base.OnNavigatedTo(e);
     }
 }
