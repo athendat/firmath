@@ -40,9 +40,14 @@ public sealed partial class BienvenidaViewModel(INavigationService navegacion, I
 
     public string PieOffline { get; } = Textos.Bienvenida_PieOffline;
 
-    public string PieMarca { get; } = Textos.Bienvenida_PieMarca;
+    /// <summary>El crédito «Desarrollado por Athendat», con el isotipo y el enlace a athendat.cu.</summary>
+    public string PieDesarrollado { get; } = Textos.Bienvenida_PieDesarrollado;
 
-    public string PieAutor { get; } = Textos.Bienvenida_PieAutor;
+    public string PieAthendat { get; } = Textos.Bienvenida_PieAthendat;
+
+    public string PieAthendatAyuda { get; } = Textos.Bienvenida_PieAthendatAyuda;
+
+    public Uri PieAthendatSitio { get; } = new(Textos.Bienvenida_PieAthendatSitio);
 
     /// <inheritdoc />
     public Task AlLlegarAsync(object? parametro)

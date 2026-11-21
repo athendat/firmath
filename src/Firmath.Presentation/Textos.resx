@@ -300,11 +300,17 @@
   <data name="Bienvenida_PieOffline" xml:space="preserve">
     <value>Nada sale de tu PC. Funciona sin conexión.</value>
   </data>
-  <data name="Bienvenida_PieMarca" xml:space="preserve">
-    <value>FIRMATH</value>
+  <data name="Bienvenida_PieDesarrollado" xml:space="preserve">
+    <value>Desarrollado por </value>
   </data>
-  <data name="Bienvenida_PieAutor" xml:space="preserve">
-    <value> de ATHENDAT</value>
+  <data name="Bienvenida_PieAthendat" xml:space="preserve">
+    <value>Athendat</value>
+  </data>
+  <data name="Bienvenida_PieAthendatAyuda" xml:space="preserve">
+    <value>Abrir athendat.cu en el navegador</value>
+  </data>
+  <data name="Bienvenida_PieAthendatSitio" xml:space="preserve">
+    <value>https://athendat.cu</value>
   </data>
   <data name="CrearFirma_Etapa" xml:space="preserve">
     <value>Configuración inicial · 2 de 2</value>

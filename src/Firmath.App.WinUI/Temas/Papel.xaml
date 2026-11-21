@@ -23,6 +23,8 @@
     <!-- Tinta de marca: el azul de FIRMATH en la palabra FIRMATH y en la tinta de las vistas previas de la firma.
          No es el acento: en Como Windows tiene este mismo valor. -->
     <Color x:Key="tinta-marca-color">#1E2C6E</Color>
+    <!-- Isotipo y nombre de Athendat (desarrollador) en el crédito de la Bienvenida. -->
+    <Color x:Key="athendat-marca-color">#3A0CA3</Color>
     <Color x:Key="lacre-color">#A3322B</Color>
 
     <SolidColorBrush x:Key="tinta" Color="{StaticResource tinta-color}" />
@@ -39,6 +41,7 @@
     <SolidColorBrush x:Key="ambar" Color="{StaticResource ambar-color}" />
     <SolidColorBrush x:Key="lacre" Color="{StaticResource lacre-color}" />
     <SolidColorBrush x:Key="tinta-marca" Color="{StaticResource tinta-marca-color}" />
+    <SolidColorBrush x:Key="athendat-marca" Color="{StaticResource athendat-marca-color}" />
 
     <!-- Fluent: texto, superficies, bordes, foco y estados -->
     <StaticResource x:Key="TextFillColorPrimary" ResourceKey="grafito-color" />

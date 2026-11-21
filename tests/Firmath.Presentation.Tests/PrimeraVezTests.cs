@@ -32,7 +32,9 @@ public sealed class PrimeraVezTests : IDisposable
         Assert.Equal("Contrato de prestación de servicios", vm.DocumentoTitulo);
         Assert.Equal("Por el prestador", vm.DocumentoFirmante);
         Assert.Equal("Nada sale de tu PC. Funciona sin conexión.", vm.PieOffline);
-        Assert.Equal("FIRMATH de ATHENDAT", vm.PieMarca + vm.PieAutor);
+        Assert.Equal("Desarrollado por Athendat", vm.PieDesarrollado + vm.PieAthendat);
+        Assert.Equal(new Uri("https://athendat.cu"), vm.PieAthendatSitio);
+        Assert.Equal("Abrir athendat.cu en el navegador", vm.PieAthendatAyuda);
     }
 
     [Fact]
