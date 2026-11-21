@@ -6,7 +6,7 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 62–70). Textos: hoja "Estad
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Cada estado tiene título, frase y botón de salida con los textos de la hoja:
   - Contraseña incorrecta: "Volver a escribirla".
@@ -20,3 +20,7 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 62–70). Textos: hoja "Estad
 - [x] Ningún error se muestra en una ventana emergente.
 - [x] Pruebas en Presentation, partiendo de las pruebas de estados de error: título, frase y acción de cada estado.
 - [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+
+## Comments
+
+- Fusionado en main con 42e80aa (commit 367a302). Revisión Opus: build x64 0/0, pruebas en verde (Presentation 303).
