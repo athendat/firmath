@@ -13,15 +13,21 @@ public sealed class VersionDelPaquete : IVersionDelProducto
 
     private static string Calcular()
     {
+        var (mayor, menor, compilacion) = Leer();
+        return $"{mayor}.{menor}.{compilacion}";
+    }
+
+    private static (int Mayor, int Menor, int Compilacion) Leer()
+    {
         try
         {
             var version = global::Windows.ApplicationModel.Package.Current.Id.Version;
-            return $"{version.Major}.{version.Minor}.{version.Build}";
+            return (version.Major, version.Minor, version.Build);
         }
         catch (InvalidOperationException)
         {
             var version = typeof(VersionDelPaquete).Assembly.GetName().Version ?? new Version(0, 0, 0);
-            return $"{version.Major}.{version.Minor}.{version.Build}";
+            return (version.Major, version.Minor, version.Build);
         }
     }
 }

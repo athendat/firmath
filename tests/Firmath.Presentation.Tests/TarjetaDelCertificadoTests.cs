@@ -7,8 +7,8 @@ using Firmath.Presentation.Tests.Dobles;
 namespace Firmath.Presentation.Tests;
 
 /// <summary>
-/// S3 (ticket 06): la tarjeta del certificado predeterminado al pie de la barra lateral. Sus tres estados (vigente, vence
-/// pronto, sin certificado), pulsarla y que se actualice al cambiar el predeterminado. Parte de las pruebas de la etiqueta de la Mesa.
+/// S3 (ticket 06): la tarjeta del certificado predeterminado al pie de la barra lateral. Sus cuatro estados (vigente, vence
+/// pronto, vencido, sin certificado), pulsarla y que se actualice al cambiar el predeterminado. Parte de las pruebas de la etiqueta de la Mesa.
 /// </summary>
 public sealed class TarjetaDelCertificadoTests : IDisposable
 {
@@ -98,4 +98,62 @@ public sealed class TarjetaDelCertificadoTests : IDisposable
         Assert.Equal("Ana Gómez Ruiz", tarjeta.Titular);
         Assert.Equal("Vigente hasta ene. 2029", tarjeta.Linea);
     }
+    private void GuardarVencidoPredeterminado()
+    {
+        var datos = new DatosDelCertificado(
+            "María Pérez Díaz", "Segurmática", TipoDeTitular.PersonaNatural,
+            new DateTimeOffset(2024, 6, 30, 12, 0, 0, TimeSpan.Zero), new DateTimeOffset(2025, 6, 30, 12, 0, 0, TimeSpan.Zero), "VENCIDO", "01");
+        _e.Almacen.Guardar(new CertificadoGuardado(datos, [1], Predeterminado: true));
+    }
+
+    [Fact]
+    public async Task Con_el_predeterminado_vencido_la_tarjeta_lo_muestra_vencido_e_invita_a_elegir_otro()
+    {
+        await _e.Navegacion.IniciarAsync();
+        GuardarVencidoPredeterminado();
+        var tarjeta = _e.Crear<TarjetaDelCertificado>();
+
+        Assert.False(tarjeta.HayCertificado);
+        Assert.True(tarjeta.Vencido);
+        Assert.Equal("María Pérez Díaz · vencido", tarjeta.Titular);
+        Assert.Equal("Importa o elige otro para firmar.", tarjeta.Linea);
+        Assert.Equal("Vencido", tarjeta.Palabra);
+        Assert.Equal("Certificado de María Pérez Díaz, vencido. Ver mis certificados", tarjeta.Accesible);
+        Assert.False(tarjeta.VencePronto);
+    }
+
+    [Fact]
+    public async Task Pulsar_la_tarjeta_con_el_predeterminado_vencido_lleva_a_Mis_certificados_para_anadir_o_elegir_otro()
+    {
+        await _e.Navegacion.IniciarAsync();
+        GuardarVencidoPredeterminado();
+        var tarjeta = _e.Crear<TarjetaDelCertificado>();
+
+        await tarjeta.AbrirCommand.ExecuteAsync(null);
+
+        Assert.IsType<CertificadosViewModel>(_e.Navegacion.Visible);
+        Assert.Equal(DestinoPrincipal.MisCertificados, _e.Navegacion.DestinoActual);
+    }
+
+    [Fact]
+    public async Task La_tarjeta_muestra_un_solo_icono_segun_su_estado()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var tarjeta = _e.Crear<TarjetaDelCertificado>();
+        Assert.Equal((false, false, false, true), Iconos(tarjeta));
+
+        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", DateTimeOffset.UtcNow.AddDays(200));
+        Assert.Equal((true, false, false, false), Iconos(tarjeta));
+
+        _e.Reloj.Ahora = DateTimeOffset.UtcNow.AddDays(180);
+        tarjeta.Actualizar();
+        Assert.Equal((false, true, false, false), Iconos(tarjeta));
+
+        _e.Reloj.Ahora = DateTimeOffset.UtcNow.AddDays(400);
+        tarjeta.Actualizar();
+        Assert.Equal((false, false, true, false), Iconos(tarjeta));
+    }
+
+    private static (bool Vigente, bool Aviso, bool Vencido, bool Importar) Iconos(TarjetaDelCertificado t) =>
+        (t.MostrarVigente, t.MostrarAviso, t.MostrarVencido, t.MostrarImportar);
 }

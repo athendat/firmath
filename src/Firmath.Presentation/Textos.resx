@@ -1048,6 +1048,9 @@
   <data name="Tarjeta_VencePronto" xml:space="preserve">
     <value>Vence pronto · hasta {0}</value>
   </data>
+  <data name="Tarjeta_ElegirOtro" xml:space="preserve">
+    <value>Importa o elige otro para firmar.</value>
+  </data>
   <data name="Tarjeta_AccesibleSinCertificado" xml:space="preserve">
     <value>Sin certificado predeterminado. Importar certificado</value>
   </data>

@@ -9,7 +9,8 @@ namespace Firmath.Presentation.Certificados;
 
 /// <summary>
 /// La tarjeta del certificado predeterminado al pie de la barra lateral (ADR 0004, Windows). Muestra su titular y hasta cuándo
-/// es vigente, avisa si vence pronto y lleva a Mis certificados. Sin certificado predeterminado, invita a importar uno.
+/// es vigente, avisa si vence pronto o si ya venció (e invita a importar o elegir otro) y lleva a Mis certificados. Sin
+/// certificado predeterminado, invita a importar uno.
 /// Se actualiza sola: escucha los cambios de <see cref="GestionarCertificados"/>.
 /// </summary>
 public sealed partial class TarjetaDelCertificado : ObservableObject
@@ -27,75 +28,89 @@ public sealed partial class TarjetaDelCertificado : ObservableObject
         Actualizar();
     }
 
-    /// <summary>Si hay un certificado predeterminado que sirva para firmar (no vencido).</summary>
+    /// <summary>El estado de la tarjeta. De él salen el icono que se ve y adónde lleva pulsarla.</summary>
     [ObservableProperty]
-    private bool _hayCertificado;
+    [NotifyPropertyChangedFor(nameof(HayCertificado), nameof(VencePronto), nameof(Vencido),
+        nameof(MostrarVigente), nameof(MostrarAviso), nameof(MostrarVencido), nameof(MostrarImportar))]
+    private EstadoDeLaTarjeta _estado;
 
-    /// <summary>El titular, o «Sin certificado predeterminado».</summary>
+    /// <summary>Si hay un certificado predeterminado que sirva para firmar (no vencido).</summary>
+    public bool HayCertificado => Estado is EstadoDeLaTarjeta.Vigente or EstadoDeLaTarjeta.VencePronto;
+
+    /// <summary>Vence pronto: el icono y la línea van en ámbar.</summary>
+    public bool VencePronto => Estado == EstadoDeLaTarjeta.VencePronto;
+
+    /// <summary>El predeterminado está vencido: se muestra igual, con su estado, e invita a importar o elegir otro.</summary>
+    public bool Vencido => Estado == EstadoDeLaTarjeta.Vencido;
+
+    /// <summary>El icono que se ve: vigente, aviso, vencido o importar (sin certificado). Solo uno a la vez.</summary>
+    public bool MostrarVigente => Estado == EstadoDeLaTarjeta.Vigente;
+
+    public bool MostrarAviso => Estado == EstadoDeLaTarjeta.VencePronto;
+
+    public bool MostrarVencido => Estado == EstadoDeLaTarjeta.Vencido;
+
+    public bool MostrarImportar => Estado == EstadoDeLaTarjeta.SinCertificado;
+
+    /// <summary>El titular, «María Pérez Díaz · vencido» o «Sin certificado predeterminado».</summary>
     [ObservableProperty]
     private string _titular = string.Empty;
 
-    /// <summary>«Vigente hasta mar. 2028», «Vence pronto · hasta mar. 2028» o la invitación a importar.</summary>
+    /// <summary>«Vigente hasta mar. 2028», «Vence pronto · hasta mar. 2028» o la invitación a importar (o elegir otro).</summary>
     [ObservableProperty]
     private string _linea = string.Empty;
 
-    /// <summary>«Vigente» o «Vence pronto»; vacío sin certificado.</summary>
+    /// <summary>«Vigente», «Vence pronto» o «Vencido»; vacío sin certificado.</summary>
     [ObservableProperty]
     private string _palabra = string.Empty;
-
-    /// <summary>Vence pronto: el icono y la línea van en ámbar.</summary>
-    [ObservableProperty]
-    private bool _vencePronto;
 
     /// <summary>El nombre que leen los lectores de pantalla.</summary>
     [ObservableProperty]
     private string _accesible = string.Empty;
 
-    /// <summary>El icono que se ve: el de vigente, el de aviso, o el de importar (sin certificado). Solo uno a la vez.</summary>
-    [ObservableProperty]
-    private bool _mostrarVigente;
-
-    [ObservableProperty]
-    private bool _mostrarAviso;
-
-    [ObservableProperty]
-    private bool _mostrarImportar;
-
     /// <summary>Vuelve a leer el predeterminado. Lo llama sola cada vez que cambian los certificados recordados.</summary>
     public void Actualizar()
     {
-        var predeterminado = _gestion.Listar()
-            .FirstOrDefault(c => c.Predeterminado && c.Estado != EstadoDeCertificado.Vencido);
-        HayCertificado = predeterminado is not null;
-        if (predeterminado is not { } certificado)
+        if (_gestion.Predeterminado() is not { } certificado)
         {
             Titular = Textos.Tarjeta_SinCertificado;
             Linea = Textos.Tarjeta_Invitacion;
             Palabra = string.Empty;
-            VencePronto = false;
             Accesible = Textos.Tarjeta_AccesibleSinCertificado;
-            MostrarVigente = false;
-            MostrarAviso = false;
-            MostrarImportar = true;
+            Estado = EstadoDeLaTarjeta.SinCertificado;
             return;
         }
 
-        var estado = certificado.Estado;
-        VencePronto = estado == EstadoDeCertificado.VencePronto;
-        Titular = certificado.Datos.Titular;
-        Palabra = VencePronto ? Textos.Certificados_PalabraVencePronto : Textos.Certificados_PalabraVigente;
-        Linea = Formato.Aplicar(
-            VencePronto ? Textos.Tarjeta_VencePronto : Textos.Tarjeta_Vigente,
-            FechasEnEspanol.MesCorto(certificado.Datos.ValidoHasta));
-        Accesible = EtiquetaDelCertificado.De(estado, certificado.Datos).Accesible;
-        MostrarVigente = !VencePronto;
-        MostrarAviso = VencePronto;
-        MostrarImportar = false;
+        var datos = certificado.Datos;
+        var hasta = FechasEnEspanol.MesCorto(datos.ValidoHasta);
+        (Titular, Linea, Palabra) = certificado.Estado switch
+        {
+            EstadoDeCertificado.Vigente => (
+                datos.Titular, Formato.Aplicar(Textos.Tarjeta_Vigente, hasta), Textos.Certificados_PalabraVigente),
+            EstadoDeCertificado.VencePronto => (
+                datos.Titular, Formato.Aplicar(Textos.Tarjeta_VencePronto, hasta), Textos.Certificados_PalabraVencePronto),
+            _ => (
+                Formato.Aplicar(Textos.Certificados_EtiquetaVencido, datos.Titular), Textos.Tarjeta_ElegirOtro,
+                Textos.Certificados_PalabraVencido),
+        };
+        Accesible = EtiquetaDelCertificado.De(certificado.Estado, datos).Accesible;
+        Estado = certificado.Estado switch
+        {
+            EstadoDeCertificado.Vigente => EstadoDeLaTarjeta.Vigente,
+            EstadoDeCertificado.VencePronto => EstadoDeLaTarjeta.VencePronto,
+            _ => EstadoDeLaTarjeta.Vencido,
+        };
     }
 
-    /// <summary>Pulsar la tarjeta: Mis certificados si hay uno; si no, Importar.</summary>
+    /// <summary>
+    /// Pulsar la tarjeta: Mis certificados si hay un predeterminado (también vencido: allí se añade otro o se elige otro por
+    /// defecto); si no, Importar.
+    /// </summary>
     [RelayCommand]
-    private Task AbrirAsync() => HayCertificado
-        ? _navegacion().IrADestinoAsync(DestinoPrincipal.MisCertificados)
-        : _navegacion().NavigateTo<ImportarCertificadoViewModel>();
+    private Task AbrirAsync() => Estado == EstadoDeLaTarjeta.SinCertificado
+        ? _navegacion().NavigateTo<ImportarCertificadoViewModel>()
+        : _navegacion().IrADestinoAsync(DestinoPrincipal.MisCertificados);
 }
+
+/// <summary>Lo que muestra la tarjeta del certificado.</summary>
+public enum EstadoDeLaTarjeta { SinCertificado, Vigente, VencePronto, Vencido }

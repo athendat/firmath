@@ -1,7 +1,17 @@
 namespace Firmath.Presentation.Ventana;
 
 /// <summary>Un rectángulo en píxeles independientes del DPI (DIP).</summary>
-public sealed record Rectangulo(double X, double Y, double Ancho, double Alto);
+public sealed record Rectangulo(double X, double Y, double Ancho, double Alto)
+{
+    /// <summary>Ancho y alto de la parte en que este rectángulo se solapa con <paramref name="otro"/>; 0 en lo que no se tocan.</summary>
+    public (double Ancho, double Alto) SolapeCon(Rectangulo otro)
+    {
+        ArgumentNullException.ThrowIfNull(otro);
+        return (
+            Math.Max(0, Math.Min(X + Ancho, otro.X + otro.Ancho) - Math.Max(X, otro.X)),
+            Math.Max(0, Math.Min(Y + Alto, otro.Y + otro.Alto) - Math.Max(Y, otro.Y)));
+    }
+}
 
 /// <summary>
 /// Cómo quedó la ventana al cerrarla: maximizada, o con su tamaño y posición (<paramref name="Rectangulo"/>, en DIP).
@@ -31,6 +41,5 @@ public sealed record PlanDeVentana(bool Maximizada, Rectangulo? Rectangulo)
     }
 
     private static bool SeSolapa(Rectangulo a, Rectangulo b) =>
-        Math.Min(a.X + a.Ancho, b.X + b.Ancho) - Math.Max(a.X, b.X) >= AnchoVisibleMinimo
-        && Math.Min(a.Y + a.Alto, b.Y + b.Alto) - Math.Max(a.Y, b.Y) >= AltoVisibleMinimo;
+        a.SolapeCon(b) is { Ancho: >= AnchoVisibleMinimo, Alto: >= AltoVisibleMinimo };
 }

@@ -93,6 +93,16 @@ public sealed class EstadoDeVentanaTests : IDisposable
     private static readonly Rectangulo AreaPx2 = new(1920, 0, 1920, 1000);
 
     [Fact]
+    public void El_solape_de_dos_rectangulos_da_el_ancho_y_alto_comunes_y_cero_si_no_se_tocan()
+    {
+        var a = new Rectangulo(0, 0, 200, 100);
+
+        Assert.Equal((50.0, 40.0), a.SolapeCon(new Rectangulo(150, 60, 300, 300)));
+        Assert.Equal((0.0, 100.0), a.SolapeCon(new Rectangulo(500, 0, 10, 100)));
+        Assert.Equal(2000, MonitorEnDip.Solape(a, new Rectangulo(150, 60, 300, 300)));
+    }
+
+    [Fact]
     public void Monitores_de_distinta_escala_no_se_solapan_en_dip()
     {
         var area1 = Monitor1.ADip(AreaPx1);

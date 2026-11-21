@@ -23,7 +23,7 @@ public sealed class AjustesViewModelTests : IDisposable
 
         Assert.Equal(_e.Carpeta, ajustes.Carpeta);
         Assert.Equal("_firmado", ajustes.Sufijo);
-        Assert.Equal(Tema.ComoWindows, ajustes.TemaElegido);
+        Assert.Equal(Tema.Claro, ajustes.TemaElegido);
         Assert.True(ajustes.RecordarColocacion);
         Assert.False(ajustes.ComprobarEnLinea);
         Assert.True(ajustes.AnadirSelloDeTiempo);

@@ -21,7 +21,10 @@ public sealed record MonitorEnDip(double OrigenX, double OrigenY, double Escala)
         dip.Alto * Escala);
 
     /// <summary>Área (en DIP) en que se solapan dos rectángulos; 0 si no se tocan por dentro.</summary>
-    public static double Solape(Rectangulo a, Rectangulo b) =>
-        Math.Max(0, Math.Min(a.X + a.Ancho, b.X + b.Ancho) - Math.Max(a.X, b.X))
-        * Math.Max(0, Math.Min(a.Y + a.Alto, b.Y + b.Alto) - Math.Max(a.Y, b.Y));
+    public static double Solape(Rectangulo a, Rectangulo b)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        var (ancho, alto) = a.SolapeCon(b);
+        return ancho * alto;
+    }
 }

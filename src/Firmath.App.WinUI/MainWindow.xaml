@@ -103,6 +103,11 @@
                                 Visibility="{x:Bind TarjetaDelCertificado.MostrarAviso, Mode=OneWay}" />
                             <FontIcon
                                 FontSize="18"
+                                Foreground="{ThemeResource lacre}"
+                                Glyph="&#xE783;"
+                                Visibility="{x:Bind TarjetaDelCertificado.MostrarVencido, Mode=OneWay}" />
+                            <FontIcon
+                                FontSize="18"
                                 Foreground="{ThemeResource grafito}"
                                 Glyph="&#xE710;"
                                 Visibility="{x:Bind TarjetaDelCertificado.MostrarImportar, Mode=OneWay}" />

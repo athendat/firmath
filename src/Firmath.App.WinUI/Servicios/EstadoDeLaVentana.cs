@@ -18,7 +18,10 @@ internal static partial class EstadoDeLaVentana
 {
     private const double DpiBase = 96.0;
 
-    /// <summary>Coloca la ventana según lo guardado: maximizada la primera vez, si el rectángulo ya no cae en un monitor, o si falla.</summary>
+    /// <summary>
+    /// Coloca la ventana según lo guardado. La primera vez, si el rectángulo ya no cae en ningún monitor visible, o si algo
+    /// falla, abre maximizada en el monitor principal.
+    /// </summary>
     public static void Aplicar(AppWindow ventana, EstadoDeVentana? guardado)
     {
         if (ColocarSegunGuardado(ventana, guardado))
@@ -26,9 +29,33 @@ internal static partial class EstadoDeLaVentana
             return;
         }
 
-        if (ventana.Presenter is OverlappedPresenter presentador)
+        LlevarAlMonitorPrincipal(ventana);
+        try
         {
-            presentador.Maximize();
+            if (ventana.Presenter is OverlappedPresenter presentador)
+            {
+                presentador.Maximize();
+            }
+        }
+#pragma warning disable CA1031 // Si no se puede maximizar, la ventana abre como esté: nunca impide el arranque.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+        }
+    }
+
+    /// <summary>Pone la ventana en el área de trabajo del monitor principal, para que se maximice allí.</summary>
+    private static void LlevarAlMonitorPrincipal(AppWindow ventana)
+    {
+        try
+        {
+            var trabajo = DisplayArea.Primary.WorkArea;
+            ventana.Move(new PointInt32(trabajo.X, trabajo.Y));
+        }
+#pragma warning disable CA1031 // Sin monitor principal, se maximiza donde esté la ventana.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
         }
     }
 

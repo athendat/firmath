@@ -144,7 +144,7 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// El tema que el usuario guardó en Ajustes (Del sistema si nunca lo cambió) y el estado de la ventana: abre como el
+    /// El tema que el usuario guardó en Ajustes (Papel si nunca lo cambió) y el estado de la ventana: abre como el
     /// usuario la dejó (maximizada la primera vez) y lo recuerda al cerrar.
     /// </summary>
     private void AplicarAjustesDeLaVentana()

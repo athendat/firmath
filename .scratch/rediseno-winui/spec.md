@@ -16,7 +16,7 @@ La app de Windows de FIRMATH funciona, pero no se siente del todo una app de Win
 FIRMATH en Windows adopta el diseño "FIRMATH — Pantallas" (11 pantallas) y un tercer tema verdaderamente nativo:
 
 - **Splash:** al abrir, la app ocupa toda la ventana maximizada con un splash sobre Mica. Muestra el logo de FIRMATH en el centro y, abajo y discreto, "Desarrollado por ATHENDAT". Se mantiene al menos 2 s y se funde en la app sin que una ventana salte a otra.
-- **Tema Como Windows:** sustituye a "Del sistema" y es el tema por defecto. Usa los colores, el color de acento y los materiales de Windows 11, claro u oscuro según el sistema, y conserva la tipografía de FIRMATH. Papel y Papel nocturno se quedan exactamente como están.
+- **Tema Como Windows:** sustituye a "Del sistema". El tema por defecto es Papel. Usa los colores, el color de acento y los materiales de Windows 11, claro u oscuro según el sistema, y conserva la tipografía de FIRMATH. Papel y Papel nocturno se quedan exactamente como están.
 - **Barra lateral:** Firmar, Verificar, Mis certificados y Ajustes, con la tarjeta del certificado predeterminado al pie. Se oculta durante la configuración inicial y el flujo de firma (ADR 0004).
 - **Retoques del diseño:** en la Mesa, Ajustes y los estados de error.
 
@@ -45,7 +45,7 @@ MAUI (Android) queda para la etapa 2.
 ### Tema Como Windows
 
 16. Como usuario, quiero que en Ajustes el tercer tema se llame "Como Windows", para entender que la app se ve como mi Windows.
-17. Como usuario nuevo, quiero que "Como Windows" sea el tema por defecto, para que FIRMATH encaje con mi equipo desde el primer día.
+17. Como usuario nuevo, quiero que Papel (claro) sea el tema por defecto; "Como Windows" queda como opción en Ajustes.
 18. Como usuario que antes tenía "Del sistema", quiero seguir en el tercer tema tras actualizar, ahora llamado "Como Windows", para no perder mi elección.
 19. Como usuario de Windows 11 con "Como Windows", quiero que el fondo de la ventana sea Mica sin tinte, para que se vea como las apps del sistema.
 20. Como usuario con "Como Windows", quiero que superficies, textos y bordes usen los colores de Windows, para que la app sea coherente con el resto del sistema.
