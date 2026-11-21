@@ -9,7 +9,7 @@ namespace Firmath.App.WinUI.Servicios;
 public sealed class ServicioDeTema(MainWindow ventana) : IThemeService
 {
     /// <inheritdoc />
-    public Tema Actual { get; private set; } = Tema.ComoWindows;
+    public Tema Actual { get; private set; } = Tema.Claro;
 
     /// <inheritdoc />
     public void Aplicar(Tema tema)

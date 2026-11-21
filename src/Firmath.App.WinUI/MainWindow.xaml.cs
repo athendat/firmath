@@ -147,7 +147,8 @@ public sealed partial class MainWindow : Window
         DestinoPrincipal.Firmar => DestinoFirmar,
         DestinoPrincipal.Verificar => DestinoVerificar,
         DestinoPrincipal.MisCertificados => DestinoMisCertificados,
-        _ => DestinoAjustes,
+        DestinoPrincipal.Ajustes => DestinoAjustes,
+        _ => throw new ArgumentOutOfRangeException(nameof(destino), destino, null),
     };
 
     private void AlElegirDestino(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
