@@ -196,6 +196,7 @@
                     Text="{x:Bind ViewModel.PieDesarrollado}" />
                 <HyperlinkButton
                     MinHeight="0"
+                    Margin="4,0,0,0"
                     Padding="0"
                     VerticalAlignment="Center"
                     AutomationProperties.Name="{x:Bind ViewModel.PieAthendatAyuda}"
