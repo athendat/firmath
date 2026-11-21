@@ -122,6 +122,15 @@ public sealed partial class ImportarCertificadoViewModel(
     [NotifyPropertyChangedFor(nameof(HayErrorDelArchivo))]
     private string? _errorDelArchivo;
 
+    /// <summary>El título del error del archivo ("Certificado vencido o revocado"); vacío si no tiene.</summary>
+    [ObservableProperty]
+    private string _errorDelArchivoPalabra = string.Empty;
+
+    /// <summary>El botón de salida del error del archivo ("Elegir otro certificado"); vacío si no tiene.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HaySalidaDelArchivo))]
+    private string _errorDelArchivoSalida = string.Empty;
+
     /// <summary>Pide el foco para el campo de contraseña; la vista lo pone a false al atenderlo.</summary>
     [ObservableProperty]
     private bool _enfocarContrasena;
@@ -155,6 +164,8 @@ public sealed partial class ImportarCertificadoViewModel(
     public bool HayErrorDeContrasena => !string.IsNullOrEmpty(ErrorDeContrasena);
 
     public bool HayErrorDelArchivo => !string.IsNullOrEmpty(ErrorDelArchivo);
+
+    public bool HaySalidaDelArchivo => !string.IsNullOrEmpty(ErrorDelArchivoSalida);
 
     /// <summary>Continuar solo está activo con el certificado abierto.</summary>
     public bool PuedeContinuar => Fase == FaseDeImportacion.Listo;
@@ -203,7 +214,7 @@ public sealed partial class ImportarCertificadoViewModel(
             _pkcs12 = null;
             NombreDelArchivo = null;
             Fase = FaseDeImportacion.ElegirArchivo;
-            ErrorDelArchivo = Textos.Error_ArchivoNoValido;
+            MostrarErrorDelArchivo(ErrorDeCertificado.ArchivoNoValido);
             return;
         }
 
@@ -236,7 +247,7 @@ public sealed partial class ImportarCertificadoViewModel(
             }
             else
             {
-                ErrorDelArchivo = TextoDelError(error);
+                MostrarErrorDelArchivo(error);
             }
 
             return;
@@ -258,14 +269,27 @@ public sealed partial class ImportarCertificadoViewModel(
         Fase = FaseDeImportacion.Listo;
     }
 
-    internal static string TextoDelError(ErrorDeCertificado error) => error switch
+    /// <summary>Muestra el error del archivo con su título, su frase y su salida, según la tabla de estados de error.</summary>
+    private void MostrarErrorDelArchivo(ErrorDeCertificado error)
     {
-        ErrorDeCertificado.ContrasenaIncorrecta => Textos.Contrasena_Incorrecta,
-        ErrorDeCertificado.SinUsoDeFirma => Textos.Error_CertificadoSinUsoDeFirma,
-        ErrorDeCertificado.Vencido => Textos.Error_CertificadoVencido,
-        ErrorDeCertificado.AunNoVigente => Textos.Error_CertificadoAunNoVigente,
-        _ => Textos.Error_ArchivoNoValido,
-    };
+        var descripcion = ConfirmarViewModel.Describir(error);
+        ErrorDelArchivo = descripcion.Frase;
+        ErrorDelArchivoPalabra = descripcion.Palabra;
+        ErrorDelArchivoSalida = ConfirmarViewModel.TextoDeSalida(descripcion.Salida);
+    }
+
+    partial void OnErrorDelArchivoChanged(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            ErrorDelArchivoPalabra = string.Empty;
+            ErrorDelArchivoSalida = string.Empty;
+        }
+    }
+
+    /// <summary>"Elegir otro certificado": la salida del error del archivo abre el selector de nuevo.</summary>
+    [RelayCommand]
+    private Task SalidaDelArchivoAsync() => ElegirArchivoAsync();
 
     [RelayCommand]
     private void ElegirOtro()

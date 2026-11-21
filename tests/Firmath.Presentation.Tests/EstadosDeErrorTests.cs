@@ -56,4 +56,25 @@ public sealed class EstadosDeErrorTests
         Assert.Equal(gravedad, descripcion.Gravedad);
         Assert.Equal(salida, ConfirmarViewModel.TextoDeSalida(descripcion.Salida));
     }
+    public static TheoryData<ErrorDeFirma, string> FrasesDeLaHoja => new()
+    {
+        { ErrorDeFirma.CertificadoVencido, "Este certificado ya no sirve para firmar. Elige otro o renuévalo con tu autoridad de certificación." },
+        { ErrorDeFirma.PdfProtegido, "Este PDF tiene contraseña de apertura. Escríbela para poder firmarlo." },
+        { ErrorDeFirma.PdfDanado, "No pudimos leer este archivo. Pide una copia nueva a quien te lo envió." },
+        { ErrorDeFirma.SinPermisoParaGuardar, "No podemos guardar en esa carpeta. Elige otra y tu documento firmado irá allí." },
+    };
+
+    [Theory]
+    [MemberData(nameof(FrasesDeLaHoja))]
+    public void Cada_estado_de_la_hoja_tiene_su_frase(ErrorDeFirma error, string frase) =>
+        Assert.Equal(frase, ConfirmarViewModel.Describir(error).Frase);
+
+    [Fact]
+    public void Solo_PDF_protegido_es_un_aviso_entre_los_errores_de_firma()
+    {
+        var avisos = Enum.GetValues<ErrorDeFirma>()
+            .Where(e => ConfirmarViewModel.Describir(e).Gravedad == GravedadDeError.Aviso);
+
+        Assert.Equal([ErrorDeFirma.PdfProtegido], avisos);
+    }
 }
