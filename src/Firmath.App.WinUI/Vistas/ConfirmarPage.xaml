@@ -85,28 +85,16 @@
                     x:Name="CampoContrasena"
                     Header="{x:Bind ViewModel.ContrasenaEtiqueta}"
                     Password="{x:Bind ViewModel.Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <StackPanel
-                    Spacing="{StaticResource esp-2}"
-                    Visibility="{x:Bind ViewModel.HayErrorDeContrasena, Mode=OneWay}">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
-                        <FontIcon
-                            FontSize="14"
-                            Foreground="{ThemeResource lacre}"
-                            Glyph="&#xE783;" />
-                        <TextBlock
-                            Foreground="{ThemeResource lacre}"
-                            Style="{StaticResource cuerpo-fuerte}"
-                            Text="{x:Bind ViewModel.ErrorDeContrasenaPalabra}" />
-                    </StackPanel>
-                    <TextBlock
-                        Foreground="{ThemeResource lacre}"
-                        Style="{StaticResource cuerpo}"
-                        Text="{x:Bind ViewModel.ErrorDeContrasena, Mode=OneWay}" />
-                    <Button
-                        Command="{x:Bind ViewModel.VolverAEscribirContrasenaCommand}"
-                        Content="{x:Bind ViewModel.ErrorDeContrasenaSalida}"
-                        HorizontalAlignment="Left" />
-                </StackPanel>
+                <InfoBar
+                    IsClosable="False"
+                    IsOpen="{x:Bind ViewModel.HayErrorDeContrasena, Mode=OneWay}"
+                    Message="{x:Bind ViewModel.ErrorDeContrasena, Mode=OneWay}"
+                    Severity="Error"
+                    Title="{x:Bind ViewModel.ErrorDeContrasenaPalabra}">
+                    <InfoBar.ActionButton>
+                        <Button Command="{x:Bind ViewModel.VolverAEscribirContrasenaCommand}" Content="{x:Bind ViewModel.ErrorDeContrasenaSalida}" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
                 <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.ContrasenaAyuda}" />
             </StackPanel>
 

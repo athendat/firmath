@@ -8,15 +8,15 @@ Spec: `.scratch/rediseno-winui/spec.md` (historias 62–70). Textos: hoja "Estad
 
 **Status:** ready-for-agent
 
-- [ ] Cada estado tiene título, frase y botón de salida con los textos de la hoja:
+- [x] Cada estado tiene título, frase y botón de salida con los textos de la hoja:
   - Contraseña incorrecta: "Volver a escribirla".
   - Certificado vencido o revocado: "Elegir otro certificado".
   - PDF protegido: "Escribir contraseña del PDF".
   - PDF dañado: "Elegir otro PDF".
   - Sin permiso para guardar: "Elegir carpeta".
   - No comprobada: "Comprobar de nuevo".
-- [ ] El botón ejecuta su acción de salida: enfocar la contraseña, elegir otro certificado, pedir la contraseña del PDF, elegir otro PDF, elegir carpeta o volver a comprobar.
-- [ ] "PDF protegido" y "No comprobada" son avisos; el resto son errores, con la severidad actual.
-- [ ] Ningún error se muestra en una ventana emergente.
-- [ ] Pruebas en Presentation, partiendo de las pruebas de estados de error: título, frase y acción de cada estado.
-- [ ] Build x64 sin errores ni advertencias, y todas las pruebas pasan.
+- [x] El botón ejecuta su acción de salida: enfocar la contraseña, elegir otro certificado, pedir la contraseña del PDF, elegir otro PDF, elegir carpeta o volver a comprobar.
+- [x] "PDF protegido" y "No comprobada" son avisos; el resto son errores, con la severidad actual.
+- [x] Ningún error se muestra en una ventana emergente.
+- [x] Pruebas en Presentation, partiendo de las pruebas de estados de error: título, frase y acción de cada estado.
+- [x] Build x64 sin errores ni advertencias, y todas las pruebas pasan.

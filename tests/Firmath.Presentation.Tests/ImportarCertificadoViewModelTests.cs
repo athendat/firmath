@@ -201,4 +201,40 @@ public sealed class ImportarCertificadoViewModelTests : IDisposable
             vm.ErrorDelArchivo);
         Assert.False(vm.HayErrorDeContrasena);
     }
+
+    [Fact]
+    public async Task Un_certificado_vencido_sale_con_titulo_y_con_Elegir_otro_certificado_que_abre_el_selector()
+    {
+        var vm = Importar();
+        var ruta = Path.Combine(_e.Entorno.Carpeta, "vencido.p12");
+        File.WriteAllBytes(ruta, CertificadosDePrueba.Pkcs12(
+            desde: DateTimeOffset.UtcNow.AddYears(-3), hasta: DateTimeOffset.UtcNow.AddYears(-1)));
+        await vm.AbrirArchivoAsync(ruta);
+        vm.Contrasena = CertificadosDePrueba.Contrasena;
+        await vm.AbrirCertificadoCommand.ExecuteAsync(null);
+        Assert.Equal("Certificado vencido o revocado", vm.ErrorDelArchivoPalabra);
+        Assert.Equal("Elegir otro certificado", vm.ErrorDelArchivoSalida);
+
+        _e.Picker.Certificado = _e.Certificado("otro.p12");
+        await vm.SalidaDelArchivoCommand.ExecuteAsync(null);
+
+        Assert.Equal("otro.p12", vm.NombreDelArchivo);
+        Assert.False(vm.HayErrorDelArchivo);
+        Assert.True(vm.MuestraContrasena);
+    }
+
+    [Fact]
+    public async Task Un_archivo_que_no_es_un_certificado_tambien_ofrece_Elegir_otro_certificado()
+    {
+        var vm = Importar();
+        var ruta = Path.Combine(_e.Entorno.Carpeta, "no-es.p12");
+        File.WriteAllText(ruta, "esto no es un certificado");
+        await vm.AbrirArchivoAsync(ruta);
+        vm.Contrasena = "lo-que-sea";
+
+        await vm.AbrirCertificadoCommand.ExecuteAsync(null);
+
+        Assert.Equal("Archivo no válido", vm.ErrorDelArchivoPalabra);
+        Assert.Equal("Elegir otro certificado", vm.ErrorDelArchivoSalida);
+    }
 }
