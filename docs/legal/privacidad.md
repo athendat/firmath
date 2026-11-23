@@ -51,13 +51,13 @@ En las dos consultas, el servidor que responde ve tu dirección IP y la hora de 
 
 ## 6. El sitio firmath.cu y las descargas
 
-El sitio no pide registrarte, no usa cookies, no usa herramientas de analítica y no carga recursos de terceros. Está alojado en servidores ubicados en Cuba. Como cualquier servidor web, el nuestro guarda datos técnicos de cada visita (dirección IP, navegador, página, fecha y hora) para mantener el sitio seguro. Los conservamos 30 días [VALIDAR CON ASESOR LEGAL] y después los borramos.
+El sitio no pide registrarte, no usa cookies y no usa herramientas de analítica. Está alojado en servidores ubicados en Cuba. La tipografía del sitio se carga desde Google Fonts, un servicio de Google con servidores fuera de Cuba: al abrir una página, tu navegador le pide la fuente a Google, que recibe tu dirección IP y los datos técnicos de tu navegador y los trata según su propia política de privacidad. El sitio no carga ningún otro recurso de terceros. Como cualquier servidor web, el nuestro guarda datos técnicos de cada visita (dirección IP, navegador, página, fecha y hora) para mantener el sitio seguro. Los conservamos 30 días [VALIDAR CON ASESOR LEGAL] y después los borramos.
 
 También publicamos las versiones en GitHub, un servicio de GitHub Inc. con servidores fuera de Cuba. Si descargas desde ahí, GitHub trata los datos de tu descarga según su propia política de privacidad.
 
 ## 7. Si nos escribes
 
-Si nos escribes a soporte@, reclamaciones@, privacidad@ o seguridad@athendat.site, o nos llamas, usamos tu nombre, tu correo y lo que nos cuentes solo para responderte. Los buzones están en servidores ubicados en Cuba. Conservamos la conversación hasta 12 meses después de cerrarla [VALIDAR CON ASESOR LEGAL], salvo que la ley nos obligue a guardarla más tiempo, como ocurre con las reclamaciones.
+Si nos escribes a soporte@, privacidad@ o seguridad@athendat.site, o nos llamas, usamos tu nombre, tu correo y lo que nos cuentes solo para responderte. Los buzones están en servidores ubicados en Cuba. Conservamos la conversación hasta 12 meses después de cerrarla [VALIDAR CON ASESOR LEGAL], salvo que la ley nos obligue a guardarla más tiempo.
 
 ## 8. Con quién compartimos datos
 

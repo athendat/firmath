@@ -54,7 +54,7 @@ La información de FIRMATH y de firmath.cu es general. No es asesoramiento jurí
 
 ## 11. Sin garantías
 
-FIRMATH se ofrece gratis y «tal como es», sin garantía de ningún tipo, como establece la sección 15 de la AGPL. Hacemos lo posible para que funcione bien, pero no garantizamos que no tenga errores, que funcione sin interrupciones ni que sea compatible con todos los equipos o documentos. FIRMATH no modifica tu documento original, pero las copias de seguridad son responsabilidad tuya.
+FIRMATH se ofrece gratis y «tal como es», sin garantía de ningún tipo, como establece la sección 15 de la AGPL. La usas por tu cuenta y riesgo. Hacemos lo posible para que funcione bien, pero no garantizamos que no tenga errores, que funcione sin interrupciones ni que sea compatible con todos los equipos o documentos. FIRMATH no modifica tu documento original, pero las copias de seguridad son responsabilidad tuya.
 
 ## 12. Límite de responsabilidad
 

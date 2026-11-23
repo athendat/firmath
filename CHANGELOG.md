@@ -12,6 +12,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Cabecera SPDX (`AGPL-3.0-only`) y copyright de ATHENDAT S.R.L. en todos los archivos de código; `.editorconfig` la fija como plantilla para los nuevos.
 - «Antes de empezar»: antes que cualquier otra pantalla, la app pide aceptar los Términos y condiciones, la Política de privacidad y el Descargo de responsabilidad (versión 1.0), con una casilla sin marcar. Guarda la versión aceptada y la fecha en `aceptacion.json`; una versión de la app con textos nuevos los vuelve a pedir. Sin aceptarlos no se llega a la Mesa (en Android, Atrás sale de la app), y un PDF de «Firmar con FIRMATH» espera a que se acepten. Los tres textos se abren en firmath.cu.
 - Instalador de Windows: página «Textos legales» con los tres textos (`docs/legal`, convertidos a `textos-legales.rtf` con `generar-textos.py`); hay que aceptarlos para instalar. La aceptación queda anotada y la app ya no la vuelve a pedir; con `/SILENT` la pide la app.
+- Textos legales: FIRMATH se usa por cuenta y riesgo del usuario y ATHENDAT no atiende reclamaciones (se quita reclamaciones@ y el plazo de respuesta); la Política de privacidad declara que firmath.cu carga la tipografía desde Google Fonts.
 - Ajustes › Acerca de: la licencia AGPL-3.0 y enlaces al código fuente, a la licencia, a los componentes de terceros y a los textos legales.
 
 ### Cambiado
