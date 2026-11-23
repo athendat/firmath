@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- Licencia de código abierto: FIRMATH pasa a publicarse bajo la GNU AGPL-3.0-only (`LICENSE`), la misma que la de iText 9. Se añaden `NOTICE` (componentes de terceros), `TRADEMARKS.md` (uso del nombre y del logo), `SECURITY.md` (cómo informar de fallos) y `CLA.md` (borrador del acuerdo de contribución, pendiente de revisión legal). Los ensamblados llevan titular, copyright y licencia en sus metadatos.
+
 ### Cambiado
 
 - El motor PDF por defecto de las apps pasa de miPDFlib a iText 9.8: Adobe Acrobat mostraba «Expected a dict object» al verificar los PDF firmados con miPDFlib. miPDFlib sigue en la solución como alternativa (ADR 0001).
