@@ -5,6 +5,7 @@ using Firmath.Core.Firma;
 using Firmath.Presentation.Bienvenida;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.CrearFirma;
+using Firmath.Presentation.Legal;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
 
@@ -20,14 +21,26 @@ public sealed record PdfTrasLaPrimeraVez(string Ruta);
 /// <summary>
 /// Un PDF que llega desde fuera de la app para firmarlo («Firmar con FIRMATH» en el Explorador): se deja lo que se
 /// estuviera haciendo y se sigue el camino de Abrir PDF de la Mesa, que termina en Colocar. Si aún no hay certificado
-/// o apariencia, antes se hace lo que falte de la configuración inicial con el PDF esperando.
+/// o apariencia, antes se hace lo que falte de la configuración inicial con el PDF esperando. Si aún no se aceptaron los
+/// textos legales, primero se piden, también con el PDF esperando.
 /// </summary>
 public sealed class AbrirParaFirmar(
-    INavigationService navegacion, MesaViewModel mesa, CertificadoEnSesion sesion, CrearApariencia apariencia)
+    INavigationService navegacion,
+    MesaViewModel mesa,
+    CertificadoEnSesion sesion,
+    CrearApariencia apariencia,
+    ControlDeAceptacion aceptacion)
 {
     public async Task AbrirAsync(string ruta)
     {
         ArgumentNullException.ThrowIfNull(ruta);
+        if (!aceptacion.EstaAceptada)
+        {
+            // La aceptación no deja volver a la Mesa: se abre de nuevo (o por primera vez) con este PDF esperando.
+            await navegacion.NavigateTo<AceptacionViewModel>(new PdfTrasLaPrimeraVez(ruta)).ConfigureAwait(true);
+            return;
+        }
+
         await navegacion.VolverALaMesaAsync().ConfigureAwait(true);
 
         // Con certificados recordados, el predeterminado queda elegido.

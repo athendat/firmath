@@ -8,6 +8,7 @@ using Firmath.Core.Verificacion;
 using Firmath.Pdf.IText;
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
+using Firmath.Presentation.Legal;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Recientes;
@@ -29,7 +30,8 @@ internal sealed class Escenario : IDisposable
 
     /// <param name="plataforma">Servicios de plataforma que sustituyen a los de escritorio (por ejemplo, Android).</param>
     /// <param name="primeraVez">Sin ninguna apariencia guardada; por defecto ya hay una, como tras la configuración inicial.</param>
-    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null, ICertificateStore? almacen = null, Action<IServiceCollection>? plataforma = null, bool primeraVez = false)
+    /// <param name="textosAceptados">Si los textos legales de esta versión ya se aceptaron (por defecto sí).</param>
+    public Escenario(Func<Entorno, string>? carpetaDeFirmados = null, ICertificateStore? almacen = null, Action<IServiceCollection>? plataforma = null, bool primeraVez = false, bool textosAceptados = true)
     {
         Carpeta = carpetaDeFirmados?.Invoke(Entorno) ?? Entorno.Ruta("Firmados");
         Picker = new FilePickerSimulado();
@@ -45,6 +47,10 @@ internal sealed class Escenario : IDisposable
             Apariencias.Guardada = AparienciaDeEjemplo();
         }
         AlmacenAjustes = new AlmacenDeAjustesSimulado();
+        if (textosAceptados)
+        {
+            Aceptacion.Guardada = new AceptacionDeTextos(TextosLegales.Version, new DateTimeOffset(2026, 11, 1, 9, 0, 0, TimeSpan.FromHours(-5)));
+        }
         Temas = new TemaSimulado();
 
         var servicios = new ServiceCollection().AddFirmath<ITextPdfEngine>();
@@ -69,6 +75,8 @@ internal sealed class Escenario : IDisposable
             .AddSingleton<ISettingsStore>(AlmacenAjustes)
             .AddSingleton<IThemeService>(Temas)
             .AddSingleton<IVersionDelProducto>(new VersionSimulada("2.4.7"))
+            .AddSingleton<IAceptacionStore>(Aceptacion)
+            .AddSingleton<IAbridorDeEnlaces>(Enlaces)
             .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService));
         plataforma?.Invoke(servicios);
         _proveedor = servicios.BuildServiceProvider();
@@ -101,6 +109,11 @@ internal sealed class Escenario : IDisposable
     /// <summary>La consulta de revocación al firmar: por defecto «no revocado», sin red.</summary>
     public EscenarioDeVerificacion.RevocacionSimulada Revocacion { get; } = new() { Estado = Firmath.Core.Verificacion.EstadoDeRevocacion.NoRevocado };
     public AlmacenDeAjustesSimulado AlmacenAjustes { get; }
+
+    /// <summary>La aceptación de los textos legales; por defecto, la de esta versión.</summary>
+    public AlmacenDeAceptacionEnMemoria Aceptacion { get; } = new();
+
+    public AbridorDeEnlacesSimulado Enlaces { get; } = new();
 
     public TemaSimulado Temas { get; }
 

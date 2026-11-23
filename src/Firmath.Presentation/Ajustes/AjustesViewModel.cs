@@ -4,6 +4,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Firmath.Presentation.Legal;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Temas;
@@ -21,6 +22,7 @@ public sealed partial class AjustesViewModel : ObservableObject
     private readonly IThemeService _temas;
     private readonly INavigationService _navegacion;
     private readonly ITextosDeAjustes _textos;
+    private readonly IAbridorDeEnlaces _enlaces;
     private readonly string _version;
     private AjustesDeUsuario _ajustes;
 
@@ -32,13 +34,15 @@ public sealed partial class AjustesViewModel : ObservableObject
         IThemeService temas,
         INavigationService navegacion,
         ITextosDeAjustes textos,
-        IVersionDelProducto producto)
+        IVersionDelProducto producto,
+        IAbridorDeEnlaces enlaces)
     {
         _almacen = almacen;
         _selector = selector;
         _temas = temas;
         _navegacion = navegacion;
         _textos = textos;
+        _enlaces = enlaces;
         _version = producto.Version;
         _ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
     }
@@ -85,6 +89,19 @@ public sealed partial class AjustesViewModel : ObservableObject
     public string DesactivadoTexto { get; } = Textos.Ajustes_Desactivado;
 
     public string EditarFirmaTexto { get; } = Textos.Ajustes_EditarFirma;
+
+    public string AcercaDeEtiqueta { get; } = Textos.Ajustes_AcercaDe;
+
+    /// <summary>«FIRMATH es software libre…»: la licencia y que el código es público (AGPL-3.0, sección 13).</summary>
+    public string LicenciaTexto { get; } = Textos.Ajustes_Licencia;
+
+    public string CodigoFuenteTexto { get; } = Textos.Ajustes_CodigoFuente;
+
+    public string VerLicenciaTexto { get; } = Textos.Ajustes_VerLicencia;
+
+    public string ComponentesTexto { get; } = Textos.Ajustes_Componentes;
+
+    public string TextosLegalesTexto { get; } = Textos.Ajustes_TextosLegales;
 
     /// <summary>El pie «FIRMATH X.Y.Z de ATHENDAT · firmath.cu», con la versión que da la plataforma.</summary>
     public string Version => Textos.Ajustes_Version.Replace("{0}", _version, StringComparison.Ordinal);
@@ -182,6 +199,18 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     [RelayCommand]
     private Task VolverALaMesaAsync() => _navegacion.VolverALaMesaAsync();
+
+    [RelayCommand]
+    private Task VerCodigoFuenteAsync() => _enlaces.AbrirAsync(TextosLegales.CodigoFuente);
+
+    [RelayCommand]
+    private Task VerLicenciaAsync() => _enlaces.AbrirAsync(TextosLegales.Licencia);
+
+    [RelayCommand]
+    private Task VerComponentesAsync() => _enlaces.AbrirAsync(TextosLegales.ComponentesDeTerceros);
+
+    [RelayCommand]
+    private Task VerTextosLegalesAsync() => _enlaces.AbrirAsync(TextosLegales.Terminos);
 
     private void ElegirTema(Tema tema)
     {

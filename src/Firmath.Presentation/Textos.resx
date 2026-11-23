@@ -1060,4 +1060,49 @@
   <data name="Tarjeta_AccesibleSinCertificado" xml:space="preserve">
     <value>Sin certificado predeterminado. Importar certificado</value>
   </data>
+  <data name="Aceptacion_Titulo" xml:space="preserve">
+    <value>Antes de empezar</value>
+  </data>
+  <data name="Aceptacion_Cuerpo" xml:space="preserve">
+    <value>FIRMATH es gratuita y de código abierto. Firma en tu equipo: tus documentos, tu certificado y tu contraseña no salen de él. Antes de usarla, lee y acepta sus textos legales.</value>
+  </data>
+  <data name="Aceptacion_CuerpoActualizado" xml:space="preserve">
+    <value>Actualizamos los textos legales de FIRMATH a la versión {0}. Para seguir usándola, revísalos y acéptalos.</value>
+  </data>
+  <data name="Aceptacion_Terminos" xml:space="preserve">
+    <value>Términos y condiciones</value>
+  </data>
+  <data name="Aceptacion_Privacidad" xml:space="preserve">
+    <value>Política de privacidad</value>
+  </data>
+  <data name="Aceptacion_Descargo" xml:space="preserve">
+    <value>Descargo de responsabilidad</value>
+  </data>
+  <data name="Aceptacion_DondeSeLeen" xml:space="preserve">
+    <value>Se abren en firmath.cu, en tu navegador.</value>
+  </data>
+  <data name="Aceptacion_Casilla" xml:space="preserve">
+    <value>He leído y acepto los Términos y condiciones, la Política de privacidad y el Descargo de responsabilidad de FIRMATH, versión {0}.</value>
+  </data>
+  <data name="Aceptacion_Aceptar" xml:space="preserve">
+    <value>Aceptar y continuar</value>
+  </data>
+  <data name="Ajustes_AcercaDe" xml:space="preserve">
+    <value>Acerca de</value>
+  </data>
+  <data name="Ajustes_Licencia" xml:space="preserve">
+    <value>FIRMATH es software libre bajo la licencia AGPL-3.0: puedes usarla, estudiarla, modificarla y compartirla. Su código es público.</value>
+  </data>
+  <data name="Ajustes_CodigoFuente" xml:space="preserve">
+    <value>Código fuente</value>
+  </data>
+  <data name="Ajustes_VerLicencia" xml:space="preserve">
+    <value>Licencia</value>
+  </data>
+  <data name="Ajustes_Componentes" xml:space="preserve">
+    <value>Componentes de terceros</value>
+  </data>
+  <data name="Ajustes_TextosLegales" xml:space="preserve">
+    <value>Términos y privacidad</value>
+  </data>
 </root>

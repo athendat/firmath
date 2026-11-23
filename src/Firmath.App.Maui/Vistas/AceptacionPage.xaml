@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- «Antes de empezar» (móvil): la aceptación de los textos legales. Se ve antes que nada la primera vez y cuando una
+     versión trae textos nuevos. El botón Atrás del sistema sale de la app (no deja llegar a la Mesa sin aceptar). -->
+<ContentPage
+    x:Class="Firmath.App.Maui.Vistas.AceptacionPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:legal="clr-namespace:Firmath.Presentation.Legal;assembly=Firmath.Presentation"
+    x:DataType="legal:AceptacionViewModel">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="24,52,24,16" Spacing="16">
+                <Label Style="{StaticResource marca}" Text="FIRMATH" />
+                <Label
+                    FontFamily="{StaticResource fuente-serif}"
+                    FontSize="34"
+                    LineHeight="1.1"
+                    Text="{Binding Titulo}"
+                    TextColor="{DynamicResource tinta-profunda}" />
+                <Label
+                    FontSize="16"
+                    LineHeight="1.5"
+                    Text="{Binding Cuerpo}" />
+                <Border Padding="14,8" Style="{StaticResource tarjeta}">
+                    <VerticalStackLayout Spacing="2">
+                        <Button
+                            Command="{Binding VerTerminosCommand}"
+                            HorizontalOptions="Start"
+                            Style="{StaticResource enlace}"
+                            Text="{Binding TerminosTexto}" />
+                        <Button
+                            Command="{Binding VerPrivacidadCommand}"
+                            HorizontalOptions="Start"
+                            Style="{StaticResource enlace}"
+                            Text="{Binding PrivacidadTexto}" />
+                        <Button
+                            Command="{Binding VerDescargoCommand}"
+                            HorizontalOptions="Start"
+                            Style="{StaticResource enlace}"
+                            Text="{Binding DescargoTexto}" />
+                        <Label
+                            Margin="0,4,0,4"
+                            FontSize="13"
+                            Text="{Binding DondeSeLeen}"
+                            TextColor="{DynamicResource grafito-suave}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <CheckBox
+                        IsChecked="{Binding Acepto, Mode=TwoWay}"
+                        SemanticProperties.Description="{Binding CasillaTexto}"
+                        VerticalOptions="Start"
+                        Color="{DynamicResource tinta}" />
+                    <Label
+                        Grid.Column="1"
+                        Margin="0,8,0,0"
+                        FontSize="15"
+                        LineHeight="1.4"
+                        Text="{Binding CasillaTexto}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="CasillaTocada" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Al pie, al alcance del pulgar. -->
+        <VerticalStackLayout Grid.Row="1" Padding="24,12,24,32">
+            <Button Command="{Binding AceptarCommand}" Text="{Binding AceptarTexto}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

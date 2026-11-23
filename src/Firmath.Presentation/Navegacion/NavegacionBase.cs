@@ -36,7 +36,7 @@ public abstract class NavegacionBase : INavigationService
         : _pila.Select(vm => vm.GetType()).ToArray();
 
     /// <inheritdoc />
-    public bool PuedeVolver => _pila.Count > 1;
+    public bool PuedeVolver => _pila.Count > 1 && _pila[^1] is not IBloqueaVolver { BloqueaVolver: true };
 
     /// <inheritdoc />
     public async Task IniciarAsync()
