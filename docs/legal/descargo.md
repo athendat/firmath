@@ -10,7 +10,7 @@ FIRMATH aplica a tus documentos la firma de tu certificado digital. ATHENDAT S.R
 
 ## 2. Validez legal de lo que firmas
 
-En Cuba, el Decreto-Ley 370/2018 «Sobre la informatización de la sociedad» reconoce los documentos digitales firmados con certificados de la Infraestructura de Llave Pública, y otras normas, como la Resolución 84/2021 del Ministerio de Comunicaciones, regulan su validez en ámbitos concretos [CONFIRMAR CON ASESOR LEGAL las normas citadas]. Que un documento concreto tenga efectos legales depende de:
+En Cuba, el Decreto-Ley 370/2018 «Sobre la informatización de la sociedad» reconoce los documentos digitales firmados con certificados de la Infraestructura de Llave Pública, y otras normas, como la Resolución 84/2021 del Ministerio de Comunicaciones, regulan su validez en ámbitos concretos. Que un documento concreto tenga efectos legales depende de:
 
 - que el certificado sea válido, esté vigente y no esté revocado en el momento de firmar;
 - que quien firma tenga facultades para firmar ese documento;
@@ -65,7 +65,7 @@ En la medida en que lo permita la ley, y como establece la sección 16 de la AGP
 - decisiones tomadas a partir del resultado de una verificación;
 - fallos de tu equipo, de tu sistema operativo o de los servicios de la autoridad de certificación o de sello de tiempo.
 
-Nada de lo anterior limita la responsabilidad que la ley no permita limitar, como la que nace del dolo o la culpa grave [CONFIRMAR CON ASESOR LEGAL frente al Código Civil].
+Nada de lo anterior limita la responsabilidad que la ley no permita limitar.
 
 ## 13. Enlaces a otros sitios
 
