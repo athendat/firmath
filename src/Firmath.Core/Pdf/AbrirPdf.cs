@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 namespace Firmath.Core.Pdf;
 
 /// <summary>Resultado de abrir un PDF: con <see cref="Fallo"/> null, se abrió bien.</summary>

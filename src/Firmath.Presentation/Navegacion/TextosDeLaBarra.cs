@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 namespace Firmath.Presentation.Navegacion;
 
 /// <summary>Los textos de la barra lateral de Windows: su nombre accesible y el de cada destino.</summary>

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 namespace Firmath.Core.Certificados;
 
 /// <summary>Un certificado recordado: su .p12 tal cual (sigue cifrado con su contraseña, que nunca se guarda) y sus datos.</summary>

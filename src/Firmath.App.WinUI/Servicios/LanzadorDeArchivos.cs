@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 using System.Diagnostics;
 
 using Firmath.Presentation.Servicios;

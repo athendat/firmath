@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 namespace Firmath.App.WinUI.Servicios;
 
 /// <summary>La carpeta de datos de la app: ApplicationData.LocalFolder, o una propia si no hay identidad de paquete.</summary>
