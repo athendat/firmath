@@ -9,6 +9,15 @@
     <VersionSuffix></VersionSuffix>
   </PropertyGroup>
 
+  <!-- Titular y licencia: van a los metadatos de todos los ensamblados. -->
+  <PropertyGroup>
+    <Company>ATHENDAT S.R.L.</Company>
+    <Authors>ATHENDAT S.R.L.</Authors>
+    <Copyright>© 2026 ATHENDAT S.R.L.</Copyright>
+    <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/athendat/firmath</RepositoryUrl>
+  </PropertyGroup>
+
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

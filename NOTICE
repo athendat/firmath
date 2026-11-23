@@ -1,0 +1,60 @@
+FIRMATH
+Copyright (C) 2026 ATHENDAT S.R.L.
+
+FIRMATH es software libre: puedes redistribuirlo y/o modificarlo bajo los
+términos de la GNU Affero General Public License, versión 3 (AGPL-3.0-only),
+publicada por la Free Software Foundation. El texto completo está en el
+archivo LICENSE.
+
+FIRMATH se distribuye con la esperanza de que sea útil, pero SIN NINGUNA
+GARANTÍA, ni siquiera la garantía implícita de COMERCIABILIDAD o de
+IDONEIDAD PARA UN PROPÓSITO PARTICULAR. Consulta la GNU Affero General
+Public License para más detalles.
+
+Código fuente: https://github.com/athendat/firmath
+
+La licencia no incluye el nombre FIRMATH, su logo ni su icono, ni la marca
+ATHENDAT. Ver TRADEMARKS.md.
+
+-------------------------------------------------------------------------------
+Componentes de terceros
+-------------------------------------------------------------------------------
+
+FIRMATH incluye los componentes siguientes, cada uno bajo su propia licencia.
+Las versiones son las de Directory.Packages.props.
+
+iText Core 9.8.0 e itext.bouncy-castle-adapter 9.8.0
+  Copyright (C) Apryse Group NV
+  Licencia: GNU Affero General Public License, versión 3
+  https://itextpdf.com/AGPL
+  Los PDF firmados con FIRMATH conservan en sus metadatos la mención a iText,
+  como exige su licencia.
+
+BouncyCastle.Cryptography 2.7.0
+  Copyright (c) The Legion of the Bouncy Castle Inc.
+  Licencia: MIT
+  https://www.bouncycastle.org/licence.html
+
+.NET y bibliotecas de Microsoft
+  System.Security.Cryptography.Pkcs 10.0.15
+  System.Security.Cryptography.ProtectedData 9.0.0
+  Microsoft.Extensions.DependencyInjection(.Abstractions) 10.0.12
+  Microsoft.Extensions.Hosting 10.0.12
+  Microsoft.Extensions.Logging.Debug 11.0.0
+  Microsoft.Maui.Controls 11.0.0
+  CommunityToolkit.Mvvm 8.4.2
+  Copyright (c) .NET Foundation y colaboradores / Microsoft Corporation
+  Licencia: MIT
+
+Windows App SDK 2.6.5 y Win2D (Microsoft.Graphics.Win2D) 1.4.0
+  Copyright (c) Microsoft Corporation
+  Licencia: la que acompaña a cada paquete NuGet
+  [PENDIENTE: verificar la licencia de los binarios redistribuidos]
+
+Fuentes Caveat, Fraunces, Nothing You Could Do y Reenie Beanie
+  Licencia: SIL Open Font License 1.1
+  Textos completos en src/Firmath.App.WinUI/Assets/Fuentes/Licencias
+  y en los recursos de la app de Android.
+
+miPDFlib (Apache-2.0) está en el repositorio como motor alternativo, pero no
+se incluye en las apps publicadas.
