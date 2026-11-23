@@ -16,6 +16,7 @@
 ;   /DMsix=<ruta>          MSIX firmado
 ;   /DCer=<ruta>           certificado público con el que se firmó
 ;   /DHuella=<SHA-1>       huella de ese certificado
+;   /DVersionTextos=X.Y    versión de los textos legales (TextosLegales.Version de la app)
 ;   /DSalida=<carpeta>     dónde dejar el .exe
 
 #ifndef Version
@@ -32,6 +33,9 @@
 #endif
 #ifndef Huella
   #error Falta /DHuella. Use Generar-Instalador.ps1.
+#endif
+#ifndef VersionTextos
+  #error Falta /DVersionTextos. Use Generar-Instalador.ps1.
 #endif
 #ifndef Salida
   #define Salida "salida"
@@ -91,6 +95,11 @@ WizardSmallImageFile={#Img("icono")}
 WizardImageStretch=no
 ShowLanguageDialog=no
 
+; Textos legales (Términos, Privacidad y Descargo, generados desde docs\legal con generar-textos.py): hay que
+; aceptarlos para instalar. «No los acepto» viene marcado y no deja seguir. Con /SILENT o /VERYSILENT no se ven, así
+; que el instalador no registra la aceptación y la app los pide al abrirla por primera vez.
+LicenseFile=textos-legales.rtf
+
 [Languages]
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 
@@ -98,6 +107,11 @@ Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 es.SetupWindowTitle=Instalar FIRMATH
 es.WelcomeLabel1=Le damos la bienvenida a FIRMATH
 es.WelcomeLabel2=Este asistente instalará FIRMATH [name/ver] en su cuenta de Windows.%n%nFIRMATH firma documentos PDF con su certificado digital (.p12 o .pfx) de las autoridades cubanas y verifica las firmas de los PDF que reciba. Todo ocurre en su equipo: el documento no sale de él.%n%nLa primera vez en este equipo, Windows pedirá permiso de administrador una única vez para confiar en el certificado de FIRMATH. Después, cualquier usuario del equipo puede instalarlo y actualizarlo sin ese permiso.%n%nSi FIRMATH está abierto, se cerrará para actualizarlo.
+es.WizardLicense=Textos legales
+es.LicenseLabel=Lea los textos legales de FIRMATH antes de instalarla.
+es.LicenseLabel3=FIRMATH es gratuita y de código abierto (licencia AGPL-3.0). Para instalarla, lea y acepte los Términos y condiciones, la Política de privacidad y el Descargo de responsabilidad (versión {#VersionTextos}).
+es.LicenseAccepted=He leído y &acepto los textos legales
+es.LicenseNotAccepted=&No los acepto
 es.PreparingDesc=El asistente está instalando FIRMATH en su cuenta de Windows.
 es.FinishedHeadingLabel=FIRMATH está listo
 es.FinishedLabelNoIcons=FIRMATH [name/ver] se ha instalado en su cuenta de Windows.%n%nLo encontrará en el menú Inicio. También puede firmar un PDF desde el Explorador de archivos: clic derecho sobre el archivo y «Firmar con FIRMATH».
@@ -202,6 +216,7 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Codigo: Integer;
   Resultado: String;
+  Aceptacion: String;
   Lineas: TArrayOfString;
 begin
   Result := '';
@@ -224,7 +239,14 @@ begin
   Estado('Instalando FIRMATH en su cuenta. Puede tardar un minuto...');
   ExtractTemporaryFile('FIRMATH.msix');
   Resultado := ExpandConstant('{tmp}\resultado.txt');
-  if not Ayudante('-Msix "' + ExpandConstant('{tmp}') + '\FIRMATH.msix" -Resultado "' + Resultado + '"', Codigo) then
+  // Con el asistente visible, los textos legales se aceptaron en su página: el ayudante lo deja anotado para que la app
+  // no los vuelva a pedir. En modo silencioso no se vieron, así que no se anota nada.
+  if WizardSilent then
+    Aceptacion := ''
+  else
+    Aceptacion := ' -VersionTextos {#VersionTextos}';
+  if not Ayudante('-Msix "' + ExpandConstant('{tmp}') + '\FIRMATH.msix" -Resultado "' + Resultado + '"' + Aceptacion,
+      Codigo) then
   begin
     Result := 'No se pudo ejecutar Windows PowerShell, que hace falta para instalar FIRMATH.';
     Exit;

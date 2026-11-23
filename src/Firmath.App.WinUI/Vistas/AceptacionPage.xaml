@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- «Antes de empezar»: la aceptación de los textos legales. Se ve antes que nada la primera vez y cuando una versión
+     trae textos nuevos. Los tres textos se abren en firmath.cu; «Aceptar y continuar» solo con la casilla marcada. -->
+<Page
+    x:Class="Firmath.App.WinUI.Vistas.AceptacionPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <ScrollViewer>
+        <StackPanel
+            MaxWidth="560"
+            Padding="48,48"
+            VerticalAlignment="Center"
+            Spacing="{StaticResource esp-6}">
+            <TextBlock Style="{StaticResource marca}" Text="FIRMATH" />
+            <TextBlock
+                FontSize="40"
+                LineHeight="44"
+                Style="{StaticResource display}"
+                Text="{x:Bind ViewModel.Titulo}" />
+            <TextBlock
+                FontSize="17"
+                LineHeight="26"
+                Style="{StaticResource cuerpo}"
+                Text="{x:Bind ViewModel.Cuerpo}"
+                TextWrapping="Wrap" />
+
+            <Border Style="{StaticResource superficie}">
+                <StackPanel Spacing="{StaticResource esp-1}">
+                    <HyperlinkButton Command="{x:Bind ViewModel.VerTerminosCommand}" Content="{x:Bind ViewModel.TerminosTexto}" />
+                    <HyperlinkButton Command="{x:Bind ViewModel.VerPrivacidadCommand}" Content="{x:Bind ViewModel.PrivacidadTexto}" />
+                    <HyperlinkButton Command="{x:Bind ViewModel.VerDescargoCommand}" Content="{x:Bind ViewModel.DescargoTexto}" />
+                    <TextBlock
+                        Margin="12,4,0,0"
+                        Style="{StaticResource nota}"
+                        Text="{x:Bind ViewModel.DondeSeLeen}" />
+                </StackPanel>
+            </Border>
+
+            <CheckBox IsChecked="{x:Bind ViewModel.Acepto, Mode=TwoWay}">
+                <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.CasillaTexto}" TextWrapping="Wrap" />
+            </CheckBox>
+
+            <Button
+                MinHeight="44"
+                Padding="24,0"
+                Command="{x:Bind ViewModel.AceptarCommand}"
+                Content="{x:Bind ViewModel.AceptarTexto}"
+                Style="{StaticResource AccentButtonStyle}" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

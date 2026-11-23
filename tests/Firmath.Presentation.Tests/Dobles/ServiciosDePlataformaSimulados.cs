@@ -115,3 +115,14 @@ internal sealed class ResolutorDeUriSimulado : IResolutorDeDocumentos
         return Task.FromResult<string?>(File.Exists(local) ? local : null);
     }
 }
+
+internal sealed class AbridorDeEnlacesSimulado : IAbridorDeEnlaces
+{
+    public List<Uri> Abiertos { get; } = [];
+
+    public Task AbrirAsync(Uri direccion)
+    {
+        Abiertos.Add(direccion);
+        return Task.CompletedTask;
+    }
+}
