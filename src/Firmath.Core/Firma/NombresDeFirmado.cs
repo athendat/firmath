@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 namespace Firmath.Core.Firma;
 
 /// <summary>Cómo se nombra un firmado cuando ya existe otro con el mismo nombre: «nombre (2).pdf», «nombre (3).pdf»…</summary>

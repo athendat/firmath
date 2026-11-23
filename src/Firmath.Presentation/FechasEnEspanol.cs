@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 namespace Firmath.Presentation;
 
 /// <summary>Fechas escritas como en el diseño, sin depender de la cultura del equipo y en la hora local (no en UTC).</summary>

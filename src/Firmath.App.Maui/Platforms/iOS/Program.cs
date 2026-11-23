@@ -1,4 +1,7 @@
-﻿using ObjCRuntime;
+﻿// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
+using ObjCRuntime;
 using UIKit;
 
 namespace Firmath.App.Maui;

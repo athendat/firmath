@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 namespace Firmath.Core.Firma;
 
 /// <summary>Cómo se creó la apariencia: dibujada, escrita con una letra manuscrita o desde una imagen.</summary>

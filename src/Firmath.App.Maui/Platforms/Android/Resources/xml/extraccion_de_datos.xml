@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copia en la nube y traspaso a otro teléfono desde API 31: sin el almacén de certificados. -->
+<!-- Copia en la nube y traspaso a otro teléfono desde API 31: sin el almacén de certificados, la apariencia de la firma ni los
+     recientes (ver reglas_de_copia.xml). -->
 <data-extraction-rules>
 	<cloud-backup>
 		<exclude domain="file" path="certificados/" />
+		<exclude domain="file" path="apariencia.json" />
+		<exclude domain="file" path="recientes.json" />
 	</cloud-backup>
 	<device-transfer>
 		<exclude domain="file" path="certificados/" />
+		<exclude domain="file" path="apariencia.json" />
+		<exclude domain="file" path="recientes.json" />
 	</device-transfer>
 </data-extraction-rules>

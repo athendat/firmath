@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 namespace Firmath.Presentation.Servicios;
 
 /// <summary>Selectores de archivos y carpetas de la plataforma. Devuelven <see langword="null"/> si el usuario cancela.</summary>
