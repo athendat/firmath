@@ -8,6 +8,10 @@
   Windows solo acepta el certificado de un MSIX si está en el almacén del EQUIPO; el del usuario no sirve
   (error 0x800B0109). Registrarlo ahí sí requiere administrador: lo hace el instalador aparte, una vez por equipo.
 
+  -VersionTextos: los textos legales de esa versión se aceptaron en el asistente. Tras instalar, se anota en
+                  aceptacion.json, en la carpeta de datos del paquete, para que la app no los vuelva a pedir. Si no se
+                  puede escribir, la instalación sigue: la app los pedirá al abrirla.
+
   Escribe en -Resultado, en UTF-8: «OK», la familia y la versión del paquete; o «ERROR», un mensaje en español llano
   y el detalle técnico. Código de salida 0 si todo fue bien.
 #>
@@ -15,6 +19,7 @@ param(
     [Parameter(Mandatory)][string]$Huella,
     [string]$Msix,
     [string]$Resultado,
+    [string]$VersionTextos,
     [switch]$SoloComprobar
 )
 
@@ -52,6 +57,20 @@ function Mensaje([string]$texto) {
     'Windows no pudo instalar FIRMATH.'
 }
 
+# El mismo JSON que escribe la app (ArchivoDeAceptacion): {"Version": "1.0", "Fecha": "<ISO 8601 con zona>"}, en
+# ApplicationData.LocalFolder del paquete.
+function Anotar-Aceptacion([string]$familia) {
+    try {
+        $carpeta = Join-Path $env:LOCALAPPDATA "Packages\$familia\LocalState"
+        New-Item -ItemType Directory -Path $carpeta -Force | Out-Null
+        $fecha = [DateTimeOffset]::Now.ToString('o', [Globalization.CultureInfo]::InvariantCulture)
+        $json = [ordered]@{ Version = $VersionTextos; Fecha = $fecha } | ConvertTo-Json
+        [IO.File]::WriteAllText((Join-Path $carpeta 'aceptacion.json'), $json, [Text.UTF8Encoding]::new($false))
+    } catch {
+        # No es grave: la app pedirá los textos al abrirla.
+    }
+}
+
 try {
     if (-not (Confiado)) { throw 'error 0x800B0109: el certificado de FIRMATH no está en el almacén del equipo.' }
 
@@ -59,6 +78,7 @@ try {
 
     $paquete = Get-AppxPackage -Name $NombrePaquete | Select-Object -First 1
     if (-not $paquete) { throw 'Add-AppxPackage terminó sin errores, pero FIRMATH no aparece instalado.' }
+    if ($VersionTextos) { Anotar-Aceptacion $paquete.PackageFamilyName }
     Escribir @('OK', $paquete.PackageFamilyName, $paquete.Version.ToString())
     exit 0
 } catch {

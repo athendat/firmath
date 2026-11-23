@@ -40,13 +40,25 @@ if (-not $firma.SignerCertificate -or $firma.SignerCertificate.Thumbprint -ne $c
     throw "$($msix.Name) no está firmado con salida\FIRMATH.cer. Vuelva a ejecutar Publicar-FIRMATH.ps1."
 }
 
+# Los textos legales que muestra el asistente tienen que ser los de esta versión de la app (TextosLegales.Version).
+$raiz = Resolve-Path (Join-Path $PSScriptRoot '..\..')
+$fuente = Get-Content -LiteralPath (Join-Path $raiz 'src\Firmath.Presentation\Legal\TextosLegales.cs') -Raw
+$versionTextos = [regex]::Match($fuente, 'const string Version = "([^"]+)"').Groups[1].Value
+if (-not $versionTextos) { throw 'No se encontró TextosLegales.Version en src\Firmath.Presentation\Legal\TextosLegales.cs.' }
+$rtf = Join-Path $PSScriptRoot 'textos-legales.rtf'
+if (-not (Test-Path -LiteralPath $rtf)) { throw 'Falta textos-legales.rtf. Ejecute python generar-textos.py.' }
+# En el RTF, «Versión 1.0» se escribe «Versi\u243?n 1.0».
+if (-not (Get-Content -LiteralPath $rtf -Raw).Contains("Versi\u243?n $versionTextos ")) {
+    throw "textos-legales.rtf no es de la versión $versionTextos de los textos. Ejecute python generar-textos.py."
+}
+
 $versionApp = [regex]::Match($msix.Name, '^FIRMATH-(.+)-windows-').Groups[1].Value
 # Windows e Inno exigen una versión numérica en los datos del archivo: se quita el sufijo (-beta.1...).
 $version = ($versionApp -split '-')[0]
 
 Write-Host "Generando el instalador de FIRMATH $versionApp con $($msix.Name)..." -ForegroundColor Cyan
 & $Iscc /Qp "/DVersion=$version" "/DVersionApp=$versionApp" "/DMsix=$($msix.FullName)" "/DCer=$cer" `
-    "/DHuella=$($certificado.Thumbprint)" "/DSalida=$salida" (Join-Path $PSScriptRoot 'FIRMATH.iss')
+    "/DHuella=$($certificado.Thumbprint)" "/DVersionTextos=$versionTextos" "/DSalida=$salida" (Join-Path $PSScriptRoot 'FIRMATH.iss')
 if ($LASTEXITCODE -ne 0) { throw "ISCC terminó con código $LASTEXITCODE" }
 
 $exe = Join-Path $salida "FIRMATH-Setup-$versionApp.exe"
