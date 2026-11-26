@@ -18,13 +18,17 @@
   x64 (por omisión), x86 o ARM64.
 .PARAMETER AniosCertificado
   Validez del certificado si hay que crearlo.
+.PARAMETER Version
+  Versión que se publica (X.Y.Z o X.Y.Z-sufijo) en lugar de la de Directory.Build.props, sin tocar ese archivo.
+  Sirve para probar actualizaciones con dos versiones; las versiones de verdad se suben en Directory.Build.props.
 #>
 [CmdletBinding()]
 param(
     [string]$Publisher = 'CN=ATHENDAT, O=ATHENDAT, C=CU',
     [string]$Nombre = 'ATHENDAT.FIRMATH',
     [ValidateSet('x64', 'x86', 'ARM64')][string]$Plataforma = 'x64',
-    [int]$AniosCertificado = 5
+    [int]$AniosCertificado = 5,
+    [ValidatePattern('^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$')][string]$Version
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,8 +42,12 @@ $trabajo = Join-Path $env:TEMP 'firmath-msix-build'
 [xml]$props = Get-Content -LiteralPath (Join-Path $raiz 'Directory.Build.props') -Raw
 $prefijo = ($props.Project.PropertyGroup.VersionPrefix | Where-Object { $_ } | Select-Object -First 1).Trim()
 $sufijo = ($props.Project.PropertyGroup.VersionSuffix | Where-Object { $_ } | Select-Object -First 1)
-$version = if ($sufijo) { "$prefijo-$($sufijo.Trim())" } else { $prefijo }
-Write-Host "FIRMATH $version ($Plataforma)" -ForegroundColor Cyan
+if ($Version) {
+    # -Version manda: se pasa a dotnet publish como VersionPrefix/VersionSuffix (el paquete MSIX sale de ahí).
+    $prefijo, $sufijo = $Version -split '-', 2
+}
+$versionProducto = if ($sufijo) { "$prefijo-$($sufijo.Trim())" } else { $prefijo }
+Write-Host "FIRMATH $versionProducto ($Plataforma)" -ForegroundColor Cyan
 
 # --- 1. Certificado autofirmado ---
 $cert = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert |
@@ -77,7 +85,7 @@ try {
         -p:WindowsAppSDKSelfContained=true -p:PublishTrimmed=false `
         -p:GenerateAppxPackageOnBuild=true -p:AppxBundle=Never -p:UapAppxPackageBuildMode=SideloadOnly `
         -p:AppxPackageSigningEnabled=true "-p:PackageCertificateThumbprint=$($cert.Thumbprint)" `
-        "-p:AppxPackageDir=$trabajo\"
+        "-p:AppxPackageDir=$trabajo\" "-p:VersionPrefix=$prefijo" "-p:VersionSuffix=$sufijo"
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish terminó con código $LASTEXITCODE" }
 } finally {
     [IO.File]::WriteAllBytes($manifiesto, $bytesOriginales)
@@ -86,7 +94,7 @@ try {
 # --- 4. Recoger el MSIX ---
 $msix = Get-ChildItem -LiteralPath $trabajo -Recurse -Filter '*.msix' -File | Sort-Object Length -Descending | Select-Object -First 1
 if (-not $msix) { throw "No se generó ningún .msix en $trabajo" }
-$destino = Join-Path $salida "FIRMATH-$version-windows-$($Plataforma.ToLowerInvariant()).msix"
+$destino = Join-Path $salida "FIRMATH-$versionProducto-windows-$($Plataforma.ToLowerInvariant()).msix"
 Copy-Item -LiteralPath $msix.FullName -Destination $destino -Force
 
 $firma = Get-AuthenticodeSignature -LiteralPath $destino
