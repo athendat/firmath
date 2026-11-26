@@ -6,7 +6,19 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-11-26
+
 ### Añadido
+
+- Windows, rediseño de las pantallas (etapa 1, ADR 0004):
+  - Barra lateral con Firmar, Verificar, Mis certificados y Ajustes, y al pie la tarjeta del certificado predeterminado (vigente, vence pronto, vencido o sin certificado). Se oculta durante la configuración inicial y el flujo de firma.
+  - El splash va dentro de la ventana principal, sobre Mica, con «Desarrollado por ATHENDAT»: dura al menos 2 s y se funde en la app.
+  - La ventana abre maximizada la primera vez y después recuerda su tamaño, su posición y en qué monitor estaba. Si ese monitor ya no existe, abre maximizada en el principal.
+  - Tema «Como Windows», con los colores, el acento y Mica de Windows 11, elegido con un control segmentado en Ajustes.
+  - Mesa y Ajustes según el diseño: línea de paso, enlace a Verificar y pie con la versión.
+  - Los errores muestran título, frase y un botón de salida (volver a escribir la contraseña, elegir otro certificado, otro PDF u otra carpeta, comprobar de nuevo).
+  - En la Bienvenida, «Desarrollado por Athendat», con el isotipo y un enlace a athendat.cu.
+- Instalador de Windows con la marca de FIRMATH (panel claro y oscuro, crédito de Athendat). Detecta la versión instalada: instala, actualiza conservando los datos, ofrece «Reparar» con la misma versión y nunca instala una anterior. Antes de tocar nada comprueba la arquitectura, la versión de Windows, las directivas, el espacio libre y si está la versión de desarrollo. Cada caso tiene su código de salida para instalaciones desatendidas.
 
 - Licencia de código abierto: FIRMATH pasa a publicarse bajo la GNU AGPL-3.0-only (`LICENSE`), la misma que la de iText 9. Se añaden `NOTICE` (componentes de terceros), `TRADEMARKS.md` (uso del nombre y del logo), `SECURITY.md` (cómo informar de fallos) y `CLA.md` (borrador del acuerdo de contribución, pendiente de revisión legal). Los ensamblados llevan titular, copyright y licencia en sus metadatos.
 - Cabecera SPDX (`AGPL-3.0-only`) y copyright de ATHENDAT S.R.L. en todos los archivos de código; `.editorconfig` la fija como plantilla para los nuevos.
@@ -18,6 +30,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Android: la copia de seguridad del sistema ya no incluye la apariencia de la firma (`apariencia.json`) ni los recientes (`recientes.json`), además de los certificados. Solo se copian los ajustes y la colocación.
 - Windows: el editor que muestra el paquete MSIX pasa a ser «ATHENDAT S.R.L.».
+- Windows: «Del sistema» pasa a llamarse «Como Windows». Quien lo tenía elegido sigue en él. El tema por defecto de una instalación nueva es Papel. En Android se sigue llamando «Del sistema».
+- Windows: desaparecen los enlaces «Volver a la Mesa» de Ajustes, Verificar y Mis certificados. Se navega con la barra lateral.
 
 - El motor PDF por defecto de las apps pasa de miPDFlib a iText 9.8: Adobe Acrobat mostraba «Expected a dict object» al verificar los PDF firmados con miPDFlib. miPDFlib sigue en la solución como alternativa (ADR 0001).
 - Windows: la carpeta por defecto de los firmados pasa de `Documentos\Firmados` a `C:\Users\<usuario>\FIRMATH\Firmados`, fuera de las carpetas que el Acceso controlado a carpetas de Defender bloquea y fuera de `%APPDATA%`, que MSIX redirige a una copia privada del paquete que las demás apps no ven. Un ajuste guardado con una carpeta antigua por defecto (`Documentos\Firmados` o `%APPDATA%\FIRMATH\Firmados`) se migra; una carpeta elegida por el usuario se conserva, y los firmados ya hechos no se mueven.
@@ -43,5 +57,6 @@ Primera versión: la fase 1 completa (Windows y Android). Quedan pendientes las 
 - Esqueleto de la app WPF (fase 2).
 - Integración continua (compila y prueba en Linux) y lanzamiento de Android: al subir la etiqueta `v0.1.0` se publica dos APK firmados (arm64-v8a y armeabi-v7a) y sus sumas SHA-256 en un GitHub Release.
 
-[Sin publicar]: https://github.com/athendat/firmath/compare/v0.1.0...HEAD
+[Sin publicar]: https://github.com/athendat/firmath/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/athendat/firmath/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/athendat/firmath/releases/tag/v0.1.0
