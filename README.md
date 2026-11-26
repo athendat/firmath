@@ -139,4 +139,9 @@ La fase 1 está terminada (tickets 01 a 21; el 22 espera la [comprobación manua
 
 ## Licencia
 
-Propietario — © ATHENDAT. Todos los derechos reservados.
+FIRMATH es software libre: © 2026 ATHENDAT S.R.L., bajo la [GNU Affero General Public License, versión 3](LICENSE) (`AGPL-3.0-only`). Es la misma licencia que la de iText 9, el motor PDF de las apps.
+
+- [`NOTICE`](NOTICE): componentes de terceros y sus licencias.
+- [`TRADEMARKS.md`](TRADEMARKS.md): el nombre FIRMATH, su logo y su icono no forman parte de la licencia; una versión modificada debe publicarse con otro nombre.
+- [`SECURITY.md`](SECURITY.md): cómo informar de un fallo de seguridad.
+- [`CLA.md`](CLA.md): acuerdo que se acepta al contribuir.

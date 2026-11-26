@@ -216,6 +216,23 @@
                 </StackPanel>
             </Border>
 
+            <!-- Acerca de: la licencia AGPL-3.0, dónde está el código y los textos legales (se abren en el navegador). -->
+            <Border Style="{StaticResource superficie}">
+                <StackPanel Spacing="{StaticResource esp-2}">
+                    <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.AcercaDeEtiqueta}" />
+                    <TextBlock
+                        Style="{StaticResource nota}"
+                        Text="{x:Bind ViewModel.LicenciaTexto}"
+                        TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-4}">
+                        <HyperlinkButton Command="{x:Bind ViewModel.VerCodigoFuenteCommand}" Content="{x:Bind ViewModel.CodigoFuenteTexto}" />
+                        <HyperlinkButton Command="{x:Bind ViewModel.VerLicenciaCommand}" Content="{x:Bind ViewModel.VerLicenciaTexto}" />
+                        <HyperlinkButton Command="{x:Bind ViewModel.VerComponentesCommand}" Content="{x:Bind ViewModel.ComponentesTexto}" />
+                        <HyperlinkButton Command="{x:Bind ViewModel.VerTextosLegalesCommand}" Content="{x:Bind ViewModel.TextosLegalesTexto}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <Grid>
                 <HyperlinkButton Command="{x:Bind ViewModel.EditarFirmaCommand}" Content="{x:Bind ViewModel.EditarFirmaTexto}" />
                 <TextBlock

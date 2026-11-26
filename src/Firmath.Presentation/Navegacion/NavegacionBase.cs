@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 using Firmath.Presentation.Mesa;
 
 namespace Firmath.Presentation.Navegacion;
@@ -33,7 +36,7 @@ public abstract class NavegacionBase : INavigationService
         : _pila.Select(vm => vm.GetType()).ToArray();
 
     /// <inheritdoc />
-    public bool PuedeVolver => _pila.Count > 1;
+    public bool PuedeVolver => _pila.Count > 1 && _pila[^1] is not IBloqueaVolver { BloqueaVolver: true };
 
     /// <inheritdoc />
     public async Task IniciarAsync()

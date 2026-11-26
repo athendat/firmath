@@ -252,6 +252,41 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <!-- Acerca de: la licencia AGPL-3.0, dónde está el código y los textos legales (se abren en el navegador). -->
+                <Border Padding="14,12" Style="{StaticResource tarjeta}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="15"
+                            Text="{Binding AcercaDeEtiqueta}" />
+                        <Label
+                            FontSize="13"
+                            LineHeight="1.4"
+                            Text="{Binding LicenciaTexto}"
+                            TextColor="{DynamicResource grafito-suave}" />
+                        <Button
+                            Command="{Binding VerCodigoFuenteCommand}"
+                            HorizontalOptions="Start"
+                            Style="{StaticResource enlace}"
+                            Text="{Binding CodigoFuenteTexto}" />
+                        <Button
+                            Command="{Binding VerLicenciaCommand}"
+                            HorizontalOptions="Start"
+                            Style="{StaticResource enlace}"
+                            Text="{Binding VerLicenciaTexto}" />
+                        <Button
+                            Command="{Binding VerComponentesCommand}"
+                            HorizontalOptions="Start"
+                            Style="{StaticResource enlace}"
+                            Text="{Binding ComponentesTexto}" />
+                        <Button
+                            Command="{Binding VerTextosLegalesCommand}"
+                            HorizontalOptions="Start"
+                            Style="{StaticResource enlace}"
+                            Text="{Binding TextosLegalesTexto}" />
+                    </VerticalStackLayout>
+                </Border>
+
                 <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
                     <Button
                         Command="{Binding EditarFirmaCommand}"

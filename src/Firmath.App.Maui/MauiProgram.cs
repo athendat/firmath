@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 using Firmath.App.Maui.Servicios;
 using Firmath.App.Maui.Vistas;
 using Firmath.Core.Certificados;
@@ -11,6 +14,7 @@ using Firmath.Presentation.Bienvenida;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Colocar;
 using Firmath.Presentation.CrearFirma;
+using Firmath.Presentation.Legal;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
@@ -72,6 +76,7 @@ public static class MauiProgram
         builder.Services.AddTransient<CertificadosPage>();
         builder.Services.AddTransient<ConfirmarPage>();
         builder.Services.AddTransient<FirmadoPage>();
+        builder.Services.AddTransient<AceptacionPage>();
         builder.Services.AddTransient<BienvenidaPage>();
         builder.Services.AddTransient<CrearFirmaPage>();
         builder.Services.AddTransient<ColocarPage>();
@@ -83,6 +88,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<Firmath.Presentation.Servicios.IFilePicker, MauiFilePicker>();
         builder.Services.AddSingleton<IRutasDeUsuario, RutasEnAndroid>();
         builder.Services.AddSingleton<IVersionDelProducto, VersionEnAndroid>();
+        builder.Services.AddSingleton<IAbridorDeEnlaces, AbridorDeEnlaces>();
         builder.Services.AddSingleton<IGuardadoDeFirmados, GuardadoEnMediaStore>();
         builder.Services.AddSingleton<ArchivosEnAndroid>();
         builder.Services.AddSingleton<IShareService>(s => s.GetRequiredService<ArchivosEnAndroid>());
@@ -105,6 +111,8 @@ public static class MauiProgram
         // permiso persistente de lectura sobre su URI de MediaStore. Abrir un reciente copia su URI a la caché.
         builder.Services.AddSingleton<ISettingsStore>(_ => new ArchivoDeAjustes(
             Path.Combine(FileSystem.AppDataDirectory, "ajustes.json")));
+        builder.Services.AddSingleton<IAceptacionStore>(_ => new ArchivoDeAceptacion(
+            Path.Combine(FileSystem.AppDataDirectory, "aceptacion.json")));
         builder.Services.AddSingleton(_ => new ArchivoDeRecientes(
             Path.Combine(FileSystem.AppDataDirectory, "recientes.json")));
         builder.Services.AddSingleton<IRecentDocumentsStore, RecientesEnAndroid>();

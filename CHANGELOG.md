@@ -6,7 +6,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- Licencia de código abierto: FIRMATH pasa a publicarse bajo la GNU AGPL-3.0-only (`LICENSE`), la misma que la de iText 9. Se añaden `NOTICE` (componentes de terceros), `TRADEMARKS.md` (uso del nombre y del logo), `SECURITY.md` (cómo informar de fallos) y `CLA.md` (borrador del acuerdo de contribución, pendiente de revisión legal). Los ensamblados llevan titular, copyright y licencia en sus metadatos.
+- Cabecera SPDX (`AGPL-3.0-only`) y copyright de ATHENDAT S.R.L. en todos los archivos de código; `.editorconfig` la fija como plantilla para los nuevos.
+- «Antes de empezar»: antes que cualquier otra pantalla, la app pide aceptar los Términos y condiciones, la Política de privacidad y el Descargo de responsabilidad (versión 1.0), con una casilla sin marcar. Guarda la versión aceptada y la fecha en `aceptacion.json`; una versión de la app con textos nuevos los vuelve a pedir. Sin aceptarlos no se llega a la Mesa (en Android, Atrás sale de la app), y un PDF de «Firmar con FIRMATH» espera a que se acepten. Los tres textos se abren en firmath.cu.
+- Instalador de Windows: página «Textos legales» con los tres textos (`docs/legal`, convertidos a `textos-legales.rtf` con `generar-textos.py`); hay que aceptarlos para instalar. La aceptación queda anotada y la app ya no la vuelve a pedir; con `/SILENT` la pide la app.
+- Ajustes › Acerca de: la licencia AGPL-3.0 y enlaces al código fuente, a la licencia, a los componentes de terceros y a los textos legales.
+
 ### Cambiado
+
+- Android: la copia de seguridad del sistema ya no incluye la apariencia de la firma (`apariencia.json`) ni los recientes (`recientes.json`), además de los certificados. Solo se copian los ajustes y la colocación.
+- Windows: el editor que muestra el paquete MSIX pasa a ser «ATHENDAT S.R.L.».
 
 - El motor PDF por defecto de las apps pasa de miPDFlib a iText 9.8: Adobe Acrobat mostraba «Expected a dict object» al verificar los PDF firmados con miPDFlib. miPDFlib sigue en la solución como alternativa (ADR 0001).
 - Windows: la carpeta por defecto de los firmados pasa de `Documentos\Firmados` a `C:\Users\<usuario>\FIRMATH\Firmados`, fuera de las carpetas que el Acceso controlado a carpetas de Defender bloquea y fuera de `%APPDATA%`, que MSIX redirige a una copia privada del paquete que las demás apps no ven. Un ajuste guardado con una carpeta antigua por defecto (`Documentos\Firmados` o `%APPDATA%\FIRMATH\Firmados`) se migra; una carpeta elegida por el usuario se conserva, y los firmados ya hechos no se mueven.

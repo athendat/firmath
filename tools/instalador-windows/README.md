@@ -26,9 +26,18 @@ cd tools\instalador-windows
   `pubxml`, solo para la app. Un `-r` global llegaría también a la variante `net11.0` de las librerías
   multi-destino y obligaría a descargar unos 280 MB de runtime packs 11.0.0 que no se usan.
 - `generar-imagenes.py` regenera las imágenes del asistente (`imagenes\`) a partir del logo y la fuente de la app.
+- `generar-textos.py` regenera `textos-legales.rtf` (la página «Textos legales» del asistente) a partir de
+  `docs\legal\`. Ejecútelo y suba el resultado cada vez que cambie cualquiera de los tres textos:
+  `python tools\instalador-windows\generar-textos.py`. `Generar-Instalador.ps1` se niega a seguir si el RTF no es
+  de la versión de los textos que pide la app (`TextosLegales.Version`), y una prueba de Presentation lo comprueba
+  en el CI.
 
 ## Qué hace el instalador
 
+1. Muestra los textos legales (Términos y condiciones, Política de privacidad y Descargo de responsabilidad). Hay
+   que marcar «He leído y acepto» para seguir; «No los acepto» viene marcado. Al instalar, deja anotada la
+   aceptación (`aceptacion.json` en la carpeta de datos del paquete) para que la app no la vuelva a pedir. Con
+   `/SILENT` o `/VERYSILENT` la página no se ve y no se anota nada: la app pide los textos al abrirla.
 1. Corre sin administrador (`PrivilegesRequired=lowest`).
 2. Comprueba si el equipo ya confía en el certificado de FIRMATH. Si no, pide permiso de administrador **una
    sola vez por equipo**, solo para ejecutar `certutil -addstore TrustedPeople FIRMATH.cer`. Es inevitable con un

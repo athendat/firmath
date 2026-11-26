@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 // «Firmar con FIRMATH» en el menú contextual del Explorador: el moderno de Windows 11 y, con el mismo comando, el
 // clásico («Mostrar más opciones» y Windows 10).
 //

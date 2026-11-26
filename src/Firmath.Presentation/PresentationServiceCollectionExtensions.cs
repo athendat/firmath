@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 using Firmath.Presentation.Bienvenida;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Confirmar;
@@ -60,7 +63,12 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<BienvenidaViewModel>();
         services.AddTransient<CrearFirmaViewModel>();
 
-        // Qué pantalla ve el usuario al abrir la app.
+        // Qué pantalla ve el usuario al abrir la app: antes de todo, la aceptación de los textos legales. La aceptación
+        // en memoria por defecto; cada plataforma registra la suya en un archivo.
+        services.TryAddSingleton<Legal.IAceptacionStore, Legal.AlmacenDeAceptacionEnMemoria>();
+        services.AddSingleton<Legal.ControlDeAceptacion>();
+        services.AddTransient<Legal.AceptacionViewModel>();
+        services.AddSingleton<PrimeraPantalla>();
         services.AddSingleton<Arranque>();
 
         // Los PDF que llegan del shell («Firmar con FIRMATH» en Windows). Sin menú del Explorador, no llega ninguno.

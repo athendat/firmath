@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copia de seguridad hasta API 30: todo menos el almacén de certificados (cifrado con una clave de Keystore que no viaja). -->
+<!-- Copia de seguridad hasta API 30: ajustes y colocación. Quedan fuera el almacén de certificados (cifrado con una clave de
+     Keystore que no viaja), la apariencia de la firma y los recientes (rutas y nombres de PDF), como dice la Política de privacidad. -->
 <full-backup-content>
 	<exclude domain="file" path="certificados/" />
+	<exclude domain="file" path="apariencia.json" />
+	<exclude domain="file" path="recientes.json" />
 </full-backup-content>

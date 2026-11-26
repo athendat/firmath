@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Servicios;
@@ -24,7 +27,8 @@ public partial class App : Application
         var ventana = new Window(_servicios.GetRequiredService<AppShell>());
         ventana.Created += async (_, _) =>
         {
-            // La Mesa y, encima, lo que toque: la Bienvenida la primera vez, o pedir el certificado si falta.
+            // La Mesa y, encima, lo que toque: «Antes de empezar» si faltan por aceptar los textos legales; si no, la
+            // Bienvenida la primera vez, o pedir el certificado si falta.
             await _servicios.GetRequiredService<Arranque>().IniciarAsync();
 
             // Lo que llegó con Compartir → FIRMATH mientras la app arrancaba.

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 using Firmath.Core.Certificados;
 using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
@@ -22,6 +25,7 @@ public sealed class ComposicionDeLasAppsTests
         .AddSingleton<Ajustes.ISettingsStore>(new Dobles.AlmacenDeAjustesSimulado())
         .AddSingleton<Temas.IThemeService>(new Dobles.TemaSimulado())
         .AddSingleton<Servicios.IVersionDelProducto>(new Dobles.VersionSimulada("0.1.0"))
+        .AddSingleton<Servicios.IAbridorDeEnlaces, Dobles.AbridorDeEnlacesSimulado>()
         .AddSingleton<Navegacion.INavigationService, Dobles.NavegacionSimulada>(sp => new Dobles.NavegacionSimulada(sp.GetRequiredService));
 
     [Fact]
@@ -34,6 +38,8 @@ public sealed class ComposicionDeLasAppsTests
         Assert.NotNull(proveedor.GetRequiredService<Importar.ImportarCertificadoViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<Confirmar.ConfirmarViewModel>());
         Assert.NotNull(proveedor.GetRequiredService<Firmado.FirmadoViewModel>());
+        Assert.NotNull(proveedor.GetRequiredService<Legal.AceptacionViewModel>());
+        Assert.NotNull(proveedor.GetRequiredService<Ajustes.AjustesViewModel>());
     }
 
     [Fact]

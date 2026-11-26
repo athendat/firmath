@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 using Firmath.App.Maui.Vistas;
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Bienvenida;
@@ -7,6 +10,7 @@ using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Firmado;
 using Firmath.Presentation.Importar;
+using Firmath.Presentation.Legal;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Verificar;
@@ -30,6 +34,7 @@ public sealed class NavegacionConShell : NavegacionBase
         [typeof(CertificadosViewModel)] = typeof(CertificadosPage),
         [typeof(ConfirmarViewModel)] = typeof(ConfirmarPage),
         [typeof(FirmadoViewModel)] = typeof(FirmadoPage),
+        [typeof(AceptacionViewModel)] = typeof(AceptacionPage),
         [typeof(BienvenidaViewModel)] = typeof(BienvenidaPage),
         [typeof(CrearFirmaViewModel)] = typeof(CrearFirmaPage),
         [typeof(ColocarViewModel)] = typeof(ColocarPage),

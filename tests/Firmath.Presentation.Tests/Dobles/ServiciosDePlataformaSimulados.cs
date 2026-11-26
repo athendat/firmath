@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 using Firmath.Presentation.Servicios;
 
 namespace Firmath.Presentation.Tests.Dobles;
@@ -110,5 +113,16 @@ internal sealed class ResolutorDeUriSimulado : IResolutorDeDocumentos
         Consultadas.Add(ruta);
         var local = Archivos.TryGetValue(ruta, out var copia) ? copia : ruta;
         return Task.FromResult<string?>(File.Exists(local) ? local : null);
+    }
+}
+
+internal sealed class AbridorDeEnlacesSimulado : IAbridorDeEnlaces
+{
+    public List<Uri> Abiertos { get; } = [];
+
+    public Task AbrirAsync(Uri direccion)
+    {
+        Abiertos.Add(direccion);
+        return Task.CompletedTask;
     }
 }

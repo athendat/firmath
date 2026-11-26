@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 namespace Firmath.Presentation.Navegacion;
 
 /// <summary>
@@ -11,7 +14,10 @@ public interface INavigationService
     /// <summary>Los ViewModels de la pila, de la Mesa (primero) a la pantalla visible (último).</summary>
     IReadOnlyList<Type> Pila { get; }
 
-    /// <summary>Si hay alguna pantalla por debajo de la visible.</summary>
+    /// <summary>
+    /// Si hay alguna pantalla por debajo de la visible y la visible deja volver (<see cref="IBloqueaVolver"/>). Si no, volver
+    /// y volver a la Mesa no hacen nada.
+    /// </summary>
     bool PuedeVolver { get; }
 
     /// <summary>Muestra la Mesa como raíz de la pila. Las apps lo llaman una vez al arrancar.</summary>

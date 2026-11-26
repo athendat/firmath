@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 namespace Firmath.Presentation.Navegacion;
 
 /// <summary>Un ViewModel que recibe el parámetro con el que se navegó a su pantalla.</summary>
@@ -20,4 +23,15 @@ public interface IAlVolver
 {
     /// <summary>Se llama al volver a mostrar la pantalla (por ejemplo, tras "Cambiar apariencia").</summary>
     void AlVolver();
+}
+
+/// <summary>
+/// Un ViewModel cuya pantalla no se puede dejar con «Atrás» mientras <see cref="BloqueaVolver"/> sea verdadero (por
+/// ejemplo, la aceptación de los textos legales: hasta aceptarlos no se usa la app). Con el botón Atrás de Android,
+/// la app sale en lugar de volver.
+/// </summary>
+public interface IBloqueaVolver
+{
+    /// <summary>Si ahora mismo no se puede volver desde esta pantalla.</summary>
+    bool BloqueaVolver { get; }
 }

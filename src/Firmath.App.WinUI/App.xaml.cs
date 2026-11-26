@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright © 2026 ATHENDAT S.R.L.
+
 using System.Runtime.InteropServices;
 
 using Firmath.App.WinUI.Servicios;
@@ -8,6 +11,7 @@ using Firmath.Infrastructure.Firma;
 using Firmath.Pdf.IText;
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Inicio;
+using Firmath.Presentation.Legal;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
@@ -55,6 +59,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IFilePicker, WinUiFilePicker>();
         builder.Services.AddSingleton<IDispatcher>(_ => new WinUiDispatcher(DispatcherQueue));
         builder.Services.AddSingleton<ILanzadorDeArchivos, LanzadorDeArchivos>();
+        builder.Services.AddSingleton<IAbridorDeEnlaces, AbridorDeEnlaces>();
         builder.Services.AddSingleton<IRutasDeUsuario, RutasDeUsuario>();
         builder.Services.AddSingleton<IVersionDelProducto, VersionDelPaquete>();
         builder.Services.AddSingleton<ISelectorDeImagenes, WinUiSelectorDeImagenes>();
@@ -68,6 +73,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IAparienciaStore>(_ => new AparienciaEnArchivo(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FIRMATH", "apariencia.json")));
         builder.Services.AddSingleton<ISettingsStore>(_ => new ArchivoDeAjustes(Path.Combine(RutasDeUsuario.CarpetaDeDatos, "ajustes.json")));
+        builder.Services.AddSingleton<IAceptacionStore>(_ => new ArchivoDeAceptacion(Path.Combine(RutasDeUsuario.CarpetaDeDatos, "aceptacion.json")));
         builder.Services.AddSingleton<IColocacionRecordadaStore>(_ => new ArchivoDeColocacionRecordada(Path.Combine(RutasDeUsuario.CarpetaDeDatos, "colocacion.json")));
         builder.Services.AddSingleton<IRecentDocumentsStore>(_ => new ArchivoDeRecientes(Path.Combine(global::Windows.Storage.ApplicationData.Current.LocalFolder.Path, "recientes.json")));
 
@@ -134,7 +140,8 @@ public partial class App : Application
 
     /// <summary>
     /// La inicialización que cubre el splash: los servicios se arrancan fuera del hilo de interfaz; las pantallas, en él. Muestra
-    /// la Mesa (con el certificado predeterminado, si hay recordados); encima, la Bienvenida la primera vez o Importar si falta
+    /// la Mesa (con el certificado predeterminado, si hay recordados); encima, «Antes de empezar» si faltan por aceptar los
+    /// textos legales, y si no, la Bienvenida la primera vez o Importar si falta
     /// el certificado. Después, el PDF de «Firmar con FIRMATH», si la app se abrió con uno.
     /// </summary>
     private async Task InicializarAsync()

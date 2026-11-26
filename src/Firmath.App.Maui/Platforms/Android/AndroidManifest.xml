@@ -13,6 +13,12 @@
 	<!-- Fotografiar la firma en papel usa la app de cámara del teléfono (sin permiso CAMERA); Android 11+ exige declararlo. -->
 	<queries>
 		<intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+		<!-- Abrir firmath.cu y el código fuente en el navegador (textos legales y Acerca de). -->
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<category android:name="android.intent.category.BROWSABLE" />
+			<data android:scheme="https" />
+		</intent>
 	</queries>
 	<uses-feature android:name="android.hardware.camera" android:required="false" />
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
