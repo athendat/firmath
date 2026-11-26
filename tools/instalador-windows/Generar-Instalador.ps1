@@ -3,16 +3,21 @@
   Genera el instalador FIRMATH-Setup-<versión>.exe con Inno Setup a partir del MSIX firmado de salida\.
 
 .DESCRIPTION
-  Ejecutar antes Publicar-FIRMATH.ps1. El instalador resultante NO requiere administrador: registra el certificado
-  (solo clave pública) en «Personas de confianza» del usuario e instala el MSIX para ese usuario.
+  Ejecutar antes Publicar-FIRMATH.ps1. El instalador instala el MSIX solo para el usuario que lo ejecuta, sin
+  administrador; solo lo pide una vez por equipo para confiar en el certificado (ver README.md).
+  Del MSIX saca la versión del paquete (Identity/@Version), con la que el instalador decide si instala, actualiza,
+  repara o bloquea, y el tamaño que ocupa instalado, para comprobar el espacio libre y para «Aplicaciones».
   Requiere Inno Setup 6.6 o posterior (https://jrsoftware.org/isinfo.php).
 
 .PARAMETER Iscc
   Ruta de ISCC.exe si no está en una ubicación habitual.
+.PARAMETER ArchivoMsix
+  (O -Msix.) MSIX que se empaqueta. Por omisión, el FIRMATH-*-windows-*.msix más reciente de salida\.
 #>
 [CmdletBinding()]
 param(
-    [string]$Iscc
+    [string]$Iscc,
+    [Alias('Msix')][string]$ArchivoMsix
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,8 +33,10 @@ if (-not $Iscc) {
 }
 if (-not $Iscc) { throw 'No se encontró ISCC.exe (Inno Setup 6). Instálelo o indique la ruta con -Iscc.' }
 
-$msix = Get-ChildItem -LiteralPath $salida -Filter 'FIRMATH-*-windows-*.msix' -File -ErrorAction SilentlyContinue |
-    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$msix = if ($ArchivoMsix) { Get-Item -LiteralPath $ArchivoMsix } else {
+    Get-ChildItem -LiteralPath $salida -Filter 'FIRMATH-*-windows-*.msix' -File -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+}
 $cer = Join-Path $salida 'FIRMATH.cer'
 if (-not $msix -or -not (Test-Path -LiteralPath $cer)) { throw 'Falta el MSIX o el .cer en salida\. Ejecute primero Publicar-FIRMATH.ps1.' }
 
@@ -56,9 +63,23 @@ $versionApp = [regex]::Match($msix.Name, '^FIRMATH-(.+)-windows-').Groups[1].Val
 # Windows e Inno exigen una versión numérica en los datos del archivo: se quita el sufijo (-beta.1...).
 $version = ($versionApp -split '-')[0]
 
-Write-Host "Generando el instalador de FIRMATH $versionApp con $($msix.Name)..." -ForegroundColor Cyan
+# Versión del paquete y tamaño instalado (la suma de lo que ocupa cada archivo descomprimido).
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [IO.Compression.ZipFile]::OpenRead($msix.FullName)
+try {
+    $entrada = $zip.GetEntry('AppxManifest.xml')
+    $lector = [IO.StreamReader]::new($entrada.Open())
+    try { [xml]$manifiesto = $lector.ReadToEnd() } finally { $lector.Dispose() }
+    $versionPaquete = $manifiesto.Package.Identity.Version
+    $tamano = ($zip.Entries | Measure-Object -Property Length -Sum).Sum
+} finally { $zip.Dispose() }
+if ($versionPaquete -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw "Versión del paquete no válida en $($msix.Name): '$versionPaquete'." }
+if (-not $versionPaquete.StartsWith("$version.")) { throw "El MSIX dice ser $versionApp, pero su paquete es $versionPaquete." }
+
+Write-Host "Generando el instalador de FIRMATH $versionApp (paquete $versionPaquete) con $($msix.Name)..." -ForegroundColor Cyan
 & $Iscc /Qp "/DVersion=$version" "/DVersionApp=$versionApp" "/DMsix=$($msix.FullName)" "/DCer=$cer" `
-    "/DHuella=$($certificado.Thumbprint)" "/DVersionTextos=$versionTextos" "/DSalida=$salida" (Join-Path $PSScriptRoot 'FIRMATH.iss')
+    "/DHuella=$($certificado.Thumbprint)" "/DVersionTextos=$versionTextos" "/DVersionPaquete=$versionPaquete" `
+    "/DTamanoPaquete=$tamano" "/DTamanoMsix=$($msix.Length)" "/DSalida=$salida" (Join-Path $PSScriptRoot 'FIRMATH.iss')
 if ($LASTEXITCODE -ne 0) { throw "ISCC terminó con código $LASTEXITCODE" }
 
 $exe = Join-Path $salida "FIRMATH-Setup-$versionApp.exe"

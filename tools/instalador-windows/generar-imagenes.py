@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright © 2026 ATHENDAT S.R.L.
 """Genera las imagenes del asistente de Inno Setup para FIRMATH, en tema claro y oscuro y en todas las escalas de DPI.
 
 Uso (desde cualquier sitio):  python tools/instalador-windows/generar-imagenes.py
@@ -8,9 +10,11 @@ del isotipo de Athendat (el mismo Path que la Bienvenida), asi que conviene volv
 Los colores son los tokens de los temas de la app: Papel (claro) y Papel nocturno (oscuro), en
 src/Firmath.App.WinUI/Temas/Papel.xaml y PapelNocturno.xaml. Si cambian alli, cambielos aqui y en FIRMATH.iss.
 
+Las paginas interiores no llevan icono en la cabecera (WizardSmallImageFile vacio): el logo ya esta en la barra de
+titulo y en el panel lateral.
+
 Salidas (tools/instalador-windows/imagenes/), <tema> = claro | oscuro:
   asistente-<tema>-<escala>.png   panel lateral de las paginas de bienvenida y final (202x386 al 100 %)
-  icono-<tema>-<escala>.png       icono de la cabecera de las demas paginas (58x58 al 100 %)
   athendat-<tema>-<px>.png        isotipo de Athendat del credito «Desarrollado por Athendat» (14 px al 100 %)
 """
 from pathlib import Path
@@ -28,7 +32,6 @@ CLARO = {
     "titulo": (0xFF, 0xFD, 0xF8),     # sobre-tinta
     "subtitulo": (0xDD, 0xE2, 0xF2),  # tinta-lavada
     "filete": (0x3D, 0x4C, 0x9B),     # tinta-media
-    "azulejo": (0x1E, 0x2C, 0x6E),    # tinta
     "athendat": (0x3A, 0x0C, 0xA3),   # athendat-marca
 }
 OSCURO = {
@@ -37,7 +40,6 @@ OSCURO = {
     "titulo": (0xEC, 0xE8, 0xDF),     # grafito
     "subtitulo": (0xA3, 0xA2, 0xAA),  # grafito-suave
     "filete": (0x2E, 0x32, 0x42),     # pliegue
-    "azulejo": (0x2A, 0x31, 0x56),    # tinta-lavada
     "athendat": (0x4C, 0xC9, 0xF0),   # athendat-marca
 }
 TEMAS = {"claro": CLARO, "oscuro": OSCURO}
@@ -45,7 +47,6 @@ TEMAS = {"claro": CLARO, "oscuro": OSCURO}
 # Tamaño del area de cada imagen en Inno Setup 6.6+ (con la fuente y WizardSizePercent por omision), por escala.
 PANEL = {100: (202, 386), 125: (269, 515), 150: (336, 643), 175: (403, 772), 200: (430, 824), 225: (498, 953),
          250: (534, 1022)}
-ICONO = {100: 58, 125: 77, 150: 97, 175: 116, 200: 124, 225: 143, 250: 159}
 # Isotipo de Athendat: 14 px al 100 %. FIRMATH.iss elige el tamaño mas cercano a ScaleY(14).
 ISOTIPO = [14, 18, 21, 25, 28, 32, 35]
 
@@ -67,16 +68,15 @@ def centrar(dibujo, y, texto, f, ancho, color):
     dibujo.text(((ancho - (caja[2] - caja[0])) / 2 - caja[0], y), texto, font=f, fill=color)
 
 
-def capas_del_logo(logo):
-    """Separa el logo en azulejo (alfa del cuadrado redondeado) y pluma (alfa de la pluma y la firma).
+def alfa_de_la_pluma(logo):
+    """Alfa de la pluma y la firma del logo, sin su cuadrado redondeado.
 
     El logo es la pluma color papel sobre un cuadrado redondeado color tinta: la luminancia dice cuanto es pluma."""
     r, g, b, a = logo.split()
     lum = Image.merge("RGB", (r, g, b)).convert("L")
-    bajo, alto = sum(CLARO["azulejo"]) / 3, sum(CLARO["pluma"]) / 3
+    bajo, alto = sum(CLARO["fondo"]) / 3, sum(CLARO["pluma"]) / 3
     pluma = lum.point(lambda v: max(0, min(255, round((v - bajo) * 255 / (alto - bajo)))))
-    pluma = Image.composite(pluma, Image.new("L", logo.size, 0), a)
-    return a, pluma
+    return Image.composite(pluma, Image.new("L", logo.size, 0), a)
 
 
 def color_con_alfa(color, alfa):
@@ -113,17 +113,6 @@ def panel(escala, tema, pluma_alfa):
     return im.resize((ancho, alto), Image.LANCZOS).convert("RGB")
 
 
-def icono(escala, tema, azulejo_alfa, pluma_alfa):
-    c = TEMAS[tema]
-    lado = ICONO[escala]
-    k = 600
-    im = color_con_alfa(c["azulejo"], azulejo_alfa)
-    claro = (0xF8, 0xF5, 0xEE) if tema == "claro" else (0xEC, 0xE8, 0xDF)
-    im.alpha_composite(color_con_alfa(claro, pluma_alfa))
-    assert im.size == (k, k)
-    return im.resize((lado, lado), Image.LANCZOS)
-
-
 def isotipo(px, tema):
     color = TEMAS[tema]["athendat"]
     k = 8
@@ -138,14 +127,13 @@ def isotipo(px, tema):
 
 def main():
     logo = Image.open(ASSETS / "Square150x150Logo.scale-400.png").convert("RGBA")
-    azulejo_alfa, pluma_alfa = capas_del_logo(logo)
+    pluma_alfa = alfa_de_la_pluma(logo)
     SALIDA.mkdir(exist_ok=True)
     for viejo in SALIDA.glob("*.png"):
         viejo.unlink()
     for tema in TEMAS:
         for e in PANEL:
             panel(e, tema, pluma_alfa).save(SALIDA / f"asistente-{tema}-{e}.png", optimize=True)
-            icono(e, tema, azulejo_alfa, pluma_alfa).save(SALIDA / f"icono-{tema}-{e}.png", optimize=True)
         for px in ISOTIPO:
             isotipo(px, tema).save(SALIDA / f"athendat-{tema}-{px}.png", optimize=True)
     print(f"Imagenes en {SALIDA}")
