@@ -89,6 +89,10 @@ public sealed class ServicioDeTema : IThemeService
 
     // Barra de estado (y de navegación, si la hay) del color papel del tema, con iconos oscuros en Papel y claros en
     // Papel nocturno. Sin esto Android usa colorPrimaryDark, que no cambia con el tema de FIRMATH.
+    // El fondo de la ventana, también papel: Shell cambia de página con un fundido cruzado y, a mitad, asoma el fondo de
+    // la ventana. El de Maui.MainTheme sigue el modo noche del teléfono, no el tema de FIRMATH, así que en Papel con el
+    // teléfono en modo noche toda la pantalla, barra inferior incluida, se oscurecía un instante (y en Papel nocturno
+    // con el teléfono en modo claro, se aclaraba).
     private static void PintarBarras(ResourceDictionary? tokens)
     {
 #if ANDROID
@@ -101,6 +105,7 @@ public sealed class ServicioDeTema : IThemeService
         var claro = tokens is Papel;
         var color = papel.ToPlatform();
         var iconos = AndroidX.Core.View.WindowCompat.GetInsetsController(ventana, ventana.DecorView);
+        ventana.SetBackgroundDrawable(new Android.Graphics.Drawables.ColorDrawable(color));
 
         // Obsoletos desde Android 15 (de borde a borde), pero la app se excluye de él (maui_edgetoedge_optout) y
         // ahí siguen pintando la barra.

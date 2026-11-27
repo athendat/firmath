@@ -45,6 +45,9 @@ public sealed class NavegacionConShell : NavegacionBase
     private readonly IServiceProvider _servicios;
     private readonly Movimiento _movimiento;
 
+    // Si lo visible antes del cambio era una sección (Mesa, Verificar, Mis certificados o Ajustes).
+    private bool _enUnaSeccion;
+
     public NavegacionConShell(IServiceProvider servicios, Movimiento movimiento)
         : base(servicios.GetRequiredService)
     {
@@ -57,7 +60,13 @@ public sealed class NavegacionConShell : NavegacionBase
     protected override async Task MostrarAsync(CambioDeNavegacion cambio)
     {
         ArgumentNullException.ThrowIfNull(cambio);
-        var animar = !_movimiento.Reducido;
+
+        // Entre secciones no se anima: cada página de sección lleva su barra inferior y el fundido cruzado de Shell
+        // fundía las dos barras (y el contenido) a la vez, así que la pantalla entera parpadeaba. Sin animación la barra
+        // se queda quieta y solo cambia el contenido y la sección marcada. Al entrar en un flujo o salir de él sí se anima.
+        var entreSecciones = _enUnaSeccion && NavegacionPrincipalVisible;
+        _enUnaSeccion = NavegacionPrincipalVisible;
+        var animar = !_movimiento.Reducido && !entreSecciones;
         var vm = cambio.ViewModelVisible;
 
         if (vm is MesaViewModel)
