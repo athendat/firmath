@@ -48,4 +48,10 @@ public static class TextosMovil
 
     /// <summary>Ajustes, al pie: lo que sigue a FIRMATH (empieza con un espacio).</summary>
     public static string VersionResto => Textos.MovilVerificar_VersionResto;
+
+    /// <summary>La barra inferior: el elemento de Mis certificados se llama así, más corto que el título de la pantalla.</summary>
+    public static string BarraCertificados => Textos.Movil_BarraCertificados;
+
+    /// <summary>La barra inferior: el nombre accesible del elemento elegido, con el de la sección en <paramref name="nombre"/>.</summary>
+    public static string BarraElegido(string nombre) => Formato.Aplicar(Textos.Movil_BarraElegido, nombre);
 }

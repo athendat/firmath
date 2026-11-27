@@ -20,6 +20,10 @@
     <Color x:Key="sello-valido">#2E6B4F</Color>
     <Color x:Key="ambar">#A86A12</Color>
     <Color x:Key="lacre">#A3322B</Color>
+    <!-- Barra inferior: el icono de la sección elegida va relleno (papel nocturno en el tema claro, papel en el
+         oscuro) y sus detalles en el color contrario. -->
+    <Color x:Key="icono-relleno">#14161F</Color>
+    <Color x:Key="icono-detalle">#F8F5EE</Color>
 
     <!-- sombra-hoja: MAUI admite una sola sombra; se usa la capa grande (0 8px 24px). -->
     <Shadow x:Key="sombra-hoja" Brush="#2A2A2E" Offset="0,8" Radius="24" Opacity="0.08" />

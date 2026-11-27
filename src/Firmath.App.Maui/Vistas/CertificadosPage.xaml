@@ -6,17 +6,13 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:certificados="clr-namespace:Firmath.Presentation.Certificados;assembly=Firmath.Presentation"
+    xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
     x:DataType="certificados:CertificadosViewModel">
 
-    <Grid RowDefinitions="56,*">
+    <Grid RowDefinitions="56,*,Auto">
 
-        <!-- Cabecera: Atrás ("Volver a Firmar" para lectores de pantalla). -->
+        <!-- Cabecera: vacía; Atrás lo dan la barra inferior y el botón del sistema. -->
         <Grid Padding="8,0" ColumnDefinitions="Auto,*">
-            <Button
-                Command="{Binding VolverCommand}"
-                SemanticProperties.Description="{Binding VolverTexto}"
-                Style="{StaticResource icono}"
-                Text="‹" />
         </Grid>
 
         <ScrollView Grid.Row="1">
@@ -167,5 +163,7 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
+
+        <vistas:BarraDeSecciones Grid.Row="2" />
     </Grid>
 </ContentPage>

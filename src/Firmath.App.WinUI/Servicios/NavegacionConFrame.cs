@@ -74,7 +74,7 @@ public sealed class NavegacionConFrame : NavegacionBase
             Marco.GoBack(transicion);
         }
 
-        _ventana.MostrarBarra(BarraLateralVisible, DestinoActual);
+        _ventana.MostrarBarra(NavegacionPrincipalVisible, DestinoActual);
 
         return Task.CompletedTask;
     }

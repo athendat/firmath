@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Shell sin pestañas ni menú lateral: la Mesa es la única raíz y cada pantalla dibuja su cabecera.
-     Las demás pantallas las apila NavegacionConShell. -->
+<!-- Shell sin pestañas ni menú propios: la Mesa es la única raíz y cada pantalla dibuja su cabecera. La navegación
+     por secciones es la barra inferior de BarraDeSecciones, que lleva cada página de sección (ADR 0005). Las demás
+     pantallas las apila NavegacionConShell. -->
 <Shell
     x:Class="Firmath.App.Maui.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"

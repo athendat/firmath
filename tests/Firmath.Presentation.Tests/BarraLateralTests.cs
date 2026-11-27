@@ -68,7 +68,7 @@ public sealed class BarraLateralTests : IDisposable
         await _e.Navegacion.IrADestinoAsync(destino);
 
         Assert.IsType(pantalla, _e.Navegacion.Visible);
-        Assert.True(_e.Navegacion.BarraLateralVisible);
+        Assert.True(_e.Navegacion.NavegacionPrincipalVisible);
         Assert.Equal(destino, _e.Navegacion.DestinoActual);
     }
 
@@ -80,7 +80,7 @@ public sealed class BarraLateralTests : IDisposable
         await _e.Crear<Arranque>().IniciarAsync();
 
         Assert.IsType<MesaViewModel>(_e.Navegacion.Visible);
-        Assert.True(_e.Navegacion.BarraLateralVisible);
+        Assert.True(_e.Navegacion.NavegacionPrincipalVisible);
         Assert.Equal(DestinoPrincipal.Firmar, _e.Navegacion.DestinoActual);
     }
 
@@ -117,7 +117,7 @@ public sealed class BarraLateralTests : IDisposable
 
         await _e.Navegacion.NavigateTo<VerificarViewModel>(_e.Entorno.Pdf("Firmado.pdf"));
 
-        Assert.True(_e.Navegacion.BarraLateralVisible);
+        Assert.True(_e.Navegacion.NavegacionPrincipalVisible);
         Assert.Equal(DestinoPrincipal.Verificar, _e.Navegacion.DestinoActual);
     }
 
@@ -145,7 +145,7 @@ public sealed class BarraLateralTests : IDisposable
         await crear.GuardarCommand.ExecuteAsync(null);
 
         Assert.IsType<MesaViewModel>(e.Navegacion.Visible);
-        Assert.True(e.Navegacion.BarraLateralVisible);
+        Assert.True(e.Navegacion.NavegacionPrincipalVisible);
         Assert.Equal(DestinoPrincipal.Firmar, e.Navegacion.DestinoActual);
     }
 
@@ -168,7 +168,7 @@ public sealed class BarraLateralTests : IDisposable
         await firmado.FirmarOtroCommand.ExecuteAsync(null);
 
         Assert.IsType<MesaViewModel>(_e.Navegacion.Visible);
-        Assert.True(_e.Navegacion.BarraLateralVisible);
+        Assert.True(_e.Navegacion.NavegacionPrincipalVisible);
         Assert.Equal(DestinoPrincipal.Firmar, _e.Navegacion.DestinoActual);
     }
 
@@ -223,7 +223,7 @@ public sealed class BarraLateralTests : IDisposable
 
     private static void SinBarra(Escenario e)
     {
-        Assert.False(e.Navegacion.BarraLateralVisible);
+        Assert.False(e.Navegacion.NavegacionPrincipalVisible);
         Assert.Null(e.Navegacion.DestinoActual);
     }
 }

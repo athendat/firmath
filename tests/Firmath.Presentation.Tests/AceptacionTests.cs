@@ -48,7 +48,7 @@ public sealed class AceptacionTests : IDisposable
 
         Assert.IsType<AceptacionViewModel>(_e.Navegacion.Visible);
         Assert.Equal([typeof(MesaViewModel), typeof(AceptacionViewModel)], _e.Navegacion.Pila);
-        Assert.False(_e.Navegacion.BarraLateralVisible);
+        Assert.False(_e.Navegacion.NavegacionPrincipalVisible);
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- La Mesa móvil: cabecera con el chip del certificado (ámbar si vence pronto; abre Mis certificados),
      el aviso de "vence pronto", la tarjeta "Firmar un documento" con "Abrir PDF" y la pista de Compartir,
-     "Firmados hace poco" (cada fila abre Verificar), el engranaje de Ajustes y, al pie, "¿Recibiste un PDF firmado?
+     "Firmados hace poco" (cada fila abre Verificar) y, al pie, "¿Recibiste un PDF firmado?
      Verifícalo". -->
 <ContentPage
     x:Class="Firmath.App.Maui.Vistas.MesaPage"
@@ -10,12 +10,13 @@
     xmlns:confirmar="clr-namespace:Firmath.Presentation.Confirmar;assembly=Firmath.Presentation"
     xmlns:mesa="clr-namespace:Firmath.Presentation.Mesa;assembly=Firmath.Presentation"
     xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
+    xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
     x:DataType="mesa:MesaViewModel">
 
-    <Grid RowDefinitions="56,*,Auto">
+    <Grid RowDefinitions="56,*,Auto,Auto">
         <Grid
             Padding="20,0,8,0"
-            ColumnDefinitions="Auto,*,Auto"
+            ColumnDefinitions="Auto,*,44"
             ColumnSpacing="8">
             <Label Style="{StaticResource marca}" Text="FIRMATH" />
             <!-- Chip: el certificado con el que se firma; ámbar si vence pronto. Lleva a Mis certificados. -->
@@ -74,12 +75,6 @@
                         VerticalOptions="Center" />
                 </Grid>
             </Border>
-            <Button
-                Grid.Column="2"
-                Command="{Binding AbrirAjustesCommand}"
-                SemanticProperties.Description="{Binding AjustesTexto}"
-                Style="{StaticResource icono}"
-                Text="⚙" />
         </Grid>
 
         <ScrollView Grid.Row="1">
@@ -276,5 +271,7 @@
             MinimumHeightRequest="48"
             Text="{Binding VerificarEnlace}"
             TextColor="{DynamicResource tinta}" />
+
+        <vistas:BarraDeSecciones Grid.Row="3" />
     </Grid>
 </ContentPage>
