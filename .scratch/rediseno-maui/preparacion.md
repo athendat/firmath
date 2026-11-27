@@ -122,9 +122,9 @@ La sacó la revisión de código final (ver "Further Notes" en `.scratch/redisen
 - Se quita también la fila vacía de 56 dp que quedó al quitar Atrás. Sin ella y sin título, el contenido empieza a 16 dp del borde, como en la Mesa, la otra sección sin título. Verificar y Mis certificados conservan su cabecera y su título.
 - WinUI no cambia: su página de Ajustes sigue con el título, y `AjustesViewModel.Titulo` se queda porque lo usa.
 
-## Abrir PDF en la Mesa: botón ancho (2026-11-27)
+## Abrir PDF en la Mesa: tarjeta con acción (2026-11-27)
 
-El usuario eligió la opción 1 de la comparación (artefacto «Abrir PDF en la Mesa»). La zona punteada de 184/300 dp del lienzo A6 se sustituye por un botón «Abrir PDF» a todo el ancho, con el icono del documento, y debajo la pista «También desde cualquier app: Compartir → FIRMATH». Motivo: el borde punteado imita el arrastrar y soltar de escritorio, que en el teléfono no existe, y la zona ocupaba media pantalla sin recientes.
+El usuario eligió la opción 3 de la comparación (artefacto «Abrir PDF en la Mesa»), tras probar la 1 (botón ancho). La zona punteada de 184/300 dp del lienzo A6 se sustituye por una tarjeta del mismo lenguaje que la del certificado, con borde de tinta, el icono del documento en un cuadro relleno de tinta, «Abrir PDF» y la pista «También desde cualquier app: Compartir → FIRMATH». Toda la tarjeta abre el PDF; sin chevron. Motivo: el borde punteado imita el arrastrar y soltar de escritorio, que en el teléfono no existe, y la zona ocupaba media pantalla sin recientes.
 
 ## Siguientes pasos
 
