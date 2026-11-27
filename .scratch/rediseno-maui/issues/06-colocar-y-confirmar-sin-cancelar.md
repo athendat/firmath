@@ -6,12 +6,12 @@
 
 **Status:** ready-for-agent
 
-- [ ] Colocar ya no tiene «Cancelar». El resto de la cabecera (Atrás, el documento y la etapa) queda igual.
-- [ ] Confirmar ya no tiene «Cancelar». El resto de la cabecera queda igual.
-- [ ] Colocar muestra, en este orden: primera, anterior, «Página N de M», siguiente, última. Los botones nuevos tienen el mismo estilo y tamaño que los actuales, con un icono de barra y flecha.
-- [ ] El botón de primera página se desactiva en la primera página, y el de última en la última.
-- [ ] TalkBack anuncia los botones nuevos como «Primera página» y «Última página».
-- [ ] En Windows no aparece nada nuevo.
-- [ ] Pruebas en Presentation de ir a la primera y a la última página, y de cuándo se puede.
-- [ ] Comprobado en un emulador o un teléfono, con capturas de antes y después que muestren que solo cambió lo indicado.
-- [ ] Windows x64 compila con 0 errores y 0 advertencias, Android compila y todas las pruebas pasan.
+- [x] Colocar ya no tiene «Cancelar». El resto de la cabecera (Atrás, el documento y la etapa) queda igual.
+- [x] Confirmar ya no tiene «Cancelar». El resto de la cabecera queda igual.
+- [x] Colocar muestra, en este orden: primera, anterior, «Página N de M», siguiente, última. Los botones nuevos tienen el mismo estilo y tamaño que los actuales, con un icono de barra y flecha.
+- [x] El botón de primera página se desactiva en la primera página, y el de última en la última.
+- [x] TalkBack anuncia los botones nuevos como «Primera página» y «Última página».
+- [x] En Windows no aparece nada nuevo.
+- [x] Pruebas en Presentation de ir a la primera y a la última página, y de cuándo se puede.
+- [x] Comprobado en un emulador o un teléfono, con capturas de antes y después que muestren que solo cambió lo indicado.
+- [x] Windows x64 compila con 0 errores y 0 advertencias, Android compila y todas las pruebas pasan.

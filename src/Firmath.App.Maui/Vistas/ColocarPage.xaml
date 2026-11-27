@@ -7,6 +7,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:colocar="clr-namespace:Firmath.Presentation.Colocar;assembly=Firmath.Presentation"
+    xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
     xmlns:servicios="clr-namespace:Firmath.App.Maui.Servicios"
     x:DataType="colocar:ColocarViewModel">
 
@@ -16,10 +17,10 @@
 
     <Grid RowDefinitions="56,Auto,Auto,Auto,Auto,*,Auto,Auto">
 
-        <!-- Cabecera: Atrás, el documento con la etapa, y Cancelar. -->
+        <!-- Cabecera: Atrás, el documento con la etapa. -->
         <Grid
             Padding="8,0"
-            ColumnDefinitions="Auto,*,Auto"
+            ColumnDefinitions="Auto,*"
             ColumnSpacing="4">
             <Button
                 Command="{Binding AtrasCommand}"
@@ -37,11 +38,6 @@
                     Text="{Binding Etapa}"
                     TextColor="{DynamicResource grafito-suave}" />
             </VerticalStackLayout>
-            <Button
-                Grid.Column="2"
-                Command="{Binding CancelarCommand}"
-                Style="{StaticResource enlace}"
-                Text="{Binding CancelarTexto}" />
         </Grid>
 
         <!-- Progreso: abrir y colocar hechos; falta firmar. -->
@@ -154,6 +150,34 @@
             Grid.Row="6"
             HorizontalOptions="Center"
             Spacing="4">
+            <Grid>
+                <Button
+                    x:Name="Primera"
+                    Command="{Binding PrimeraPaginaCommand}"
+                    SemanticProperties.Description="{Binding PrimeraPaginaTexto}"
+                    Style="{StaticResource icono}" />
+                <formas:Path
+                    Aspect="None"
+                    Data="M6,5 V19 M17,5 L10,12 L17,19"
+                    HeightRequest="20"
+                    HorizontalOptions="Center"
+                    InputTransparent="True"
+                    Stroke="{DynamicResource grafito}"
+                    StrokeLineCap="Round"
+                    StrokeLineJoin="Round"
+                    StrokeThickness="1.8"
+                    VerticalOptions="Center"
+                    WidthRequest="20">
+                    <formas:Path.Triggers>
+                        <DataTrigger
+                            Binding="{Binding Source={x:Reference Primera}, Path=IsEnabled}"
+                            TargetType="formas:Path"
+                            Value="False">
+                            <Setter Property="Stroke" Value="{DynamicResource grafito-suave}" />
+                        </DataTrigger>
+                    </formas:Path.Triggers>
+                </formas:Path>
+            </Grid>
             <Button
                 Command="{Binding PaginaAnteriorCommand}"
                 SemanticProperties.Description="{Binding PaginaAnteriorTexto}"
@@ -170,6 +194,34 @@
                 SemanticProperties.Description="{Binding PaginaSiguienteTexto}"
                 Style="{StaticResource icono}"
                 Text="›" />
+            <Grid>
+                <Button
+                    x:Name="Ultima"
+                    Command="{Binding UltimaPaginaCommand}"
+                    SemanticProperties.Description="{Binding UltimaPaginaTexto}"
+                    Style="{StaticResource icono}" />
+                <formas:Path
+                    Aspect="None"
+                    Data="M18,5 V19 M7,5 L14,12 L7,19"
+                    HeightRequest="20"
+                    HorizontalOptions="Center"
+                    InputTransparent="True"
+                    Stroke="{DynamicResource grafito}"
+                    StrokeLineCap="Round"
+                    StrokeLineJoin="Round"
+                    StrokeThickness="1.8"
+                    VerticalOptions="Center"
+                    WidthRequest="20">
+                    <formas:Path.Triggers>
+                        <DataTrigger
+                            Binding="{Binding Source={x:Reference Ultima}, Path=IsEnabled}"
+                            TargetType="formas:Path"
+                            Value="False">
+                            <Setter Property="Stroke" Value="{DynamicResource grafito-suave}" />
+                        </DataTrigger>
+                    </formas:Path.Triggers>
+                </formas:Path>
+            </Grid>
         </HorizontalStackLayout>
 
         <!-- Tu firma, firmar sin que se vea y Continuar, al alcance del pulgar. -->

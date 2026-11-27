@@ -994,6 +994,12 @@
   <data name="MovilFirma_PaginaSiguiente" xml:space="preserve">
     <value>Página siguiente</value>
   </data>
+  <data name="MovilFirma_PrimeraPagina" xml:space="preserve">
+    <value>Primera página</value>
+  </data>
+  <data name="MovilFirma_UltimaPagina" xml:space="preserve">
+    <value>Última página</value>
+  </data>
   <data name="MovilFirma_ElegirDeLaGaleria" xml:space="preserve">
     <value>Elegir de la galería</value>
   </data>
