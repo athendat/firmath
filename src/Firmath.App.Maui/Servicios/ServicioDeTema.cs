@@ -3,6 +3,9 @@
 
 using Firmath.App.Maui.Temas;
 using Firmath.Presentation.Temas;
+#if ANDROID
+using Microsoft.Maui.Platform;
+#endif
 
 namespace Firmath.App.Maui.Servicios;
 
@@ -53,21 +56,65 @@ public sealed class ServicioDeTema : IThemeService
         }
     }
 
+    /// <summary>
+    /// Pinta las barras del sistema con el tema efectivo. MauiProgram lo llama cuando la actividad vuelve al frente,
+    /// porque el tema se aplica antes de que exista la ventana de Android.
+    /// </summary>
+    public static void PintarBarrasDelSistema()
+    {
+        if (Application.Current is { } app)
+        {
+            PintarBarras(app.Resources.MergedDictionaries.FirstOrDefault(d => d is Papel or PapelNocturno));
+        }
+    }
+
     private static void PonerTokens(Application app, AppTheme efectivo)
     {
         var combinados = app.Resources.MergedDictionaries;
         var oscuro = efectivo == AppTheme.Dark;
         var actual = combinados.FirstOrDefault(d => d is Papel or PapelNocturno);
-        if (actual is not null && (actual is PapelNocturno) == oscuro)
+        if (actual is null || (actual is PapelNocturno) != oscuro)
+        {
+            if (actual is not null)
+            {
+                combinados.Remove(actual);
+            }
+
+            actual = oscuro ? new PapelNocturno() : new Papel();
+            combinados.Add(actual);
+        }
+
+        PintarBarras(actual);
+    }
+
+    // Barra de estado (y de navegación, si la hay) del color papel del tema, con iconos oscuros en Papel y claros en
+    // Papel nocturno. Sin esto Android usa colorPrimaryDark, que no cambia con el tema de FIRMATH.
+    private static void PintarBarras(ResourceDictionary? tokens)
+    {
+#if ANDROID
+        var ventana = Platform.CurrentActivity?.Window;
+        if (ventana is null || tokens is null || !tokens.TryGetValue("papel", out var valor) || valor is not Color papel)
         {
             return;
         }
 
-        if (actual is not null)
-        {
-            combinados.Remove(actual);
-        }
+        var claro = tokens is Papel;
+        var color = papel.ToPlatform();
+        var iconos = AndroidX.Core.View.WindowCompat.GetInsetsController(ventana, ventana.DecorView);
 
-        combinados.Add(oscuro ? new PapelNocturno() : new Papel());
+        // Obsoletos desde Android 15 (de borde a borde), pero la app se excluye de él (maui_edgetoedge_optout) y
+        // ahí siguen pintando la barra.
+#pragma warning disable CA1422
+        ventana.SetStatusBarColor(color);
+        iconos!.AppearanceLightStatusBars = claro;
+
+        // Los iconos oscuros de la barra de navegación llegan en Android 8.1; antes se deja la del sistema.
+        if (OperatingSystem.IsAndroidVersionAtLeast(27))
+        {
+            ventana.SetNavigationBarColor(color);
+            iconos.AppearanceLightNavigationBars = claro;
+        }
+#pragma warning restore CA1422
+#endif
     }
 }

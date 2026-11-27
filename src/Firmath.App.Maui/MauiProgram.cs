@@ -54,6 +54,8 @@ public static class MauiProgram
             eventos.AddAndroid(android => android
                 .OnConfigurationChanged((_, _) =>
                     IPlatformApplication.Current?.Services.GetService<ServicioDeTema>()?.AlCambiarElSistema())
+                // El tema se aplica antes de que exista la ventana: las barras del sistema se pintan al mostrarse.
+                .OnResume(_ => ServicioDeTema.PintarBarrasDelSistema())
                 // Compartir → FIRMATH: en frío llega en OnCreate; con la app abierta (SingleTask), en OnNewIntent.
                 .OnCreate((actividad, _) =>
                     IPlatformApplication.Current?.Services.GetService<ArchivosRecibidos>()?.Recibir(actividad, actividad.Intent))
