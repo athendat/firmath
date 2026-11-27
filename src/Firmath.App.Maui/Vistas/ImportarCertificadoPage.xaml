@@ -13,7 +13,10 @@
     <Grid RowDefinitions="56,*,Auto">
 
         <!-- Cabecera: Atrás y la etapa. -->
-        <Grid Padding="8,0" ColumnDefinitions="Auto,*">
+        <Grid
+            Padding="8,0"
+            ColumnDefinitions="Auto,*"
+            ColumnSpacing="4">
             <Button
                 Command="{Binding AtrasCommand}"
                 SemanticProperties.Description="{Binding AtrasTexto}"
@@ -21,9 +24,7 @@
                 Text="‹" />
             <Label
                 Grid.Column="1"
-                Padding="0,0,16,0"
                 FontSize="13"
-                HorizontalOptions="End"
                 Text="{Binding Etapa}"
                 TextColor="{DynamicResource grafito-suave}"
                 VerticalOptions="Center" />
