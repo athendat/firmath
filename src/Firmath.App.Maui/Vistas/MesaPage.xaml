@@ -10,6 +10,7 @@
     x:Class="Firmath.App.Maui.Vistas.MesaPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:certificados="clr-namespace:Firmath.Presentation.Certificados;assembly=Firmath.Presentation"
     xmlns:confirmar="clr-namespace:Firmath.Presentation.Confirmar;assembly=Firmath.Presentation"
     xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
@@ -205,41 +206,30 @@
                     </VerticalStackLayout>
 
                     <!-- Al abrir: PDF dañado, protegido o que no es un PDF. En la pantalla, con su salida. -->
-                    <Border IsVisible="{Binding HayError}" Style="{StaticResource aviso-de-error}">
-                        <Border.Triggers>
-                            <DataTrigger
-                                Binding="{Binding ErrorGravedad}"
-                                TargetType="Border"
-                                Value="{x:Static confirmar:GravedadDeError.Aviso}">
-                                <Setter Property="Stroke" Value="{DynamicResource ambar}" />
-                            </DataTrigger>
-                        </Border.Triggers>
-                        <VerticalStackLayout Spacing="10">
-                            <Label FontAttributes="Bold" Text="{Binding ErrorPalabra}" />
-                            <Label Text="{Binding ErrorFrase}" />
-                            <VerticalStackLayout IsVisible="{Binding PideContrasenaPdf}" Spacing="6">
-                                <Label
-                                    FontAttributes="Bold"
-                                    FontSize="14"
-                                    Text="{Binding ContrasenaPdfEtiqueta}" />
-                                <Border Style="{StaticResource campo}">
-                                    <Entry
-                                        IsPassword="True"
-                                        ReturnCommand="{Binding AbrirConContrasenaCommand}"
-                                        SemanticProperties.Description="{Binding ContrasenaPdfEtiqueta}"
-                                        Text="{Binding ContrasenaPdf, Mode=TwoWay}" />
-                                </Border>
-                                <Button Command="{Binding AbrirConContrasenaCommand}" Text="{Binding AbrirPdfTexto}" />
-                            </VerticalStackLayout>
-                            <Button
-                                Padding="16,0"
-                                Command="{Binding SalidaCommand}"
-                                HorizontalOptions="Start"
-                                MinimumHeightRequest="44"
-                                Style="{StaticResource secundario}"
-                                Text="{Binding ErrorSalida}" />
+                    <controles:FranjaDeError
+                        Gravedad="{Binding ErrorGravedad}"
+                        EspaciadoDelTexto="10"
+                        Frase="{Binding ErrorFrase}"
+                        IsVisible="{Binding HayError}"
+                        Palabra="{Binding ErrorPalabra}"
+                        PalabraEnColor="False"
+                        SalidaComando="{Binding SalidaCommand}"
+                        SalidaTexto="{Binding ErrorSalida}">
+                        <VerticalStackLayout IsVisible="{Binding PideContrasenaPdf}" Spacing="6">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="14"
+                                Text="{Binding ContrasenaPdfEtiqueta}" />
+                            <Border Style="{StaticResource campo}">
+                                <Entry
+                                    IsPassword="True"
+                                    ReturnCommand="{Binding AbrirConContrasenaCommand}"
+                                    SemanticProperties.Description="{Binding ContrasenaPdfEtiqueta}"
+                                    Text="{Binding ContrasenaPdf, Mode=TwoWay}" />
+                            </Border>
+                            <Button Command="{Binding AbrirConContrasenaCommand}" Text="{Binding AbrirPdfTexto}" />
                         </VerticalStackLayout>
-                    </Border>
+                    </controles:FranjaDeError>
 
                     <!-- La zona de apertura: 300 dp sin recientes y 184 dp con ellos. -->
                     <Border

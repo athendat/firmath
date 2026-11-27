@@ -6,6 +6,7 @@
     x:Class="Firmath.App.Maui.Vistas.AjustesPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:ajustes="clr-namespace:Firmath.Presentation.Ajustes;assembly=Firmath.Presentation"
     xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
     xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
@@ -36,12 +37,10 @@
                 <Label Style="{StaticResource titulo}" Text="{Binding Titulo}" />
 
                 <!-- Si no se pudo guardar un cambio, se dice aquí y el valor vuelve al guardado. -->
-                <Border IsVisible="{Binding HayError}" Style="{StaticResource aviso-de-error}">
-                    <VerticalStackLayout Spacing="4">
-                        <Label FontAttributes="Bold" Text="{Binding ErrorPalabra}" TextColor="{DynamicResource lacre}" />
-                        <Label Text="{Binding ErrorFrase}" />
-                    </VerticalStackLayout>
-                </Border>
+                <controles:FranjaDeError
+                    Frase="{Binding ErrorFrase}"
+                    IsVisible="{Binding HayError}"
+                    Palabra="{Binding ErrorPalabra}" />
 
                 <Border Padding="0" Style="{StaticResource tarjeta}">
                     <VerticalStackLayout>
