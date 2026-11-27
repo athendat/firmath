@@ -490,8 +490,11 @@
   <data name="Ajustes_EditarFirma" xml:space="preserve">
     <value>Editar mi firma</value>
   </data>
-  <data name="Ajustes_Version" xml:space="preserve">
-    <value>FIRMATH {0} de ATHENDAT · firmath.cu</value>
+  <data name="Ajustes_PieVersion" xml:space="preserve">
+    <value>{0} desarrollada por</value>
+  </data>
+  <data name="Ajustes_PieMarca" xml:space="preserve">
+    <value>FIRMATH</value>
   </data>
   <data name="Verificar_Titulo" xml:space="preserve">
     <value>Verificar firmas</value>
@@ -1029,12 +1032,6 @@
   </data>
   <data name="MovilVerificar_AjustesSelloAyuda" xml:space="preserve">
     <value>Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu teléfono.</value>
-  </data>
-  <data name="MovilVerificar_VersionMarca" xml:space="preserve">
-    <value>FIRMATH</value>
-  </data>
-  <data name="MovilVerificar_VersionResto" xml:space="preserve">
-    <value> 1.0 de ATHENDAT · firmath.cu</value>
   </data>
   <data name="Splash_NoPudoIniciarse" xml:space="preserve">
     <value>FIRMATH no pudo iniciarse. {0}</value>

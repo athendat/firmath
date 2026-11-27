@@ -162,7 +162,8 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal("Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu PC.", ajustes.SelloAyuda);
         Assert.Equal("Dirección del servicio de sellado", ajustes.DireccionEtiqueta);
         Assert.Equal("Editar mi firma", ajustes.EditarFirmaTexto);
-        Assert.Matches(@"^FIRMATH \d+\.\d+\.\d+(-[0-9A-Za-z.-]+)? de ATHENDAT · firmath\.cu$", ajustes.Version);
+        Assert.Matches(@"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)? desarrollada por$", ajustes.PieVersion);
+        Assert.Equal("FIRMATH", ajustes.PieMarca);
     }
 
     [Fact]
@@ -170,7 +171,17 @@ public sealed class AjustesViewModelTests : IDisposable
     {
         var ajustes = _e.Crear<AjustesViewModel>();
 
-        Assert.Equal("FIRMATH 2.4.7 de ATHENDAT · firmath.cu", ajustes.Version);
+        Assert.Equal("2.4.7 desarrollada por", ajustes.PieVersion);
+    }
+
+    [Fact]
+    public async Task El_enlace_del_pie_abre_athendat()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        await ajustes.AbrirAthendatCommand.ExecuteAsync(null);
+
+        Assert.Equal([new Uri("https://athendat.cu")], _e.Enlaces.Abiertos);
     }
 
     [Fact]

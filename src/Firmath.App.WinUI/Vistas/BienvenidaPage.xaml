@@ -50,7 +50,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
                                 <FontIcon
                                     FontSize="20"
-                                    Foreground="{ThemeResource tinta}"
+                                    Foreground="{ThemeResource tinta-marca}"
                                     Glyph="&#xE8D7;" />
                                 <TextBlock
                                     VerticalAlignment="Center"
@@ -60,7 +60,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
                                 <FontIcon
                                     FontSize="20"
-                                    Foreground="{ThemeResource tinta}"
+                                    Foreground="{ThemeResource tinta-marca}"
                                     Glyph="&#xE192;" />
                                 <TextBlock
                                     VerticalAlignment="Center"
