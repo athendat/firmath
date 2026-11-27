@@ -28,7 +28,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Spacing="{StaticResource esp-1}">
                     <TextBlock Style="{StaticResource display}" Text="{x:Bind ViewModel.Titulo}" />
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}" Visibility="{x:Bind ViewModel.HayArchivo, Mode=OneWay}">
                         <FontIcon
                             VerticalAlignment="Center"
                             FontSize="16"

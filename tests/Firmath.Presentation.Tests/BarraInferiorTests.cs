@@ -77,6 +77,7 @@ public sealed class BarraInferiorTests : IDisposable
         var verificar = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
         Assert.False(verificar.HayError);
         Assert.Equal(string.Empty, verificar.NombreDelArchivo);
+        Assert.False(verificar.HayArchivo);
     }
 
     [Fact]

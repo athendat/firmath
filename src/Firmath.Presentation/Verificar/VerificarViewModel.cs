@@ -60,7 +60,7 @@ public sealed partial class VerificarViewModel(
     public string ComprobarDeNuevoTexto { get; } = Textos.Verificar_ComprobarDeNuevo;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Subtitulo))]
+    [NotifyPropertyChangedFor(nameof(Subtitulo), nameof(HayArchivo))]
     private string _nombreDelArchivo = string.Empty;
 
     [ObservableProperty]
@@ -99,6 +99,9 @@ public sealed partial class VerificarViewModel(
 
     /// <summary>"Acta.pdf · 3 firmas: 1 válida, 1 no comprobada, 1 con cambios".</summary>
     public string Subtitulo => Formato.Aplicar(Textos.Verificar_ResumenSubtitulo, NombreDelArchivo, Resumen);
+
+    /// <summary>Si hay un documento abierto; sin él, Verificar solo muestra el título y "Abrir otro PDF".</summary>
+    public bool HayArchivo => !string.IsNullOrEmpty(NombreDelArchivo);
 
     public bool HayError => !string.IsNullOrEmpty(ErrorFrase);
 
