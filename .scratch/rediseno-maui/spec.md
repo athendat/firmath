@@ -74,14 +74,14 @@ En las dos apps:
 ### Arranque
 
 35. Como usuario de Android 12 o posterior, quiero que el splash del sistema muestre el icono de FIRMATH sobre fondo papel, para que el arranque se vea coherente con la app.
-36. Como usuario, quiero ver después una pantalla con el símbolo y la palabra FIRMATH, para saber que la app está arrancando.
-37. Como usuario, quiero ver abajo, discreto, «Desarrollado por ATHENDAT», para saber quién hace la app sin que distraiga.
-38. Como usuario, quiero que esa pantalla use el tema que elegí, para que no haya un salto de color al entrar.
-39. Como usuario, quiero que dure al menos 2 segundos, para que no parpadee.
-40. Como usuario con un teléfono lento, quiero un indicador pequeño si el arranque pasa de 3 segundos, para saber que la app no se colgó.
-41. Como usuario, quiero ver un error en la propia pantalla si el arranque pasa de 30 segundos, para no quedarme esperando sin saber qué pasa.
-42. Como usuario, quiero que la pantalla se funda con la app, para que el paso se vea cuidado.
-43. Como usuario que abre la app con un PDF compartido, quiero pasar por el arranque y luego directo al flujo de firma, para firmar enseguida.
+36. Como usuario de Android 12 o posterior, quiero ver en ese mismo splash, abajo y discreto, «Desarrollado por ATHENDAT», para saber quién hace la app sin que distraiga.
+37. Como usuario con el teléfono en modo noche, quiero que el splash salga en papel nocturno, para que no me deslumbre.
+38. Como usuario, quiero que el splash dure al menos 2 segundos, para que no parpadee.
+39. Como usuario, quiero que, si la app no puede arrancar, el error se vea en la propia app y nunca en un diálogo, para saber qué pasa.
+40. Como usuario que abre la app con un PDF compartido, quiero pasar por el splash y luego directo al flujo de firma, para firmar enseguida.
+41. (Retirada el 2026-11-27: indicador a los 3 s. El splash del sistema no admite controles.)
+42. (Retirada el 2026-11-27: pantalla propia en el tema elegido y fundido propio. Se usa solo el splash del sistema.)
+43. (Retirada el 2026-11-27: error a los 30 s en la pantalla de arranque.)
 
 ### Pantallas que se conservan
 
@@ -125,7 +125,7 @@ En las dos apps:
 - Bienvenida, Importar certificado, Crear mi firma, Colocar, Confirmar, Firmado, Verificar, Mis certificados y Ajustes no se rediseñan. Se conservan sus estilos, colores, tamaños, espaciados, textos y estructura.
 - Solo se aplican los ajustes que recogen las historias 45–54, 55–58 y 59–62.
 - La revisión de cada ticket rechaza cualquier otro cambio en esas pantallas.
-- Lo nuevo de verdad es la Mesa, la barra o el riel y la pantalla de arranque.
+- Lo nuevo de verdad es la Mesa, la barra o el riel y el splash con el crédito de ATHENDAT.
 
 ### Navegación (Presentation, compartida por las dos apps)
 
@@ -162,15 +162,12 @@ En las dos apps:
   - Windows: fila de 56, zona de 280 con recientes y de 420 sin ellos. Se ve igual que hoy.
   - Android: fila de 56, zona de 184 con recientes y de 300 sin ellos.
 
-### Arranque (MAUI, con tiempos de Presentation)
+### Arranque (MAUI): solo el splash del sistema (decisión del 2026-11-27)
 
-- El splash del sistema pasa del azul tinta al color papel, con el símbolo de FIRMATH en tinta.
-- Después viene una pantalla propia de la app, sin barra y en el tema efectivo:
-  - el símbolo de FIRMATH a 64 dp en tinta;
-  - la palabra FIRMATH en Fraunces;
-  - abajo, «Desarrollado por ATHENDAT» en grafito suave.
-- Los tiempos reutilizan el modelo de arranque de Windows que ya está en Presentation, ampliado si hace falta: mínimo de 2 s, indicador a los 3 s y error a los 30 s con el mismo texto.
-- El fundido hacia la app se anima siempre, sin depender de «Quitar animaciones».
+- No hay pantalla de arranque propia. El splash del sistema pasa del azul tinta al color papel, con el símbolo de FIRMATH en tinta, y en modo noche usa papel nocturno.
+- En Android 12 o posterior, el splash lleva abajo la imagen de marca «Desarrollado por ATHENDAT» (`android:windowSplashScreenBrandingImage`), en un tema propio que hereda de `Maui.SplashTheme` y está declarado en `values-v31` y `values-night-v31`. En versiones anteriores no hay imagen de marca.
+- El mínimo de 2 s se consigue con la biblioteca AndroidX SplashScreen (`InstallSplashScreen` y `SetKeepOnScreenCondition`), y el tiempo sale del modelo de arranque de Presentation.
+- El splash sigue el modo noche del teléfono, no el tema elegido en Ajustes. No hay indicador a los 3 s ni error a los 30 s en el splash. Si el arranque falla, el error se muestra dentro de la app, nunca en un diálogo. El fundido de salida es el del sistema.
 
 ### Tema (Presentation, compartida)
 
@@ -206,7 +203,7 @@ En las dos apps:
   - que «Firmar otro» vuelve a la Mesa con la barra;
   - la lectura de «ComoWindows», «DelSistema», «Claro» y «Oscuro», y la escritura de «DelSistema»;
   - que el pie lleva la versión real;
-  - los tiempos del arranque: mínimo, indicador y límite;
+  - el mínimo del arranque;
   - los estados de la tarjeta del certificado;
   - los datos de los recientes por estado, sin píxeles;
   - los comandos de primera y última página en Colocar y cuándo se pueden usar.

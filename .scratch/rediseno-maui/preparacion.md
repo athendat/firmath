@@ -106,6 +106,12 @@ La sacó la revisión de código final (ver "Further Notes" en `.scratch/redisen
 - **Franjas de error:** llevan icono, ✕ en un círculo para los errores y ⚠ en un triángulo para los avisos. Es un cambio del estilo compartido `aviso-de-error`.
 - **Barra en Ajustes:** sigue visible. Se oculta mientras el teclado está abierto, en cualquier sección. Ya está en la ADR 0005.
 
+### Arranque de Android (2026-11-27, durante la implementación)
+
+- El usuario elige **no tener pantalla de arranque propia**. El crédito «Desarrollado por ATHENDAT» va en el splash del sistema como imagen de marca (`windowSplashScreenBrandingImage`, Android 12 o posterior), como en otras apps.
+- Acepta lo que se pierde: no hay crédito antes de Android 12; el splash sigue el modo noche del teléfono y no el tema de Ajustes; no hay indicador a los 3 s ni error a los 30 s en el splash (el error va dentro de la app); el fundido es el del sistema. El mínimo de 2 s se mantiene con AndroidX SplashScreen.
+- Esto sustituye la decisión de «Splash» de la primera ronda. Se actualizaron el spec (historias 35–43 y la sección Arranque) y el ticket 10.
+
 ## Siguientes pasos
 
 1. Dibujar en el lienzo las pantallas de Android con estas decisiones: Bienvenida, Importar certificado, Crear mi firma, Mesa, Colocar, Confirmar, Firmado, Verificar, Mis certificados, Ajustes, Estados de error y el splash.
