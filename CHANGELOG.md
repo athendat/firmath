@@ -18,6 +18,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Mesa y Ajustes según el diseño: línea de paso, enlace a Verificar y pie con la versión.
   - Los errores muestran título, frase y un botón de salida (volver a escribir la contraseña, elegir otro certificado, otro PDF u otra carpeta, comprobar de nuevo).
   - En la Bienvenida, «Desarrollado por Athendat», con el isotipo y un enlace a athendat.cu.
+- Android, rediseño de las pantallas (etapa 2, ADR 0005):
+  - Barra inferior con Firmar, Verificar, Certificados y Ajustes; en pantallas de 600 dp o más pasa a un riel lateral, y se oculta con el teclado abierto.
+  - Mesa nueva: tarjeta del certificado (vigente, vence pronto o sin certificado), «Firmar un documento» con su paso y enlace a Verificar, «Abrir PDF» y los firmados hace poco.
+  - Verificar se puede abrir desde la barra sin documento.
+  - Colocar tiene botones para ir a la primera y a la última página.
+  - «Abrir PDF», «Elegir mi certificado» y «Fotografiar mi firma» son tarjetas con acción que se tocan enteras.
+  - Las barras del sistema y el fondo de la ventana toman el color del tema, sin el modo oscuro forzado de MIUI.
+  - Crédito de ATHENDAT en el splash del sistema, y pie de Ajustes con la versión real.
 - Instalador de Windows con la marca de FIRMATH (panel claro y oscuro, crédito de Athendat). Detecta la versión instalada: instala, actualiza conservando los datos, ofrece «Reparar» con la misma versión y nunca instala una anterior. Antes de tocar nada comprueba la arquitectura, la versión de Windows, las directivas, el espacio libre y si está la versión de desarrollo. Cada caso tiene su código de salida para instalaciones desatendidas.
 - Licencia de código abierto: FIRMATH pasa a publicarse bajo la GNU AGPL-3.0-only (`LICENSE`), la misma que la de iText 9. Se añaden `NOTICE` (componentes de terceros), `TRADEMARKS.md` (uso del nombre y del logo), `SECURITY.md` (cómo informar de fallos) y `CLA.md` (borrador del acuerdo de contribución, pendiente de revisión legal). Los ensamblados llevan titular, copyright y licencia en sus metadatos.
 - Cabecera SPDX (`AGPL-3.0-only`) y copyright de ATHENDAT S.R.L. en todos los archivos de código; `.editorconfig` la fija como plantilla para los nuevos.
@@ -35,6 +43,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - El motor PDF por defecto de las apps pasa de miPDFlib a iText 9.8: Adobe Acrobat mostraba «Expected a dict object» al verificar los PDF firmados con miPDFlib. miPDFlib sigue en la solución como alternativa (ADR 0001).
 - Windows: la carpeta por defecto de los firmados pasa de `Documentos\Firmados` a `C:\Users\<usuario>\FIRMATH\Firmados`, fuera de las carpetas que el Acceso controlado a carpetas de Defender bloquea y fuera de `%APPDATA%`, que MSIX redirige a una copia privada del paquete que las demás apps no ven. Un ajuste guardado con una carpeta antigua por defecto (`Documentos\Firmados` o `%APPDATA%\FIRMATH\Firmados`) se migra; una carpeta elegida por el usuario se conserva, y los firmados ya hechos no se mueven.
+- Android: Colocar y Confirmar ya no tienen «Cancelar», y Verificar, Mis certificados y Ajustes no tienen botón Atrás: se navega con la barra.
+- Confirmar y Mis certificados muestran «Emitido por» con el nombre de la autoridad de certificación; Verificar la llama «Autoridad de certificación».
+
+### Corregido
+
+- Android: la firma visible ya no deja un «PDF dañado» (iText no cargaba sus registros por defecto en Android).
+- Un PDF reparado sin firmas previas (por ejemplo, impreso desde Chrome con una entrada xref rota) se firma reescribiéndolo entero en lugar de rechazarse como dañado (ADR 0003).
+- Colocar dibuja la apariencia con el código actual: una firma guardada con una versión anterior ya no muestra «Firmado digitalmente» sin el resto.
+- Android: tocar «Verificar» sin documento ya no cierra la app.
+- Android: el selector de tema y los interruptores de Ajustes se repintan bien al cambiar de tema.
 
 ## [0.1.0] - 2026-11-19
 
