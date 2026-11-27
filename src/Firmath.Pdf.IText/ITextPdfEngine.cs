@@ -28,6 +28,19 @@ public sealed partial class ITextPdfEngine : IPdfEngine
     private const int ReservaSinSello = 16 * 1024;
     private const int ReservaConSello = 32 * 1024;
 
+    /// <summary>
+    /// iText registra los valores por defecto de su contenedor (DIContainer) con <c>Assembly.Load("iText.Layout")</c> y
+    /// <c>Assembly.Load("iText.Forms")</c>, y los ensamblados se llaman <c>itext.layout</c> e <c>itext.forms</c>. En
+    /// Windows funciona; en Android esa carga falla (iText se traga el error) y la firma visible caía con
+    /// NullReferenceException, que FIRMATH mostraba como «PDF dañado». Se registran aquí, por referencia directa.
+    /// </summary>
+    static ITextPdfEngine()
+    {
+        _ = new iText.Kernel.Utils.RegisterDefaultDiContainer();
+        _ = new iText.Layout.Utils.RegisterDefaultDiContainer();
+        _ = new iText.Forms.Util.RegisterDefaultDiContainer();
+    }
+
     public DocumentoPdf Abrir(string ruta, string? contrasenaPdf = null)
     {
         var bytes = LeerArchivo(ruta);
