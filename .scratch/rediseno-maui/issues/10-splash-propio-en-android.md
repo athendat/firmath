@@ -15,4 +15,4 @@ Decisión del usuario del 2026-11-27, que sustituye la pantalla propia del lienz
 - [x] No hay pantalla de arranque propia. Al terminar, la app va a la Mesa, a Antes de empezar, a la Bienvenida o al flujo de firma con el PDF compartido, igual que hoy.
 - [x] Un fallo de arranque se ve dentro de la app, nunca en un diálogo.
 - [ ] Comprobado en un emulador o un teléfono con Android 12 o posterior, en modo claro y en modo noche, y si es posible también con uno anterior.
-- [ ] Windows x64 compila con 0 errores y 0 advertencias, Android compila y todas las pruebas pasan.
+- [x] Windows x64 compila con 0 errores y 0 advertencias, Android compila y todas las pruebas pasan.

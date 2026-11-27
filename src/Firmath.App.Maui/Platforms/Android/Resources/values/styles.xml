@@ -4,7 +4,7 @@
          claro y nocturno) y añade lo que pide AndroidX SplashScreen para mantener el splash el mínimo de 2 s.
          Antes de Android 12 no hay imagen de marca; en 12 o posterior, values-v31 la añade. -->
     <style name="Firmath.SplashTheme" parent="Maui.SplashTheme">
-        <item name="postSplashScreenTheme">@style/Maui.MainTheme</item>
+        <item name="postSplashScreenTheme">@style/Maui.MainTheme.NoActionBar</item>
         <item name="windowSplashScreenBackground">@color/maui_splash_color</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/maui_splash_image</item>
     </style>
