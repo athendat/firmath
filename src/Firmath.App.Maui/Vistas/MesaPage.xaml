@@ -256,11 +256,11 @@
                                 WidthRequest="52">
                                 <formas:Path
                                     Aspect="None"
-                                    Data="M20,15 H28.5 L33,19.5 V37 H20 Z M28.5,15 V19.5 H33 M26.5,23 V32 M23,28.5 L26.5,32 L30,28.5"
+                                    Data="M16,13 H29 L36,20 V39 H16 Z M29,13 V20 H36 M26,23 V33 M21.5,28.5 L26,33 L30.5,28.5"
                                     Stroke="{DynamicResource sobre-tinta}"
                                     StrokeLineCap="Round"
                                     StrokeLineJoin="Round"
-                                    StrokeThickness="1.8" />
+                                    StrokeThickness="2" />
                             </Border>
                             <VerticalStackLayout
                                 Grid.Column="1"
