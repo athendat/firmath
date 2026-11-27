@@ -26,15 +26,12 @@
         </Style>
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="56,*,Auto">
+    <!-- Sin título ni cabecera: la barra inferior ya dice que se está en Ajustes. Como en la Mesa, el contenido empieza a
+         16 dp del borde. -->
+    <Grid RowDefinitions="*,Auto">
 
-        <Grid Padding="8,0" ColumnDefinitions="Auto,*">
-        </Grid>
-
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="20,0,20,32" Spacing="14">
-
-                <Label Style="{StaticResource titulo}" Text="{Binding Titulo}" />
+        <ScrollView>
+            <VerticalStackLayout Padding="20,16,20,32" Spacing="14">
 
                 <!-- Si no se pudo guardar un cambio, se dice aquí y el valor vuelve al guardado. -->
                 <controles:FranjaDeError
@@ -320,6 +317,6 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <vistas:BarraDeSecciones Grid.Row="2" />
+        <vistas:BarraDeSecciones Grid.Row="1" />
     </Grid>
 </ContentPage>
