@@ -55,15 +55,22 @@ internal sealed class NavegacionSimulada : NavegacionBase
 
         public object Crear(Type tipo) =>
             tipo == typeof(MesaViewModel)
-                ? new MesaViewModel(
+                ? CrearMesa()
+                : Activator.CreateInstance(tipo)!;
+
+        private MesaViewModel CrearMesa()
+        {
+            var gestion = new GestionarCertificados(new AlmacenDeCertificadosEnMemoria(), new RelojDelSistema());
+            return new MesaViewModel(
                     new FilePickerSimulado(),
                     new Firmath.Core.Pdf.AbrirPdf(new ITextPdfEngine()),
                     new CertificadoEnSesion(),
                     Navegacion!,
                     new AlmacenDeRecientesEnMemoria(),
                     new RelojDelSistema(),
-                    new GestionarCertificados(new AlmacenDeCertificadosEnMemoria(), new RelojDelSistema()),
-                    new Colocar.ContinuarConElPdf(Navegacion!, new Servicios.SinPaginas()))
-                : Activator.CreateInstance(tipo)!;
+                    gestion,
+                    new Colocar.ContinuarConElPdf(Navegacion!, new Servicios.SinPaginas()),
+                    new Firmath.Presentation.Certificados.TarjetaDelCertificado(gestion, () => Navegacion!, new RelojDelSistema()));
+        }
     }
 }

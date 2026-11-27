@@ -37,7 +37,8 @@ public sealed partial class MesaViewModel(
     IRecentDocumentsStore almacenDeRecientes,
     IClock reloj,
     GestionarCertificados certificados,
-    Colocar.ContinuarConElPdf continuar) : ObservableObject
+    Colocar.ContinuarConElPdf continuar,
+    TarjetaDelCertificado tarjeta) : ObservableObject
 {
     private static readonly CultureInfo Espanol = CultureInfo.GetCultureInfo("es-ES");
     private string _rutaPendiente = string.Empty;
@@ -46,8 +47,8 @@ public sealed partial class MesaViewModel(
     /// <summary>Título de la tarjeta principal.</summary>
     public string Titulo { get; } = Textos.Mesa_Titulo;
 
-    /// <summary>Los tres pasos, en una frase.</summary>
-    public string Indicacion { get; } = Textos.Mesa_Indicacion;
+    /// <summary>La tarjeta del certificado predeterminado: su estado y adónde lleva (Mis certificados o Importar).</summary>
+    public TarjetaDelCertificado Tarjeta { get; } = tarjeta;
 
     /// <summary>"Paso 1 de 3 · Abre el PDF", bajo el título.</summary>
     public string LineaDePaso { get; } = Textos.Mesa_LineaDePaso;
@@ -119,8 +120,6 @@ public sealed partial class MesaViewModel(
 
     public string ZonaSoltar { get; } = Textos.Mesa_Soltar;
 
-    /// <summary>El nombre accesible y la ayuda del engranaje.</summary>
-    public string AjustesTexto { get; } = Textos.Ajustes_Titulo;
     /// <summary>"¿Recibiste un PDF firmado? Verifícalo".</summary>
     public string VerificarEnlace { get; } = Textos.Verificar_Enlace;
 
@@ -142,40 +141,9 @@ public sealed partial class MesaViewModel(
     [ObservableProperty]
     private bool _arrastrando;
 
-    /// <summary>El engranaje: abre Ajustes encima de la Mesa.</summary>
-    [RelayCommand]
-    private Task AbrirAjustesAsync() => navegacion.NavigateTo<Ajustes.AjustesViewModel>();
-    /// <summary>Si la cabecera muestra la etiqueta del certificado (hay uno elegido).</summary>
-    [ObservableProperty]
-    private bool _hayEtiquetaDeCertificado;
-
-    /// <summary>«María Pérez Díaz · vigente hasta mar. 2028», o «· vence pronto» / «· vencido».</summary>
-    [ObservableProperty]
-    private string _etiquetaDeCertificado = string.Empty;
-
-    /// <summary>El mismo dato para lectores de pantalla, terminado en «Ver mis certificados».</summary>
-    [ObservableProperty]
-    private string _etiquetaDeCertificadoAccesible = string.Empty;
-
-    /// <summary>La etiqueta va en ámbar cuando el certificado vence pronto.</summary>
-    [ObservableProperty]
-    private bool _etiquetaDeCertificadoAmbar;
-
-    /// <summary>Si la Mesa avisa de que un certificado vence pronto.</summary>
-    [ObservableProperty]
-    private bool _hayAviso;
-
-    /// <summary>La frase en negrita del aviso: «Tu certificado vence el {fecha}.».</summary>
-    [ObservableProperty]
-    private string _avisoFrase = string.Empty;
-
-    /// <summary>El resto del aviso: «Renuévalo antes para seguir firmando.».</summary>
-    [ObservableProperty]
-    private string _avisoResto = string.Empty;
-
     /// <summary>
-    /// Pone al día la etiqueta y el aviso con los certificados de hoy. Si en esta sesión aún no hay certificado
-    /// elegido, toma el predeterminado de los recordados (que no esté vencido).
+    /// Pone al día la tarjeta del certificado. Si en esta sesión aún no hay certificado elegido, toma el predeterminado
+    /// de los recordados (que no esté vencido).
     /// </summary>
     public void Actualizar()
     {
@@ -186,47 +154,8 @@ public sealed partial class MesaViewModel(
             sesion.Elegir(predeterminado.Guardado.Pkcs12, predeterminado.Datos);
         }
 
-        ActualizarEtiqueta();
-        ActualizarAviso(lista);
+        Tarjeta.Actualizar();
     }
-
-    private void ActualizarEtiqueta()
-    {
-        HayEtiquetaDeCertificado = sesion.Datos is not null;
-        if (sesion.Datos is not { } datos)
-        {
-            return;
-        }
-
-        var estado = certificados.EstadoDe(datos);
-        EtiquetaDeCertificadoAmbar = estado == EstadoDeCertificado.VencePronto;
-        (EtiquetaDeCertificado, EtiquetaDeCertificadoAccesible) = EtiquetaDelCertificado.De(estado, datos);
-    }
-
-    private void ActualizarAviso(IReadOnlyList<CertificadoListado> recordados)
-    {
-        // El que vence pronto; si hay varios, el predeterminado y luego el que antes vence.
-        var porVencer = recordados
-            .Where(c => c.Estado == EstadoDeCertificado.VencePronto)
-            .OrderByDescending(c => c.Predeterminado)
-            .ThenBy(c => c.Datos.ValidoHasta)
-            .FirstOrDefault();
-        HayAviso = porVencer is not null;
-        if (porVencer is null)
-        {
-            return;
-        }
-
-        var fecha = FechasEnEspanol.DiaYMes(porVencer.Datos.ValidoHasta);
-        AvisoFrase = recordados.Count == 1
-            ? Formato.Aplicar(Textos.Certificados_AvisoUno, fecha)
-            : Formato.Aplicar(Textos.Certificados_AvisoVarios, porVencer.Datos.Titular, fecha);
-        AvisoResto = Textos.Certificados_AvisoResto;
-    }
-
-    /// <summary>La etiqueta de la cabecera y el aviso llevan a Mis certificados.</summary>
-    [RelayCommand]
-    private Task AbrirMisCertificadosAsync() => navegacion.NavigateTo<CertificadosViewModel>();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HayError))]

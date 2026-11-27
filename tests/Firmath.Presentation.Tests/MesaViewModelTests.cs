@@ -21,7 +21,6 @@ public sealed class MesaViewModelTests : IDisposable
         var mesa = _e.Mesa;
 
         Assert.Equal("Firmar un documento", mesa.Titulo);
-        Assert.Equal("Abre el PDF, coloca tu firma y fírmalo. Tres pasos.", mesa.Indicacion);
         Assert.Equal(
             "Aquí verás los documentos que firmes. Tu original nunca se toca: siempre guardamos una copia nueva.",
             mesa.SinRecientes);

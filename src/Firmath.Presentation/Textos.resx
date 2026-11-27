@@ -799,6 +799,18 @@
   <data name="Movil_EtapaConfirmar" xml:space="preserve">
     <value>Paso 3 de 3 · Firmar</value>
   </data>
+  <data name="Movil_TarjetaImporta" xml:space="preserve">
+    <value>Importa tu certificado</value>
+  </data>
+  <data name="Movil_TarjetaNecesario" xml:space="preserve">
+    <value>Lo necesitas para firmar</value>
+  </data>
+  <data name="Movil_TarjetaQuedan" xml:space="preserve">
+    <value> · quedan {0} días</value>
+  </data>
+  <data name="Movil_TarjetaQueda" xml:space="preserve">
+    <value> · queda 1 día</value>
+  </data>
   <data name="Movil_BarraCertificados" xml:space="preserve">
     <value>Certificados</value>
   </data>
