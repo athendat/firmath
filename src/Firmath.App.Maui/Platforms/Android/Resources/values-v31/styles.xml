@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 o posterior: el splash lleva abajo «Desarrollado por ATHENDAT». values-night-v31 no hace falta:
+         el drawable y su color ya cambian solos con el modo noche. -->
+    <style name="Firmath.SplashTheme" parent="Maui.SplashTheme">
+        <item name="postSplashScreenTheme">@style/Maui.MainTheme.NoActionBar</item>
+        <item name="windowSplashScreenBackground">@color/maui_splash_color</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/maui_splash_image</item>
+        <item name="android:windowSplashScreenBrandingImage">@drawable/desarrollado_por_athendat</item>
+    </style>
+</resources>
