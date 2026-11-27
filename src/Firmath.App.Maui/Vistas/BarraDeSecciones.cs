@@ -24,7 +24,7 @@ namespace Firmath.App.Maui.Vistas;
 #pragma warning disable CA1001
 public sealed class BarraDeSecciones : ContentView
 {
-    private const double AnchoDelRiel = 600;
+    internal const double AnchoDelRiel = 600;
     private const double AnchoDeLaColumnaDelRiel = 88;
     private const string Circulo = "M3,12 A9,9 0 1 0 21,12 A9,9 0 1 0 3,12 Z";
 

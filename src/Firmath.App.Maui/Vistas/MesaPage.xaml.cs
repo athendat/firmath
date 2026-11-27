@@ -13,8 +13,8 @@ public partial class MesaPage : ContentPage
         InitializeComponent();
     }
 
-    // Mismo umbral que el riel de BarraDeSecciones: a partir de 600 dp, dos columnas (lienzo A6c).
-    private const double AnchoDeDosColumnas = 600;
+    // Mismo umbral que el riel de BarraDeSecciones: desde ese ancho, dos columnas (lienzo A6c).
+    private const double AnchoDeDosColumnas = BarraDeSecciones.AnchoDelRiel;
     private bool? _dosColumnas;
 
     protected override void OnSizeAllocated(double width, double height)

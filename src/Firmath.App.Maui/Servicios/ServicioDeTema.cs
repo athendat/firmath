@@ -64,15 +64,19 @@ public sealed class ServicioDeTema : IThemeService
     {
         if (Application.Current is { } app)
         {
-            PintarBarras(app.Resources.MergedDictionaries.FirstOrDefault(d => d is Papel or PapelNocturno));
+            PintarBarras(TokensActuales(app.Resources.MergedDictionaries));
         }
     }
+
+    // El diccionario de tokens del tema que está puesto (Papel o Papel nocturno), o nulo si aún no hay ninguno.
+    private static ResourceDictionary? TokensActuales(ICollection<ResourceDictionary> combinados) =>
+        combinados.FirstOrDefault(d => d is Papel or PapelNocturno);
 
     private static void PonerTokens(Application app, AppTheme efectivo)
     {
         var combinados = app.Resources.MergedDictionaries;
         var oscuro = efectivo == AppTheme.Dark;
-        var actual = combinados.FirstOrDefault(d => d is Papel or PapelNocturno);
+        var actual = TokensActuales(combinados);
         if (actual is null || (actual is PapelNocturno) != oscuro)
         {
             if (actual is not null)

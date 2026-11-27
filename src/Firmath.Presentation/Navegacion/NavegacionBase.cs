@@ -11,7 +11,7 @@ namespace Firmath.Presentation.Navegacion;
 /// </summary>
 public abstract class NavegacionBase : INavigationService
 {
-    // Destino de primer nivel → su ViewModel.
+    // Sección → su ViewModel.
     private static readonly Dictionary<DestinoPrincipal, Type> Destinos = new()
     {
         [DestinoPrincipal.Firmar] = typeof(MesaViewModel),

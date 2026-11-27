@@ -165,9 +165,15 @@ En las dos apps:
 ### Arranque (MAUI): solo el splash del sistema (decisión del 2026-11-27)
 
 - No hay pantalla de arranque propia. El splash del sistema pasa del azul tinta al color papel, con el símbolo de FIRMATH en tinta, y en modo noche usa papel nocturno.
-- En Android 12 o posterior, el splash lleva abajo la imagen de marca «Desarrollado por ATHENDAT» (`android:windowSplashScreenBrandingImage`), en un tema propio que hereda de `Maui.SplashTheme` y está declarado en `values-v31` y `values-night-v31`. En versiones anteriores no hay imagen de marca.
+- En Android 12 o posterior, el splash lleva abajo la imagen de marca «Desarrollado por ATHENDAT» (`android:windowSplashScreenBrandingImage`), en un tema propio que hereda de `Maui.SplashTheme` y está declarado en `values-v31`. No hace falta `values-night-v31`: la imagen y su color ya cambian solos con el modo noche. En versiones anteriores no hay imagen de marca.
 - El mínimo de 2 s se consigue con la biblioteca AndroidX SplashScreen (`InstallSplashScreen` y `SetKeepOnScreenCondition`), y el tiempo sale del modelo de arranque de Presentation.
 - El splash sigue el modo noche del teléfono, no el tema elegido en Ajustes. No hay indicador a los 3 s ni error a los 30 s en el splash. Si el arranque falla, el error se muestra dentro de la app, nunca en un diálogo. El fundido de salida es el del sistema.
+
+### Barras del sistema y oscurecido forzado (MAUI, decisión del usuario del 2026-11-27)
+
+- La barra de estado, la de navegación y el fondo de la ventana se pintan del color papel del tema de FIRMATH, con iconos oscuros en Papel y claros en Papel nocturno. Se repintan al aplicar el tema y cuando la app vuelve al frente. Si no, Android usa un color fijo que no sigue el tema elegido.
+- El tema de la app desactiva el oscurecido forzado (`forceDarkAllowed=false`), para que el modo oscuro de MIUI no invierta Papel.
+- Entre secciones se cambia de página sin animación; al entrar en un flujo o salir de él se mantiene el fundido de Shell.
 
 ### Tema (Presentation, compartida)
 
