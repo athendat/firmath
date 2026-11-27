@@ -109,7 +109,13 @@ public sealed partial class VerificarViewModel(
     /// <inheritdoc />
     public async Task AlLlegarAsync(object? parametro)
     {
-        _rutaDelReciente = (string)parametro!;
+        if (parametro is null)
+        {
+            // Desde la barra de secciones no llega ningún archivo: la pantalla queda vacía, con «Abrir otro PDF».
+            return;
+        }
+
+        _rutaDelReciente = (string)parametro;
         NombreDelArchivo = NombreDe(_rutaDelReciente);
         var local = await resolutor.ObtenerRutaLocalAsync(_rutaDelReciente).ConfigureAwait(true);
         if (local is null)

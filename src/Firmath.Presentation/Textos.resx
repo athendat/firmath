@@ -799,6 +799,12 @@
   <data name="Movil_EtapaConfirmar" xml:space="preserve">
     <value>Paso 3 de 3 · Firmar</value>
   </data>
+  <data name="Movil_BarraCertificados" xml:space="preserve">
+    <value>Certificados</value>
+  </data>
+  <data name="Movil_BarraElegido" xml:space="preserve">
+    <value>{0}, elegido</value>
+  </data>
   <data name="Movil_Cancelar" xml:space="preserve">
     <value>Cancelar</value>
   </data>

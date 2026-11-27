@@ -8,6 +8,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:ajustes="clr-namespace:Firmath.Presentation.Ajustes;assembly=Firmath.Presentation"
     xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
+    xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
     x:DataType="ajustes:AjustesViewModel">
 
     <ContentPage.Resources>
@@ -24,14 +25,9 @@
         </Style>
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="56,*">
+    <Grid RowDefinitions="56,*,Auto">
 
         <Grid Padding="8,0" ColumnDefinitions="Auto,*">
-            <Button
-                Command="{Binding VolverALaMesaCommand}"
-                SemanticProperties.Description="{Binding VolverTexto}"
-                Style="{StaticResource icono}"
-                Text="‹" />
         </Grid>
 
         <ScrollView Grid.Row="1">
@@ -307,5 +303,7 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
+
+        <vistas:BarraDeSecciones Grid.Row="2" />
     </Grid>
 </ContentPage>

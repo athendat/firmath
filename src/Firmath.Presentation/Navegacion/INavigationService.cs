@@ -46,11 +46,11 @@ public interface INavigationService
     Task IrADestinoAsync(DestinoPrincipal destino);
 
     /// <summary>
-    /// Si se ve la barra lateral: solo cuando la pila no tiene más que destinos de primer nivel. Se oculta en la
+    /// Si se ve la navegación principal (la barra lateral de Windows, la barra inferior o el riel de Android): solo cuando la pila no tiene más que destinos de primer nivel. Se oculta en la
     /// configuración inicial (Bienvenida, Importar certificado, Crear mi firma) y en el flujo de firma (Colocar,
     /// Confirmar, Firmado), también cuando desde ellos se abre de paso un destino (por ejemplo, Ver firmas en Colocar).
     /// </summary>
-    bool BarraLateralVisible { get; }
+    bool NavegacionPrincipalVisible { get; }
 
     /// <summary>El destino de primer nivel que se ve, para marcarlo en la barra; nulo si la barra no se ve.</summary>
     DestinoPrincipal? DestinoActual { get; }

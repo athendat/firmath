@@ -4,8 +4,9 @@
 namespace Firmath.Presentation.Navegacion;
 
 /// <summary>
-/// Un destino de primer nivel: los que la barra lateral de Windows lleva siempre a la vista (ADR 0004). Las demás
-/// pantallas (configuración inicial y flujo de firma) no lo son.
+/// Un destino de primer nivel: los que la navegación principal lleva siempre a la vista, la barra lateral de
+/// Windows (ADR 0004) y la barra inferior de Android (ADR 0005). Las demás pantallas (configuración inicial y flujo
+/// de firma) no lo son.
 /// </summary>
 public enum DestinoPrincipal
 {

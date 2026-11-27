@@ -7,16 +7,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:confirmar="clr-namespace:Firmath.Presentation.Confirmar;assembly=Firmath.Presentation"
     xmlns:verificar="clr-namespace:Firmath.Presentation.Verificar;assembly=Firmath.Presentation"
+    xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
     x:DataType="verificar:VerificarViewModel">
 
-    <Grid RowDefinitions="56,*">
+    <Grid RowDefinitions="56,*,Auto">
 
         <Grid Padding="8,0" ColumnDefinitions="Auto,*">
-            <Button
-                Command="{Binding VolverCommand}"
-                SemanticProperties.Description="{Binding VolverTexto}"
-                Style="{StaticResource icono}"
-                Text="‹" />
         </Grid>
 
         <ScrollView Grid.Row="1">
@@ -259,5 +255,7 @@
                 </Border>
             </VerticalStackLayout>
         </ScrollView>
+
+        <vistas:BarraDeSecciones Grid.Row="2" />
     </Grid>
 </ContentPage>

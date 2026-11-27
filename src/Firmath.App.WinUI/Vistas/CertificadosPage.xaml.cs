@@ -27,7 +27,7 @@ public sealed partial class CertificadosPage : Page
         ViewModel = (CertificadosViewModel)e.Parameter;
 
         // Con la barra lateral a la vista, ella es la salida; sin ella (abierta de paso desde el flujo de firma), este enlace.
-        Volver.Visibility = Vista.Oculto(App.Services.GetRequiredService<INavigationService>().BarraLateralVisible);
+        Volver.Visibility = Vista.Oculto(App.Services.GetRequiredService<INavigationService>().NavegacionPrincipalVisible);
 
         // Al volver de Importar hay certificados nuevos.
         ViewModel.Actualizar();
