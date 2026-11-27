@@ -8,6 +8,9 @@
         <item name="windowSplashScreenBackground">@color/maui_splash_color</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/maui_splash_image</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+        <!-- La barra de estado, del color del splash (papel o papel nocturno según el modo noche). -->
+        <item name="android:statusBarColor">@color/maui_splash_color</item>
+        <item name="android:windowLightStatusBar">@bool/firmath_barra_clara</item>
     </style>
 
     <!-- Tema de la app tras el splash. forceDarkAllowed="false": FIRMATH pinta sus propios temas (Papel y Papel

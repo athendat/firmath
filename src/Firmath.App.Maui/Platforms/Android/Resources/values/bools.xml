@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Iconos oscuros en la barra de estado sobre papel (en values-night, claros sobre papel nocturno). -->
+    <bool name="firmath_barra_clara">true</bool>
+</resources>
