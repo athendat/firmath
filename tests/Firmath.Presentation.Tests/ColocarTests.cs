@@ -178,7 +178,7 @@ public sealed class ColocarTests : IDisposable
     [Fact]
     public async Task La_firma_visible_de_principio_a_fin_deja_la_apariencia_en_la_pagina_y_el_sitio_elegidos()
     {
-        _e.Renderizador.Devolver = Entorno.Png();
+        _e.Renderizador.Devolver = Entorno.Png(5, 2, new byte[5 * 2 * 4]); // 2,5: la proporción por defecto
         var vm = await LlegarAColocarAsync();
         await vm.SeleccionarPaginaCommand.ExecuteAsync(3);
         vm.ColocarEn(300, 600); // 210, 564, 180 × 72 en la página tal como se ve
@@ -207,7 +207,7 @@ public sealed class ColocarTests : IDisposable
     /// <summary>Firma visible por el flujo de la app (página 1, 210, 364, 180 × 72) y vuelve a la Mesa con el firmado.</summary>
     private async Task<string> FirmarVisibleYVolverALaMesaAsync()
     {
-        _e.Renderizador.Devolver = Entorno.Png();
+        _e.Renderizador.Devolver = Entorno.Png(5, 2, new byte[5 * 2 * 4]); // 2,5: la proporción por defecto
         var vm = await LlegarAColocarAsync();
         vm.ColocarEn(300, 400);
         await vm.ContinuarCommand.ExecuteAsync(null);
@@ -316,6 +316,8 @@ public sealed class ColocarTests : IDisposable
         Assert.True(vm.RecuadroVisible);
         Assert.Equal((210d, 364d), (vm.RecuadroX, vm.RecuadroY));
 
+        // Colocar dibuja la miniatura al llegar; la firma invisible no debe dibujar nada más desde aquí.
+        var dibujosAntesDeInvisible = _e.Renderizador.Solicitudes.Count;
         vm.FirmarInvisible = true;
 
         Assert.False(vm.RecuadroVisible);
@@ -333,9 +335,37 @@ public sealed class ColocarTests : IDisposable
         var ruta = Path.Combine(_e.Carpeta, "Contrato_firmado.pdf");
         Assert.True(Assert.Single(VerificadorIndependiente.Verificar(File.ReadAllBytes(ruta))).Integra);
         Assert.DoesNotMatch(@"/Subtype\s*/Image", System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(ruta)));
-        Assert.Empty(_e.Renderizador.Solicitudes);
+        Assert.Equal(dibujosAntesDeInvisible, _e.Renderizador.Solicitudes.Count);
         var campo = Assert.Single(new ITextPdfEngine().Abrir(ruta, null).CamposDeFirma);
         Assert.True(campo.Rectangulo is null || campo.Rectangulo.Value.Vacia);
+    }
+
+    [Fact]
+    public async Task Tu_firma_y_el_recuadro_usan_la_apariencia_regenerada_y_no_el_PNG_antiguo_guardado()
+    {
+        var antiguo = Entorno.Png(); // lo que se guardó con una versión que pintaba «Firmado digitalmente»
+        var regenerado = Entorno.Png(300, 100, new byte[300 * 100 * 4]);
+        _e.Apariencias.Guardada = Escenario.AparienciaDeEjemplo() with { Png = antiguo };
+        _e.Renderizador.Devolver = regenerado;
+
+        var vm = await LlegarAColocarAsync();
+
+        Assert.Equal(regenerado, vm.AparienciaPng);
+        Assert.Equal(_e.Apariencias.Guardada!.Trazos, _e.Renderizador.Ultima.Trazos);
+        Assert.Empty(_e.Renderizador.Ultima.Lineas);
+    }
+
+    [Fact]
+    public async Task Si_el_motor_no_puede_regenerar_la_apariencia_Colocar_sigue_con_el_PNG_guardado()
+    {
+        var guardado = Entorno.Png();
+        _e.Apariencias.Guardada = Escenario.AparienciaDeEjemplo() with { Png = guardado };
+        _e.Renderizador.Falla = true;
+
+        var vm = await LlegarAColocarAsync();
+
+        Assert.Equal(guardado, vm.AparienciaPng);
+        Assert.True(vm.HayApariencia);
     }
 
     [Fact]

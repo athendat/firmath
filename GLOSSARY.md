@@ -35,6 +35,10 @@ El PDF que el usuario abrió para firmar. Nunca se modifica.
 La copia nueva del original que contiene la firma añadida.
 _Avoid_: documento de salida, resultado
 
+**PDF dañado**:
+Un PDF que no se puede leer entero, o que hubo que reparar al abrirlo y ya tiene firmas. No se firma. Un PDF reparado sin firmas no cuenta como dañado al firmar: se firma, y el firmado se escribe completo y limpio. Al verificar, cualquier PDF reparado cuenta como dañado.
+_Avoid_: PDF corrupto, PDF roto
+
 ## Certificados
 
 **Certificado**:

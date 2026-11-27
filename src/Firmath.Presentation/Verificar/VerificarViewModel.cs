@@ -60,7 +60,7 @@ public sealed partial class VerificarViewModel(
     public string ComprobarDeNuevoTexto { get; } = Textos.Verificar_ComprobarDeNuevo;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Subtitulo))]
+    [NotifyPropertyChangedFor(nameof(Subtitulo), nameof(HayArchivo))]
     private string _nombreDelArchivo = string.Empty;
 
     [ObservableProperty]
@@ -100,6 +100,9 @@ public sealed partial class VerificarViewModel(
     /// <summary>"Acta.pdf · 3 firmas: 1 válida, 1 no comprobada, 1 con cambios".</summary>
     public string Subtitulo => Formato.Aplicar(Textos.Verificar_ResumenSubtitulo, NombreDelArchivo, Resumen);
 
+    /// <summary>Si hay un documento abierto; sin él, Verificar solo muestra el título y "Abrir otro PDF".</summary>
+    public bool HayArchivo => !string.IsNullOrEmpty(NombreDelArchivo);
+
     public bool HayError => !string.IsNullOrEmpty(ErrorFrase);
 
     public bool HayFirmas => Verificado && !HayError && Firmas.Count > 0;
@@ -109,7 +112,13 @@ public sealed partial class VerificarViewModel(
     /// <inheritdoc />
     public async Task AlLlegarAsync(object? parametro)
     {
-        _rutaDelReciente = (string)parametro!;
+        if (parametro is null)
+        {
+            // Desde la barra de secciones no llega ningún archivo: la pantalla queda vacía, con «Abrir otro PDF».
+            return;
+        }
+
+        _rutaDelReciente = (string)parametro;
         NombreDelArchivo = NombreDe(_rutaDelReciente);
         var local = await resolutor.ObtenerRutaLocalAsync(_rutaDelReciente).ConfigureAwait(true);
         if (local is null)

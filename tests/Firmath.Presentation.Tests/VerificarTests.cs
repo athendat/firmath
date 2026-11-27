@@ -44,7 +44,7 @@ public sealed class VerificarTests : IDisposable
         Assert.Equal("Válida", firma.Palabra);
         Assert.Equal("Firma 1 de 1", firma.Numeracion);
         Assert.Matches(@"^Firma válida de Titular de prueba, el \d{1,2} de \p{L}+ de \d{4}\. El documento no ha cambiado\.$", firma.Frase);
-        Assert.Matches(@"^Certificado de Pruebas FIRMATH · comprobado en línea hoy, \d{2}:\d{2}$", firma.Metadatos);
+        Assert.Matches(@"^Certificado de AC intermedia de prueba Confiable · comprobado en línea hoy, \d{2}:\d{2}$", firma.Metadatos);
         Assert.Equal("Detalles técnicos", firma.AlternarTexto);
         Assert.False(firma.DetallesVisibles);
     }
@@ -67,7 +67,7 @@ public sealed class VerificarTests : IDisposable
         Assert.Equal("Documento modificado", modificada.Palabra);
         Assert.Equal("Firma 1 de 3", modificada.Numeracion);
         Assert.Equal("El documento cambió después de firmarse. Esta firma de Juan Ramos Gil ya no lo respalda.", modificada.Frase);
-        Assert.Matches(@"^Certificado de Pruebas FIRMATH · firmada el \d{1,2} de \p{L}+ de \d{4}$", modificada.Metadatos);
+        Assert.Matches(@"^Certificado de AC intermedia de prueba Confiable · firmada el \d{1,2} de \p{L}+ de \d{4}$", modificada.Metadatos);
         Assert.True(modificada.EsRechazada);
 
         Assert.Equal("No comprobada", noComprobada.Palabra);
@@ -196,7 +196,7 @@ public sealed class VerificarTests : IDisposable
                 Assert.Equal("Hash del documento", d.Etiqueta);
                 Assert.Matches(@"^SHA-256 · [0-9a-f]{4}…[0-9a-f]{4}$", d.Valor);
             },
-            d => Assert.Equal(("Emisor (CN)", "Pruebas FIRMATH"), (d.Etiqueta, d.Valor)),
+            d => Assert.Equal(("Autoridad de certificación", "AC intermedia de prueba Confiable"), (d.Etiqueta, d.Valor)),
             d =>
             {
                 Assert.Equal("Número de serie", d.Etiqueta);

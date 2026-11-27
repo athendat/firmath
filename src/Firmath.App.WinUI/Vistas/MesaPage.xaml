@@ -9,6 +9,13 @@
     xmlns:vm="using:Firmath.Presentation.Mesa"
     Background="Transparent">
 
+    <Page.Resources>
+        <!-- Medidas de la Mesa de Windows: la fila de "Firmados hace poco" y la zona de arrastre con y sin recientes. -->
+        <x:Double x:Key="alto-fila-reciente">56</x:Double>
+        <x:Double x:Key="alto-zona-con-recientes">280</x:Double>
+        <x:Double x:Key="alto-zona-sin-recientes">420</x:Double>
+    </Page.Resources>
+
     <ScrollViewer>
         <StackPanel
             MaxWidth="880"
@@ -63,7 +70,7 @@
             <!-- Zona de arrastre: discontinua; al arrastrar, borde de 2 px en tinta y fondo lavado. -->
             <Grid
                 x:Name="Zona"
-                Height="{x:Bind ViewModel.AltoDeLaZona, Mode=OneWay}"
+                Height="{x:Bind AltoDeLaZona(ViewModel.HayRecientes), Mode=OneWay}"
                 AllowDrop="True"
                 DragLeave="Zona_DragLeave"
                 DragOver="Zona_DragOver"
@@ -124,7 +131,7 @@
                             <DataTemplate x:DataType="vm:RecienteDeMesa">
                                 <Border BorderBrush="{ThemeResource pliegue}" BorderThickness="{x:Bind local:Vista.GrosorDeSeparador(Separador)}">
                                     <Button
-                                        Height="56"
+                                        Height="{StaticResource alto-fila-reciente}"
                                         Padding="16,0"
                                         Background="Transparent"
                                         BorderThickness="0"

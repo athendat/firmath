@@ -177,6 +177,35 @@ public sealed class CrearFirmaYColocarEnElTelefonoTests : IDisposable
     }
 
     [Fact]
+    public async Task Se_salta_a_la_primera_y_a_la_ultima_pagina_y_se_puede_solo_si_hay_a_donde_ir()
+    {
+        var vm = await LlegarAColocarAsync();
+
+        Assert.Equal("Primera página", vm.PrimeraPaginaTexto);
+        Assert.Equal("Última página", vm.UltimaPaginaTexto);
+        Assert.False(vm.PrimeraPaginaCommand.CanExecute(null));
+        Assert.True(vm.UltimaPaginaCommand.CanExecute(null));
+
+        await vm.UltimaPaginaCommand.ExecuteAsync(null);
+
+        Assert.Equal(3, vm.PaginaVisible);
+        Assert.Equal("Página 3 de 3", vm.PaginaDeTotal);
+        Assert.True(vm.PrimeraPaginaCommand.CanExecute(null));
+        Assert.False(vm.UltimaPaginaCommand.CanExecute(null));
+
+        await vm.PaginaAnteriorCommand.ExecuteAsync(null);
+
+        Assert.True(vm.PrimeraPaginaCommand.CanExecute(null));
+        Assert.True(vm.UltimaPaginaCommand.CanExecute(null));
+
+        await vm.PrimeraPaginaCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, vm.PaginaVisible);
+        Assert.False(vm.PrimeraPaginaCommand.CanExecute(null));
+        Assert.True(vm.UltimaPaginaCommand.CanExecute(null));
+    }
+
+    [Fact]
     public async Task La_colocacion_se_recuerda_al_cambiar_de_pagina_y_volver()
     {
         var vm = await LlegarAColocarAsync();

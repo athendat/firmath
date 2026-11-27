@@ -1,133 +1,220 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- La Mesa móvil: cabecera con el chip del certificado (ámbar si vence pronto; abre Mis certificados),
-     el aviso de "vence pronto", la tarjeta "Firmar un documento" con "Abrir PDF" y la pista de Compartir,
-     "Firmados hace poco" (cada fila abre Verificar), el engranaje de Ajustes y, al pie, "¿Recibiste un PDF firmado?
-     Verifícalo". -->
+<!-- La Mesa móvil (lienzo A6, A6b y A6c), de arriba abajo: la tarjeta del certificado predeterminado (vigente, vence
+     pronto o sin certificado; lleva a Mis certificados o a Importar), "Firmar un documento" con su línea de paso y el
+     enlace a Verificar, la tarjeta "Abrir PDF" con la pista de Compartir,
+     "Firmados hace poco" (filas de 56 dp; cada una abre Verificar) o su texto de ayuda. La barra de secciones va en la
+     última fila del Grid. Los iconos son vectores del lienzo (cuadrícula de 24 dp, ya escalada al tamaño de cada uno).
+     A partir de 600 dp de ancho (A6c), la Mesa va en dos columnas: lo de abrir el PDF a la izquierda y los recientes a la derecha. -->
+
 <ContentPage
     x:Class="Firmath.App.Maui.Vistas.MesaPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
+    xmlns:certificados="clr-namespace:Firmath.Presentation.Certificados;assembly=Firmath.Presentation"
     xmlns:confirmar="clr-namespace:Firmath.Presentation.Confirmar;assembly=Firmath.Presentation"
+    xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
     xmlns:mesa="clr-namespace:Firmath.Presentation.Mesa;assembly=Firmath.Presentation"
     xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
+    xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
     x:DataType="mesa:MesaViewModel">
 
-    <Grid RowDefinitions="56,*,Auto">
-        <Grid
-            Padding="20,0,8,0"
-            ColumnDefinitions="Auto,*,Auto"
-            ColumnSpacing="8">
-            <Label Style="{StaticResource marca}" Text="FIRMATH" />
-            <!-- Chip: el certificado con el que se firma; ámbar si vence pronto. Lleva a Mis certificados. -->
-            <Border
-                Grid.Column="1"
-                Padding="12,0"
-                BackgroundColor="{DynamicResource papel-hoja}"
-                HeightRequest="36"
-                HorizontalOptions="End"
-                IsVisible="{Binding HayEtiquetaDeCertificado}"
-                SemanticProperties.Description="{Binding EtiquetaDeCertificadoAccesible}"
-                Stroke="{DynamicResource pliegue}"
-                StrokeShape="RoundRectangle 18"
-                StrokeThickness="1"
-                VerticalOptions="Center">
-                <Border.Triggers>
-                    <DataTrigger
-                        Binding="{Binding EtiquetaDeCertificadoAmbar}"
-                        TargetType="Border"
-                        Value="True">
-                        <Setter Property="Stroke" Value="{DynamicResource ambar}" />
-                    </DataTrigger>
-                </Border.Triggers>
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding AbrirMisCertificadosCommand}" />
-                </Border.GestureRecognizers>
-                <!-- La etiqueta ocupa lo que quede de la columna y se corta con puntos suspensivos: un nombre largo
-                     no se sale por la derecha de la pantalla. -->
-                <Grid
-                    ColumnDefinitions="Auto,*"
-                    ColumnSpacing="6"
-                    VerticalOptions="Center">
-                    <Label
-                        FontAttributes="Bold"
-                        FontSize="13"
-                        Text="✓"
-                        TextColor="{DynamicResource sello-valido}"
-                        VerticalOptions="Center">
-                        <Label.Triggers>
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <Grid
+                x:Name="Contenido"
+                Padding="16,16,16,20"
+                ColumnDefinitions="*"
+                ColumnSpacing="32"
+                RowDefinitions="Auto,Auto"
+                RowSpacing="20">
+                <VerticalStackLayout x:Name="ColumnaPrincipal" Spacing="20">
+                    <!-- La tarjeta del certificado predeterminado. Vigente: borde pliegue. Vence pronto (o vencido): borde ámbar
+                         (lacre) y aviso. Sin certificado: borde discontinuo de tinta. -->
+                    <Border
+                        Padding="14,10,12,10"
+                        BackgroundColor="{DynamicResource papel-hoja}"
+                        MinimumHeightRequest="64"
+                        SemanticProperties.Description="{Binding Tarjeta.Accesible}"
+                        Stroke="{DynamicResource pliegue}"
+                        StrokeShape="RoundRectangle 12"
+                        StrokeThickness="1">
+                        <Border.Triggers>
                             <DataTrigger
-                                Binding="{Binding EtiquetaDeCertificadoAmbar}"
-                                TargetType="Label"
-                                Value="True">
-                                <Setter Property="Text" Value="!" />
-                                <Setter Property="TextColor" Value="{DynamicResource ambar}" />
+                                Binding="{Binding Tarjeta.Estado}"
+                                TargetType="Border"
+                                Value="{x:Static certificados:EstadoDeLaTarjeta.VencePronto}">
+                                <Setter Property="Stroke" Value="{DynamicResource ambar}" />
+                                <Setter Property="StrokeThickness" Value="1.5" />
                             </DataTrigger>
-                        </Label.Triggers>
-                    </Label>
-                    <Label
-                        Grid.Column="1"
-                        FontSize="13"
-                        LineBreakMode="TailTruncation"
-                        MaxLines="1"
-                        Text="{Binding EtiquetaDeCertificado}"
-                        TextColor="{DynamicResource grafito}"
-                        VerticalOptions="Center" />
-                </Grid>
-            </Border>
-            <Button
-                Grid.Column="2"
-                Command="{Binding AbrirAjustesCommand}"
-                SemanticProperties.Description="{Binding AjustesTexto}"
-                Style="{StaticResource icono}"
-                Text="⚙" />
-        </Grid>
+                            <DataTrigger
+                                Binding="{Binding Tarjeta.Estado}"
+                                TargetType="Border"
+                                Value="{x:Static certificados:EstadoDeLaTarjeta.Vencido}">
+                                <Setter Property="Stroke" Value="{DynamicResource lacre}" />
+                                <Setter Property="StrokeThickness" Value="1.5" />
+                            </DataTrigger>
+                            <DataTrigger
+                                Binding="{Binding Tarjeta.Estado}"
+                                TargetType="Border"
+                                Value="{x:Static certificados:EstadoDeLaTarjeta.SinCertificado}">
+                                <Setter Property="Stroke" Value="{DynamicResource tinta}" />
+                                <Setter Property="StrokeThickness" Value="1.5" />
+                                <Setter Property="StrokeDashArray" Value="3,3" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Tarjeta.AbrirCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <!-- Un solo icono a la vez, según el estado. -->
+                            <Grid
+                                HeightRequest="24"
+                                VerticalOptions="Center"
+                                WidthRequest="24">
+                                <Grid IsVisible="{Binding Tarjeta.MostrarVigente}">
+                                    <formas:Path
+                                        Aspect="None"
+                                        Data="M5,5 H19 A2,2 0 0 1 21,7 V17 A2,2 0 0 1 19,19 H5 A2,2 0 0 1 3,17 V7 A2,2 0 0 1 5,5 Z M6.5,12 A2.5,2.5 0 1 0 11.5,12 A2.5,2.5 0 1 0 6.5,12 Z M14,10 H18 M14,14 H17"
+                                        Stroke="{DynamicResource tinta}"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="1.5" />
+                                </Grid>
+                                <Grid IsVisible="{Binding Tarjeta.MostrarAviso}">
+                                    <formas:Path
+                                        Aspect="None"
+                                        Data="M12,3 L21.5,20 H2.5 Z M12,10 V14 M12,17 V17.5"
+                                        Stroke="{DynamicResource ambar}"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="1.8" />
+                                </Grid>
+                                <Grid IsVisible="{Binding Tarjeta.MostrarVencido}">
+                                    <formas:Path
+                                        Aspect="None"
+                                        Data="M12,3 L21.5,20 H2.5 Z M12,10 V14 M12,17 V17.5"
+                                        Stroke="{DynamicResource lacre}"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="1.8" />
+                                </Grid>
+                                <Grid IsVisible="{Binding Tarjeta.MostrarImportar}">
+                                    <formas:Path
+                                        Aspect="None"
+                                        Data="M5,5 H19 A2,2 0 0 1 21,7 V17 A2,2 0 0 1 19,19 H5 A2,2 0 0 1 3,17 V7 A2,2 0 0 1 5,5 Z M12,9 V15 M9,12 H15"
+                                        Stroke="{DynamicResource tinta}"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="1.5" />
+                                </Grid>
+                            </Grid>
 
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="20,8,20,28" Spacing="20">
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Spacing="2"
+                                VerticalOptions="Center">
+                                <Label
+                                    FontAttributes="Bold"
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="1"
+                                    Text="{Binding Tarjeta.TitularMovil}">
+                                    <Label.Triggers>
+                                        <DataTrigger
+                                            Binding="{Binding Tarjeta.MostrarImportar}"
+                                            TargetType="Label"
+                                            Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource tinta}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <HorizontalStackLayout Spacing="6">
+                                    <!-- La marca de vigente (el icono de 14 dp del lienzo). -->
+                                    <Grid
+                                        HeightRequest="14"
+                                        IsVisible="{Binding Tarjeta.MostrarVigente}"
+                                        VerticalOptions="Center"
+                                        WidthRequest="14">
+                                        <formas:Path
+                                            Aspect="None"
+                                            Data="M2.92,7.29 L5.54,9.92 L11.08,4.38"
+                                            Stroke="{DynamicResource sello-valido}"
+                                            StrokeLineCap="Round"
+                                            StrokeLineJoin="Round"
+                                            StrokeThickness="1.3" />
+                                    </Grid>
+                                    <Label FontSize="13" LineBreakMode="TailTruncation" MaxLines="1">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span
+                                                    FontAttributes="Bold"
+                                                    Text="{Binding Tarjeta.PalabraMovil}"
+                                                    TextColor="{DynamicResource ambar}" />
+                                                <Span Text="{Binding Tarjeta.RestoMovil}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
 
-                <!-- Un certificado vence en 30 días o menos: lleva a Mis certificados. -->
-                <Border
-                    Padding="14,12"
-                    BackgroundColor="{DynamicResource papel-hoja}"
-                    IsVisible="{Binding HayAviso}"
-                    Stroke="{DynamicResource ambar}"
-                    StrokeShape="RoundRectangle 8"
-                    StrokeThickness="1.5">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding AbrirMisCertificadosCommand}" />
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <formas:Path
+                                Grid.Column="2"
+                                Aspect="None"
+                                Data="M7.5,5 L12.5,10 L7.5,15"
+                                HeightRequest="20"
+                                Stroke="{DynamicResource grafito-suave}"
+                                StrokeLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeThickness="1.5"
+                                VerticalOptions="Center"
+                                WidthRequest="20" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Título, línea de paso y enlace a Verificar. -->
+                    <VerticalStackLayout Spacing="6">
                         <Label
-                            FontAttributes="Bold"
-                            FontSize="16"
-                            Text="!"
-                            TextColor="{DynamicResource ambar}"
-                            VerticalOptions="Start" />
-                        <Label Grid.Column="1" Style="{StaticResource cuerpo}">
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span FontAttributes="Bold" Text="{Binding AvisoFrase}" />
-                                    <Span Text=" " />
-                                    <Span Text="{Binding AvisoResto}" />
-                                </FormattedString>
-                            </Label.FormattedText>
-                        </Label>
-                    </Grid>
-                </Border>
+                            SemanticProperties.HeadingLevel="Level1"
+                            Style="{StaticResource titulo}"
+                            Text="{Binding Titulo}" />
+                        <Label
+                            FontSize="14"
+                            Text="{Binding LineaDePaso}"
+                            TextColor="{DynamicResource grafito-suave}" />
+                        <HorizontalStackLayout
+                            MinimumHeightRequest="32"
+                            SemanticProperties.Description="{Binding VerificarEnlace}"
+                            Spacing="8">
+                            <HorizontalStackLayout.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding VerificarCommand}" />
+                            </HorizontalStackLayout.GestureRecognizers>
+                            <formas:Path
+                                Aspect="None"
+                                Data="M2.25,9 A6.75,6.75 0 1 0 15.75,9 A6.75,6.75 0 1 0 2.25,9 Z M6,9.38 L8.25,11.63 L12,7.13"
+                                HeightRequest="18"
+                                Stroke="{DynamicResource tinta}"
+                                StrokeLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeThickness="1.13"
+                                VerticalOptions="Center"
+                                WidthRequest="18" />
+                            <Label
+                                Text="{Binding VerificarEnlace}"
+                                TextColor="{DynamicResource tinta}"
+                                VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
 
-                <!-- Al abrir: PDF dañado, protegido o que no es un PDF. En la pantalla, con su salida. -->
-                <Border IsVisible="{Binding HayError}" Style="{StaticResource aviso-de-error}">
-                    <Border.Triggers>
-                        <DataTrigger
-                            Binding="{Binding ErrorGravedad}"
-                            TargetType="Border"
-                            Value="{x:Static confirmar:GravedadDeError.Aviso}">
-                            <Setter Property="Stroke" Value="{DynamicResource ambar}" />
-                        </DataTrigger>
-                    </Border.Triggers>
-                    <VerticalStackLayout Spacing="10">
-                        <Label FontAttributes="Bold" Text="{Binding ErrorPalabra}" />
-                        <Label Text="{Binding ErrorFrase}" />
+                    <!-- Al abrir: PDF dañado, protegido o que no es un PDF. En la pantalla, con su salida. -->
+                    <controles:FranjaDeError
+                        Gravedad="{Binding ErrorGravedad}"
+                        EspaciadoDelTexto="10"
+                        Frase="{Binding ErrorFrase}"
+                        IsVisible="{Binding HayError}"
+                        Palabra="{Binding ErrorPalabra}"
+                        PalabraEnColor="False"
+                        SalidaComando="{Binding SalidaCommand}"
+                        SalidaTexto="{Binding ErrorSalida}">
                         <VerticalStackLayout IsVisible="{Binding PideContrasenaPdf}" Spacing="6">
                             <Label
                                 FontAttributes="Bold"
@@ -142,139 +229,153 @@
                             </Border>
                             <Button Command="{Binding AbrirConContrasenaCommand}" Text="{Binding AbrirPdfTexto}" />
                         </VerticalStackLayout>
-                        <Button
-                            Padding="16,0"
-                            Command="{Binding SalidaCommand}"
-                            HorizontalOptions="Start"
-                            MinimumHeightRequest="44"
-                            Style="{StaticResource secundario}"
-                            Text="{Binding ErrorSalida}" />
-                    </VerticalStackLayout>
-                </Border>
+                    </controles:FranjaDeError>
 
-                <Border
-                    Padding="20,28,20,20"
-                    Shadow="{DynamicResource sombra-hoja}"
-                    Style="{StaticResource tarjeta}">
-                    <VerticalStackLayout Spacing="16">
-                        <VerticalStackLayout Spacing="6">
-                            <Label
-                                HorizontalTextAlignment="Center"
-                                Style="{StaticResource titulo}"
-                                Text="{Binding Titulo}" />
-                            <Label
-                                FontSize="15"
-                                HorizontalTextAlignment="Center"
-                                Style="{StaticResource cuerpo}"
-                                Text="{Binding Indicacion}"
-                                TextColor="{DynamicResource grafito-suave}" />
-                        </VerticalStackLayout>
-
-                        <Button
-                            Command="{Binding ElegirPdfCommand}"
-                            FontSize="17"
-                            MinimumHeightRequest="56"
-                            Text="{x:Static movil:TextosMovil.AbrirPdf}" />
-
-                        <Label
-                            FontSize="13"
-                            HorizontalTextAlignment="Center"
-                            TextColor="{DynamicResource grafito-suave}">
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span Text="{x:Static movil:TextosMovil.CompartirPista}" />
-                                    <Span
-                                        FontAttributes="Bold"
-                                        Text="{x:Static movil:TextosMovil.CompartirDestino}"
-                                        TextColor="{DynamicResource grafito}" />
-                                </FormattedString>
-                            </Label.FormattedText>
-                        </Label>
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- Firmados hace poco: cada fila abre el firmado en Verificar. -->
-                <VerticalStackLayout IsVisible="{Binding HayRecientes}" Spacing="10">
-                    <Label
-                        FontAttributes="Bold"
-                        FontSize="15"
-                        SemanticProperties.HeadingLevel="Level2"
-                        Text="{Binding TituloRecientes}" />
-                    <Border Padding="0" Style="{StaticResource tarjeta}">
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Recientes}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="mesa:RecienteDeMesa">
-                                    <VerticalStackLayout>
-                                        <Grid
-                                            Padding="14,8"
-                                            ColumnDefinitions="*,Auto"
-                                            ColumnSpacing="12"
-                                            MinimumHeightRequest="64"
-                                            SemanticProperties.Description="{Binding Aria}">
-                                            <Grid.GestureRecognizers>
-                                                <TapGestureRecognizer
-                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type mesa:MesaViewModel}}, Path=AbrirRecienteCommand}"
-                                                    CommandParameter="{Binding .}" />
-                                            </Grid.GestureRecognizers>
-                                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
-                                                <Label
-                                                    LineBreakMode="TailTruncation"
-                                                    MaxLines="1"
-                                                    Text="{Binding Nombre}" />
-                                                <Label Style="{StaticResource nota}">
-                                                    <Label.FormattedText>
-                                                        <FormattedString>
-                                                            <Span Text="{Binding Donde}" />
-                                                            <Span Text=" · " />
-                                                            <Span Text="{Binding Cuando}" />
-                                                        </FormattedString>
-                                                    </Label.FormattedText>
-                                                </Label>
-                                            </VerticalStackLayout>
-                                            <Label
-                                                Grid.Column="1"
-                                                FontSize="18"
-                                                Text="›"
-                                                TextColor="{DynamicResource grafito-suave}"
-                                                VerticalOptions="Center" />
-                                        </Grid>
-                                        <BoxView
-                                            HeightRequest="1"
-                                            IsVisible="{Binding Separador}"
-                                            Color="{DynamicResource pliegue}" />
-                                    </VerticalStackLayout>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
+                    <!-- Abrir el PDF: tarjeta con acción (decisión del usuario del 2026-11-27, opción 3 de la comparación; sustituye
+                         la zona punteada de 184/300 dp, que en el teléfono imitaba el arrastrar de escritorio). Mismo lenguaje que
+                         la tarjeta del certificado, con borde de tinta y el icono en un cuadro relleno de tinta para leerse como la
+                         acción principal. Toda la tarjeta abre el PDF; sin chevron, porque no lleva a otra sección. -->
+                    <Border
+                        Padding="16,16"
+                        BackgroundColor="{DynamicResource papel-hoja}"
+                        SemanticProperties.Description="{x:Static movil:TextosMovil.AbrirPdf}"
+                        SemanticProperties.Hint="{x:Static movil:TextosMovil.CompartirDestino}"
+                        Stroke="{DynamicResource tinta}"
+                        StrokeShape="RoundRectangle 12"
+                        StrokeThickness="1.5">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ElegirPdfCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                            <Border
+                                BackgroundColor="{DynamicResource tinta}"
+                                HeightRequest="52"
+                                StrokeShape="RoundRectangle 12"
+                                StrokeThickness="0"
+                                VerticalOptions="Center"
+                                WidthRequest="52">
+                                <formas:Path
+                                    Aspect="None"
+                                    Data="M16,13 H29 L36,20 V39 H16 Z M29,13 V20 H36 M26,23 V33 M21.5,28.5 L26,33 L30.5,28.5"
+                                    Stroke="{DynamicResource sobre-tinta}"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeThickness="2" />
+                            </Border>
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Spacing="3"
+                                VerticalOptions="Center">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="16"
+                                    Text="{x:Static movil:TextosMovil.AbrirPdf}"
+                                    TextColor="{DynamicResource tinta}" />
+                                <Label
+                                    FontSize="13"
+                                    LineHeight="1.3"
+                                    TextColor="{DynamicResource grafito-suave}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{x:Static movil:TextosMovil.CompartirPista}" />
+                                            <Span
+                                                FontAttributes="Bold"
+                                                Text="{x:Static movil:TextosMovil.CompartirDestino}"
+                                                TextColor="{DynamicResource grafito}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Grid>
                     </Border>
                 </VerticalStackLayout>
+                <VerticalStackLayout x:Name="ColumnaRecientes" Grid.Row="1" Spacing="20">
+                    <!-- Firmados hace poco: filas de 56 dp; cada una abre el firmado en Verificar. -->
+                    <VerticalStackLayout IsVisible="{Binding HayRecientes}" Spacing="8">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="15"
+                            SemanticProperties.HeadingLevel="Level2"
+                            Text="{Binding TituloRecientes}" />
+                        <Border
+                            Padding="0"
+                            BackgroundColor="{DynamicResource papel-hoja}"
+                            Stroke="{DynamicResource pliegue}"
+                            StrokeShape="RoundRectangle 12"
+                            StrokeThickness="1">
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Recientes}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="mesa:RecienteDeMesa">
+                                        <VerticalStackLayout>
+                                            <Grid
+                                                Padding="14,0"
+                                                ColumnDefinitions="Auto,*"
+                                                ColumnSpacing="12"
+                                                HeightRequest="56"
+                                                SemanticProperties.Description="{Binding Aria}">
+                                                <Grid.GestureRecognizers>
+                                                    <TapGestureRecognizer
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type mesa:MesaViewModel}}, Path=AbrirRecienteCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                                </Grid.GestureRecognizers>
+                                                <formas:Path
+                                                    Aspect="None"
+                                                    Data="M5,2.5 H11.67 L15,5.83 V17.5 H5 Z M11.67,2.5 V5.83 H15"
+                                                    HeightRequest="20"
+                                                    Stroke="{DynamicResource tinta}"
+                                                    StrokeLineCap="Round"
+                                                    StrokeLineJoin="Round"
+                                                    StrokeThickness="1.25"
+                                                    VerticalOptions="Center"
+                                                    WidthRequest="20" />
+                                                <VerticalStackLayout
+                                                    Grid.Column="1"
+                                                    Spacing="2"
+                                                    VerticalOptions="Center">
+                                                    <Label
+                                                        LineBreakMode="TailTruncation"
+                                                        MaxLines="1"
+                                                        Text="{Binding Nombre}" />
+                                                    <Label Style="{StaticResource nota}">
+                                                        <Label.FormattedText>
+                                                            <FormattedString>
+                                                                <Span Text="{Binding Donde}" />
+                                                                <Span Text=" · " />
+                                                                <Span Text="{Binding Cuando}" />
+                                                            </FormattedString>
+                                                        </Label.FormattedText>
+                                                    </Label>
+                                                </VerticalStackLayout>
+                                            </Grid>
+                                            <BoxView
+                                                HeightRequest="1"
+                                                IsVisible="{Binding Separador}"
+                                                Color="{DynamicResource pliegue}" />
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
 
-                <Label
-                    Style="{StaticResource cuerpo}"
-                    Text="{Binding SinRecientes}"
-                    TextColor="{DynamicResource grafito-suave}">
-                    <Label.Triggers>
-                        <DataTrigger
-                            Binding="{Binding HayRecientes}"
-                            TargetType="Label"
-                            Value="True">
-                            <Setter Property="IsVisible" Value="False" />
-                        </DataTrigger>
-                    </Label.Triggers>
-                </Label>
-            </VerticalStackLayout>
+                    <Label
+                        LineHeight="1.5"
+                        Style="{StaticResource cuerpo}"
+                        Text="{Binding SinRecientes}"
+                        TextColor="{DynamicResource grafito-suave}">
+                        <Label.Triggers>
+                            <DataTrigger
+                                Binding="{Binding HayRecientes}"
+                                TargetType="Label"
+                                Value="True">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </VerticalStackLayout>
+            </Grid>
         </ScrollView>
 
-        <!-- Al pie: verificar un PDF recibido. -->
-        <Button
-            Grid.Row="2"
-            Margin="20,8,20,28"
-            BackgroundColor="Transparent"
-            Command="{Binding VerificarCommand}"
-            FontAttributes="None"
-            FontSize="15"
-            MinimumHeightRequest="48"
-            Text="{Binding VerificarEnlace}"
-            TextColor="{DynamicResource tinta}" />
+        <vistas:BarraDeSecciones Grid.Row="1" />
     </Grid>
 </ContentPage>

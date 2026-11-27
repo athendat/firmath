@@ -2,6 +2,7 @@
 // Copyright © 2026 ATHENDAT S.R.L.
 
 using Firmath.Core.Pdf;
+using Firmath.Pruebas.Comun;
 
 namespace Firmath.Core.Tests;
 
@@ -27,11 +28,53 @@ public sealed class AbrirPdfTests
     }
 
     [Fact]
-    public void Un_pdf_reparado_cuenta_como_danado()
+    public void Un_pdf_reparado_sin_firmas_se_abre_sin_fallo()
+    {
+        using var e = new Entorno();
+        var documento = new DocumentoPdf([], [], NivelDocMdp.SinCertificacion) { Reparado = true };
+
+        var r = new AbrirPdf(new MotorQueDevuelve(documento)).Ejecutar(e.Pdf(), null);
+
+        Assert.Null(r.Fallo);
+        Assert.Same(documento, r.Documento);
+    }
+
+    [Fact]
+    public void Un_pdf_reparado_con_un_campo_firmado_cuenta_como_danado()
+    {
+        using var e = new Entorno();
+        var motor = new MotorQueDevuelve(new DocumentoPdf([], [new CampoDeFirmaPdf("Firma1", 0, null, true)], NivelDocMdp.SinCertificacion) { Reparado = true });
+
+        Assert.Equal(FalloPdf.Danado, new AbrirPdf(motor).Ejecutar(e.Pdf(), null).Fallo);
+    }
+
+    [Fact]
+    public void Un_pdf_reparado_con_una_certificacion_cuenta_como_danado()
+    {
+        using var e = new Entorno();
+        var motor = new MotorQueDevuelve(new DocumentoPdf([], [], NivelDocMdp.RellenarFormularios) { Reparado = true });
+
+        Assert.Equal(FalloPdf.Danado, new AbrirPdf(motor).Ejecutar(e.Pdf(), null).Fallo);
+    }
+
+    /// <summary>Al reparar, el motor puede perder el formulario: un diccionario de firma en el archivo basta para rechazarlo.</summary>
+    [Fact]
+    public void Un_pdf_reparado_con_un_ByteRange_en_el_archivo_cuenta_como_danado_aunque_el_motor_no_vea_campos()
+    {
+        using var e = new Entorno();
+        var ruta = e.Ruta("con-firma.pdf");
+        File.WriteAllBytes(ruta, [.. Entorno.PdfMinimo(), .. "9 0 obj\n<< /Type /Sig /ByteRange [0 10 20 30] >>\nendobj\n"u8]);
+        var motor = new MotorQueDevuelve(new DocumentoPdf([], [], NivelDocMdp.SinCertificacion) { Reparado = true });
+
+        Assert.Equal(FalloPdf.Danado, new AbrirPdf(motor).Ejecutar(ruta, null).Fallo);
+    }
+
+    [Fact]
+    public void Un_pdf_reparado_que_no_se_puede_leer_para_buscar_firmas_cuenta_como_danado()
     {
         var motor = new MotorQueDevuelve(new DocumentoPdf([], [], NivelDocMdp.SinCertificacion) { Reparado = true });
 
-        Assert.Equal(FalloPdf.Danado, new AbrirPdf(motor).Ejecutar("a.pdf", null).Fallo);
+        Assert.Equal(FalloPdf.Danado, new AbrirPdf(motor).Ejecutar("no-existe.pdf", null).Fallo);
     }
 
     [Theory]

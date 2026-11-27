@@ -133,7 +133,7 @@
     <value>Certificado</value>
   </data>
   <data name="Confirmar_CertificadoLinea" xml:space="preserve">
-    <value>{0} · {1}</value>
+    <value>{0} · Emitido por {1}</value>
   </data>
   <data name="Confirmar_Vigente" xml:space="preserve">
     <value>Vigente hasta {0}</value>
@@ -490,8 +490,11 @@
   <data name="Ajustes_EditarFirma" xml:space="preserve">
     <value>Editar mi firma</value>
   </data>
-  <data name="Ajustes_Version" xml:space="preserve">
-    <value>FIRMATH {0} de ATHENDAT · firmath.cu</value>
+  <data name="Ajustes_PieVersion" xml:space="preserve">
+    <value>{0} desarrollada por</value>
+  </data>
+  <data name="Ajustes_PieMarca" xml:space="preserve">
+    <value>FIRMATH</value>
   </data>
   <data name="Verificar_Titulo" xml:space="preserve">
     <value>Verificar firmas</value>
@@ -614,7 +617,7 @@
     <value>Hash del documento</value>
   </data>
   <data name="Verificar_DetalleEmisor" xml:space="preserve">
-    <value>Emisor (CN)</value>
+    <value>Autoridad de certificación</value>
   </data>
   <data name="Verificar_DetalleSerie" xml:space="preserve">
     <value>Número de serie</value>
@@ -749,7 +752,7 @@
     <value>Venció el {0}. Ya no sirve para firmar; puedes quitarlo.</value>
   </data>
   <data name="Certificados_TipoYEmisor" xml:space="preserve">
-    <value>{0} · {1}</value>
+    <value>{0} · Emitido por {1}</value>
   </data>
   <data name="Abrir_ErrorNoEsPdf" xml:space="preserve">
     <value>Conviértelo a PDF y ábrelo aquí</value>
@@ -798,6 +801,24 @@
   </data>
   <data name="Movil_EtapaConfirmar" xml:space="preserve">
     <value>Paso 3 de 3 · Firmar</value>
+  </data>
+  <data name="Movil_TarjetaImporta" xml:space="preserve">
+    <value>Importa tu certificado</value>
+  </data>
+  <data name="Movil_TarjetaNecesario" xml:space="preserve">
+    <value>Lo necesitas para firmar</value>
+  </data>
+  <data name="Movil_TarjetaQuedan" xml:space="preserve">
+    <value> · quedan {0} días</value>
+  </data>
+  <data name="Movil_TarjetaQueda" xml:space="preserve">
+    <value> · queda 1 día</value>
+  </data>
+  <data name="Movil_BarraCertificados" xml:space="preserve">
+    <value>Certificados</value>
+  </data>
+  <data name="Movil_BarraElegido" xml:space="preserve">
+    <value>{0}, elegido</value>
   </data>
   <data name="Movil_Cancelar" xml:space="preserve">
     <value>Cancelar</value>
@@ -976,6 +997,12 @@
   <data name="MovilFirma_PaginaSiguiente" xml:space="preserve">
     <value>Página siguiente</value>
   </data>
+  <data name="MovilFirma_PrimeraPagina" xml:space="preserve">
+    <value>Primera página</value>
+  </data>
+  <data name="MovilFirma_UltimaPagina" xml:space="preserve">
+    <value>Última página</value>
+  </data>
   <data name="MovilFirma_ElegirDeLaGaleria" xml:space="preserve">
     <value>Elegir de la galería</value>
   </data>
@@ -1005,12 +1032,6 @@
   </data>
   <data name="MovilVerificar_AjustesSelloAyuda" xml:space="preserve">
     <value>Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu teléfono.</value>
-  </data>
-  <data name="MovilVerificar_VersionMarca" xml:space="preserve">
-    <value>FIRMATH</value>
-  </data>
-  <data name="MovilVerificar_VersionResto" xml:space="preserve">
-    <value> 1.0 de ATHENDAT · firmath.cu</value>
   </data>
   <data name="Splash_NoPudoIniciarse" xml:space="preserve">
     <value>FIRMATH no pudo iniciarse. {0}</value>

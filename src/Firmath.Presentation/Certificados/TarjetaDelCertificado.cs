@@ -4,6 +4,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Firmath.Core;
 using Firmath.Core.Certificados;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Navegacion;
@@ -22,11 +23,13 @@ public sealed partial class TarjetaDelCertificado : ObservableObject
     // Una fábrica, no la navegación: la ventana (que muestra la tarjeta) depende de la navegación, así que resolverla al
     // construir la tarjeta formaría un ciclo. Se resuelve al pulsarla.
     private readonly Func<INavigationService> _navegacion;
+    private readonly IClock _reloj;
 
-    public TarjetaDelCertificado(GestionarCertificados gestion, Func<INavigationService> navegacion)
+    public TarjetaDelCertificado(GestionarCertificados gestion, Func<INavigationService> navegacion, IClock reloj)
     {
         _gestion = gestion;
         _navegacion = navegacion;
+        _reloj = reloj;
         gestion.Cambiado += (_, _) => Actualizar();
         Actualizar();
     }
@@ -67,6 +70,25 @@ public sealed partial class TarjetaDelCertificado : ObservableObject
     [ObservableProperty]
     private string _palabra = string.Empty;
 
+    /// <summary>El titular como lo dice la Mesa de Android: «Importa tu certificado» sin certificado.</summary>
+    [ObservableProperty]
+    private string _titularMovil = string.Empty;
+
+    /// <summary>La palabra en negrita de la línea de Android: «Vence pronto»; vacía en los demás estados.</summary>
+    [ObservableProperty]
+    private string _palabraMovil = string.Empty;
+
+    /// <summary>
+    /// Lo que sigue a <see cref="PalabraMovil"/> en la línea de Android: «Vigente hasta mar. 2028», « · quedan 9 días»,
+    /// la invitación a elegir otro si está vencido o «Lo necesitas para firmar».
+    /// </summary>
+    [ObservableProperty]
+    private string _restoMovil = string.Empty;
+
+    /// <summary>Los días que quedan hasta que venza, si vence pronto; 0 en los demás estados.</summary>
+    [ObservableProperty]
+    private int _diasQueQuedan;
+
     /// <summary>El nombre que leen los lectores de pantalla.</summary>
     [ObservableProperty]
     private string _accesible = string.Empty;
@@ -80,6 +102,8 @@ public sealed partial class TarjetaDelCertificado : ObservableObject
             Linea = Textos.Tarjeta_Invitacion;
             Palabra = string.Empty;
             Accesible = Textos.Tarjeta_AccesibleSinCertificado;
+            (TitularMovil, PalabraMovil, RestoMovil, DiasQueQuedan) =
+                (Textos.Movil_TarjetaImporta, string.Empty, Textos.Movil_TarjetaNecesario, 0);
             Estado = EstadoDeLaTarjeta.SinCertificado;
             return;
         }
@@ -97,6 +121,17 @@ public sealed partial class TarjetaDelCertificado : ObservableObject
                 Textos.Certificados_PalabraVencido),
         };
         Accesible = EtiquetaDelCertificado.De(certificado.Estado, datos).Accesible;
+        var dias = certificado.Estado == EstadoDeCertificado.VencePronto
+            ? Math.Max(1, (int)Math.Ceiling((datos.ValidoHasta - _reloj.Ahora).TotalDays))
+            : 0;
+        (TitularMovil, PalabraMovil, RestoMovil, DiasQueQuedan) = certificado.Estado switch
+        {
+            EstadoDeCertificado.Vigente => (datos.Titular, string.Empty, Linea, 0),
+            EstadoDeCertificado.VencePronto => (
+                datos.Titular, Palabra,
+                dias == 1 ? Textos.Movil_TarjetaQueda : Formato.Aplicar(Textos.Movil_TarjetaQuedan, dias), dias),
+            _ => (Titular, string.Empty, Linea, 0),
+        };
         Estado = certificado.Estado switch
         {
             EstadoDeCertificado.Vigente => EstadoDeLaTarjeta.Vigente,

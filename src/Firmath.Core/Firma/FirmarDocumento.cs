@@ -98,6 +98,7 @@ public sealed class FirmarDocumento(
         try
         {
             var antes = motor.Abrir(solicitud.RutaOriginal, solicitud.ContrasenaPdf);
+            if (!PdfReparado.SePuedeFirmar(antes, solicitud.RutaOriginal)) return new(null, hash, ErrorDeFirma.PdfDanado);
             if (antes.DocMdp == NivelDocMdp.SinCambios) return new(null, hash, ErrorDeFirma.NoAdmiteMasFirmas);
             if (solicitud.Colocacion is { } colocacion && ColocarFirma.EstaEncimaDeOtraFirma(antes, colocacion))
                 return new(null, hash, ErrorDeFirma.EncimaDeOtraFirma);
@@ -111,9 +112,11 @@ public sealed class FirmarDocumento(
                 CertificadoFirmante = certificado.Certificado.RawData,
                 HoraDeclarada = reloj.Ahora,
                 SellarTiempo = direccion is null ? null : (huella, h) => tsa.Sellar(direccion, huella, h),
+                ReescribirSiEstaReparado = antes.Reparado,
             });
 
-            if (!EsCorrecto(solicitud, temporal, firma.NombreDelCampo)) return new(null, hash, ErrorDeFirma.ComprobacionFallida);
+            if (!EsCorrecto(solicitud, temporal, firma.NombreDelCampo, incremental: !antes.Reparado))
+                return new(null, hash, ErrorDeFirma.ComprobacionFallida);
 
             var estadoDelSello = !selloPedido ? EstadoDelSello.NoPedido : firma.ConSello ? EstadoDelSello.Anadido : EstadoDelSello.Fallido;
             var rutaDelFirmado = RenombrarSinSobrescribir(temporal, solicitud.RutaDestino);
@@ -234,14 +237,18 @@ public sealed class FirmarDocumento(
     }
 
     /// <summary>
-    /// El firmado empieza con los bytes del original (revisión incremental), el motor puede volver a abrirlo y
-    /// contiene el campo recién firmado, que cubre todo el archivo y cuyo CMS es íntegro según <see cref="ISignatureVerifier"/>.
+    /// El firmado empieza con los bytes del original (revisión incremental; no se exige si el original estaba reparado
+    /// y sin firmas, porque el motor lo reescribe completo), el motor puede volver a abrirlo sin repararlo y contiene el
+    /// campo recién firmado, que cubre todo el archivo y cuyo CMS es íntegro según <see cref="ISignatureVerifier"/>.
     /// </summary>
-    private bool EsCorrecto(SolicitudDeFirma solicitud, string temporal, string campo)
+    private bool EsCorrecto(SolicitudDeFirma solicitud, string temporal, string campo, bool incremental)
     {
-        var original = File.ReadAllBytes(solicitud.RutaOriginal);
         var firmado = File.ReadAllBytes(temporal);
-        if (firmado.Length <= original.Length || !firmado.AsSpan(0, original.Length).SequenceEqual(original)) return false;
+        if (incremental)
+        {
+            var original = File.ReadAllBytes(solicitud.RutaOriginal);
+            if (firmado.Length <= original.Length || !firmado.AsSpan(0, original.Length).SequenceEqual(original)) return false;
+        }
         try
         {
             var despues = motor.Abrir(temporal, solicitud.ContrasenaPdf);

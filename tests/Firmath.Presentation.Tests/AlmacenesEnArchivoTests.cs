@@ -40,23 +40,28 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
         Assert.False(new ArchivoDeAjustes(ruta).Cargar("carpeta").ComprobarEnLinea);
     }
 
-    [Fact]
-    public void El_tema_Del_sistema_guardado_por_versiones_anteriores_se_lee_como_Como_Windows()
+    [Theory]
+    [InlineData("ComoWindows", Tema.DelSistema)]
+    [InlineData("DelSistema", Tema.DelSistema)]
+    [InlineData("Claro", Tema.Claro)]
+    [InlineData("Oscuro", Tema.Oscuro)]
+    public void Cada_tema_guardado_se_lee_como_su_valor(string guardado, Tema esperado)
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
         Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
-        File.WriteAllText(ruta, """{ "CarpetaDeFirmados": "carpeta", "Tema": "DelSistema" }""");
+        File.WriteAllText(ruta, "{ \"CarpetaDeFirmados\": \"carpeta\", \"Tema\": \"" + guardado + "\" }");
 
-        Assert.Equal(Tema.ComoWindows, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
+        Assert.Equal(esperado, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
     }
 
     [Fact]
-    public void El_tema_Como_Windows_se_guarda_y_se_lee_igual()
+    public void El_tema_Del_sistema_se_guarda_como_DelSistema_y_se_lee_igual()
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
-        new ArchivoDeAjustes(ruta).Guardar(AjustesDeUsuario.Predeterminados("carpeta") with { Tema = Tema.ComoWindows });
+        new ArchivoDeAjustes(ruta).Guardar(AjustesDeUsuario.Predeterminados("carpeta") with { Tema = Tema.DelSistema });
 
-        Assert.Equal(Tema.ComoWindows, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
+        Assert.Contains("\"DelSistema\"", File.ReadAllText(ruta));
+        Assert.Equal(Tema.DelSistema, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
     }
 
     [Fact]

@@ -5,16 +5,17 @@
     x:Class="Firmath.App.Maui.Vistas.ConfirmarPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:confirmar="clr-namespace:Firmath.Presentation.Confirmar;assembly=Firmath.Presentation"
     xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
     x:DataType="confirmar:ConfirmarViewModel">
 
     <Grid RowDefinitions="56,Auto,*,Auto">
 
-        <!-- Cabecera: Atrás, el documento con la etapa, y Cancelar. -->
+        <!-- Cabecera: Atrás, el documento con la etapa. -->
         <Grid
             Padding="8,0"
-            ColumnDefinitions="Auto,*,Auto"
+            ColumnDefinitions="Auto,*"
             ColumnSpacing="4">
             <Button
                 Command="{Binding AtrasCommand}"
@@ -32,11 +33,6 @@
                     Text="{x:Static movil:TextosMovil.EtapaConfirmar}"
                     TextColor="{DynamicResource grafito-suave}" />
             </VerticalStackLayout>
-            <Button
-                Grid.Column="2"
-                Command="{Binding CancelarCommand}"
-                Style="{StaticResource enlace}"
-                Text="{x:Static movil:TextosMovil.Cancelar}" />
         </Grid>
 
         <!-- Progreso: los tres pasos completos. -->
@@ -58,41 +54,13 @@
                 </VerticalStackLayout>
 
                 <!-- Estado de error: palabra, frase y una salida. -->
-                <Border IsVisible="{Binding HayError}" Style="{StaticResource aviso-de-error}">
-                    <Border.Triggers>
-                        <DataTrigger
-                            Binding="{Binding ErrorGravedad}"
-                            TargetType="Border"
-                            Value="{x:Static confirmar:GravedadDeError.Aviso}">
-                            <Setter Property="Stroke" Value="{DynamicResource ambar}" />
-                        </DataTrigger>
-                    </Border.Triggers>
-                    <VerticalStackLayout Spacing="10">
-                        <VerticalStackLayout Spacing="4">
-                            <Label
-                                FontAttributes="Bold"
-                                Text="{Binding ErrorPalabra}"
-                                TextColor="{DynamicResource lacre}">
-                                <Label.Triggers>
-                                    <DataTrigger
-                                        Binding="{Binding ErrorGravedad}"
-                                        TargetType="Label"
-                                        Value="{x:Static confirmar:GravedadDeError.Aviso}">
-                                        <Setter Property="TextColor" Value="{DynamicResource grafito}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-                            <Label Text="{Binding ErrorFrase}" />
-                        </VerticalStackLayout>
-                        <Button
-                            Padding="16,0"
-                            Command="{Binding SalidaCommand}"
-                            HorizontalOptions="Start"
-                            MinimumHeightRequest="44"
-                            Style="{StaticResource secundario}"
-                            Text="{Binding ErrorSalida}" />
-                    </VerticalStackLayout>
-                </Border>
+                <controles:FranjaDeError
+                    Gravedad="{Binding ErrorGravedad}"
+                    Frase="{Binding ErrorFrase}"
+                    IsVisible="{Binding HayError}"
+                    Palabra="{Binding ErrorPalabra}"
+                    SalidaComando="{Binding SalidaCommand}"
+                    SalidaTexto="{Binding ErrorSalida}" />
 
                 <Border
                     Padding="16"

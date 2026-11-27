@@ -99,6 +99,27 @@ public sealed class AbrirPdfEnLaMesaTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_e.Carpeta, "Protegido_firmado.pdf")));
     }
 
+    /// <summary>Como un PDF impreso desde Chrome: el motor repara la xref, pero no tiene firmas y se firma.</summary>
+    [Fact]
+    public async Task Un_PDF_reparado_sin_firmas_se_abre_sin_error_y_se_firma()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await _e.ElegirCertificadoAsync();
+        var pdf = _e.Entorno.PdfConObjetoInexistente("Impreso.pdf");
+        var antes = File.ReadAllBytes(pdf);
+
+        await _e.Mesa.AbrirPdfAsync(pdf);
+
+        Assert.False(_e.Mesa.HayError);
+        var confirmar = await _e.SeguirSinFirmaVisibleAsync();
+        confirmar.Contrasena = CertificadosDePrueba.Contrasena;
+        await confirmar.FirmarCommand.ExecuteAsync(null);
+        Assert.IsType<Firmado.FirmadoViewModel>(_e.Navegacion.Visible);
+        Assert.Equal(antes, File.ReadAllBytes(pdf));
+        var ind = Assert.Single(VerificadorIndependiente.Verificar(File.ReadAllBytes(Path.Combine(_e.Carpeta, "Impreso_firmado.pdf"))));
+        Assert.True(ind.Integra, ind.Error);
+    }
+
     [Fact]
     public async Task Sin_certificado_la_contrasena_del_PDF_sigue_por_Importar_hasta_Confirmar()
     {
@@ -122,9 +143,12 @@ public sealed class AbrirPdfEnLaMesaTests : IDisposable
     [Fact]
     public async Task Un_PDF_danado_se_explica_en_la_Mesa_con_la_salida_Elegir_otro_PDF()
     {
-        var sano = _e.Entorno.Pdf("Sano.pdf");
+        // Truncado y ya firmado: un PDF reparado con firmas es «PDF dañado» (uno sin firmas se abre, ADR 0003).
+        var firmado = _e.Entorno.Ruta("Firmado.pdf");
+        using (var certificado = CertificadosDePrueba.Cargar(CertificadosDePrueba.Pkcs12()))
+            Fixtures.FirmarPkcs7(_e.Entorno.Pdf("Sano.pdf"), firmado, certificado, DateTimeOffset.UtcNow);
         var truncado = _e.Entorno.Ruta("Truncado.pdf");
-        File.WriteAllBytes(truncado, File.ReadAllBytes(sano)[..^40]);
+        File.WriteAllBytes(truncado, File.ReadAllBytes(firmado)[..^40]);
         await _e.Navegacion.IniciarAsync();
         await _e.ElegirCertificadoAsync();
 

@@ -5,22 +5,18 @@
     x:Class="Firmath.App.Maui.Vistas.VerificarPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:confirmar="clr-namespace:Firmath.Presentation.Confirmar;assembly=Firmath.Presentation"
     xmlns:verificar="clr-namespace:Firmath.Presentation.Verificar;assembly=Firmath.Presentation"
+    xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
     x:DataType="verificar:VerificarViewModel">
 
-    <Grid RowDefinitions="56,*">
+    <!-- Sin cabecera: la barra inferior ya lleva la navegación. Como en la Mesa y Ajustes, el contenido empieza a
+         16 dp del borde. -->
+    <Grid RowDefinitions="*,Auto">
 
-        <Grid Padding="8,0" ColumnDefinitions="Auto,*">
-            <Button
-                Command="{Binding VolverCommand}"
-                SemanticProperties.Description="{Binding VolverTexto}"
-                Style="{StaticResource icono}"
-                Text="‹" />
-        </Grid>
-
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="20,0,20,32" Spacing="16">
+        <ScrollView>
+            <VerticalStackLayout Padding="20,16,20,32" Spacing="16">
 
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                     <Label Style="{StaticResource titulo}" Text="{Binding Titulo}" />
@@ -36,7 +32,7 @@
                 </Grid>
 
                 <!-- El archivo y su resumen: "3 firmas: 1 válida, 1 no comprobada, 1 con cambios". -->
-                <Border Padding="14,12" Style="{StaticResource tarjeta}">
+                <Border Padding="14,12" Style="{StaticResource tarjeta}" IsVisible="{Binding HayArchivo}">
                     <Grid>
                         <VerticalStackLayout Spacing="2">
                             <Label
@@ -62,41 +58,30 @@
                     Color="{DynamicResource grafito-suave}" />
 
                 <!-- Errores: "Ya no encontramos este archivo.", PDF protegido o dañado... -->
-                <Border IsVisible="{Binding HayError}" Style="{StaticResource aviso-de-error}">
-                    <Border.Triggers>
-                        <DataTrigger
-                            Binding="{Binding ErrorGravedad}"
-                            TargetType="Border"
-                            Value="{x:Static confirmar:GravedadDeError.Aviso}">
-                            <Setter Property="Stroke" Value="{DynamicResource ambar}" />
-                        </DataTrigger>
-                    </Border.Triggers>
-                    <VerticalStackLayout Spacing="10">
-                        <Label FontAttributes="Bold" Text="{Binding ErrorPalabra}" />
-                        <Label Text="{Binding ErrorFrase}" />
-                        <VerticalStackLayout IsVisible="{Binding PideContrasenaPdf}" Spacing="6">
-                            <Label
-                                FontAttributes="Bold"
-                                FontSize="14"
-                                Text="{Binding ContrasenaPdfEtiqueta}" />
-                            <Border Style="{StaticResource campo}">
-                                <Entry
-                                    IsPassword="True"
-                                    ReturnCommand="{Binding ComprobarConContrasenaCommand}"
-                                    SemanticProperties.Description="{Binding ContrasenaPdfEtiqueta}"
-                                    Text="{Binding ContrasenaPdf, Mode=TwoWay}" />
-                            </Border>
-                            <Button Command="{Binding ComprobarConContrasenaCommand}" Text="{Binding ComprobarDeNuevoTexto}" />
-                        </VerticalStackLayout>
-                        <Button
-                            Padding="16,0"
-                            Command="{Binding SalidaCommand}"
-                            HorizontalOptions="Start"
-                            MinimumHeightRequest="44"
-                            Style="{StaticResource secundario}"
-                            Text="{Binding ErrorSalida}" />
+                <controles:FranjaDeError
+                    Gravedad="{Binding ErrorGravedad}"
+                    EspaciadoDelTexto="10"
+                    Frase="{Binding ErrorFrase}"
+                    IsVisible="{Binding HayError}"
+                    Palabra="{Binding ErrorPalabra}"
+                    PalabraEnColor="False"
+                    SalidaComando="{Binding SalidaCommand}"
+                    SalidaTexto="{Binding ErrorSalida}">
+                    <VerticalStackLayout IsVisible="{Binding PideContrasenaPdf}" Spacing="6">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="14"
+                            Text="{Binding ContrasenaPdfEtiqueta}" />
+                        <Border Style="{StaticResource campo}">
+                            <Entry
+                                IsPassword="True"
+                                ReturnCommand="{Binding ComprobarConContrasenaCommand}"
+                                SemanticProperties.Description="{Binding ContrasenaPdfEtiqueta}"
+                                Text="{Binding ContrasenaPdf, Mode=TwoWay}" />
+                        </Border>
+                        <Button Command="{Binding ComprobarConContrasenaCommand}" Text="{Binding ComprobarDeNuevoTexto}" />
                     </VerticalStackLayout>
-                </Border>
+                </controles:FranjaDeError>
 
                 <!-- Una tarjeta por firma. -->
                 <VerticalStackLayout
@@ -259,5 +244,7 @@
                 </Border>
             </VerticalStackLayout>
         </ScrollView>
+
+        <vistas:BarraDeSecciones Grid.Row="1" />
     </Grid>
 </ContentPage>

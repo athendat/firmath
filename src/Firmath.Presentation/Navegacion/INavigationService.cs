@@ -6,7 +6,7 @@ namespace Firmath.Presentation.Navegacion;
 /// <summary>
 /// Navegación por ViewModel. La pila tiene una sola rama y su raíz es siempre la Mesa:
 /// Mesa → Colocar → Confirmar → Firmado, y Verificar, Mis certificados y Ajustes se abren
-/// sobre la Mesa y vuelven a ella. Esos tres y la Mesa son los destinos de primer nivel
+/// sobre la Mesa y vuelven a ella. Esos tres y la Mesa son las secciones
 /// (<see cref="DestinoPrincipal"/>): elegir uno reemplaza lo que haya sobre la Mesa.
 /// </summary>
 public interface INavigationService
@@ -39,19 +39,19 @@ public interface INavigationService
     Task VolverALaMesaAsync();
 
     /// <summary>
-    /// Lleva a un destino de primer nivel (la barra lateral de Windows): reemplaza todo lo que haya sobre la Mesa por ese
+    /// Lleva a una sección (la barra lateral de Windows): reemplaza todo lo que haya sobre la Mesa por ese
     /// destino, sin apilarlo encima de lo anterior. <see cref="DestinoPrincipal.Firmar"/> deja solo la Mesa. Si ya es la
     /// pantalla visible, no hace nada.
     /// </summary>
     Task IrADestinoAsync(DestinoPrincipal destino);
 
     /// <summary>
-    /// Si se ve la barra lateral: solo cuando la pila no tiene más que destinos de primer nivel. Se oculta en la
+    /// Si se ve la navegación principal (la barra lateral de Windows, la barra inferior o el riel de Android): solo cuando la pila no tiene más que secciones. Se oculta en la
     /// configuración inicial (Bienvenida, Importar certificado, Crear mi firma) y en el flujo de firma (Colocar,
     /// Confirmar, Firmado), también cuando desde ellos se abre de paso un destino (por ejemplo, Ver firmas en Colocar).
     /// </summary>
-    bool BarraLateralVisible { get; }
+    bool NavegacionPrincipalVisible { get; }
 
-    /// <summary>El destino de primer nivel que se ve, para marcarlo en la barra; nulo si la barra no se ve.</summary>
+    /// <summary>La sección que se ve, para marcarlo en la barra; nulo si la barra no se ve.</summary>
     DestinoPrincipal? DestinoActual { get; }
 }

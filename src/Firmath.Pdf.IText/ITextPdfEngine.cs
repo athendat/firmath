@@ -28,6 +28,19 @@ public sealed partial class ITextPdfEngine : IPdfEngine
     private const int ReservaSinSello = 16 * 1024;
     private const int ReservaConSello = 32 * 1024;
 
+    /// <summary>
+    /// iText registra los valores por defecto de su contenedor (DIContainer) con <c>Assembly.Load("iText.Layout")</c> y
+    /// <c>Assembly.Load("iText.Forms")</c>, y los ensamblados se llaman <c>itext.layout</c> e <c>itext.forms</c>. En
+    /// Windows funciona; en Android esa carga falla (iText se traga el error) y la firma visible caía con
+    /// NullReferenceException, que FIRMATH mostraba como «PDF dañado». Se registran aquí, por referencia directa.
+    /// </summary>
+    static ITextPdfEngine()
+    {
+        _ = new iText.Kernel.Utils.RegisterDefaultDiContainer();
+        _ = new iText.Layout.Utils.RegisterDefaultDiContainer();
+        _ = new iText.Forms.Util.RegisterDefaultDiContainer();
+    }
+
     public DocumentoPdf Abrir(string ruta, string? contrasenaPdf = null)
     {
         var bytes = LeerArchivo(ruta);
@@ -156,16 +169,42 @@ public sealed partial class ITextPdfEngine : IPdfEngine
             propiedades.SetPageNumber(1); // invisible: sin rectángulo
         }
 
+        // Un original reparado no admite el modo incremental de iText («Append mode requires a document without errors»):
+        // si se pide, se reescribe completo (sin modo incremental) a partir de la estructura reconstruida.
+        var (origen, reescribir) = peticion.ReescribirSiEstaReparado ? ParaReescribir(original, peticion.ContrasenaPdf) : (original, false);
+        var estampado = reescribir ? new StampingProperties() : new StampingProperties().UseAppendMode();
         var salida = new MemoryStream();
-        Traducir(original, peticion.ContrasenaPdf, () =>
+        Traducir(origen, peticion.ContrasenaPdf, () =>
         {
-            var firmante = new PdfSigner(Lector(original, peticion.ContrasenaPdf), salida, new StampingProperties().UseAppendMode());
+            var firmante = new PdfSigner(Lector(origen, peticion.ContrasenaPdf), salida, estampado);
             firmante.SetSignerProperties(propiedades);
             firmante.SignExternalContainer(contenedor, reserva);
             return true;
         });
         File.WriteAllBytes(peticion.RutaDestino, salida.ToArray());
         return new ResultadoDeFirmaPdf(nombre, contenedor.ConSello);
+    }
+
+    /// <summary>
+    /// Los bytes desde los que se firma y si hay que reescribir: si el original se repara al abrirlo (como en
+    /// <see cref="Abrir"/>), los bytes reparables y true; si no, el original y false (firma incremental).
+    /// </summary>
+    private static (byte[] Bytes, bool Reescribir) ParaReescribir(byte[] original, string? contrasena)
+    {
+        if (!TerminaEnUnaRevision(original)) return (ConTrailerReconstruido(original) ?? original, true);
+        try
+        {
+            return (original, Traducir(original, contrasena, () =>
+            {
+                using var lector = Lector(original, contrasena);
+                using var pdf = new PdfDocument(lector);
+                return lector.HasRebuiltXref();
+            }));
+        }
+        catch (PdfEngineException ex) when (ex.Fallo == FalloPdf.Danado && ConTrailerReconstruido(original) is not null)
+        {
+            return (ConTrailerReconstruido(original)!, true);
+        }
     }
 
     /// <summary>

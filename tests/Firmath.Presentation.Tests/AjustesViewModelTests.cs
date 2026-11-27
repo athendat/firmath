@@ -78,6 +78,18 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
+    public void El_tercer_tema_se_puede_elegir_desde_Ajustes()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        ajustes.ElegirDelSistemaCommand.Execute(null);
+
+        Assert.Equal(Tema.DelSistema, _e.Temas.Actual);
+        Assert.Equal(Tema.DelSistema, ajustes.TemaElegido);
+        Assert.True(ajustes.EsDelSistema);
+    }
+
+    [Fact]
     public async Task El_sufijo_guardado_es_el_que_propone_Guardar_como()
     {
         await _e.Navegacion.IniciarAsync();
@@ -150,7 +162,8 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal("Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu PC.", ajustes.SelloAyuda);
         Assert.Equal("Dirección del servicio de sellado", ajustes.DireccionEtiqueta);
         Assert.Equal("Editar mi firma", ajustes.EditarFirmaTexto);
-        Assert.Matches(@"^FIRMATH \d+\.\d+\.\d+(-[0-9A-Za-z.-]+)? de ATHENDAT · firmath\.cu$", ajustes.Version);
+        Assert.Matches(@"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)? desarrollada por$", ajustes.PieVersion);
+        Assert.Equal("FIRMATH", ajustes.PieMarca);
     }
 
     [Fact]
@@ -158,7 +171,17 @@ public sealed class AjustesViewModelTests : IDisposable
     {
         var ajustes = _e.Crear<AjustesViewModel>();
 
-        Assert.Equal("FIRMATH 2.4.7 de ATHENDAT · firmath.cu", ajustes.Version);
+        Assert.Equal("2.4.7 desarrollada por", ajustes.PieVersion);
+    }
+
+    [Fact]
+    public async Task El_enlace_del_pie_abre_athendat()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        await ajustes.AbrirAthendatCommand.ExecuteAsync(null);
+
+        Assert.Equal([new Uri("https://athendat.cu")], _e.Enlaces.Abiertos);
     }
 
     [Fact]
@@ -169,17 +192,5 @@ public sealed class AjustesViewModelTests : IDisposable
         ajustes.Sufijo = "_v2/:*";
 
         Assert.Equal("_v2", ajustes.Sufijo);
-    }
-
-    [Fact]
-    public async Task Desde_la_Mesa_el_engranaje_abre_Ajustes_y_Volver_a_Firmar_regresa_a_ella()
-    {
-        await _e.Navegacion.IniciarAsync();
-
-        await _e.Mesa.AbrirAjustesCommand.ExecuteAsync(null);
-        var ajustes = Assert.IsType<AjustesViewModel>(_e.Navegacion.Visible);
-        await ajustes.VolverALaMesaCommand.ExecuteAsync(null);
-
-        Assert.IsType<MesaViewModel>(_e.Navegacion.Visible);
     }
 }

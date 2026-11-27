@@ -8,17 +8,12 @@ using Firmath.Pruebas.Comun;
 
 namespace Firmath.Presentation.Tests;
 
-/// <summary>S3: recordar el certificado en Importar, la etiqueta de la cabecera y el aviso de la Mesa.</summary>
+/// <summary>S3: recordar el certificado en Importar, la tarjeta del certificado en la Mesa.</summary>
 public sealed class MiCertificadoEnLaMesaTests : IDisposable
 {
-    private static readonly string[] Meses =
-        ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-
     private readonly Escenario _e = new();
 
     public void Dispose() => _e.Dispose();
-
-    private static string FechaSinAnio(DateTimeOffset f) => $"{f.Day} de {Meses[f.Month - 1]}";
 
     private async Task<string> ImportarAsync(string nombre, string sujeto, DateTimeOffset? hasta = null, bool recordar = true)
     {
@@ -67,81 +62,104 @@ public sealed class MiCertificadoEnLaMesaTests : IDisposable
     }
 
     [Fact]
-    public async Task Sin_ningun_certificado_la_Mesa_no_muestra_etiqueta_ni_aviso()
+    public async Task Sin_ningun_certificado_la_tarjeta_de_la_Mesa_invita_a_importar_y_lleva_a_Importar()
     {
         await _e.Navegacion.IniciarAsync();
 
         _e.Mesa.Actualizar();
+        var tarjeta = _e.Mesa.Tarjeta;
 
-        Assert.False(_e.Mesa.HayEtiquetaDeCertificado);
-        Assert.False(_e.Mesa.HayAviso);
+        Assert.Equal(EstadoDeLaTarjeta.SinCertificado, tarjeta.Estado);
+        Assert.Equal("Importa tu certificado", tarjeta.TitularMovil);
+        Assert.Equal(string.Empty, tarjeta.PalabraMovil);
+        Assert.Equal("Lo necesitas para firmar", tarjeta.RestoMovil);
+
+        await tarjeta.AbrirCommand.ExecuteAsync(null);
+
+        Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
     }
 
     [Fact]
-    public async Task La_etiqueta_de_un_certificado_vigente_dice_hasta_cuando_y_no_es_ambar()
+    public async Task Un_certificado_vigente_muestra_titular_y_vigente_hasta_y_lleva_a_Mis_certificados()
     {
         await _e.Navegacion.IniciarAsync();
         await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", new DateTimeOffset(2028, 3, 14, 12, 0, 0, TimeSpan.Zero));
 
         _e.Mesa.Actualizar();
+        var tarjeta = _e.Mesa.Tarjeta;
 
-        Assert.True(_e.Mesa.HayEtiquetaDeCertificado);
-        Assert.Equal("María Pérez Díaz · vigente hasta mar. 2028", _e.Mesa.EtiquetaDeCertificado);
-        Assert.Equal("Certificado de María Pérez Díaz, vigente hasta marzo de 2028. Ver mis certificados", _e.Mesa.EtiquetaDeCertificadoAccesible);
-        Assert.False(_e.Mesa.EtiquetaDeCertificadoAmbar);
-        Assert.False(_e.Mesa.HayAviso);
+        Assert.Equal(EstadoDeLaTarjeta.Vigente, tarjeta.Estado);
+        Assert.Equal("María Pérez Díaz", tarjeta.TitularMovil);
+        Assert.Equal(string.Empty, tarjeta.PalabraMovil);
+        Assert.Equal("Vigente hasta mar. 2028", tarjeta.RestoMovil);
+        Assert.Equal(0, tarjeta.DiasQueQuedan);
+
+        await tarjeta.AbrirCommand.ExecuteAsync(null);
+
+        Assert.IsType<CertificadosViewModel>(_e.Navegacion.Visible);
     }
 
     [Fact]
-    public async Task Con_30_dias_o_menos_la_etiqueta_se_vuelve_ambar_y_la_Mesa_avisa_con_un_solo_certificado()
+    public async Task Con_30_dias_o_menos_la_tarjeta_dice_vence_pronto_con_los_dias_que_quedan()
     {
         await _e.Navegacion.IniciarAsync();
-        var vence = DateTimeOffset.UtcNow.AddDays(29);
-        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", vence);
+        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", DateTimeOffset.UtcNow.AddDays(8).AddHours(12));
+
+        _e.Mesa.Actualizar();
+        var tarjeta = _e.Mesa.Tarjeta;
+
+        Assert.Equal(EstadoDeLaTarjeta.VencePronto, tarjeta.Estado);
+        Assert.Equal("María Pérez Díaz", tarjeta.TitularMovil);
+        Assert.Equal("Vence pronto", tarjeta.PalabraMovil);
+        Assert.Equal(" · quedan 9 días", tarjeta.RestoMovil);
+        Assert.Equal(9, tarjeta.DiasQueQuedan);
+
+        await tarjeta.AbrirCommand.ExecuteAsync(null);
+
+        Assert.IsType<CertificadosViewModel>(_e.Navegacion.Visible);
+    }
+
+    [Fact]
+    public async Task Cuando_queda_un_solo_dia_la_tarjeta_lo_dice_en_singular()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", DateTimeOffset.UtcNow.AddHours(5));
 
         _e.Mesa.Actualizar();
 
-        Assert.Equal("María Pérez Díaz · vence pronto", _e.Mesa.EtiquetaDeCertificado);
-        Assert.Equal("Certificado de María Pérez Díaz, vence pronto. Ver mis certificados", _e.Mesa.EtiquetaDeCertificadoAccesible);
-        Assert.True(_e.Mesa.EtiquetaDeCertificadoAmbar);
-        Assert.True(_e.Mesa.HayAviso);
-        Assert.Equal($"Tu certificado vence el {FechaSinAnio(vence)}.", _e.Mesa.AvisoFrase);
-        Assert.Equal("Renuévalo antes para seguir firmando.", _e.Mesa.AvisoResto);
+        Assert.Equal(1, _e.Mesa.Tarjeta.DiasQueQuedan);
+        Assert.Equal(" · queda 1 día", _e.Mesa.Tarjeta.RestoMovil);
     }
 
     [Fact]
-    public async Task Con_varios_certificados_el_aviso_dice_de_quien_es_el_que_vence()
-    {
-        await _e.Navegacion.IniciarAsync();
-        var vence = DateTimeOffset.UtcNow.AddDays(10);
-        await ImportarAsync("athendat.p12", "CN=ATHENDAT S.R.L., O=ATHENDAT S.R.L., C=CU", vence);
-        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", new DateTimeOffset(2028, 3, 14, 12, 0, 0, TimeSpan.Zero));
-
-        _e.Mesa.Actualizar();
-
-        Assert.True(_e.Mesa.HayAviso);
-        Assert.Equal($"Tu certificado de ATHENDAT S.R.L. vence el {FechaSinAnio(vence)}.", _e.Mesa.AvisoFrase);
-    }
-
-    [Fact]
-    public async Task Un_certificado_que_aun_no_vence_pronto_no_provoca_aviso_aunque_haya_otro()
+    public async Task Con_31_dias_la_tarjeta_aun_no_avisa()
     {
         await _e.Navegacion.IniciarAsync();
         await ImportarAsync("a.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU", DateTimeOffset.UtcNow.AddDays(31));
 
         _e.Mesa.Actualizar();
 
-        Assert.False(_e.Mesa.HayAviso);
-        Assert.False(_e.Mesa.EtiquetaDeCertificadoAmbar);
+        Assert.Equal(EstadoDeLaTarjeta.Vigente, _e.Mesa.Tarjeta.Estado);
+        Assert.Equal(string.Empty, _e.Mesa.Tarjeta.PalabraMovil);
     }
 
     [Fact]
-    public async Task Pulsar_la_etiqueta_o_el_aviso_abre_Mis_certificados()
+    public async Task Un_predeterminado_vencido_se_muestra_vencido_y_lleva_a_Mis_certificados()
     {
         await _e.Navegacion.IniciarAsync();
-        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", DateTimeOffset.UtcNow.AddDays(5));
+        var datos = new Firmath.Core.Certificados.DatosDelCertificado(
+            "María Pérez Díaz", "Segurmática", Firmath.Core.Certificados.TipoDeTitular.PersonaNatural,
+            new DateTimeOffset(2024, 6, 30, 12, 0, 0, TimeSpan.Zero), new DateTimeOffset(2025, 6, 30, 12, 0, 0, TimeSpan.Zero), "VENCIDO", "01");
+        _e.Almacen.Guardar(new Firmath.Core.Certificados.CertificadoGuardado(datos, [1], Predeterminado: true));
 
-        await _e.Mesa.AbrirMisCertificadosCommand.ExecuteAsync(null);
+        _e.Mesa.Actualizar();
+        var tarjeta = _e.Mesa.Tarjeta;
+
+        Assert.Equal(EstadoDeLaTarjeta.Vencido, tarjeta.Estado);
+        Assert.Equal("María Pérez Díaz · vencido", tarjeta.TitularMovil);
+        Assert.Equal("Importa o elige otro para firmar.", tarjeta.RestoMovil);
+
+        await tarjeta.AbrirCommand.ExecuteAsync(null);
 
         Assert.IsType<CertificadosViewModel>(_e.Navegacion.Visible);
     }

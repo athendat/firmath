@@ -4,10 +4,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Firmath.Core;
 using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
 using Firmath.Core.Verificacion;
 using Firmath.Presentation.Ajustes;
+using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Navegacion;
@@ -73,7 +75,10 @@ public sealed partial class ColocarViewModel(
     ISettingsStore almacenDeAjustes,
     IRutasDeUsuario rutas,
     INavigationService navegacion,
-    ITextosDeColocar textos) : ObservableObject, INavegable, IAlVolver
+    ITextosDeColocar textos,
+    IAppearanceRenderer renderizador,
+    IClock reloj,
+    CertificadoEnSesion sesion) : ObservableObject, INavegable, IAlVolver
 {
     /// <summary>Ancho con el que aparece la apariencia al hacer clic (2,5 pulgadas).</summary>
     internal const double AnchoInicial = 180;
@@ -99,6 +104,9 @@ public sealed partial class ColocarViewModel(
 
     /// <summary>La apariencia está en la colocación recordada y el usuario no la ha puesto de nuevo.</summary>
     private bool _colocacionRecordada;
+
+    /// <summary>Cada carga de la apariencia cambia el número; una regeneración que llega tarde no pisa a la nueva.</summary>
+    private int _versionDeApariencia;
 
     public string Etapa { get; } = textos.Etapa;
 
@@ -141,6 +149,10 @@ public sealed partial class ColocarViewModel(
     public string PaginaAnteriorTexto { get; } = Textos.MovilFirma_PaginaAnterior;
 
     public string PaginaSiguienteTexto { get; } = Textos.MovilFirma_PaginaSiguiente;
+
+    public string PrimeraPaginaTexto { get; } = Textos.MovilFirma_PrimeraPagina;
+
+    public string UltimaPaginaTexto { get; } = Textos.MovilFirma_UltimaPagina;
 
     public string NoAdmitePalabra { get; } = Textos.Error_PalabraNoAdmiteMasFirmas;
 
@@ -249,7 +261,7 @@ public sealed partial class ColocarViewModel(
         _ruta = pdf.Ruta;
         _contrasenaPdf = pdf.ContrasenaPdf;
         NombreDelDocumento = Path.GetFileName(_ruta);
-        CargarApariencia();
+        await CargarAparienciaAsync().ConfigureAwait(true);
 
         // Abrir el PDF lee el archivo: fuera del hilo de la interfaz. La Mesa ya comprobó que se abre.
         var ruta = _ruta;
@@ -291,7 +303,7 @@ public sealed partial class ColocarViewModel(
     public void AlVolver()
     {
         // Se vuelve de "Cambiar apariencia" (o de Confirmar): la apariencia puede ser otra.
-        CargarApariencia();
+        _ = CargarAparienciaAsync();
         if (HayRecuadro)
         {
             Ajustar(RecuadroX, RecuadroY, RecuadroAncho, RecuadroAncho / _proporcion);
@@ -426,6 +438,12 @@ public sealed partial class ColocarViewModel(
     [RelayCommand(CanExecute = nameof(HayPaginaSiguiente))]
     private Task PaginaSiguienteAsync() => MostrarPaginaAsync(_paginas[Array.IndexOf(_paginas, PaginaVisible) + 1]);
 
+    [RelayCommand(CanExecute = nameof(HayPaginaAnterior))]
+    private Task PrimeraPaginaAsync() => MostrarPaginaAsync(_paginas[0]);
+
+    [RelayCommand(CanExecute = nameof(HayPaginaSiguiente))]
+    private Task UltimaPaginaAsync() => MostrarPaginaAsync(_paginas[^1]);
+
     private async Task MostrarPaginaAsync(int numero)
     {
         var pagina = _documento!.Paginas.FirstOrDefault(p => p.Numero == numero);
@@ -440,6 +458,8 @@ public sealed partial class ColocarViewModel(
         OnPropertyChanged(nameof(PaginaDeTotal));
         PaginaAnteriorCommand.NotifyCanExecuteChanged();
         PaginaSiguienteCommand.NotifyCanExecuteChanged();
+        PrimeraPaginaCommand.NotifyCanExecuteChanged();
+        UltimaPaginaCommand.NotifyCanExecuteChanged();
         foreach (var m in Miniaturas)
         {
             m.Actual = m.Numero == numero;
@@ -527,10 +547,48 @@ public sealed partial class ColocarViewModel(
 
     // ----- Apariencia -----
 
-    private void CargarApariencia()
+    /// <summary>
+    /// "Tu firma" y el recuadro muestran la apariencia dibujada ahora (igual que Confirmar al firmar), no el PNG
+    /// guardado: un PNG de una versión anterior puede llevar datos que la apariencia ya no pide. Mientras se dibuja,
+    /// o si el motor falla, se muestra el PNG guardado.
+    /// </summary>
+    private async Task CargarAparienciaAsync()
     {
-        AparienciaPng = apariencias.Actual()?.Png;
+        var version = ++_versionDeApariencia;
+        var guardada = apariencias.Actual();
+        AparienciaPng = guardada?.Png;
         _proporcion = ProporcionDe(AparienciaPng) ?? ProporcionPorDefecto;
+        if (guardada is null)
+        {
+            return;
+        }
+
+        byte[] png;
+        try
+        {
+            png = await renderizador.GenerarPngAsync(LineasDeApariencia.Solicitud(guardada, sesion.Datos?.Titular, reloj.Ahora))
+                .ConfigureAwait(true);
+        }
+#pragma warning disable CA1031 // El motor de dibujo de cada plataforma puede fallar de muchas formas: se queda el PNG guardado, sin mensajes.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            return;
+        }
+
+        if (version != _versionDeApariencia)
+        {
+            return;
+        }
+
+        AparienciaPng = png;
+        _proporcion = ProporcionDe(png) ?? _proporcion;
+        if (HayRecuadro)
+        {
+            Ajustar(RecuadroX, RecuadroY, RecuadroAncho, RecuadroAncho / _proporcion);
+        }
+
+        Refrescar();
     }
 
     /// <summary>Ancho / alto según la cabecera IHDR del PNG, o null si no se puede leer.</summary>

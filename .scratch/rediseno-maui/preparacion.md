@@ -106,6 +106,28 @@ La sacó la revisión de código final (ver "Further Notes" en `.scratch/redisen
 - **Franjas de error:** llevan icono, ✕ en un círculo para los errores y ⚠ en un triángulo para los avisos. Es un cambio del estilo compartido `aviso-de-error`.
 - **Barra en Ajustes:** sigue visible. Se oculta mientras el teclado está abierto, en cualquier sección. Ya está en la ADR 0005.
 
+### Arranque de Android (2026-11-27, durante la implementación)
+
+- El usuario elige **no tener pantalla de arranque propia**. El crédito «Desarrollado por ATHENDAT» va en el splash del sistema como imagen de marca (`windowSplashScreenBrandingImage`, Android 12 o posterior), como en otras apps.
+- Acepta lo que se pierde: no hay crédito antes de Android 12; el splash sigue el modo noche del teléfono y no el tema de Ajustes; no hay indicador a los 3 s ni error a los 30 s en el splash (el error va dentro de la app); el fundido es el del sistema. El mínimo de 2 s se mantiene con AndroidX SplashScreen.
+- Esto sustituye la decisión de «Splash» de la primera ronda. Se actualizaron el spec (historias 35–43 y la sección Arranque) y el ticket 10.
+
+### Icono elegido de la barra (2026-11-27, durante la implementación)
+
+- En el tema claro, el icono relleno de la sección elegida pasa de papel nocturno (#14161F, que se ve negro) a tinta (#1E2C6E), el mismo azul del texto elegido. En el tema oscuro sigue en papel. Sustituye la decisión de «Barra inferior» de la revisión de las pantallas.
+
+### Ajustes sin título en Android (2026-11-27, durante la implementación)
+
+- El usuario pide quitar el título «Ajustes» de A12 en Android: la barra inferior ya marca la sección. Es un ajuste más de A12, además de «sin Atrás», y matiza la historia 44 («se vean igual que hoy») solo en esto.
+- Se quita también la fila vacía de 56 dp que quedó al quitar Atrás. Sin ella y sin título, el contenido empieza a 16 dp del borde, como en la Mesa, la otra sección sin título. Verificar y Mis certificados conservan su cabecera y su título.
+- WinUI no cambia: su página de Ajustes sigue con el título, y `AjustesViewModel.Titulo` se queda porque lo usa.
+
+## Abrir PDF en la Mesa: tarjeta con acción (2026-11-27)
+
+El usuario eligió la opción 3 de la comparación (artefacto «Abrir PDF en la Mesa»), tras probar la 1 (botón ancho). La zona punteada de 184/300 dp del lienzo A6 se sustituye por una tarjeta del mismo lenguaje que la del certificado, con borde de tinta, el icono del documento en un cuadro relleno de tinta, «Abrir PDF» y la pista «También desde cualquier app: Compartir → FIRMATH». Toda la tarjeta abre el PDF; sin chevron. Motivo: el borde punteado imita el arrastrar y soltar de escritorio, que en el teléfono no existe, y la zona ocupaba media pantalla sin recientes.
+
+El usuario aplicó la misma tarjeta a «Importa tu certificado» (icono de certificado) y a la pestaña Imagen de «Crea tu firma» (icono de cámara), en lugar de sus zonas punteadas; el resto de ambas pantallas no cambia.
+
 ## Siguientes pasos
 
 1. Dibujar en el lienzo las pantallas de Android con estas decisiones: Bienvenida, Importar certificado, Crear mi firma, Mesa, Colocar, Confirmar, Firmado, Verificar, Mis certificados, Ajustes, Estados de error y el splash.

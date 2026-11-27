@@ -11,7 +11,7 @@ namespace Firmath.Presentation.Navegacion;
 /// </summary>
 public abstract class NavegacionBase : INavigationService
 {
-    // Destino de primer nivel → su ViewModel.
+    // Sección → su ViewModel.
     private static readonly Dictionary<DestinoPrincipal, Type> Destinos = new()
     {
         [DestinoPrincipal.Firmar] = typeof(MesaViewModel),
@@ -114,10 +114,10 @@ public abstract class NavegacionBase : INavigationService
     }
 
     /// <inheritdoc />
-    public bool BarraLateralVisible => Pila.All(tipo => Destinos.ContainsValue(tipo));
+    public bool NavegacionPrincipalVisible => Pila.All(tipo => Destinos.ContainsValue(tipo));
 
     /// <inheritdoc />
-    public DestinoPrincipal? DestinoActual => BarraLateralVisible
+    public DestinoPrincipal? DestinoActual => NavegacionPrincipalVisible
         ? Destinos.First(d => d.Value == Pila[^1]).Key
         : null;
 

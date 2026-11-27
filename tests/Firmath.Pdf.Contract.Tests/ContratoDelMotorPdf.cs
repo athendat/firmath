@@ -317,6 +317,96 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.True(CrearMotor().Abrir(truncado).Reparado);
     }
 
+    /// <summary>
+    /// Como un PDF impreso desde Chrome: una entrada xref en uso con desplazamiento 0 para un objeto que no existe. iText
+    /// reconstruye la xref (Reparado = true); miPDFlib lo tolera sin repararlo. Los dos lo abren entero y sin firmas.
+    /// </summary>
+    [Fact]
+    public void Un_PDF_con_un_objeto_inexistente_en_la_xref_se_abre_entero_y_sin_firmas()
+    {
+        var doc = CrearMotor().Abrir(e.PdfConObjetoInexistente());
+
+        Assert.Equal(2, doc.Paginas.Count);
+        Assert.Empty(doc.CamposDeFirma);
+    }
+
+    /// <summary>
+    /// Solo se exige Reparado: tras reconstruir la xref, miPDFlib sigue viendo el campo firmado, pero iText puede perder
+    /// el formulario (y con él la firma). Por eso Core no se fía solo de los campos para saber si un reparado tiene firmas.
+    /// </summary>
+    [Fact]
+    public void Un_PDF_firmado_y_truncado_se_abre_reparado()
+    {
+        var truncado = e.Ruta("firmado-truncado.pdf");
+        File.WriteAllBytes(truncado, File.ReadAllBytes(FirmadoSencillo())[..^40]);
+
+        Assert.True(CrearMotor().Abrir(truncado).Reparado);
+    }
+
+    [Fact]
+    public void Sin_reescribir_un_PDF_reparado_no_se_firma()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+
+        var ex = Assert.Throws<PdfEngineException>(() => CrearMotor().Firmar(Peticion(Danado("truncado"), e.Ruta("no.pdf"), c)));
+
+        Assert.Equal(FalloPdf.Danado, ex.Fallo);
+    }
+
+    [Theory]
+    [InlineData("truncado", false)]
+    [InlineData("truncado", true)]
+    [InlineData("objeto-inexistente", false)]
+    [InlineData("objeto-inexistente", true)]
+    public void Reescribiendo_un_PDF_reparado_sin_firmas_el_firmado_se_abre_sano_y_la_firma_cubre_todo_y_es_integra(string dano, bool visible)
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var original = Danado(dano);
+        var antes = File.ReadAllBytes(original);
+        var destino = e.Ruta("reparado-firmado.pdf");
+        var rect = CajaPdf.DesdeTamano(72, 100, 200, 70);
+
+        var r = CrearMotor().Firmar(Peticion(original, destino, c) with
+        {
+            ReescribirSiEstaReparado = true,
+            Colocacion = visible ? new Colocacion(2, rect) : null,
+            AparienciaPng = visible ? Entorno.Png() : null,
+        });
+
+        Assert.Equal(antes, File.ReadAllBytes(original));
+        var doc = CrearMotor().Abrir(destino);
+        Assert.False(doc.Reparado);
+        Assert.Equal(2, doc.Paginas.Count);
+        var campo = Assert.Single(doc.CamposDeFirma);
+        Assert.Equal(r.NombreDelCampo, campo.Nombre);
+        Assert.True(campo.Firmado);
+        Assert.Equal(visible ? 2 : 0, campo.Pagina);
+        if (visible) Assert.Equal(rect, Redondear(campo.Rectangulo!.Value));
+        var bytes = File.ReadAllBytes(destino);
+        var ind = Assert.Single(VerificadorIndependiente.Verificar(bytes));
+        Assert.True(ind.Integra, ind.Error);
+        Assert.True(ind.CubreTodo);
+        var firma = CrearMotor().LeerFirma(destino, campo.Nombre);
+        Assert.Equal(bytes.Length, firma.FinFirmado);
+        Assert.True(Comprobar(destino, firma).Integra);
+        Assert.All(doc.Revisiones, rev => Assert.True(rev.Fin <= firma.FinFirmado + 2, "No puede haber revisiones después de la firma."));
+    }
+
+    [Fact]
+    public void Con_la_opcion_de_reescribir_un_PDF_sano_se_firma_incremental_como_siempre()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var original = e.Pdf();
+        var antes = File.ReadAllBytes(original);
+        var destino = e.Ruta("sano.pdf");
+
+        CrearMotor().Firmar(Peticion(original, destino, c) with { ReescribirSiEstaReparado = true });
+
+        var firmado = File.ReadAllBytes(destino);
+        Assert.True(firmado.AsSpan(0, antes.Length).SequenceEqual(antes), "El firmado debe empezar con los bytes del original.");
+        Assert.True(Assert.Single(VerificadorIndependiente.Verificar(firmado)).Integra);
+    }
+
     [Theory]
     [InlineData(AlgoritmoDeCifrado.Aes256)]
     [InlineData(AlgoritmoDeCifrado.Aes128)]
@@ -496,6 +586,15 @@ public abstract class ContratoDelMotorPdf : IDisposable
         var destino = e.Ruta("sencillo.pdf");
         CrearMotor().Firmar(Peticion(e.Pdf(), destino, c));
         return destino;
+    }
+
+    /// <summary>Un PDF sin firmas de 2 páginas con el daño pedido: «truncado» (sin trailer) u «objeto-inexistente».</summary>
+    private string Danado(string dano)
+    {
+        if (dano == "objeto-inexistente") return e.PdfConObjetoInexistente();
+        var truncado = e.Ruta("truncado.pdf");
+        File.WriteAllBytes(truncado, Entorno.PdfMinimo()[..^40]);
+        return truncado;
     }
 
     private string CampoUnico(string ruta) => Assert.Single(CrearMotor().Abrir(ruta).CamposDeFirma).Nombre;

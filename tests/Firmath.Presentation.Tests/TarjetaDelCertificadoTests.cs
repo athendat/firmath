@@ -115,6 +115,7 @@ public sealed class TarjetaDelCertificadoTests : IDisposable
         await _e.Navegacion.IniciarAsync();
         GuardarVencidoPredeterminado();
         var tarjeta = _e.Crear<TarjetaDelCertificado>();
+        tarjeta.Actualizar(); // guardado sin pasar por GestionarCertificados: la tarjeta (ya creada por la Mesa) no se enteró
 
         Assert.False(tarjeta.HayCertificado);
         Assert.True(tarjeta.Vencido);
@@ -131,6 +132,7 @@ public sealed class TarjetaDelCertificadoTests : IDisposable
         await _e.Navegacion.IniciarAsync();
         GuardarVencidoPredeterminado();
         var tarjeta = _e.Crear<TarjetaDelCertificado>();
+        tarjeta.Actualizar(); // guardado sin pasar por GestionarCertificados: la tarjeta (ya creada por la Mesa) no se enteró
 
         await tarjeta.AbrirCommand.ExecuteAsync(null);
 

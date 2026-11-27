@@ -41,10 +41,11 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- Icono y pantalla de inicio de FIRMATH: pluma y firma en papel sobre fondo tinta. Los SVG sin fondo
-		     los genera tools/iconos/generar-iconos.py. -->
+		<!-- Icono de FIRMATH: pluma y firma en papel sobre fondo tinta. Pantalla de inicio: el mismo símbolo en tinta sobre
+		     papel, y en tinta y papel nocturnos con el teléfono en modo noche (valores de Papel.xaml y PapelNocturno.xaml).
+		     Los SVG sin fondo los genera tools/iconos/generar-iconos.py. -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appicon_foreground.svg" ForegroundScale="0.7" Color="#1E2C6E" />
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1E2C6E" BaseSize="192,192" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#F8F5EE" TintColor="#1E2C6E" DarkColor="#14161F" DarkTintColor="#9FB0F0" BaseSize="192,192" />
 
 		<MauiImage Include="Resources\Images\*" />
 		<!-- Fuentes OFL: Fraunces (instancias estáticas Medium y SemiBold), Caveat, Nothing You Could Do
@@ -57,6 +58,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" />
+		<PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" />
 	</ItemGroup>
 

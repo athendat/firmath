@@ -5,22 +5,17 @@
     x:Class="Firmath.App.Maui.Vistas.CertificadosPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:certificados="clr-namespace:Firmath.Presentation.Certificados;assembly=Firmath.Presentation"
+    xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
     x:DataType="certificados:CertificadosViewModel">
 
-    <Grid RowDefinitions="56,*">
+    <!-- Sin cabecera: la barra inferior ya lleva la navegación. Como en la Mesa y Ajustes, el contenido empieza a
+         16 dp del borde. -->
+    <Grid RowDefinitions="*,Auto">
 
-        <!-- Cabecera: Atrás ("Volver a Firmar" para lectores de pantalla). -->
-        <Grid Padding="8,0" ColumnDefinitions="Auto,*">
-            <Button
-                Command="{Binding VolverCommand}"
-                SemanticProperties.Description="{Binding VolverTexto}"
-                Style="{StaticResource icono}"
-                Text="‹" />
-        </Grid>
-
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="20,0,20,32" Spacing="16">
+        <ScrollView>
+            <VerticalStackLayout Padding="20,16,20,32" Spacing="16">
 
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                     <Label Style="{StaticResource titulo}" Text="{Binding Titulo}" />
@@ -40,12 +35,13 @@
                     TextColor="{DynamicResource grafito-suave}" />
 
                 <!-- Errores al guardar los cambios, en la pantalla. -->
-                <Border IsVisible="{Binding HayError}" Style="{StaticResource aviso-de-error}">
+                <controles:FranjaDeError
+                    IsVisible="{Binding HayError}">
                     <Label
                         FontSize="14"
                         Text="{Binding ErrorFrase}"
                         TextColor="{DynamicResource lacre}" />
-                </Border>
+                </controles:FranjaDeError>
 
                 <Label
                     Style="{StaticResource cuerpo}"
@@ -167,5 +163,7 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
+
+        <vistas:BarraDeSecciones Grid.Row="1" />
     </Grid>
 </ContentPage>
