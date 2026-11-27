@@ -132,6 +132,18 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Empty(faltan);
     }
 
+    [Fact]
+    public void La_Mesa_define_las_medidas_de_la_fila_y_de_la_zona_como_recursos_Double()
+    {
+        var recursos = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "MesaPage.xaml")).Descendants()
+            .Where(e => e.Attribute(X + "Key") is not null)
+            .ToDictionary(e => (string)e.Attribute(X + "Key")!, e => (e.Name.LocalName, e.Value.Trim()));
+
+        Assert.Equal(("Double", "56"), recursos["alto-fila-reciente"]);
+        Assert.Equal(("Double", "280"), recursos["alto-zona-con-recientes"]);
+        Assert.Equal(("Double", "420"), recursos["alto-zona-sin-recientes"]);
+    }
+
     private static readonly string[] DiccionariosDeTema =
         ["Temas/Papel.xaml", "Temas/PapelNocturno.xaml", "Temas/ComoWindowsClaro.xaml", "Temas/ComoWindowsOscuro.xaml"];
 
