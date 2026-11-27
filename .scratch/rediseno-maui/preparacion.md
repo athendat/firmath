@@ -126,6 +126,8 @@ La sacó la revisión de código final (ver "Further Notes" en `.scratch/redisen
 
 El usuario eligió la opción 3 de la comparación (artefacto «Abrir PDF en la Mesa»), tras probar la 1 (botón ancho). La zona punteada de 184/300 dp del lienzo A6 se sustituye por una tarjeta del mismo lenguaje que la del certificado, con borde de tinta, el icono del documento en un cuadro relleno de tinta, «Abrir PDF» y la pista «También desde cualquier app: Compartir → FIRMATH». Toda la tarjeta abre el PDF; sin chevron. Motivo: el borde punteado imita el arrastrar y soltar de escritorio, que en el teléfono no existe, y la zona ocupaba media pantalla sin recientes.
 
+El usuario aplicó la misma tarjeta a «Importa tu certificado» (icono de certificado) y a la pestaña Imagen de «Crea tu firma» (icono de cámara), en lugar de sus zonas punteadas; el resto de ambas pantallas no cambia.
+
 ## Siguientes pasos
 
 1. Dibujar en el lienzo las pantallas de Android con estas decisiones: Bienvenida, Importar certificado, Crear mi firma, Mesa, Colocar, Confirmar, Firmado, Verificar, Mis certificados, Ajustes, Estados de error y el splash.
