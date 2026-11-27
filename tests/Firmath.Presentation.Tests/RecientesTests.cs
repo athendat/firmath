@@ -41,17 +41,16 @@ public sealed class RecientesTests : IDisposable
     }
 
     [Fact]
-    public async Task La_zona_de_arrastre_mide_420_sin_recientes_y_280_con_ellos_y_las_filas_56()
+    public async Task La_Mesa_sabe_si_hay_recientes()
     {
         await _e.Navegacion.IniciarAsync();
-        Assert.Equal(420, _e.Mesa.AltoDeLaZona);
+        Assert.False(_e.Mesa.HayRecientes);
 
         _e.AlmacenDeRecientes.Guardar(
             [new RecienteDeFirmado(@"C:\Docs\A_firmado.pdf", "A_firmado.pdf", 1, Local(2026, 11, 6, 10, 42))]);
         _e.Mesa.RecargarRecientes();
 
-        Assert.Equal(280, _e.Mesa.AltoDeLaZona);
-        Assert.Equal(56, _e.Mesa.AltoDeFila);
+        Assert.True(_e.Mesa.HayRecientes);
     }
 
     [Fact]

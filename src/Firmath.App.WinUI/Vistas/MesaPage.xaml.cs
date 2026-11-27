@@ -17,6 +17,10 @@ public sealed partial class MesaPage : Page
         InitializeComponent();
     }
 
+    /// <summary>Alto de la zona de arrastre: el recurso con recientes o el de sin ellos.</summary>
+    private double AltoDeLaZona(bool hayRecientes) =>
+        (double)Resources[hayRecientes ? "alto-zona-con-recientes" : "alto-zona-sin-recientes"];
+
     /// <summary>El ViewModel de la Mesa.</summary>
     public MesaViewModel ViewModel { get; private set; } = null!;
 

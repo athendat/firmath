@@ -52,12 +52,6 @@ public sealed partial class MesaViewModel(
     /// <summary>"Paso 1 de 3 · Abre el PDF", bajo el título.</summary>
     public string LineaDePaso { get; } = Textos.Mesa_LineaDePaso;
 
-    /// <summary>Alto de cada fila de "Firmados hace poco", en píxeles.</summary>
-    public double AltoDeFila { get; } = 56;
-
-    /// <summary>Alto de la zona de arrastre: 280 px con recientes y 420 px sin ellos.</summary>
-    public double AltoDeLaZona => HayRecientes ? 280 : 420;
-
     /// <summary>Texto de "Firmados hace poco" cuando aún no hay ninguno.</summary>
     public string SinRecientes { get; } = Textos.Mesa_SinRecientes;
 
@@ -67,7 +61,6 @@ public sealed partial class MesaViewModel(
     /// <summary>Los últimos firmados, el más reciente primero. Se recarga al volver a la Mesa.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HayRecientes))]
-    [NotifyPropertyChangedFor(nameof(AltoDeLaZona))]
     private IReadOnlyList<RecienteDeMesa> _recientes = [];
 
     /// <summary>Si hay algún firmado que listar; si no, se muestra <see cref="SinRecientes"/>.</summary>
