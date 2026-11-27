@@ -8,5 +8,7 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/maui_splash_image</item>
         <item name="android:windowSplashScreenBrandingImage">@drawable/desarrollado_por_athendat</item>
         <item name="android:forceDarkAllowed">false</item>
+        <item name="android:statusBarColor">@color/maui_splash_color</item>
+        <item name="android:windowLightStatusBar">@bool/firmath_barra_clara</item>
     </style>
 </resources>
