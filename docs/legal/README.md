@@ -15,4 +15,4 @@ Para cambiar un texto:
 3. Regenera el RTF del instalador con `generar-textos.py`.
 4. Publica el cambio en firmath.cu al menos 3 meses antes de la versión de la app que lo incluya (Términos §15).
 
-Las marcas `[VALIDAR CON ASESOR LEGAL]` y `[CONFIRMAR …]` siguen pendientes de revisión legal: hay que resolverlas antes de publicar la versión 1.0.
+Solo falta la fecha de entrada en vigor (`[FECHA DE PUBLICACIÓN DE FIRMATH 1.0]`): se pone en los tres textos al publicar la versión 1.0, y después se regenera el RTF.

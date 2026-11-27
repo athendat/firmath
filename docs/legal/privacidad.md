@@ -51,13 +51,13 @@ En las dos consultas, el servidor que responde ve tu dirección IP y la hora de 
 
 ## 6. El sitio firmath.cu y las descargas
 
-El sitio no pide registrarte, no usa cookies, no usa herramientas de analítica y no carga recursos de terceros. Está alojado en servidores ubicados en Cuba. Como cualquier servidor web, el nuestro guarda datos técnicos de cada visita (dirección IP, navegador, página, fecha y hora) para mantener el sitio seguro. Los conservamos 30 días [VALIDAR CON ASESOR LEGAL] y después los borramos.
+El sitio no pide registrarte, no usa cookies y no usa herramientas de analítica de terceros. Está alojado en servidores ubicados en Cuba. La tipografía del sitio se carga desde Google Fonts, un servicio de Google con servidores fuera de Cuba: al abrir una página, tu navegador le pide la fuente a Google, que recibe tu dirección IP y los datos técnicos de tu navegador y los trata según su propia política de privacidad. El sitio no carga ningún otro recurso de terceros. Lo único que el sitio guarda son estadísticas anónimas de las descargas, sin tu dirección IP ni ningún otro dato que permita identificarte, en un almacén de Cloudflare, un servicio con servidores fuera de Cuba. Como son anónimas, las conservamos sin plazo.
 
 También publicamos las versiones en GitHub, un servicio de GitHub Inc. con servidores fuera de Cuba. Si descargas desde ahí, GitHub trata los datos de tu descarga según su propia política de privacidad.
 
 ## 7. Si nos escribes
 
-Si nos escribes a soporte@, reclamaciones@, privacidad@ o seguridad@athendat.site, o nos llamas, usamos tu nombre, tu correo y lo que nos cuentes solo para responderte. Los buzones están en servidores ubicados en Cuba. Conservamos la conversación hasta 12 meses después de cerrarla [VALIDAR CON ASESOR LEGAL], salvo que la ley nos obligue a guardarla más tiempo, como ocurre con las reclamaciones.
+Si nos escribes a soporte@, privacidad@ o seguridad@athendat.site, o nos llamas, usamos tu nombre, tu correo y lo que nos cuentes solo para responderte. Los buzones están en servidores ubicados en Cuba. Conservamos los correos y las conversaciones durante 5 años, salvo que la ley nos obligue a guardarlos más tiempo.
 
 ## 8. Con quién compartimos datos
 
@@ -71,7 +71,7 @@ Los PDF que firmas pueden contener datos de otras personas. FIRMATH los trata so
 
 Tratamos los datos de acuerdo con el artículo 97 de la Constitución de la República de Cuba, la Ley 149/2022 «De Protección de Datos Personales», la Resolución 58/2022 del Ministerio de Comunicaciones y su normativa complementaria.
 
-Puedes pedirnos en cualquier momento acceder a los datos tuyos que tengamos, corregirlos, actualizarlos o cancelarlos. Escríbenos a privacidad@athendat.site; te responderemos en un plazo de 15 días hábiles [VALIDAR CON ASESOR LEGAL]. Los datos que FIRMATH guarda en tu equipo no los tenemos nosotros: los controlas y borras tú, como se explica en el punto 2.
+Puedes pedirnos en cualquier momento acceder a los datos tuyos que tengamos, corregirlos, actualizarlos o cancelarlos. Escríbenos a privacidad@athendat.site; te responderemos en un plazo de 15 días hábiles. Los datos que FIRMATH guarda en tu equipo no los tenemos nosotros: los controlas y borras tú, como se explica en el punto 2.
 
 ## 11. Seguridad
 

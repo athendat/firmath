@@ -90,11 +90,11 @@ Cada versión de FIRMATH incluye sus textos legales, con su número de versión 
 
 ## 16. Orden entre documentos
 
-Estos términos, la Política de privacidad y el Descargo de responsabilidad forman un solo acuerdo. Sobre el software prevalece la AGPL; sobre datos personales, la Política de privacidad.
+Estos términos, la Política de privacidad y el Descargo de responsabilidad se leen juntos. Sobre el software prevalece la AGPL; sobre datos personales, la Política de privacidad.
 
-## 17. Reclamaciones, ley aplicable y tribunales
+## 17. Uso por tu cuenta y riesgo, y ley aplicable
 
-Si tienes una queja, escríbenos a reclamaciones@athendat.site. Te responderemos en un plazo de 15 días hábiles [VALIDAR CON ASESOR LEGAL]. Estos términos se rigen por las leyes de la República de Cuba. Si no llegamos a un acuerdo, resolverán los tribunales competentes de La Habana [VALIDAR CON ASESOR LEGAL], sin perjuicio de los derechos que la ley te reconozca.
+FIRMATH es un producto gratuito y de código abierto. Usarla no crea un contrato de servicio con ATHENDAT ni ninguna obligación de pago: la usas por tu cuenta y riesgo, con los derechos y las condiciones de la AGPL y de estos textos. Por eso ATHENDAT no atiende reclamaciones sobre FIRMATH. Si encuentras un fallo, puedes informarlo en el repositorio o en soporte@athendat.site, sin compromiso de respuesta; los fallos de seguridad, en seguridad@athendat.site. Estos textos se rigen por las leyes de la República de Cuba, sin perjuicio de los derechos que la ley te reconozca y que no se puedan renunciar.
 
 ## 18. Disposiciones finales
 
@@ -106,4 +106,4 @@ Si tienes una queja, escríbenos a reclamaciones@athendat.site. Te responderemos
 
 ## 19. Contacto
 
-Soporte: soporte@athendat.site · Reclamaciones: reclamaciones@athendat.site · Privacidad: privacidad@athendat.site · Seguridad: seguridad@athendat.site · Teléfono: +53 5095 2149
+Soporte: soporte@athendat.site · Privacidad: privacidad@athendat.site · Seguridad: seguridad@athendat.site · Teléfono: +53 5095 2149
