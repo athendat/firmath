@@ -82,13 +82,25 @@ Los colores y materiales de la interfaz de FIRMATH. Nunca cambia cómo se ve el 
 _Avoid_: apariencia (es la de la firma), modo, skin
 
 **Papel**:
-El tema claro propio de FIRMATH, con la paleta de papel y tinta.
+El tema claro propio de FIRMATH, con la paleta de papel y tinta. En el selector de tema se muestra como «Claro».
 _Avoid_: tema claro, modo claro
 
 **Papel nocturno**:
-El tema oscuro propio de FIRMATH, con la paleta de papel y tinta para trabajar de noche.
+El tema oscuro propio de FIRMATH, con la paleta de papel y tinta para trabajar de noche. En el selector de tema se muestra como «Oscuro».
 _Avoid_: tema oscuro, modo oscuro
 
 **Como Windows**:
-El tema que adopta el aspecto nativo de Windows: sus colores, su color de acento y sus materiales, claro u oscuro según el sistema. Conserva la tipografía de FIRMATH.
-_Avoid_: del sistema, modo del sistema, automático
+El tercer tema en Windows: adopta el aspecto nativo de Windows (sus colores, su color de acento y sus materiales), claro u oscuro según el sistema. Conserva la tipografía de FIRMATH.
+_Avoid_: modo del sistema, automático
+
+**Del sistema**:
+El tercer tema en Android: usa Papel o Papel nocturno según el modo noche del teléfono. No adopta el aspecto nativo de Android.
+_Avoid_: automático, Material You
+
+**Sección**:
+Cada uno de los cuatro destinos de la navegación principal: Firmar, Verificar, Mis certificados y Ajustes.
+_Avoid_: destino de primer nivel, pestaña, tab
+
+**Mesa**:
+La pantalla de la sección Firmar, donde se abre el PDF que se va a firmar y se ven los firmados hace poco.
+_Avoid_: inicio, home
