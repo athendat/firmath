@@ -98,4 +98,43 @@ public sealed class FirmarDocumentoTests : IDisposable
         Assert.Null(r.RutaDelFirmado);
         Assert.Equal(["original.pdf"], Directory.GetFiles(e.Carpeta).Select(Path.GetFileName));
     }
+
+    [Theory]
+    [InlineData("truncado")]
+    [InlineData("objeto-inexistente")]
+    public void Un_PDF_reparado_sin_firmas_se_firma_reescrito_y_el_firmado_se_abre_sano_con_la_firma_integra(string dano)
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var original = e.Ruta("reparado.pdf");
+        File.WriteAllBytes(original, dano == "truncado" ? Entorno.PdfMinimo()[..^40] : Entorno.PdfConObjetoInexistenteMinimo());
+        var antes = File.ReadAllBytes(original);
+
+        var r = CasoDeUso().Ejecutar(new SolicitudDeFirma(original, e.Ruta("reparado_firmado.pdf"), c)
+        {
+            Colocacion = new Colocacion(1, CajaPdf.DesdeTamano(72, 100, 200, 70)),
+            AparienciaPng = Entorno.Png(),
+        });
+
+        Assert.Null(r.Error);
+        Assert.Equal(antes, File.ReadAllBytes(original));
+        Assert.False(motor.Abrir(r.RutaDelFirmado!).Reparado);
+        var ind = Assert.Single(VerificadorIndependiente.Verificar(File.ReadAllBytes(r.RutaDelFirmado!)));
+        Assert.True(ind.Integra, ind.Error);
+        Assert.True(ind.CubreTodo);
+    }
+
+    [Fact]
+    public void Un_PDF_reparado_que_ya_tiene_firmas_no_se_firma_porque_esta_danado()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var firmado = CasoDeUso().Ejecutar(new SolicitudDeFirma(e.Pdf(), e.Ruta("firmado.pdf"), c)).RutaDelFirmado!;
+        var truncado = e.Ruta("truncado.pdf");
+        File.WriteAllBytes(truncado, File.ReadAllBytes(firmado)[..^40]);
+
+        var r = CasoDeUso().Ejecutar(new SolicitudDeFirma(truncado, e.Ruta("otra.pdf"), c));
+
+        Assert.Equal(ErrorDeFirma.PdfDanado, r.Error);
+        Assert.Null(r.RutaDelFirmado);
+        Assert.False(File.Exists(e.Ruta("otra.pdf")));
+    }
 }

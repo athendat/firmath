@@ -21,7 +21,8 @@ public interface IPdfEngine
 
     /// <summary>
     /// Escribe en <see cref="PeticionDeFirmaPdf.RutaDestino"/> el original con una revisión incremental que contiene
-    /// la firma. El CMS lo construye el llamador mediante <see cref="PeticionDeFirmaPdf.FirmarCms"/>.
+    /// la firma (o, con <see cref="PeticionDeFirmaPdf.ReescribirSiEstaReparado"/> y un original reparado, el documento
+    /// reescrito completo con la firma). El CMS lo construye el llamador mediante <see cref="PeticionDeFirmaPdf.FirmarCms"/>.
     /// </summary>
     ResultadoDeFirmaPdf Firmar(PeticionDeFirmaPdf peticion);
 }
