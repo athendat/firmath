@@ -347,12 +347,13 @@
                 </VerticalStackLayout>
 
                 <!-- Errores de la pantalla (imagen ilegible, no se pudo guardar...): en la pantalla, nunca en un diálogo. -->
-                <Border IsVisible="{Binding HayError}" Style="{StaticResource aviso-de-error}">
+                <controles:FranjaDeError
+                    IsVisible="{Binding HayError}">
                     <Label
                         FontSize="14"
                         Text="{Binding Error}"
                         TextColor="{DynamicResource lacre}" />
-                </Border>
+                </controles:FranjaDeError>
 
                 <!-- La vista previa: el PNG que se guardará, sobre papel claro en cualquier tema. -->
                 <Border

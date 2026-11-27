@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- La franja de error de Android (lienzo A13 y A8): borde lacre (ámbar si es un aviso), icono a la izquierda (✕ en un
+     círculo para los errores, ⚠ en un triángulo para los avisos; vectores en cuadrícula de 22 dp), palabra, frase y
+     botón de salida. Lo que cada pantalla añade dentro (el campo de la contraseña del PDF...) va como contenido. -->
+<Border
+    x:Class="Firmath.App.Maui.Controles.FranjaDeError"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
+    Style="{StaticResource aviso-de-error}">
+    <!-- Contenido explícito: la clase usa Content-property para el hueco de contenido extra. -->
+    <Border.Content>
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <!-- El icono es decoración: TalkBack no lo lee; la gravedad la da la palabra. -->
+        <Grid
+            Margin="0,1,0,0"
+            AutomationProperties.IsInAccessibleTree="False"
+            HeightRequest="22"
+            VerticalOptions="Start"
+            WidthRequest="22">
+            <formas:Path
+                x:Name="IconoDeError"
+                Aspect="None"
+                Data="M11,2.75 A8.25,8.25 0 1 0 11,19.25 A8.25,8.25 0 1 0 11,2.75 Z M8.25,8.25 L13.75,13.75 M13.75,8.25 L8.25,13.75"
+                Stroke="{DynamicResource lacre}"
+                StrokeLineCap="Round"
+                StrokeLineJoin="Round"
+                StrokeThickness="1.65" />
+            <formas:Path
+                x:Name="IconoDeAviso"
+                Aspect="None"
+                Data="M11,2.75 L19.708,18.333 H2.292 Z M11,9.167 V12.833 M11,15.583 V16.042"
+                IsVisible="False"
+                Stroke="{DynamicResource ambar}"
+                StrokeLineCap="Round"
+                StrokeLineJoin="Round"
+                StrokeThickness="1.65" />
+        </Grid>
+        <VerticalStackLayout x:Name="Pila" Grid.Column="1">
+            <VerticalStackLayout x:Name="Texto">
+                <Label x:Name="EtiquetaPalabra" FontAttributes="Bold" />
+                <Label x:Name="EtiquetaFrase" />
+            </VerticalStackLayout>
+            <ContentView x:Name="Contenido" IsVisible="False" />
+            <Button
+                x:Name="BotonSalida"
+                Padding="16,0"
+                HorizontalOptions="Start"
+                IsVisible="False"
+                MinimumHeightRequest="44"
+                Style="{StaticResource secundario}" />
+        </VerticalStackLayout>
+    </Grid>
+    </Border.Content>
+</Border>

@@ -6,10 +6,10 @@
 
 **Status:** ready-for-agent
 
-- [ ] La franja de error es un componente compartido. Dibuja el icono según la gravedad y conserva el borde, el radio 6, el relleno 12, el título, la frase y el botón de salida de hoy.
-- [ ] La usan todas las franjas de Android: Colocar, Confirmar, Verificar, Importar certificado, Crear mi firma, Mis certificados y Ajustes.
-- [ ] El aviso rojo de contraseña incorrecta bajo el campo, en Importar certificado y en Confirmar, se queda como está, sin franja.
-- [ ] TalkBack no lee el icono: la gravedad la da el título.
-- [ ] Windows no cambia, porque sus franjas nativas ya llevan icono.
-- [ ] Comprobado en un emulador o un teléfono con un error y un aviso, en los dos temas.
-- [ ] Android compila y todas las pruebas pasan.
+- [x] La franja de error es un componente compartido. Dibuja el icono según la gravedad y conserva el borde, el radio 6, el relleno 12, el título, la frase y el botón de salida de hoy.
+- [x] La usan todas las franjas de Android: Colocar, Confirmar, Verificar, Importar certificado, Crear mi firma, Mis certificados y Ajustes.
+- [x] El aviso rojo de contraseña incorrecta bajo el campo, en Importar certificado y en Confirmar, se queda como está, sin franja.
+- [x] TalkBack no lee el icono: la gravedad la da el título.
+- [x] Windows no cambia, porque sus franjas nativas ya llevan icono.
+- [x] Comprobado en un emulador o un teléfono con un error y un aviso, en los dos temas.
+- [x] Android compila y todas las pruebas pasan.

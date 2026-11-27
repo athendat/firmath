@@ -5,6 +5,7 @@
     x:Class="Firmath.App.Maui.Vistas.CertificadosPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:certificados="clr-namespace:Firmath.Presentation.Certificados;assembly=Firmath.Presentation"
     xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
     x:DataType="certificados:CertificadosViewModel">
@@ -36,12 +37,13 @@
                     TextColor="{DynamicResource grafito-suave}" />
 
                 <!-- Errores al guardar los cambios, en la pantalla. -->
-                <Border IsVisible="{Binding HayError}" Style="{StaticResource aviso-de-error}">
+                <controles:FranjaDeError
+                    IsVisible="{Binding HayError}">
                     <Label
                         FontSize="14"
                         Text="{Binding ErrorFrase}"
                         TextColor="{DynamicResource lacre}" />
-                </Border>
+                </controles:FranjaDeError>
 
                 <Label
                     Style="{StaticResource cuerpo}"

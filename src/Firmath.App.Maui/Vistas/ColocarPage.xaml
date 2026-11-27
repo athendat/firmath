@@ -6,6 +6,7 @@
     x:Class="Firmath.App.Maui.Vistas.ColocarPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:colocar="clr-namespace:Firmath.Presentation.Colocar;assembly=Firmath.Presentation"
     xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
     xmlns:servicios="clr-namespace:Firmath.App.Maui.Servicios"
@@ -87,26 +88,16 @@
         </Border>
 
         <!-- Certificación que no admite más firmas: en la pantalla, con su salida. -->
-        <Border
+        <controles:FranjaDeError
             Grid.Row="2"
             Margin="16,0,16,8"
+            Espaciado="6"
+            EspaciadoDelTexto="6"
+            Frase="{Binding NoAdmiteFrase}"
             IsVisible="{Binding NoAdmiteMasFirmas}"
-            Style="{StaticResource aviso-de-error}">
-            <VerticalStackLayout Spacing="6">
-                <Label
-                    FontAttributes="Bold"
-                    Text="{Binding NoAdmitePalabra}"
-                    TextColor="{DynamicResource lacre}" />
-                <Label Text="{Binding NoAdmiteFrase}" />
-                <Button
-                    Padding="16,0"
-                    Command="{Binding VerFirmasCommand}"
-                    HorizontalOptions="Start"
-                    MinimumHeightRequest="44"
-                    Style="{StaticResource secundario}"
-                    Text="{Binding VerFirmasTexto}" />
-            </VerticalStackLayout>
-        </Border>
+            Palabra="{Binding NoAdmitePalabra}"
+            SalidaComando="{Binding VerFirmasCommand}"
+            SalidaTexto="{Binding VerFirmasTexto}" />
 
         <!-- La pista (y, si pisa otra firma, el error). Es un estado: los lectores de pantalla lo anuncian. -->
         <Label

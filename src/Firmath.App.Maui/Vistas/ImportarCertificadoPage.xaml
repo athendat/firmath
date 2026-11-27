@@ -6,6 +6,7 @@
     x:Class="Firmath.App.Maui.Vistas.ImportarCertificadoPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:importar="clr-namespace:Firmath.Presentation.Importar;assembly=Firmath.Presentation"
     xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
     x:DataType="importar:ImportarCertificadoViewModel">
@@ -79,12 +80,13 @@
                 </VerticalStackLayout>
 
                 <!-- El archivo no se pudo leer o el certificado no sirve: en la pantalla, nunca en un diálogo. -->
-                <Border IsVisible="{Binding HayErrorDelArchivo}" Style="{StaticResource aviso-de-error}">
+                <controles:FranjaDeError
+                    IsVisible="{Binding HayErrorDelArchivo}">
                     <Label
                         FontSize="14"
                         Text="{Binding ErrorDelArchivo}"
                         TextColor="{DynamicResource lacre}" />
-                </Border>
+                </controles:FranjaDeError>
 
                 <!-- Con el archivo elegido: la contraseña. -->
                 <Border
