@@ -303,40 +303,50 @@
 
                 <!-- Imagen: fotografiar el papel o elegir de la galería. -->
                 <VerticalStackLayout IsVisible="{Binding EsImagen}" Spacing="10">
+                    <!-- Tarjeta con acción, la misma de «Abrir PDF» en la Mesa (decisión del usuario del 2026-11-27). -->
                     <Border
-                        Padding="16,0"
+                        Padding="16,16"
                         BackgroundColor="{DynamicResource papel-hoja}"
-                        HeightRequest="150"
                         SemanticProperties.Description="{Binding ImagenZona}"
-                        Stroke="{DynamicResource grafito-suave}"
-                        StrokeDashArray="4,3"
-                        StrokeShape="RoundRectangle 8"
+                        SemanticProperties.Hint="{Binding ImagenFormatos}"
+                        Stroke="{DynamicResource tinta}"
+                        StrokeShape="RoundRectangle 12"
                         StrokeThickness="1.5">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="AlElegirLaFoto" />
                         </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="6" VerticalOptions="Center">
-                            <formas:Path
-                                Aspect="Uniform"
-                                Data="M4 8h3l2-3h6l2 3h3v11H4z M15.5 13a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0z"
-                                HeightRequest="28"
-                                HorizontalOptions="Center"
-                                Stroke="{DynamicResource tinta}"
-                                StrokeLineCap="Round"
-                                StrokeLineJoin="Round"
-                                StrokeThickness="1.5"
-                                WidthRequest="30" />
-                            <Label
-                                FontAttributes="Bold"
-                                FontSize="15"
-                                HorizontalTextAlignment="Center"
-                                Text="{Binding ImagenZona}" />
-                            <Label
-                                FontSize="13"
-                                HorizontalTextAlignment="Center"
-                                Text="{Binding ImagenFormatos}"
-                                TextColor="{DynamicResource grafito-suave}" />
-                        </VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                            <Border
+                                BackgroundColor="{DynamicResource tinta}"
+                                HeightRequest="52"
+                                StrokeShape="RoundRectangle 12"
+                                StrokeThickness="0"
+                                VerticalOptions="Center"
+                                WidthRequest="52">
+                                <formas:Path
+                                    Aspect="None"
+                                    Data="M14,20 h4.5 l3,-4.5 h9 l3,4.5 h4.5 v16.5 H14 z M31.25,27.5 a5.25,5.25 0 1 1 -10.5,0 a5.25,5.25 0 1 1 10.5,0 z"
+                                    Stroke="{DynamicResource sobre-tinta}"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeThickness="2" />
+                            </Border>
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Spacing="3"
+                                VerticalOptions="Center">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="16"
+                                    Text="{Binding ImagenZona}"
+                                    TextColor="{DynamicResource tinta}" />
+                                <Label
+                                    FontSize="13"
+                                    LineHeight="1.3"
+                                    Text="{Binding ImagenFormatos}"
+                                    TextColor="{DynamicResource grafito-suave}" />
+                            </VerticalStackLayout>
+                        </Grid>
                     </Border>
                     <Border Padding="12" Style="{StaticResource tarjeta}">
                         <Label
