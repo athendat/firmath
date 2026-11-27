@@ -16,7 +16,7 @@ public sealed class ServicioDeTema : IThemeService
     private bool _suscrito;
 
     /// <inheritdoc />
-    public Tema Actual { get; private set; } = Tema.ComoWindows;
+    public Tema Actual { get; private set; } = Tema.DelSistema;
 
     /// <inheritdoc />
     public void Aplicar(Tema tema)
@@ -47,7 +47,7 @@ public sealed class ServicioDeTema : IThemeService
     public void AlCambiarElSistema()
     {
         // Con Claro u Oscuro elegidos, el modo noche del sistema no cambia nada.
-        if (Actual == Tema.ComoWindows && Application.Current is { } app)
+        if (Actual == Tema.DelSistema && Application.Current is { } app)
         {
             PonerTokens(app, app.RequestedTheme);
         }

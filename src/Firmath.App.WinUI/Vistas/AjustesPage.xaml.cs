@@ -37,7 +37,7 @@ public sealed partial class AjustesPage : Page
         {
             case "Claro": ViewModel.ElegirClaroCommand.Execute(null); break;
             case "Oscuro": ViewModel.ElegirOscuroCommand.Execute(null); break;
-            default: ViewModel.ElegirComoWindowsCommand.Execute(null); break;
+            default: ViewModel.ElegirDelSistemaCommand.Execute(null); break;
         }
     }
 

@@ -100,11 +100,11 @@ internal sealed record DatosDeAjustes(
         DireccionDelSello ?? p.DireccionDelSello,
         Ventana);
 
-    /// <summary>"DelSistema" es el nombre que tenía Como Windows en versiones anteriores y se sigue leyendo como tal.</summary>
+    /// <summary>"ComoWindows" es el nombre que tenía el tercer tema en versiones anteriores y se sigue leyendo como tal.</summary>
     private static Tema? LeerTema(string? texto) => texto switch
     {
         null => null,
-        "DelSistema" => Temas.Tema.ComoWindows,
+        "ComoWindows" => Temas.Tema.DelSistema,
         _ when Enum.TryParse<Tema>(texto, out var tema) && Enum.IsDefined(tema) => tema,
         _ => null,
     };

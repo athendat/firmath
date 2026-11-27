@@ -147,7 +147,7 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     public bool EsOscuro => _ajustes.Tema == Tema.Oscuro;
 
-    public bool EsComoWindows => _ajustes.Tema == Tema.ComoWindows;
+    public bool EsDelSistema => _ajustes.Tema == Tema.DelSistema;
 
     public bool RecordarColocacion
     {
@@ -182,7 +182,7 @@ public sealed partial class AjustesViewModel : ObservableObject
     private void ElegirOscuro() => ElegirTema(Tema.Oscuro);
 
     [RelayCommand]
-    private void ElegirComoWindows() => ElegirTema(Tema.ComoWindows);
+    private void ElegirDelSistema() => ElegirTema(Tema.DelSistema);
 
     [RelayCommand]
     private async Task ElegirCarpetaAsync()
@@ -214,7 +214,7 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     private void ElegirTema(Tema tema)
     {
-        if (Cambiar(a => a with { Tema = tema }, nameof(TemaElegido), nameof(EsClaro), nameof(EsOscuro), nameof(EsComoWindows)))
+        if (Cambiar(a => a with { Tema = tema }, nameof(TemaElegido), nameof(EsClaro), nameof(EsOscuro), nameof(EsDelSistema)))
         {
             _temas.Aplicar(tema);
         }

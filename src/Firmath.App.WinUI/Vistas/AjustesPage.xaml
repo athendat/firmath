@@ -149,7 +149,7 @@
                                     Checked="TemaMarcado"
                                     Content="{x:Bind ViewModel.ComoWindowsTexto}"
                                     GroupName="Tema"
-                                    IsChecked="{x:Bind ViewModel.EsComoWindows, Mode=OneWay}"
+                                    IsChecked="{x:Bind ViewModel.EsDelSistema, Mode=OneWay}"
                                     Style="{StaticResource segmento}"
                                     Tag="ComoWindows" />
                             </StackPanel>

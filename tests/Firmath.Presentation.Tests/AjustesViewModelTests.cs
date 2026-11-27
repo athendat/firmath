@@ -78,6 +78,18 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
+    public void El_tercer_tema_se_puede_elegir_desde_Ajustes()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        ajustes.ElegirDelSistemaCommand.Execute(null);
+
+        Assert.Equal(Tema.DelSistema, _e.Temas.Actual);
+        Assert.Equal(Tema.DelSistema, ajustes.TemaElegido);
+        Assert.True(ajustes.EsDelSistema);
+    }
+
+    [Fact]
     public async Task El_sufijo_guardado_es_el_que_propone_Guardar_como()
     {
         await _e.Navegacion.IniciarAsync();
