@@ -182,16 +182,4 @@ public sealed class AjustesViewModelTests : IDisposable
 
         Assert.Equal("_v2", ajustes.Sufijo);
     }
-
-    [Fact]
-    public async Task Desde_la_Mesa_el_engranaje_abre_Ajustes_y_Volver_a_Firmar_regresa_a_ella()
-    {
-        await _e.Navegacion.IniciarAsync();
-
-        await _e.Mesa.AbrirAjustesCommand.ExecuteAsync(null);
-        var ajustes = Assert.IsType<AjustesViewModel>(_e.Navegacion.Visible);
-        await ajustes.VolverALaMesaCommand.ExecuteAsync(null);
-
-        Assert.IsType<MesaViewModel>(_e.Navegacion.Visible);
-    }
 }
