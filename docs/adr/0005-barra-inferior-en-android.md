@@ -7,6 +7,6 @@ La historia 17 de la fase 1 hizo de la Mesa la única pantalla principal, sin pe
 - La barra se oculta en la configuración inicial (Antes de empezar, Bienvenida, Importar certificado, Crear mi firma) y en el flujo de firma (Colocar, Confirmar, Firmado), también cuando se llega con un PDF abierto desde otra app.
 - El botón Atrás del sistema vuelve a Firmar desde Verificar, Certificados o Ajustes. Desde Firmar, sale de la app. Por eso esas tres pantallas no tienen botón Atrás propio.
 - Mientras el teclado está abierto, la barra se oculta en cualquier sección, también en Ajustes. Ajustes conserva la barra porque es una sección como las demás.
-- El icono de la sección elegida va relleno: con papel nocturno en el tema claro y con papel en el oscuro.
+- El icono de la sección elegida va relleno: con tinta en el tema claro y con papel en el oscuro.
 - La tarjeta del certificado predeterminado, que en Windows va al pie de la barra lateral, va en Android arriba de la Mesa. El icono de Certificados no lleva insignia de «vence pronto».
 - Sustituye en Android a la historia 17, como el ADR 0004 la sustituyó en Windows.
