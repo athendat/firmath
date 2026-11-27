@@ -244,14 +244,18 @@ public static class CertificadosDePrueba
     /// <summary>Contraseña de los PKCS#12 de prueba: solo existe en memoria durante la prueba.</summary>
     public const string Contrasena = "clave-de-prueba";
 
-    /// <summary>Genera un PKCS#12 autofirmado (con un intermedio si se pide, emitido por una AC de prueba).</summary>
+    /// <summary>
+    /// Genera un PKCS#12 autofirmado (con un intermedio si se pide, emitido por una AC de prueba). Con <paramref name="emisor"/>
+    /// el certificado lo emite una AC de prueba con ese nombre distinguido, para probar lo que se lee del emisor.
+    /// </summary>
     public static byte[] Pkcs12(
         TipoClave tipo = TipoClave.Rsa2048,
         string sujeto = "CN=Prueba FIRMATH, O=Pruebas FIRMATH, C=CU",
         X509KeyUsageFlags? uso = X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.NonRepudiation,
         DateTimeOffset? desde = null,
         DateTimeOffset? hasta = null,
-        bool conIntermedio = false)
+        bool conIntermedio = false,
+        string? emisor = null)
     {
         var d = desde ?? DateTimeOffset.UtcNow.AddDays(-1);
         var h = hasta ?? DateTimeOffset.UtcNow.AddYears(1);
@@ -259,14 +263,14 @@ public static class CertificadosDePrueba
         var req = Peticion(sujeto, clave, tipo);
         if (uso is { } u) req.CertificateExtensions.Add(new X509KeyUsageExtension(u, true));
 
-        if (!conIntermedio)
+        if (!conIntermedio && emisor is null)
         {
             using var auto = req.CreateSelfSigned(d, h);
             return auto.Export(X509ContentType.Pfx, Contrasena);
         }
 
         using var rsaAc = RSA.Create(2048);
-        var reqAc = new CertificateRequest("CN=AC de prueba FIRMATH, O=Pruebas FIRMATH, C=CU", rsaAc, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        var reqAc = new CertificateRequest(emisor ?? "CN=AC de prueba FIRMATH, O=Pruebas FIRMATH, C=CU", rsaAc, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         reqAc.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
         reqAc.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.KeyCertSign | X509KeyUsageFlags.CrlSign, true));
         using var ac = reqAc.CreateSelfSigned(d.AddDays(-1), h.AddDays(1));

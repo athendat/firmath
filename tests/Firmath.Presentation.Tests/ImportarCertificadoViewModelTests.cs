@@ -93,7 +93,7 @@ public sealed class ImportarCertificadoViewModelTests : IDisposable
         Assert.True(vm.MuestraTarjeta);
         Assert.Equal("Certificado listo", vm.ListoTitulo);
         Assert.Equal("María Pérez Díaz", vm.Titular);
-        Assert.Equal("Softel", vm.Emisor);
+        Assert.Equal("Autoridad de Certificación de Softel", vm.Emisor);
         Assert.Equal("14 de marzo de 2028", vm.ValidoHasta);
         Assert.Equal("Persona natural", vm.Tipo);
         Assert.True(vm.PuedeContinuar);

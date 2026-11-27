@@ -60,14 +60,14 @@ public sealed class MisCertificadosTests : IDisposable
         var vm = await AbrirAsync();
 
         var maria = vm.Certificados.Single(c => c.Titular == "María Pérez Díaz");
-        Assert.Equal("Persona natural · Softel", maria.TipoYEmisor);
+        Assert.Equal("Persona natural · Emitido por Autoridad de Certificación de Softel", maria.TipoYEmisor);
         Assert.Equal("Vigente", maria.Palabra);
         Assert.Equal("Válido hasta el 14 de marzo de 2028.", maria.Texto);
         Assert.True(maria.Predeterminado);
         Assert.False(maria.PuedeUsarPorDefecto);
 
         var athendat = vm.Certificados.Single(c => c.Titular == "ATHENDAT S.R.L.");
-        Assert.Equal("Persona jurídica · ATHENDAT S.R.L.", athendat.TipoYEmisor);
+        Assert.Equal("Persona jurídica · Emitido por Autoridad de Certificación de Softel", athendat.TipoYEmisor);
         Assert.Equal("Vence pronto", athendat.Palabra);
         Assert.StartsWith("Tu certificado vence el ", athendat.Texto, StringComparison.Ordinal);
         Assert.EndsWith(" Renuévalo antes para seguir firmando.", athendat.Texto, StringComparison.Ordinal);

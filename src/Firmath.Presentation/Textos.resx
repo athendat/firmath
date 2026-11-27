@@ -133,7 +133,7 @@
     <value>Certificado</value>
   </data>
   <data name="Confirmar_CertificadoLinea" xml:space="preserve">
-    <value>{0} · {1}</value>
+    <value>{0} · Emitido por {1}</value>
   </data>
   <data name="Confirmar_Vigente" xml:space="preserve">
     <value>Vigente hasta {0}</value>
@@ -617,7 +617,7 @@
     <value>Hash del documento</value>
   </data>
   <data name="Verificar_DetalleEmisor" xml:space="preserve">
-    <value>Emisor (CN)</value>
+    <value>Autoridad de certificación</value>
   </data>
   <data name="Verificar_DetalleSerie" xml:space="preserve">
     <value>Número de serie</value>
@@ -752,7 +752,7 @@
     <value>Venció el {0}. Ya no sirve para firmar; puedes quitarlo.</value>
   </data>
   <data name="Certificados_TipoYEmisor" xml:space="preserve">
-    <value>{0} · {1}</value>
+    <value>{0} · Emitido por {1}</value>
   </data>
   <data name="Abrir_ErrorNoEsPdf" xml:space="preserve">
     <value>Conviértelo a PDF y ábrelo aquí</value>

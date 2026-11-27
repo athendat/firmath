@@ -95,7 +95,7 @@ public sealed class VerificarDocumentoTests : IDisposable
         Assert.Equal(0, firma.Pagina);
         Assert.Equal(NivelDeFirma.PadesBB, firma.Nivel);
         Assert.Equal("Titular de prueba", firma.Firmante!.Titular);
-        Assert.Equal("Pruebas FIRMATH", firma.Firmante.Emisor);
+        Assert.StartsWith("AC intermedia de prueba", firma.Firmante.Emisor, StringComparison.Ordinal);
         Assert.False(string.IsNullOrEmpty(firma.Firmante.NumeroSerie));
         Assert.Equal(AlgoritmoHash.Sha256, firma.Hash);
         Assert.Equal(32, firma.Huella!.Length);
