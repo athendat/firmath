@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- La Mesa móvil (lienzo A6, A6b y A6c), de arriba abajo: la tarjeta del certificado predeterminado (vigente, vence
      pronto o sin certificado; lleva a Mis certificados o a Importar), "Firmar un documento" con su línea de paso y el
-     enlace a Verificar, la zona con "Abrir PDF" y la pista de Compartir (184 dp con recientes, 300 sin ellos),
+     enlace a Verificar, el botón ancho "Abrir PDF" con la pista de Compartir debajo,
      "Firmados hace poco" (filas de 56 dp; cada una abre Verificar) o su texto de ayuda. La barra de secciones va en la
      última fila del Grid. Los iconos son vectores del lienzo (cuadrícula de 24 dp, ya escalada al tamaño de cada uno).
-     A partir de 600 dp de ancho (A6c), la Mesa va en dos columnas: la zona a la izquierda y los recientes a la derecha. -->
+     A partir de 600 dp de ancho (A6c), la Mesa va en dos columnas: lo de abrir el PDF a la izquierda y los recientes a la derecha. -->
 
 <ContentPage
     x:Class="Firmath.App.Maui.Vistas.MesaPage"
@@ -231,63 +231,54 @@
                         </VerticalStackLayout>
                     </controles:FranjaDeError>
 
-                    <!-- La zona de apertura: 300 dp sin recientes y 184 dp con ellos. -->
-                    <Border
-                        BackgroundColor="{DynamicResource papel-hoja}"
-                        HeightRequest="300"
-                        Stroke="{DynamicResource grafito-suave}"
-                        StrokeDashArray="3,3"
-                        StrokeShape="RoundRectangle 12"
-                        StrokeThickness="1.5">
-                        <Border.Triggers>
-                            <DataTrigger
-                                Binding="{Binding HayRecientes}"
-                                TargetType="Border"
-                                Value="True">
-                                <Setter Property="HeightRequest" Value="184" />
-                            </DataTrigger>
-                        </Border.Triggers>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding ElegirPdfCommand}" />
-                        </Border.GestureRecognizers>
-                        <VerticalStackLayout
-                            Padding="20,0"
-                            Spacing="12"
-                            VerticalOptions="Center">
-                            <Grid
-                                HeightRequest="40"
-                                HorizontalOptions="Center"
-                                WidthRequest="40">
-                                <formas:Path
-                                    Aspect="None"
-                                    Data="M10,5 H23.33 L30,11.67 V35 H10 Z M23.33,5 V11.67 H30 M20,16.67 V28.33 M15,23.33 L20,28.33 L25,23.33"
-                                    Stroke="{DynamicResource tinta}"
-                                    StrokeLineCap="Round"
-                                    StrokeLineJoin="Round"
-                                    StrokeThickness="2" />
-                            </Grid>
+                    <!-- Abrir el PDF: botón a todo el ancho con su icono y, debajo, la pista de Compartir (decisión del usuario del
+                         2026-11-27: sustituye la zona punteada de 184/300 dp, que en el teléfono imitaba el arrastrar de escritorio).
+                         El icono y el texto van encima del botón sin recibir toques: el botón lleva el toque, el estado pulsado y la
+                         descripción para TalkBack. -->
+                    <VerticalStackLayout Spacing="8">
+                        <Grid>
                             <Button
-                                Padding="24,0"
                                 Command="{Binding ElegirPdfCommand}"
+                                HeightRequest="52"
+                                SemanticProperties.Description="{x:Static movil:TextosMovil.AbrirPdf}" />
+                            <HorizontalStackLayout
                                 HorizontalOptions="Center"
-                                Text="{x:Static movil:TextosMovil.AbrirPdf}" />
-                            <Label
-                                FontSize="13"
-                                HorizontalTextAlignment="Center"
-                                LineHeight="1.45"
-                                TextColor="{DynamicResource grafito-suave}">
-                                <Label.FormattedText>
-                                    <FormattedString>
-                                        <Span Text="{x:Static movil:TextosMovil.CompartirPista}" />
-                                        <Span
-                                            FontAttributes="Bold"
-                                            Text="{x:Static movil:TextosMovil.CompartirDestino}"
-                                            TextColor="{DynamicResource grafito}" />
-                                    </FormattedString>
-                                </Label.FormattedText>
-                            </Label>
-                        </VerticalStackLayout>
-                    </Border>
+                                InputTransparent="True"
+                                Spacing="10"
+                                VerticalOptions="Center">
+                                <Grid HeightRequest="24" VerticalOptions="Center" WidthRequest="24">
+                                    <formas:Path
+                                        Aspect="None"
+                                        Data="M6,3 H14 L18,7 V21 H6 Z M14,3 V7 H18 M12,10 V17 M9,14 L12,17 L15,14"
+                                        Stroke="{DynamicResource sobre-tinta}"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="1.8" />
+                                </Grid>
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="16"
+                                    Text="{x:Static movil:TextosMovil.AbrirPdf}"
+                                    TextColor="{DynamicResource sobre-tinta}"
+                                    VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                        <Label
+                            FontSize="13"
+                            HorizontalTextAlignment="Center"
+                            LineHeight="1.45"
+                            TextColor="{DynamicResource grafito-suave}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{x:Static movil:TextosMovil.CompartirPista}" />
+                                    <Span
+                                        FontAttributes="Bold"
+                                        Text="{x:Static movil:TextosMovil.CompartirDestino}"
+                                        TextColor="{DynamicResource grafito}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
                 <VerticalStackLayout x:Name="ColumnaRecientes" Grid.Row="1" Spacing="20">
                     <!-- Firmados hace poco: filas de 56 dp; cada una abre el firmado en Verificar. -->
