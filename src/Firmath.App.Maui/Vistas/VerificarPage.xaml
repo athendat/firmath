@@ -32,7 +32,7 @@
                 </Grid>
 
                 <!-- El archivo y su resumen: "3 firmas: 1 válida, 1 no comprobada, 1 con cambios". -->
-                <Border Padding="14,12" Style="{StaticResource tarjeta}">
+                <Border Padding="14,12" Style="{StaticResource tarjeta}" IsVisible="{Binding HayArchivo}">
                     <Grid>
                         <VerticalStackLayout Spacing="2">
                             <Label

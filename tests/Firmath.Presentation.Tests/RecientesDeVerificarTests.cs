@@ -26,6 +26,7 @@ public sealed class RecientesDeVerificarTests : IDisposable
 
         var vm = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
         Assert.Equal("Acta_firmado.pdf", vm.NombreDelArchivo);
+        Assert.True(vm.HayArchivo);
         Assert.True(vm.HayFirmas);
         Assert.Equal("Válida", Assert.Single(vm.Firmas).Palabra);
         Assert.Equal(Path.GetFileName(firmado), vm.NombreDelArchivo);
