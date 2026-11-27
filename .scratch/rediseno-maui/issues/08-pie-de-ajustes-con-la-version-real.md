@@ -6,13 +6,13 @@
 
 **Status:** ready-for-agent
 
-- [ ] Hay un solo texto de pie, común a las dos apps, formado con el servicio de versión del producto. Desaparecen el texto actual de Windows («… de ATHENDAT · firmath.cu») y los textos móviles con la versión fija.
-- [ ] El enlace a Athendat reutiliza el nombre, la dirección y el texto de ayuda de la Bienvenida.
-- [ ] Ajustes de Android:
+- [x] Hay un solo texto de pie, común a las dos apps, formado con el servicio de versión del producto. Desaparecen el texto actual de Windows («… de ATHENDAT · firmath.cu») y los textos móviles con la versión fija.
+- [x] El enlace a Athendat reutiliza el nombre, la dirección y el texto de ayuda de la Bienvenida.
+- [x] Ajustes de Android:
   - «Editar mi firma» queda igual;
   - debajo va la línea nueva en tamaño de nota y grafito suave, con «FIRMATH» en Fraunces y tinta, el isotipo y «Athendat» como enlace en el color de marca de Athendat;
   - el color de marca de Athendat se añade a Papel y a Papel nocturno, con los mismos valores que en Windows.
-- [ ] Ajustes de Windows: el mismo pie, con el isotipo y el enlace de la Bienvenida. No cambia nada más de Ajustes.
-- [ ] Bienvenida de Windows: los iconos de «Qué necesitas» usan la tinta de marca en lugar de la tinta que sigue al acento.
-- [ ] Pruebas en Presentation de que el pie lleva la versión real.
-- [ ] Windows x64 compila con 0 errores y 0 advertencias, Android compila y todas las pruebas pasan.
+- [x] Ajustes de Windows: el mismo pie, con el isotipo y el enlace de la Bienvenida. No cambia nada más de Ajustes.
+- [x] Bienvenida de Windows: los iconos de «Qué necesitas» usan la tinta de marca en lugar de la tinta que sigue al acento.
+- [x] Pruebas en Presentation de que el pie lleva la versión real.
+- [x] Windows x64 compila con 0 errores y 0 advertencias, Android compila y todas las pruebas pasan.

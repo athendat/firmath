@@ -103,8 +103,18 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     public string TextosLegalesTexto { get; } = Textos.Ajustes_TextosLegales;
 
-    /// <summary>El pie «FIRMATH X.Y.Z de ATHENDAT · firmath.cu», con la versión que da la plataforma.</summary>
-    public string Version => Textos.Ajustes_Version.Replace("{0}", _version, StringComparison.Ordinal);
+    /// <summary>«FIRMATH», al pie de Ajustes, antes de la versión.</summary>
+    public string PieMarca { get; } = Textos.Ajustes_PieMarca;
+
+    /// <summary>«0.2.0 desarrollada por», con la versión que da la plataforma; le siguen el isotipo y el enlace a Athendat.</summary>
+    public string PieVersion => Formato.Aplicar(Textos.Ajustes_PieVersion, _version);
+
+    /// <summary>«Athendat», el enlace a athendat.cu (los textos de la Bienvenida).</summary>
+    public string PieAthendat { get; } = Textos.Bienvenida_PieAthendat;
+
+    public string PieAthendatAyuda { get; } = Textos.Bienvenida_PieAthendatAyuda;
+
+    public Uri PieAthendatSitio { get; } = new(Textos.Bienvenida_PieAthendatSitio);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HayError))]
@@ -211,6 +221,9 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     [RelayCommand]
     private Task VerTextosLegalesAsync() => _enlaces.AbrirAsync(TextosLegales.Terminos);
+
+    [RelayCommand]
+    private Task AbrirAthendatAsync() => _enlaces.AbrirAsync(PieAthendatSitio);
 
     private void ElegirTema(Tema tema)
     {

@@ -20,6 +20,7 @@
     <Color x:Key="sello-valido">#2E6B4F</Color>
     <Color x:Key="ambar">#A86A12</Color>
     <Color x:Key="lacre">#A3322B</Color>
+    <Color x:Key="athendat-marca">#3A0CA3</Color>
     <!-- Barra inferior: el icono de la sección elegida va relleno (papel nocturno en el tema claro, papel en el
          oscuro) y sus detalles en el color contrario. -->
     <Color x:Key="icono-relleno">#14161F</Color>

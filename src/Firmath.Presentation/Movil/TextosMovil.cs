@@ -43,12 +43,6 @@ public static class TextosMovil
     /// <summary>Botón principal de Firmado.</summary>
     public static string Compartir => Textos.Movil_Compartir;
 
-    /// <summary>Ajustes, al pie: la palabra FIRMATH, en la fuente de la marca.</summary>
-    public static string VersionMarca => Textos.MovilVerificar_VersionMarca;
-
-    /// <summary>Ajustes, al pie: lo que sigue a FIRMATH (empieza con un espacio).</summary>
-    public static string VersionResto => Textos.MovilVerificar_VersionResto;
-
     /// <summary>La barra inferior: el elemento de Mis certificados se llama así, más corto que el título de la pantalla.</summary>
     public static string BarraCertificados => Textos.Movil_BarraCertificados;
 

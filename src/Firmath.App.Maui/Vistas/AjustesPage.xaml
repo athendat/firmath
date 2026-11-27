@@ -7,7 +7,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:ajustes="clr-namespace:Firmath.Presentation.Ajustes;assembly=Firmath.Presentation"
-    xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
+    xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
     xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
     x:DataType="ajustes:AjustesViewModel">
 
@@ -289,17 +289,34 @@
                         HorizontalOptions="Center"
                         Style="{StaticResource enlace}"
                         Text="{Binding EditarFirmaTexto}" />
-                    <Label FontSize="12" HorizontalTextAlignment="Center">
-                        <Label.FormattedText>
-                            <FormattedString>
-                                <Span
-                                    FontFamily="{StaticResource fuente-serif}"
-                                    Text="{x:Static movil:TextosMovil.VersionMarca}"
-                                    TextColor="{DynamicResource tinta}" />
-                                <Span Text="{x:Static movil:TextosMovil.VersionResto}" TextColor="{DynamicResource grafito-suave}" />
-                            </FormattedString>
-                        </Label.FormattedText>
-                    </Label>
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
+                        <Label FontSize="12" VerticalOptions="Center">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span FontFamily="{StaticResource fuente-serif}" Text="{Binding PieMarca}" TextColor="{DynamicResource tinta}" />
+                                    <Span Text=" " />
+                                    <Span Text="{Binding PieVersion}" TextColor="{DynamicResource grafito-suave}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <HorizontalStackLayout
+                            MinimumHeightRequest="32"
+                            SemanticProperties.Description="{Binding PieAthendatAyuda}"
+                            Spacing="4"
+                            VerticalOptions="Center">
+                            <HorizontalStackLayout.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AbrirAthendatCommand}" />
+                            </HorizontalStackLayout.GestureRecognizers>
+                            <formas:Path
+                                Aspect="Uniform"
+                                Data="M401.66,799.88 L401.66,755.43 666.12,755.43 666.12,533.2 533.88,533.2 533.88,622.1 489.81,622.1 489.81,488.76 710.19,488.76 710.19,799.88 Z M401.66,399.88 L798.34,399.88 798.34,799.88 754.27,799.88 754.27,444.32 445.73,444.32 445.73,666.54 577.96,666.54 577.96,577.65 622.03,577.65 622.03,710.99 401.66,710.99 Z"
+                                Fill="{DynamicResource athendat-marca}"
+                                HeightRequest="12"
+                                VerticalOptions="Center"
+                                WidthRequest="12" />
+                            <Label FontSize="12" Text="{Binding PieAthendat}" TextColor="{DynamicResource athendat-marca}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </HorizontalStackLayout>
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
