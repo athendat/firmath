@@ -8,11 +8,11 @@ Decisión del usuario del 2026-11-27, que sustituye la pantalla propia del lienz
 
 **Status:** ready-for-agent
 
-- [ ] El splash del sistema usa el color papel y el símbolo de FIRMATH en tinta. En modo noche usa papel nocturno, con el símbolo en la tinta nocturna. Deja de usarse `#1E2C6E` como fondo.
-- [ ] En Android 12 o posterior, el splash lleva abajo la imagen de marca «Desarrollado por ATHENDAT», en grafito suave (en su versión nocturna para el modo noche). Va en un tema propio que hereda de `Maui.SplashTheme`, con `android:windowSplashScreenBrandingImage` en `values-v31` y `values-night-v31`, y `MainActivity` usa ese tema.
+- [x] El splash del sistema usa el color papel y el símbolo de FIRMATH en tinta. En modo noche usa papel nocturno, con el símbolo en la tinta nocturna. Deja de usarse `#1E2C6E` como fondo.
+- [x] En Android 12 o posterior, el splash lleva abajo la imagen de marca «Desarrollado por ATHENDAT», en grafito suave (en su versión nocturna para el modo noche). Va en un tema propio que hereda de `Maui.SplashTheme`, con `android:windowSplashScreenBrandingImage` en `values-v31` y `values-night-v31`, y `MainActivity` usa ese tema.
 - [ ] En versiones anteriores a Android 12, el splash se ve como hasta ahora pero con el fondo papel, y la app no falla.
-- [ ] El splash dura al menos 2 s, con AndroidX SplashScreen (`InstallSplashScreen` y `SetKeepOnScreenCondition`). El mínimo sale del modelo de arranque de Presentation y se prueba allí si cambia algo.
-- [ ] No hay pantalla de arranque propia. Al terminar, la app va a la Mesa, a Antes de empezar, a la Bienvenida o al flujo de firma con el PDF compartido, igual que hoy.
-- [ ] Un fallo de arranque se ve dentro de la app, nunca en un diálogo.
+- [x] El splash dura al menos 2 s, con AndroidX SplashScreen (`InstallSplashScreen` y `SetKeepOnScreenCondition`). El mínimo sale del modelo de arranque de Presentation y se prueba allí si cambia algo.
+- [x] No hay pantalla de arranque propia. Al terminar, la app va a la Mesa, a Antes de empezar, a la Bienvenida o al flujo de firma con el PDF compartido, igual que hoy.
+- [x] Un fallo de arranque se ve dentro de la app, nunca en un diálogo.
 - [ ] Comprobado en un emulador o un teléfono con Android 12 o posterior, en modo claro y en modo noche, y si es posible también con uno anterior.
 - [ ] Windows x64 compila con 0 errores y 0 advertencias, Android compila y todas las pruebas pasan.

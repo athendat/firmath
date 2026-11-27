@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Imagen de marca del splash (Android 12 o posterior): «Desarrollado por ATHENDAT», la misma máscara que usa
+     Windows (800×320 px = 200×80 dp en xxxhdpi), teñida de grafito suave (variante nocturna en values-night). -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/desarrollado_por_athendat_mascara"
+    android:gravity="center"
+    android:tint="@color/firmath_credito" />
