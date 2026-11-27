@@ -11,10 +11,10 @@
 
     <Grid RowDefinitions="56,Auto,*,Auto">
 
-        <!-- Cabecera: Atrás, el documento con la etapa, y Cancelar. -->
+        <!-- Cabecera: Atrás, el documento con la etapa. -->
         <Grid
             Padding="8,0"
-            ColumnDefinitions="Auto,*,Auto"
+            ColumnDefinitions="Auto,*"
             ColumnSpacing="4">
             <Button
                 Command="{Binding AtrasCommand}"
@@ -32,11 +32,6 @@
                     Text="{x:Static movil:TextosMovil.EtapaConfirmar}"
                     TextColor="{DynamicResource grafito-suave}" />
             </VerticalStackLayout>
-            <Button
-                Grid.Column="2"
-                Command="{Binding CancelarCommand}"
-                Style="{StaticResource enlace}"
-                Text="{x:Static movil:TextosMovil.Cancelar}" />
         </Grid>
 
         <!-- Progreso: los tres pasos completos. -->

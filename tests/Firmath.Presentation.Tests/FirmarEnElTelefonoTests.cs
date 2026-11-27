@@ -135,23 +135,4 @@ public sealed partial class FirmarEnElTelefonoTests : IDisposable
         Assert.Equal("Sin permiso para guardar", vm.ErrorPalabra);
         Assert.Equal("Intentar de nuevo", vm.ErrorSalida);
     }
-
-    [Fact]
-    public async Task Cancelar_en_Confirmar_vuelve_a_la_Mesa_aunque_se_pasara_por_Importar()
-    {
-        await _e.Navegacion.IniciarAsync();
-        _e.Picker.Pdf = _e.Entorno.Pdf("Contrato.pdf");
-        await _e.Mesa.ElegirPdfCommand.ExecuteAsync(null);
-        var importar = Assert.IsType<Importar.ImportarCertificadoViewModel>(_e.Navegacion.Visible);
-        await importar.AbrirArchivoAsync(_e.Certificado());
-        importar.Contrasena = CertificadosDePrueba.Contrasena;
-        await importar.AbrirCertificadoCommand.ExecuteAsync(null);
-        await importar.ContinuarCommand.ExecuteAsync(null);
-        var vm = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
-
-        await vm.CancelarCommand.ExecuteAsync(null);
-
-        Assert.Same(_e.Mesa, _e.Navegacion.Visible);
-        Assert.False(_e.Navegacion.PuedeVolver);
-    }
 }

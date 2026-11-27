@@ -142,6 +142,10 @@ public sealed partial class ColocarViewModel(
 
     public string PaginaSiguienteTexto { get; } = Textos.MovilFirma_PaginaSiguiente;
 
+    public string PrimeraPaginaTexto { get; } = Textos.MovilFirma_PrimeraPagina;
+
+    public string UltimaPaginaTexto { get; } = Textos.MovilFirma_UltimaPagina;
+
     public string NoAdmitePalabra { get; } = Textos.Error_PalabraNoAdmiteMasFirmas;
 
     public string NoAdmiteFrase { get; } = Textos.Confirmar_ErrorNoAdmiteMasFirmas;
@@ -426,6 +430,12 @@ public sealed partial class ColocarViewModel(
     [RelayCommand(CanExecute = nameof(HayPaginaSiguiente))]
     private Task PaginaSiguienteAsync() => MostrarPaginaAsync(_paginas[Array.IndexOf(_paginas, PaginaVisible) + 1]);
 
+    [RelayCommand(CanExecute = nameof(HayPaginaAnterior))]
+    private Task PrimeraPaginaAsync() => MostrarPaginaAsync(_paginas[0]);
+
+    [RelayCommand(CanExecute = nameof(HayPaginaSiguiente))]
+    private Task UltimaPaginaAsync() => MostrarPaginaAsync(_paginas[^1]);
+
     private async Task MostrarPaginaAsync(int numero)
     {
         var pagina = _documento!.Paginas.FirstOrDefault(p => p.Numero == numero);
@@ -440,6 +450,8 @@ public sealed partial class ColocarViewModel(
         OnPropertyChanged(nameof(PaginaDeTotal));
         PaginaAnteriorCommand.NotifyCanExecuteChanged();
         PaginaSiguienteCommand.NotifyCanExecuteChanged();
+        PrimeraPaginaCommand.NotifyCanExecuteChanged();
+        UltimaPaginaCommand.NotifyCanExecuteChanged();
         foreach (var m in Miniaturas)
         {
             m.Actual = m.Numero == numero;

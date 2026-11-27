@@ -491,8 +491,4 @@ public sealed partial class ConfirmarViewModel(
 
     [RelayCommand]
     private Task AtrasAsync() => navegacion.VolverAsync();
-
-    /// <summary>"Cancelar" (móvil): deja el flujo y vuelve a la Mesa, aunque se pasara por Importar.</summary>
-    [RelayCommand]
-    private Task CancelarAsync() => navegacion.VolverALaMesaAsync();
 }
