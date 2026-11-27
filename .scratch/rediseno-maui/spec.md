@@ -35,7 +35,7 @@ En las dos apps:
 
 1. Como usuario de Android, quiero una barra inferior con Firmar, Verificar, Certificados y Ajustes, para llegar a cualquier sección con un toque.
 2. Como usuario, quiero que el icono de la sección en la que estoy se vea relleno sobre una píldora y con el texto en negrita, para saber siempre dónde estoy.
-3. Como usuario con el tema claro, quiero que ese icono relleno se pinte en papel nocturno, para que contraste con el fondo claro.
+3. Como usuario con el tema claro, quiero que ese icono relleno se pinte en tinta, el azul de FIRMATH, para que contraste con el fondo claro.
 4. Como usuario con el tema oscuro, quiero que ese icono relleno se pinte en papel, para que contraste con el fondo oscuro.
 5. Como usuario, quiero que la app abra en Firmar, para empezar por lo que más hago.
 6. Como usuario, quiero que cambiar de sección no acumule pantallas detrás, para que Atrás no me lleve por un camino extraño.
@@ -142,7 +142,7 @@ En las dos apps:
   - la zona táctil de cada elemento es de al menos 48 dp.
 - El elemento elegido lleva:
   - una píldora de 56×32 en tinta lavada;
-  - el icono relleno, en papel nocturno sobre el tema claro y en papel sobre el oscuro, con los detalles interiores en el color contrario;
+  - el icono relleno, en tinta sobre el tema claro y en papel sobre el oscuro, con los detalles interiores en el color contrario;
   - el texto en negrita y en tinta.
   Los iconos y sus versiones rellenas son los del lienzo, dibujados como vectores.
 - A partir de 600 dp de ancho, el mismo control se dibuja como riel vertical de 88 dp a la izquierda, con los elementos apilados. Cambia en caliente al girar.

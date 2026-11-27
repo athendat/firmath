@@ -19,7 +19,7 @@ Sigue la ADR 0005 y el lienzo (A6, A10, A11 y A12).
   - Cada elemento lleva un icono de 24 dp y un texto de 12 dp, con una zona táctil de al menos 48 dp.
 - [x] El elemento de la sección actual lleva:
   - una píldora de 56×32 en tinta lavada;
-  - el icono relleno: en papel nocturno sobre el tema claro y en papel sobre el oscuro, con los detalles en el color contrario;
+  - el icono relleno: en tinta sobre el tema claro y en papel sobre el oscuro, con los detalles en el color contrario;
   - el texto en negrita y en tinta.
   Los iconos son los del lienzo.
 - [x] Tocar una sección deja la pila con la Mesa sola, o con la Mesa y esa sección encima.
