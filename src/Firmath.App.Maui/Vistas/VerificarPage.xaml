@@ -11,13 +11,12 @@
     xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
     x:DataType="verificar:VerificarViewModel">
 
-    <Grid RowDefinitions="56,*,Auto">
+    <!-- Sin cabecera: la barra inferior ya lleva la navegación. Como en la Mesa y Ajustes, el contenido empieza a
+         16 dp del borde. -->
+    <Grid RowDefinitions="*,Auto">
 
-        <Grid Padding="8,0" ColumnDefinitions="Auto,*">
-        </Grid>
-
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="20,0,20,32" Spacing="16">
+        <ScrollView>
+            <VerticalStackLayout Padding="20,16,20,32" Spacing="16">
 
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                     <Label Style="{StaticResource titulo}" Text="{Binding Titulo}" />
@@ -246,6 +245,6 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <vistas:BarraDeSecciones Grid.Row="2" />
+        <vistas:BarraDeSecciones Grid.Row="1" />
     </Grid>
 </ContentPage>
