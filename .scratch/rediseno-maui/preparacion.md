@@ -116,6 +116,12 @@ La sacó la revisión de código final (ver "Further Notes" en `.scratch/redisen
 
 - En el tema claro, el icono relleno de la sección elegida pasa de papel nocturno (#14161F, que se ve negro) a tinta (#1E2C6E), el mismo azul del texto elegido. En el tema oscuro sigue en papel. Sustituye la decisión de «Barra inferior» de la revisión de las pantallas.
 
+### Ajustes sin título en Android (2026-11-27, durante la implementación)
+
+- El usuario pide quitar el título «Ajustes» de A12 en Android: la barra inferior ya marca la sección. Es un ajuste más de A12, además de «sin Atrás», y matiza la historia 44 («se vean igual que hoy») solo en esto.
+- Se quita también la fila vacía de 56 dp que quedó al quitar Atrás. Sin ella y sin título, el contenido empieza a 16 dp del borde, como en la Mesa, la otra sección sin título. Verificar y Mis certificados conservan su cabecera y su título.
+- WinUI no cambia: su página de Ajustes sigue con el título, y `AjustesViewModel.Titulo` se queda porque lo usa.
+
 ## Siguientes pasos
 
 1. Dibujar en el lienzo las pantallas de Android con estas decisiones: Bienvenida, Importar certificado, Crear mi firma, Mesa, Colocar, Confirmar, Firmado, Verificar, Mis certificados, Ajustes, Estados de error y el splash.
