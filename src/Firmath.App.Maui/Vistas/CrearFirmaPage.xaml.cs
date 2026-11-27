@@ -43,15 +43,6 @@ public partial class CrearFirmaPage : ContentPage
 
     private void AlElegirReenieBeanie(object? sender, TappedEventArgs e) => _vm!.EsReenieBeanie = true;
 
-    // Tocar el texto del chip marca o desmarca su casilla (la casilla va antes que el texto, en el mismo contenedor).
-    private static void AlTocarUnChip(object? sender, TappedEventArgs e)
-    {
-        if (sender is Label { Parent: HorizontalStackLayout fila } && fila.Children.OfType<CheckBox>().FirstOrDefault() is { } casilla)
-        {
-            casilla.IsChecked = !casilla.IsChecked;
-        }
-    }
-
     // ----- Imagen: fotografiar el papel o elegir de la galería -----
 
     private async void AlElegirLaFoto(object? sender, TappedEventArgs e)
