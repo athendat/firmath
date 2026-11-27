@@ -40,10 +40,29 @@ public sealed class Entorno : IDisposable
     /// PDF 1.7 mínimo escrito a mano: xref clásica, Helvetica, título <see cref="Marcador"/> en /Info y un texto por página.
     /// MediaBox 612×792; opcionalmente /Rotate y un /CropBox distinto.
     /// </summary>
-    public static byte[] PdfMinimo(int paginas = 2, int rotacion = 0, (double X1, double Y1, double X2, double Y2)? cropBox = null)
+    public static byte[] PdfMinimo(int paginas = 2, int rotacion = 0, (double X1, double Y1, double X2, double Y2)? cropBox = null) =>
+        PdfMinimo(paginas, rotacion, cropBox, objetoInexistente: false);
+
+    public string PdfConObjetoInexistente(string nombre = "objeto-inexistente.pdf", int paginas = 2)
+    {
+        var ruta = Ruta(nombre);
+        File.WriteAllBytes(ruta, PdfConObjetoInexistenteMinimo(paginas));
+        return ruta;
+    }
+
+    /// <summary>
+    /// Como <see cref="PdfMinimo(int, int, ValueTuple{double, double, double, double}?)"/>, pero imitando un PDF impreso
+    /// desde Chrome (Skia/PDF): las páginas referencian en sus recursos un objeto («/Fantasma N 0 R») que no existe, y la
+    /// tabla xref tiene para él una entrada en uso («n») con desplazamiento 0. Los motores tienen que reparar la xref.
+    /// No tiene firmas.
+    /// </summary>
+    public static byte[] PdfConObjetoInexistenteMinimo(int paginas = 2) => PdfMinimo(paginas, 0, null, objetoInexistente: true);
+
+    private static byte[] PdfMinimo(int paginas, int rotacion, (double X1, double Y1, double X2, double Y2)? cropBox, bool objetoInexistente)
     {
         var inv = CultureInfo.InvariantCulture;
         var objetos = new List<string>();
+        var xobjetos = objetoInexistente ? $" /XObject << /Fantasma {5 + (2 * paginas)} 0 R >>" : "";
         var kids = string.Join(" ", Enumerable.Range(0, paginas).Select(i => $"{5 + (2 * i)} 0 R"));
         objetos.Add("<< /Type /Catalog /Pages 2 0 R >>");
         objetos.Add($"<< /Type /Pages /Kids [{kids}] /Count {paginas} >>");
@@ -53,7 +72,7 @@ public sealed class Entorno : IDisposable
         {
             var extra = rotacion != 0 ? $" /Rotate {rotacion}" : "";
             if (cropBox is { } cb) extra += string.Format(inv, " /CropBox [{0} {1} {2} {3}]", cb.X1, cb.Y1, cb.X2, cb.Y2);
-            objetos.Add($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792]{extra} /Resources << /Font << /F1 3 0 R >> >> /Contents {6 + (2 * i)} 0 R >>");
+            objetos.Add($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792]{extra} /Resources << /Font << /F1 3 0 R >>{xobjetos} >> /Contents {6 + (2 * i)} 0 R >>");
             var contenido = $"BT /F1 18 Tf 72 700 Td (Pagina {i + 1} de prueba de FIRMATH) Tj ET";
             objetos.Add($"<< /Length {contenido.Length} >>\nstream\n{contenido}\nendstream");
         }
@@ -64,10 +83,11 @@ public sealed class Entorno : IDisposable
             offsets.Add(Encoding.Latin1.GetByteCount(sb.ToString()));
             sb.Append(inv, $"{i + 1} 0 obj\n{objetos[i]}\nendobj\n");
         }
+        if (objetoInexistente) offsets.Add(0); // el objeto «fantasma»: en uso, en el byte 0, y no existe
         int xref = Encoding.Latin1.GetByteCount(sb.ToString());
-        sb.Append(inv, $"xref\n0 {objetos.Count + 1}\n0000000000 65535 f \n");
+        sb.Append(inv, $"xref\n0 {offsets.Count + 1}\n0000000000 65535 f \n");
         foreach (var o in offsets) sb.Append(inv, $"{o:D10} 00000 n \n");
-        sb.Append(inv, $"trailer\n<< /Size {objetos.Count + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        sb.Append(inv, $"trailer\n<< /Size {offsets.Count + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n{xref}\n%%EOF\n");
         return Encoding.Latin1.GetBytes(sb.ToString());
     }
 

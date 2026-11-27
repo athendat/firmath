@@ -45,8 +45,8 @@ public sealed record DocumentoPdf(IReadOnlyList<PaginaPdf> Paginas, IReadOnlyLis
     public bool Cifrado { get; init; }
 
     /// <summary>
-    /// La biblioteca tuvo que reconstruir la estructura (xref) para abrirlo. Core lo trata como PDF dañado y no verifica
-    /// ni firma: un PDF truncado puede parecer un PDF sin firmas.
+    /// La biblioteca tuvo que reconstruir la estructura (xref) para abrirlo. Core no lo verifica (un PDF truncado puede
+    /// parecer un PDF sin firmas) y solo lo firma si no tiene ninguna firma, reescrito completo (ADR 0003).
     /// </summary>
     public bool Reparado { get; init; }
 
@@ -147,6 +147,14 @@ public sealed record PeticionDeFirmaPdf(string RutaOrigen, string RutaDestino, A
 
     /// <summary>Opcional: si falla, el motor firma sin sello e indica <see cref="ResultadoDeFirmaPdf.ConSello"/> = false.</summary>
     public SelloDeTiempoExterno? SellarTiempo { get; init; }
+
+    /// <summary>
+    /// Si el origen se tuvo que reparar al abrirlo, el motor escribe el documento completo y limpio (reescritura, no
+    /// revisión incremental) y le añade la firma; el destino se abre sin reparar. Con un origen sano no cambia nada: la
+    /// firma es incremental. Sin esta opción, un origen reparado no se firma (<see cref="FalloPdf.Danado"/>).
+    /// Reescribir invalidaría las firmas que ya tuviera: Core solo lo pide para un PDF reparado sin firmas (ADR 0003).
+    /// </summary>
+    public bool ReescribirSiEstaReparado { get; init; }
 }
 
 /// <summary>Resultado del motor: el campo firmado y si lleva sello de tiempo.</summary>

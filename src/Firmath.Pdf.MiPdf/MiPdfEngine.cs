@@ -228,6 +228,9 @@ public sealed partial class MiPdfEngine : IPdfEngine
             DigestAlgorithm = Hash(peticion.Hash),
             Password = peticion.ContrasenaPdf,
             SigningTime = peticion.HoraDeclarada,
+
+            // miPDFlib guarda completo un documento reparado antes de firmarlo (y se niega si ya tiene firmas).
+            RepairDamagedDocument = peticion.ReescribirSiEstaReparado,
         };
         if (peticion.Colocacion is { } colocacion)
         {
