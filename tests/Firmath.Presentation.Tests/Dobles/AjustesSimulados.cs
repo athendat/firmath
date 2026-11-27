@@ -33,7 +33,7 @@ internal sealed class VersionSimulada(string version) : IVersionDelProducto
 /// <summary>Tema que anota qué se aplicó, sin tocar ninguna ventana.</summary>
 internal sealed class TemaSimulado : IThemeService
 {
-    public Tema Actual { get; private set; } = Tema.ComoWindows;
+    public Tema Actual { get; private set; } = Tema.DelSistema;
 
     public void Aplicar(Tema tema)
     {

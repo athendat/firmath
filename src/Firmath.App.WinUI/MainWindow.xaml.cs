@@ -196,7 +196,7 @@ public sealed partial class MainWindow : Window
     /// </summary>
     internal void AplicarTema(Tema tema)
     {
-        _comoWindows = tema == Tema.ComoWindows;
+        _comoWindows = tema == Tema.DelSistema;
         PaletaDelTema.Aplicar(_comoWindows);
         PonerElMaterial();
         Refrescar(tema switch
