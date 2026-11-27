@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Tema de arranque de FIRMATH. Hereda de Maui.SplashTheme (fondo y símbolo que genera MauiSplashScreen,
          claro y nocturno) y añade lo que pide AndroidX SplashScreen para mantener el splash el mínimo de 2 s.
          Antes de Android 12 no hay imagen de marca; en 12 o posterior, values-v31 la añade. -->
     <style name="Firmath.SplashTheme" parent="Maui.SplashTheme">
-        <item name="postSplashScreenTheme">@style/Maui.MainTheme.NoActionBar</item>
+        <item name="postSplashScreenTheme">@style/Firmath.MainTheme</item>
         <item name="windowSplashScreenBackground">@color/maui_splash_color</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/maui_splash_image</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+    </style>
+
+    <!-- Tema de la app tras el splash. forceDarkAllowed="false": FIRMATH pinta sus propios temas (Papel y Papel
+         nocturno); sin esto, el oscurecido forzado de Android 10+ y de MIUI invierte Papel cuando el teléfono está en
+         modo noche (fondo marrón, tinta casi invisible). Las barras del sistema las pinta ServicioDeTema. -->
+    <style name="Firmath.MainTheme" parent="Maui.MainTheme.NoActionBar">
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 </resources>
