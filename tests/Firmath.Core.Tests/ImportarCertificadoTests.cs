@@ -20,7 +20,9 @@ public sealed class ImportarCertificadoTests
     {
         var desde = DateTimeOffset.UtcNow.AddDays(-10);
         var hasta = DateTimeOffset.UtcNow.AddDays(200);
-        var p12 = CertificadosDePrueba.Pkcs12(sujeto: "CN=Ana Pérez Díaz, C=CU", desde: desde, hasta: hasta);
+        var p12 = CertificadosDePrueba.Pkcs12(
+            sujeto: "CN=Ana Pérez Díaz, C=CU", desde: desde, hasta: hasta,
+            emisor: "CN=Autoridad de Certificación de Prueba, O=Organización de Prueba, C=CU");
 
         var r = CasoDeUso().Ejecutar(p12, CertificadosDePrueba.Contrasena);
 
@@ -29,10 +31,24 @@ public sealed class ImportarCertificadoTests
         Assert.True(c.Certificado.HasPrivateKey);
         var datos = Assert.IsType<DatosDelCertificado>(r.Datos);
         Assert.Equal("Ana Pérez Díaz", datos.Titular);
-        Assert.Equal("Ana Pérez Díaz", datos.Emisor);
+        Assert.Equal("Autoridad de Certificación de Prueba", datos.Emisor);
         Assert.Equal(TipoDeTitular.PersonaNatural, datos.Tipo);
         Assert.Equal(desde.ToUnixTimeSeconds(), datos.ValidoDesde.ToUnixTimeSeconds());
         Assert.Equal(hasta.ToUnixTimeSeconds(), datos.ValidoHasta.ToUnixTimeSeconds());
+    }
+
+    [Theory]
+    [InlineData("CN=Autoridad de Prueba, OU=Centro, O=Organización de Prueba/XETID, L=Boyeros, C=CU", "Autoridad de Prueba")]
+    [InlineData("OU=Centro, O=Organización de Prueba/XETID, C=CU", "Organización de Prueba/XETID")]
+    [InlineData("OU=Solo unidad, C=CU", "Solo unidad")]
+    public void El_emisor_es_el_CN_del_emisor_y_si_falta_su_O_y_si_falta_su_nombre_simple(string emisor, string esperado)
+    {
+        var p12 = CertificadosDePrueba.Pkcs12(sujeto: "CN=Ana Pérez Díaz, C=CU", emisor: emisor);
+
+        var r = CasoDeUso().Ejecutar(p12, CertificadosDePrueba.Contrasena);
+
+        using var c = r.Certificado;
+        Assert.Equal(esperado, r.Datos!.Emisor);
     }
 
     [Fact]

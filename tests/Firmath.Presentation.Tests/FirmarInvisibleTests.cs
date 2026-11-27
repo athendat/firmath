@@ -43,7 +43,7 @@ public sealed partial class FirmarInvisibleTests : IDisposable
             "Después de firmar, el documento ya no se puede cambiar. Este es el último momento para ajustar algo.",
             vm.Indicacion);
         Assert.Equal("Firmarás Contrato.pdf sin firma visible, con el certificado de María Pérez Díaz.", vm.Resumen);
-        Assert.Equal("María Pérez Díaz · Softel", vm.CertificadoLinea);
+        Assert.Equal("María Pérez Díaz · Emitido por Autoridad de Certificación de Softel", vm.CertificadoLinea);
         Assert.Matches(@"^Vigente hasta \d{2}/\d{2}/\d{4}$", vm.Vigencia);
         Assert.Equal("Contraseña", vm.ContrasenaEtiqueta);
         Assert.Equal("La contraseña de tu certificado. No la guardamos.", vm.ContrasenaAyuda);

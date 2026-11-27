@@ -27,7 +27,10 @@ public enum ErrorDeCertificado
 /// <summary>Persona natural o jurídica, según la heurística de la demo.</summary>
 public enum TipoDeTitular { PersonaNatural, PersonaJuridica, SinDeterminar }
 
-/// <summary>Datos visibles de un certificado.</summary>
+/// <summary>
+/// Datos visibles de un certificado. <c>Emisor</c> es el nombre común (CN) de quien lo emitió, o su O si no tiene CN, o su
+/// nombre simple; nunca la organización del titular.
+/// </summary>
 public sealed record DatosDelCertificado(
     string Titular, string Emisor, TipoDeTitular Tipo, DateTimeOffset ValidoDesde, DateTimeOffset ValidoHasta, string Huella, string NumeroSerie);
 
@@ -113,7 +116,7 @@ public static class ReglasDeCertificado
         ArgumentNullException.ThrowIfNull(c);
         return new(
             Atributo(c.SubjectName, OidCn) ?? c.GetNameInfo(X509NameType.SimpleName, false),
-            Atributo(c.IssuerName, OidO) ?? Atributo(c.IssuerName, OidCn) ?? c.GetNameInfo(X509NameType.SimpleName, true),
+            Atributo(c.IssuerName, OidCn) ?? Atributo(c.IssuerName, OidO) ?? c.GetNameInfo(X509NameType.SimpleName, true),
             Tipo(c.SubjectName),
             new DateTimeOffset(c.NotBefore.ToUniversalTime(), TimeSpan.Zero),
             new DateTimeOffset(c.NotAfter.ToUniversalTime(), TimeSpan.Zero),
