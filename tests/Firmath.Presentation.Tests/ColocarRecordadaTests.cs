@@ -20,7 +20,7 @@ public sealed class ColocarRecordadaTests : IDisposable
     /// <summary>El firmado dibuja la apariencia con un PNG real (el de la Colocar usa la proporción por defecto).</summary>
     private static Escenario ConRenderizadorDeFirma(Escenario e)
     {
-        e.Renderizador.Devolver = Entorno.Png();
+        e.Renderizador.Devolver = Entorno.Png(5, 2, new byte[5 * 2 * 4]); // 2,5: la proporción por defecto de Colocar
         return e;
     }
 
