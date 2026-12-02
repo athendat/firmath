@@ -55,6 +55,6 @@ public sealed class RecibirArchivo(
         }
 
         await navegacion.VolverALaMesaAsync().ConfigureAwait(true);
-        mesa.MostrarArchivoRecibidoIlegible();
+        mesa.MostrarArchivoRecibidoNoLeido();
     }
 }
