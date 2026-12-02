@@ -10,6 +10,7 @@ using Firmath.Core;
 using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
 using Firmath.Core.Verificacion;
+using Firmath.Presentation.Colocar;
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
@@ -39,9 +40,12 @@ public sealed partial class VerificarViewModel(
     private string _ruta = string.Empty;
     private SalidaDeError _salida;
 
+    /// <summary>Verificar se abrió desde Colocar («Ver firmas»): su salida es volver allí, no a la Mesa.</summary>
+    private bool VuelveAColocar { get; set; }
+
     public string Titulo { get; } = Textos.Verificar_Titulo;
 
-    public string VolverTexto { get; } = Textos.Verificar_VolverAFirmar;
+    public string VolverTexto { get; private set; } = Textos.Verificar_VolverAFirmar;
 
     public string AbrirOtroTexto { get; } = Textos.Verificar_AbrirOtro;
 
@@ -108,6 +112,10 @@ public sealed partial class VerificarViewModel(
     /// <inheritdoc />
     public async Task AlLlegarAsync(object? parametro)
     {
+        // Antes de apilarse esta pantalla, la pila todavía acaba en la pantalla desde la que se abre.
+        VuelveAColocar = navegacion.Pila[^1] == typeof(ColocarViewModel);
+        VolverTexto = VuelveAColocar ? Textos.Verificar_VolverAColocar : Textos.Verificar_VolverAFirmar;
+
         if (parametro is null)
         {
             // Desde la barra de secciones no llega ningún archivo: la pantalla queda vacía, con «Abrir otro PDF».
@@ -377,7 +385,13 @@ public sealed partial class VerificarViewModel(
     [RelayCommand]
     private Task FirmarEsteAsync() => mesa.AbrirPdfAsync(_ruta);
 
-    /// <summary>"Volver a Firmar": vuelve a la Mesa.</summary>
+    /// <summary>"Volver a Firmar" (a la Mesa) o "Volver a Colocar" (si se abrió desde Colocar).</summary>
     [RelayCommand]
-    private Task VolverAsync() => navegacion.VolverALaMesaAsync();
+    private Task VolverAsync() => VuelveAColocar ? navegacion.VolverAsync() : navegacion.VolverALaMesaAsync();
+
+    /// <summary>
+    /// Esc o la tecla Atrás: solo si se abrió desde Colocar, vuelve allí. Desde la barra o la Mesa no hace nada, como antes.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(VuelveAColocar))]
+    private Task AtrasAsync() => navegacion.VolverAsync();
 }

@@ -28,6 +28,7 @@ public sealed partial class VerificarPage : Page
 
         // Con la barra lateral a la vista, ella es la salida; sin ella (abierta de paso desde el flujo de firma), este enlace.
         Volver.Visibility = Vista.Oculto(App.Services.GetRequiredService<INavigationService>().NavegacionPrincipalVisible);
+
         base.OnNavigatedTo(e);
     }
 }
