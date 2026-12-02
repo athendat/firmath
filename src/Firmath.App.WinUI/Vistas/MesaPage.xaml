@@ -43,12 +43,34 @@
                 </HyperlinkButton>
             </Grid>
 
-            <!-- Aviso de que el certificado vence pronto: línea en ámbar, sin botón ni ventana emergente. -->
-            <InfoBar
-                IsClosable="False"
-                IsOpen="{x:Bind ViewModel.HayAvisoDeVencimiento, Mode=OneWay}"
-                Message="{x:Bind ViewModel.AvisoDeVencimiento, Mode=OneWay}"
-                Severity="Warning" />
+            <!-- Aviso de que el certificado vence pronto: recuadro papel con borde ámbar, como el aviso de Colocar. No es un
+                 error, así que no usa la InfoBar del sistema (que es la de los errores de abajo). Sin botón ni ventana emergente. -->
+            <Border
+                Background="{ThemeResource papel-hoja}"
+                BorderBrush="{ThemeResource ambar}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Visibility="{x:Bind ViewModel.HayAvisoDeVencimiento, Mode=OneWay}">
+                <Grid Padding="12" ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon
+                        Grid.Column="0"
+                        VerticalAlignment="Top"
+                        FontSize="18"
+                        Foreground="{ThemeResource ambar}"
+                        Glyph="&#xE783;" />
+                    <TextBlock
+                        Grid.Column="1"
+                        AutomationProperties.LiveSetting="Polite"
+                        FontSize="13"
+                        LineHeight="19"
+                        Text="{x:Bind ViewModel.AvisoDeVencimiento, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                </Grid>
+            </Border>
 
             <!-- Errores al abrir el PDF, con su frase y su salida. Nunca una ventana emergente. -->
             <InfoBar
