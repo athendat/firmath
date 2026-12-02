@@ -208,6 +208,20 @@ public sealed class MisCertificadosTests : IDisposable
     }
 
     [Fact]
+    public async Task Confirmar_quitar_el_activo_deja_la_Mesa_sin_certificado()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+
+        vm.Certificados.Single().QuitarCommand.Execute(null);
+        vm.Certificados.Single().ConfirmarQuitarCommand.Execute(null);
+
+        _e.Mesa.Actualizar();
+        Assert.Equal(EstadoDeLaTarjeta.SinCertificado, _e.Mesa.Tarjeta.Estado);
+    }
+
+    [Fact]
     public async Task Quitar_el_predeterminado_pasa_la_sesion_al_siguiente()
     {
         await _e.Navegacion.IniciarAsync();

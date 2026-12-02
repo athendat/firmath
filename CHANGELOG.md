@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- Mis certificados pide confirmación antes de quitar un certificado. La propia fila explica que, para volver a usarlo, habrá que importarlo de nuevo con su archivo .p12 o .pfx y su contraseña, y ofrece «Quitar» y «Cancelar». En Windows se opera con teclado (el foco va a «Cancelar» y Esc cierra la confirmación sin quitar nada); en Android, Atrás la cierra sin salir de la pantalla (#25).
+
 ### Cambiado
 
 - Los textos de la app, el README, el glosario, los textos legales y el instalador afirman solo la compatibilidad comprobada: FIRMATH está comprobado con certificados de XETID. Softel, Tecnomática, Segurmática y DATYS están pendientes de comprobar (#22).
