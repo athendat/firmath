@@ -2,6 +2,7 @@
 // Copyright © 2026 ATHENDAT S.R.L.
 
 using Firmath.Presentation.Confirmar;
+using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Legal;
@@ -54,6 +55,26 @@ public sealed class RecibirArchivoTests : IDisposable
         var importar = Assert.IsType<ImportarCertificadoViewModel>(e.Navegacion.Visible);
         Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
         Assert.Equal("adjunto.bin", importar.NombreDelArchivo);
+    }
+
+    [Fact]
+    public async Task Un_certificado_recibido_la_primera_vez_acaba_en_Importar_y_despues_crea_la_firma()
+    {
+        using var e = new Escenario(primeraVez: true);
+        await e.Navegacion.IniciarAsync();
+        var recibido = e.Entorno.Ruta("adjunto.bin");
+        File.Copy(e.Certificado(), recibido);
+
+        await e.Crear<RecibirArchivo>().RecibirAsync(recibido);
+
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(e.Navegacion.Visible);
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+        importar.Contrasena = CertificadosDePrueba.Contrasena;
+        await importar.AbrirCertificadoCommand.ExecuteAsync(null);
+
+        await importar.ContinuarCommand.ExecuteAsync(null);
+
+        Assert.IsType<CrearFirmaViewModel>(e.Navegacion.Visible);
     }
 
     [Fact]
