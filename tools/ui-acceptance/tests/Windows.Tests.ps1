@@ -59,10 +59,16 @@ Describe 'Set-WinText y Get-WinValue' {
 }
 
 Describe 'Send-WinKeys' {
-    It 'usa --via send-input' {
+    It 'por defecto envía a la ventana sin robar el foco (post-message)' {
         Set-FakeWinApp
         Send-WinKeys 'esc'
-        ($script:fake.Calls[0] -join ' ') | Should -Be 'ui send-keys esc -a Firmath.App.WinUI --via send-input'
+        ($script:fake.Calls[0] -join ' ') | Should -Be 'ui send-keys esc -a Firmath.App.WinUI'
+    }
+
+    It 'con -SendInput usa --via send-input' {
+        Set-FakeWinApp
+        Send-WinKeys 'ctrl+s' -SendInput
+        ($script:fake.Calls[0] -join ' ') | Should -Be 'ui send-keys ctrl+s -a Firmath.App.WinUI --via send-input'
     }
 }
 
@@ -73,6 +79,7 @@ Describe 'Save-WinScreenshot' {
         $path = Save-WinScreenshot -Run $run -Name 'desk-empty'
         $path | Should -BeLike '*\screens\desk-empty.png'
         $script:fake.Calls[0] | Should -Contain $path
+        $script:fake.Calls[0] | Should -Not -Contain '--focus'
     }
 }
 

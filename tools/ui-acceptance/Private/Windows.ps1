@@ -70,10 +70,18 @@ function Wait-WinElement {
 }
 
 function Send-WinKeys {
-    <# .SYNOPSIS Envía teclas (esc, tab, ctrl+s…) a la app por SendInput. #>
+    <#
+    .SYNOPSIS
+        Envía teclas (esc, tab, ctrl+s…) a la ventana de la app.
+    .DESCRIPTION
+        Por defecto usa post-message: llega a la ventana sin traerla al frente, así la prueba corre en segundo plano.
+        -SendInput usa la entrada del sistema (necesaria para algunos atajos), pero roba el foco al usuario.
+    #>
     [CmdletBinding()]
-    param([Parameter(Mandatory, Position = 0)][string]$Keys, [string]$App = 'Firmath.App.WinUI')
-    Invoke-WinApp -Arguments @('ui', 'send-keys', $Keys, '-a', $App, '--via', 'send-input') | Out-Null
+    param([Parameter(Mandatory, Position = 0)][string]$Keys, [switch]$SendInput, [string]$App = 'Firmath.App.WinUI')
+    $cliArgs = @('ui', 'send-keys', $Keys, '-a', $App)
+    if ($SendInput) { $cliArgs += @('--via', 'send-input') }
+    Invoke-WinApp -Arguments $cliArgs | Out-Null
 }
 
 function Save-WinScreenshot {
@@ -91,7 +99,8 @@ function Save-WinScreenshot {
     $path = Join-Path $Run.Dir "screens\$Name.png"
     $cliArgs = @('ui', 'screenshot')
     if ($Selector) { $cliArgs += $Selector }
-    $cliArgs += @('-a', $App, '-o', $path, '--focus')
+    # Sin --focus: la captura no trae la ventana al frente (PrintWindow tampoco lo necesita).
+    $cliArgs += @('-a', $App, '-o', $path)
     try {
         Invoke-WinApp -Arguments $cliArgs | Out-Null
     } catch {
