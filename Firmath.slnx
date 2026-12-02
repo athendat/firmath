@@ -29,5 +29,7 @@
     <Project Path="tests/Firmath.Presentation.Tests/Firmath.Presentation.Tests.csproj" />
     <Project Path="tests/Firmath.Windows.Common.Tests/Firmath.Windows.Common.Tests.csproj" />
     <Project Path="tests/Firmath.Pruebas.Comun/Firmath.Pruebas.Comun.csproj" />
+    <Project Path="tests/Firmath.UiAcceptance.Tools/Firmath.UiAcceptance.Tools.csproj" />
+    <Project Path="tests/Firmath.UiAcceptance.Tools.Tests/Firmath.UiAcceptance.Tools.Tests.csproj" />
   </Folder>
 </Solution>
