@@ -286,9 +286,9 @@ public sealed class RecibirArchivoTests : IDisposable
 
         Assert.Same(_e.Mesa, _e.Navegacion.Visible);
         Assert.True(_e.Mesa.HayError);
-        Assert.Equal("Archivo no válido", _e.Mesa.ErrorPalabra);
+        Assert.Equal("Archivo no leído", _e.Mesa.ErrorPalabra);
         Assert.Equal(GravedadDeError.Error, _e.Mesa.ErrorGravedad);
-        Assert.Equal("No pudimos abrir el archivo que recibiste. Elígelo desde aquí.", _e.Mesa.ErrorFrase);
+        Assert.Equal("No pudimos leer el archivo que recibiste. Si es un PDF, ábrelo desde aquí; si es tu certificado, impórtalo en Mis certificados.", _e.Mesa.ErrorFrase);
         Assert.Equal("Elegir otro PDF", _e.Mesa.ErrorSalida);
     }
 
