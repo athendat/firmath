@@ -14,6 +14,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Corregido
 
 - Android: un archivo recibido que no se puede leer ahora se explica en la Mesa, con una salida para elegir el archivo a mano.
+- Un certificado con codificación de longitud indefinida (BER) ahora se reconoce como certificado al recibirlo desde fuera de la app, en vez de tratarlo como PDF.
 
 ## [0.2.0] - 2026-11-26
 
