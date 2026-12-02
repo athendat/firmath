@@ -26,6 +26,30 @@ public sealed class ArchivoRecibidoTests : IDisposable
     }
 
     [Fact]
+    public void La_codificacion_BER_de_las_herramientas_tiene_longitud_indefinida_tambien_dentro()
+    {
+        var der = CertificadosDePrueba.Pkcs12();
+
+        var ber = CertificadosDePrueba.EnBerComoLoEscribenLasHerramientas(der);
+        var soloExterior = CertificadosDePrueba.CodificadoEnBerIndefinido(der);
+
+        Assert.Equal([0x30, 0x80, 0x02, 0x01, 0x03], ber.AsSpan(0, 5).ToArray());
+        // El [0] del contenido de un ContentInfo interior va con longitud indefinida (A0 80 04): no es solo la SEQUENCE exterior.
+        Assert.True(ber.AsSpan().IndexOf(new byte[] { 0xA0, 0x80, 0x04 }) >= 0);
+        Assert.NotEqual(soloExterior, ber);
+        Assert.True(ber.Length > soloExterior.Length);
+    }
+
+    [Fact]
+    public void Un_certificado_en_BER_como_lo_escriben_las_herramientas_se_reconoce_como_certificado()
+    {
+        var ruta = _entorno.Ruta("certificado-ber-herramientas.p12");
+        File.WriteAllBytes(ruta, CertificadosDePrueba.EnBerComoLoEscribenLasHerramientas(CertificadosDePrueba.Pkcs12()));
+
+        Assert.True(ArchivoRecibido.EsCertificado(ruta));
+    }
+
+    [Fact]
     public void Un_certificado_con_longitud_definida_sigue_reconociendose_como_certificado()
     {
         var ruta = _entorno.Ruta("certificado-der.p12");
