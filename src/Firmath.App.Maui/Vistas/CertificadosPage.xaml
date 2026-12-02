@@ -57,7 +57,7 @@
                     </Label.Triggers>
                 </Label>
 
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Certificados}" Spacing="12">
+                <VerticalStackLayout x:Name="Filas" BindableLayout.ItemsSource="{Binding Certificados}" Spacing="12">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="certificados:CertificadoItem">
                             <Border Padding="16,16,16,4" Style="{StaticResource tarjeta}">
@@ -171,6 +171,8 @@
                                                 Padding="0,0,12,0"
                                                 Command="{Binding CancelarQuitarCommand}"
                                                 Style="{StaticResource enlace}"
+                                                AutomationId="CancelarQuitar"
+                                                SemanticProperties.Hint="{Binding ConfirmarQuitarTexto}"
                                                 Text="{Binding CancelarTexto}" />
                                         </HorizontalStackLayout>
                                     </VerticalStackLayout>
