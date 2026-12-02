@@ -7,7 +7,7 @@ using Firmath.Pruebas.Comun;
 namespace Firmath.Presentation.Tests;
 
 /// <summary>
-/// Clasificación por bytes de un archivo recibido: un certificado (DER o BER con longitud indefinida) frente a lo demás.
+/// Clasificación por bytes de un archivo recibido: un certificado (la SEQUENCE con longitud definida o indefinida) frente a lo demás.
 /// </summary>
 public sealed class ArchivoRecibidoTests : IDisposable
 {
@@ -34,26 +34,42 @@ public sealed class ArchivoRecibidoTests : IDisposable
         Assert.True(ArchivoRecibido.EsCertificado(ruta));
     }
 
-    [Fact]
-    public void Un_PDF_una_imagen_un_archivo_vacio_o_truncado_no_se_reconocen_como_certificado()
+    [Theory]
+    // 30 83 00 0A 2B 02 01 03 …: longitud larga de 3 bytes.
+    [InlineData("3083000A2B0201030102")]
+    // 30 84 00 00 0A 2B 02 01 03 …: longitud larga de 4 bytes; la cabecera ocupa 9 bytes.
+    [InlineData("308400000A2B0201030102")]
+    public void Una_SEQUENCE_con_longitud_definida_de_3_o_4_bytes_se_reconoce_como_certificado(string hex)
     {
-        byte[][] noCertificados =
-        [
-            "%PDF-1.7\n"u8.ToArray(),
-            [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10],
-            [],
-            [0x30, 0x80],
-            [0x30, 0x80, 0x02, 0x01],
-            [0x30, 0x80, 0x04, 0x01, 0x03],
-            [0x30, 0x85, 0x02, 0x01, 0x03, 0x00],
-        ];
+        var ruta = _entorno.Ruta("certificado-longitud-larga.bin");
+        File.WriteAllBytes(ruta, Convert.FromHexString(hex));
 
-        foreach (var contenido in noCertificados)
-        {
-            var ruta = _entorno.Ruta($"no-certificado-{Guid.NewGuid():N}.bin");
-            File.WriteAllBytes(ruta, contenido);
+        Assert.True(ArchivoRecibido.EsCertificado(ruta));
+    }
 
-            Assert.False(ArchivoRecibido.EsCertificado(ruta), $"Se reconoció como certificado: {Convert.ToHexString(contenido)}");
-        }
+    [Theory]
+    [InlineData("")] // vacío
+    [InlineData("FFD8FFE00010")] // imagen JPEG
+    [InlineData("308201")] // SEQUENCE DER truncada en la longitud
+    [InlineData("3080")] // SEQUENCE BER truncada antes de la versión
+    [InlineData("30800201")] // SEQUENCE BER truncada dentro de la versión
+    [InlineData("3080040103")] // BER cuyo primer elemento no es un INTEGER
+    [InlineData("3085020103" + "00")] // longitud de 5 bytes: no es válida para un PKCS#12
+    [InlineData("3180020103")] // SET en lugar de SEQUENCE
+    [InlineData("3080020102")] // versión 2 en lugar de 3
+    public void Un_archivo_que_no_empieza_como_un_PKCS12_no_se_reconoce_como_certificado(string hex)
+    {
+        var ruta = _entorno.Ruta("no-certificado.bin");
+        File.WriteAllBytes(ruta, Convert.FromHexString(hex));
+
+        Assert.False(ArchivoRecibido.EsCertificado(ruta));
+    }
+
+    [Fact]
+    public void Un_PDF_no_se_reconoce_como_certificado()
+    {
+        var ruta = _entorno.Pdf("Contrato.pdf");
+
+        Assert.False(ArchivoRecibido.EsCertificado(ruta));
     }
 }
