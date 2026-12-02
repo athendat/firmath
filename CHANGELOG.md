@@ -16,7 +16,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
-- Windows: «Ver firmas» desde Colocar ya no pierde la colocación. Verificar abierto así tiene la salida «Volver a Colocar», que vuelve con el mismo documento, página y recuadro; Alt+Izquierda hace lo mismo (#24).
+- Windows: «Ver firmas» desde Colocar ya no pierde la colocación. Verificar abierto así tiene la salida «Volver a Colocar», que vuelve con el mismo documento, página y recuadro. Esc, Alt+Izquierda y la tecla Atrás hacen lo mismo (#24).
 
 ## [0.2.1] - 2026-12-02
 

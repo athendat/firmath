@@ -2,6 +2,7 @@
 // Copyright © 2026 ATHENDAT S.R.L.
 
 using Firmath.App.WinUI.Servicios;
+using Firmath.App.WinUI.Vistas;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Temas;
@@ -11,9 +12,13 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 
+using Windows.System;
+using Windows.UI.Core;
 using Windows.UI.ViewManagement;
 
 namespace Firmath.App.WinUI;
@@ -37,6 +42,11 @@ public sealed partial class MainWindow : Window
     {
         TarjetaDelCertificado = tarjetaDelCertificado;
         InitializeComponent();
+
+        // Las teclas y el botón lateral de «Atrás» se atienden en la raíz, con el foco donde esté. Se reciben también los ya
+        // tratados, para poder elegir cada caso en AlPulsarTecla.
+        Raiz.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(AlPulsarTecla), handledEventsToo: true);
+        Raiz.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(AlPulsarRaton), handledEventsToo: true);
 
         // Mientras se ve el splash, solo se ve el splash.
         Cabecera.Opacity = 0;
@@ -72,6 +82,49 @@ public sealed partial class MainWindow : Window
             }
         });
     }
+
+    /// <summary>
+    /// Esc, Alt+Izquierda y la tecla Atrás vuelven desde Verificar abierto desde Colocar. Esc y Alt+Izquierda no roban una tecla que
+    /// otro control ya trató (un cuadro de texto o un menú abierto con Esc); la tecla Atrás siempre se atiende.
+    /// </summary>
+    private void AlPulsarTecla(object sender, KeyRoutedEventArgs e)
+    {
+        var atras = e.Key is VirtualKey.GoBack or VirtualKey.Escape
+            || (e.Key == VirtualKey.Left && Pulsada(VirtualKey.Menu));
+        if (!atras || (e.Handled && e.Key != VirtualKey.GoBack))
+        {
+            return;
+        }
+
+        if (VolverDeVerificar())
+        {
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>El botón lateral «Atrás» del ratón hace lo mismo que la tecla Atrás.</summary>
+    private void AlPulsarRaton(object sender, PointerRoutedEventArgs e)
+    {
+        if (!e.Handled && e.GetCurrentPoint(Raiz).Properties.IsXButton1Pressed && VolverDeVerificar())
+        {
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Si la pantalla visible es Verificar abierto desde Colocar, vuelve allí. Devuelve si lo hizo.</summary>
+    private bool VolverDeVerificar()
+    {
+        if (Marco.Content is VerificarPage { ViewModel: { } vm } && vm.AtrasCommand.CanExecute(null))
+        {
+            vm.AtrasCommand.Execute(null);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool Pulsada(VirtualKey tecla) =>
+        InputKeyboardSource.GetKeyStateForCurrentThread(tecla).HasFlag(CoreVirtualKeyStates.Down);
 
     /// <summary>La tarjeta del certificado predeterminado, al pie de la barra.</summary>
     public TarjetaDelCertificado TarjetaDelCertificado { get; }

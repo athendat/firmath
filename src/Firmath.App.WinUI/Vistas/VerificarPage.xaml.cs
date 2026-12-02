@@ -6,7 +6,6 @@ using Firmath.Presentation.Verificar;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 
 namespace Firmath.App.WinUI.Vistas;
@@ -31,21 +30,5 @@ public sealed partial class VerificarPage : Page
         Volver.Visibility = Vista.Oculto(App.Services.GetRequiredService<INavigationService>().NavegacionPrincipalVisible);
 
         base.OnNavigatedTo(e);
-    }
-
-    /// <summary>
-    /// Esc o Alt+Izquierda: el ViewModel decide si hay adónde volver. Si no puede actuar, la tecla sigue su curso.
-    /// </summary>
-    private void Atras_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
-    {
-        if (ViewModel is { } vm && vm.AtrasCommand.CanExecute(null))
-        {
-            vm.AtrasCommand.Execute(null);
-            args.Handled = true;
-        }
-        else
-        {
-            args.Handled = false;
-        }
     }
 }

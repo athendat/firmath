@@ -8,12 +8,6 @@
     xmlns:vm="using:Firmath.Presentation.Verificar"
     Background="Transparent">
 
-    <!-- Alt+Izquierda vuelve desde Verificar con el foco en la página (comprobado en vivo). Esc se declara pero no se ha visto disparar en vivo. La tecla Atrás no se puede declarar: la app se cierra al volver. Solo actúan si Verificar se abrió desde Colocar. -->
-    <Page.KeyboardAccelerators>
-        <KeyboardAccelerator Key="Escape" Invoked="Atras_Invoked" />
-        <KeyboardAccelerator Key="Left" Modifiers="Menu" Invoked="Atras_Invoked" />
-    </Page.KeyboardAccelerators>
-
     <ScrollViewer>
         <StackPanel
             MaxWidth="1000"
