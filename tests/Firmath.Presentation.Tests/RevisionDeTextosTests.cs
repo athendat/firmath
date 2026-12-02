@@ -119,15 +119,19 @@ public sealed partial class RevisionDeTextosTests
         Assert.Empty(intrusos);
     }
 
+    /// <summary>Formas del emisor que no se usan fuera de Detalles técnicos («lo emitió», «emisor»).</summary>
+    [GeneratedRegex(@"\blo emitió\b|\bemisor\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OtraFormaDelEmisor();
+
     /// <summary>
     /// Ticket 27: el emisor del certificado se nombra «Emitido por» en las pantallas de uso (Importar, Confirmar,
-    /// Mis certificados) y «Autoridad de certificación» solo en Detalles técnicos. Ningún texto usa otra forma.
+    /// Mis certificados, Verificar) y «Autoridad de certificación» solo en Detalles técnicos, como dice el glosario.
     /// </summary>
     [Fact]
     public void Ningun_texto_nombra_el_emisor_con_otra_forma_que_Emitido_por()
     {
         var variantes = TodosLosTextos()
-            .Where(t => Regex.IsMatch(t.Value, @"\blo emitió\b|\bemisor\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+            .Where(t => !ClavesDeDetallesTecnicos.Contains(t.Key) && OtraFormaDelEmisor().IsMatch(t.Value))
             .Select(t => $"{t.Key}: {t.Value}")
             .ToList();
 
