@@ -280,6 +280,28 @@ public static class CertificadosDePrueba
         return coleccion.Export(X509ContentType.Pfx, Contrasena)!;
     }
 
+    /// <summary>
+    /// Vuelve a codificar en BER con longitud indefinida el SEQUENCE exterior de un PKCS#12 en DER (<c>30 80 … 00 00</c>).
+    /// El contenido no cambia: es el mismo PKCS#12 con otra codificación de la cabecera y del final.
+    /// </summary>
+    public static byte[] CodificadoEnBerIndefinido(byte[] der)
+    {
+        ArgumentNullException.ThrowIfNull(der);
+        if (der[0] != 0x30 || der[1] == 0x80 || der[1] > 0x84)
+        {
+            throw new ArgumentException("Se esperaba un SEQUENCE DER de longitud definida.", nameof(der));
+        }
+
+        // Cabecera DER: 30 LL (forma corta) o 30 8N seguido de N bytes de longitud.
+        var cabecera = der[1] < 0x80 ? 2 : 2 + (der[1] & 0x7F);
+        var contenido = der.AsSpan(cabecera);
+        var salida = new byte[2 + contenido.Length + 2];
+        salida[0] = 0x30;
+        salida[1] = 0x80;
+        contenido.CopyTo(salida.AsSpan(2));
+        return salida;
+    }
+
     /// <summary>Carga un PKCS#12 de prueba como lo haría la app (clave efímera en memoria).</summary>
     public static X509Certificate2 Cargar(byte[] pkcs12) =>
         X509CertificateLoader.LoadPkcs12(pkcs12, Contrasena, X509KeyStorageFlags.EphemeralKeySet);

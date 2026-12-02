@@ -10,8 +10,9 @@ namespace Firmath.Presentation.Mesa;
 internal static class ArchivoRecibido
 {
     /// <summary>
-    /// Si el archivo es un PKCS#12 (.p12/.pfx): una SEQUENCE DER cuyo primer elemento es la versión 3
-    /// (<c>30 len 02 01 03</c>). Todo lo demás sigue el camino de Abrir PDF, que ya sabe decir "PDF dañado".
+    /// Si el archivo es un PKCS#12 (.p12/.pfx): una SEQUENCE cuyo primer elemento es la versión 3, en DER
+    /// (<c>30 len 02 01 03</c>, longitud definida) o en BER con longitud indefinida (<c>30 80 02 01 03 … 00 00</c>).
+    /// Todo lo demás sigue el camino de Abrir PDF, que ya sabe decir "PDF dañado".
     /// </summary>
     public static bool EsCertificado(string ruta)
     {
@@ -32,10 +33,11 @@ internal static class ArchivoRecibido
             return false;
         }
 
-        // Longitud DER: forma corta (< 0x80) o larga (0x81..0x84 seguido de 1 a 4 bytes).
+        // Longitud: forma corta (< 0x80), larga DER (0x81..0x84 seguido de 1 a 4 bytes) o indefinida BER (0x80, el contenido
+        // empieza enseguida). El resto de valores no son una longitud válida para un PKCS#12.
         var inicio = cabecera[1] switch
         {
-            < 0x80 => 2,
+            <= 0x80 => 2,
             >= 0x81 and <= 0x84 => 2 + (cabecera[1] & 0x7F),
             _ => -1,
         };
