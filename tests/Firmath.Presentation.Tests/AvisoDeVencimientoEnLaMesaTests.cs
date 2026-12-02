@@ -39,4 +39,18 @@ public sealed class AvisoDeVencimientoEnLaMesaTests : IDisposable
 
         Assert.Equal("Tu certificado vence el 12 de diciembre de 2026. Renuévalo antes para seguir firmando.", _e.Mesa.AvisoDeVencimiento);
     }
+
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(30, true)]
+    [InlineData(31, false)]
+    public async Task El_aviso_aparece_hasta_30_dias_antes_del_vencimiento_y_no_antes(int diasHastaVencer, bool avisa)
+    {
+        await _e.Navegacion.IniciarAsync();
+        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Ahora.AddDays(diasHastaVencer));
+
+        _e.Mesa.Actualizar();
+
+        Assert.Equal(avisa, _e.Mesa.AvisoDeVencimiento.Length > 0);
+    }
 }
