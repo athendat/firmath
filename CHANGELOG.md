@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
+- La Mesa avisa cuando el certificado vence dentro de 30 días o menos: «Tu certificado vence el {fecha}. Renuévalo antes para seguir firmando.». Con varios certificados recordados, el aviso dice de quién es (#26).
 - Mis certificados pide confirmación antes de quitar un certificado. La propia fila explica que, para volver a usarlo, habrá que importarlo de nuevo con su archivo .p12 o .pfx y su contraseña, y ofrece «Quitar» y «Cancelar». En Windows se opera con teclado (el foco va a «Cancelar» y Esc cierra la confirmación sin quitar nada); en Android, Atrás la cierra sin salir de la pantalla (#25).
 
 ### Cambiado
