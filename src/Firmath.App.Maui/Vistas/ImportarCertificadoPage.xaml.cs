@@ -15,6 +15,17 @@ public partial class ImportarCertificadoPage : ContentPage
     public ImportarCertificadoPage()
     {
         InitializeComponent();
+        Loaded += AlCargar;
+    }
+
+    // Un certificado recibido de fuera llega con la fase ya en «escribir la contraseña»: el cambio de propiedad ocurrió
+    // antes de que la página existiera, así que el foco se pone al cargarla.
+    private void AlCargar(object? sender, EventArgs e)
+    {
+        if (_vm is { MuestraContrasena: true })
+        {
+            CampoContrasena.Focus();
+        }
     }
 
     // Tocar el texto marca o desmarca la casilla.

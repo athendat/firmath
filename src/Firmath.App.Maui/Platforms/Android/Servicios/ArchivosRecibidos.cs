@@ -20,6 +20,7 @@ namespace Firmath.App.Maui.Servicios;
 public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
 {
     private const string Procesado = "firmath.procesado";
+    private const string Etiqueta = "FIRMATH";
 
     // Carpeta de copias del FilePicker de MAUI (FileSystemUtils.android.cs).
     private const string CopiasDelSelector = "2203693cc04e0be7f4f024d5f9499e13";
@@ -40,6 +41,8 @@ public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
 
         // Que una recreación de la actividad no lo procese otra vez.
         intent.PutExtra(Procesado, true);
+        // Solo la acción, el tipo y el proveedor: ni el nombre ni la ruta del archivo van al registro.
+        Android.Util.Log.Info(Etiqueta, $"Archivo recibido: {intent.Action}, {intent.Type ?? "sin tipo"}, {uri.Scheme}://{uri.Authority}");
         string ruta;
         try
         {
@@ -48,6 +51,7 @@ public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
         catch (Exception ex) when (ex is IOException or Java.Lang.Exception)
         {
             // Sin permiso o archivo desaparecido: la Mesa lo explica con una salida para elegir el archivo.
+            Android.Util.Log.Warn(Etiqueta, $"No se pudo copiar el archivo recibido: {ex.GetType().Name}: {ex.Message}");
             Entregar(recibirArchivo.NoSePudoLeerAsync, legible: false);
             return;
         }
