@@ -3,6 +3,7 @@
 
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Importar;
+using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Tests.Dobles;
 using Firmath.Pruebas.Comun;
@@ -26,7 +27,7 @@ public sealed class RecibirArchivoTests : IDisposable
         var recibido = _e.Entorno.Ruta("adjunto.bin");
         File.Copy(_e.Certificado(), recibido);
 
-        await _e.Mesa.RecibirArchivoAsync(recibido);
+        await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
 
         var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
         Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
