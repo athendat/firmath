@@ -231,6 +231,7 @@ public sealed class RecibirArchivoTests : IDisposable
 
         var importar = Assert.IsType<ImportarCertificadoViewModel>(e.Navegacion.Visible);
         Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+        Assert.Equal(Path.GetFileName(e.Certificado()), importar.NombreDelArchivo);
     }
 
     [Fact]

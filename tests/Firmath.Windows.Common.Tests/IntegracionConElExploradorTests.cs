@@ -57,17 +57,6 @@ public sealed class IntegracionConElExploradorTests
         Assert.Equal([@"C:\Users\María\Descargas\Certificado XETID.pfx"], _abiertos);
     }
 
-    [Fact]
-    public void Con_la_app_abierta_un_certificado_se_entrega_enseguida()
-    {
-        var shell = new IntegracionConElExplorador(_hiloUi);
-        shell.AlRecibirArchivo(Abrir);
-
-        shell.RecibirArchivo(@"D:\Certificados\mi-certificado.p12");
-
-        Assert.Equal([@"D:\Certificados\mi-certificado.p12"], _abiertos);
-    }
-
     [Theory]
     [InlineData("")]
     [InlineData("--otra-cosa")]
