@@ -46,7 +46,7 @@ public sealed class VerificarTests : IDisposable
         Assert.Equal(
             "No pudimos confirmar si el certificado de Titular de prueba sigue activo: FIRMATH aún no comprueba si un certificado ha sido revocado.",
             firma.Frase);
-        Assert.Matches(@"^Certificado de AC intermedia de prueba Confiable · firmada el \d{1,2} de \p{L}+ de \d{4}$", firma.Metadatos);
+        Assert.Matches(@"^Emitido por AC intermedia de prueba Confiable · firmada el \d{1,2} de \p{L}+ de \d{4}$", firma.Metadatos);
         Assert.Equal("Detalles técnicos", firma.AlternarTexto);
         Assert.False(firma.DetallesVisibles);
     }
@@ -69,7 +69,7 @@ public sealed class VerificarTests : IDisposable
         Assert.Equal("Documento modificado", modificada.Palabra);
         Assert.Equal("Firma 1 de 3", modificada.Numeracion);
         Assert.Equal("El documento cambió después de firmarse. Esta firma de Juan Ramos Gil ya no lo respalda.", modificada.Frase);
-        Assert.Matches(@"^Certificado de AC intermedia de prueba Confiable · firmada el \d{1,2} de \p{L}+ de \d{4}$", modificada.Metadatos);
+        Assert.Matches(@"^Emitido por AC intermedia de prueba Confiable · firmada el \d{1,2} de \p{L}+ de \d{4}$", modificada.Metadatos);
         Assert.True(modificada.EsRechazada);
 
         Assert.Equal("No comprobada", noConfiable.Palabra);
