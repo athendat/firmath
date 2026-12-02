@@ -66,7 +66,7 @@ internal sealed class EscenarioDeVerificacion : IDisposable
 
     public AlmacenDeRecientesEnMemoria AlmacenDeRecientes { get; } = new();
 
-    /// <summary>Los ajustes de la prueba: parte con «Comprobar certificados en línea» encendido, para que cada prueba lo diga si cambia.</summary>
+    /// <summary>Los ajustes de la prueba, en memoria: parten vacíos y cada prueba los guarda si los necesita.</summary>
     public AlmacenDeAjustesSimulado AlmacenAjustes { get; } = new();
 
     public RevocacionSimulada Revocacion { get; }

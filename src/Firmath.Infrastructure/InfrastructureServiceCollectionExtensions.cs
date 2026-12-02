@@ -15,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Firmath.Infrastructure;
 
-/// <summary>Registro en DI de lo que no depende del motor PDF: CMS, PKCS#12, OCSP/CRL y TSA.</summary>
+/// <summary>Registro en DI de lo que no depende del motor PDF: CMS, PKCS#12 y TSA. OCSP/CRL queda sin registrar en la 1.0 (ADR 0006).</summary>
 public static class InfrastructureServiceCollectionExtensions
 {
     /// <summary>Registra los adaptadores de Infrastructure.</summary>

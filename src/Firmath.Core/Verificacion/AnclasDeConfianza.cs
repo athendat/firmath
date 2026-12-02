@@ -40,15 +40,13 @@ public enum EstadoDeRevocacion
 /// <summary>
 /// Consulta en línea si el certificado del firmante está revocado (Infrastructure: primero OCSP y, si falla, CRL). Solo
 /// envía datos del certificado, nunca el documento. Nunca lanza: cualquier fallo es <see cref="EstadoDeRevocacion.NoComprobado"/>.
+/// Fuera de la 1.0 (ADR 0006) ni VerificarDocumento ni FirmarDocumento la llaman, y la implementación no está registrada.
 /// </summary>
 public interface IRevocationChecker
 {
     /// <param name="certificado">El certificado del firmante.</param>
     /// <param name="cadena">La cadena ya construida, del firmante al ancla.</param>
     /// <param name="aFecha">La fecha a la que se pregunta: siempre hoy, sea cual sea la hora de la firma.</param>
-    /// <param name="permitida">
-    /// El ajuste «Comprobar certificados en línea». Si es false no se abre ninguna conexión y se devuelve
-    /// <see cref="EstadoDeRevocacion.NoComprobado"/>.
-    /// </param>
+    /// <param name="permitida">Si es false no se abre ninguna conexión y se devuelve <see cref="EstadoDeRevocacion.NoComprobado"/>.</param>
     EstadoDeRevocacion Consultar(X509Certificate2 certificado, IReadOnlyList<X509Certificate2> cadena, DateTimeOffset aFecha, bool permitida);
 }
