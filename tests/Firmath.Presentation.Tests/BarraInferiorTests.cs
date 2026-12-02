@@ -5,6 +5,7 @@ using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Colocar;
 using Firmath.Presentation.Firmado;
+using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Movil;
 using Firmath.Presentation.Navegacion;
@@ -86,7 +87,7 @@ public sealed class BarraInferiorTests : IDisposable
         await _e.Navegacion.IniciarAsync();
         await _e.ElegirCertificadoAsync();
 
-        await _e.Mesa.RecibirArchivoAsync(_e.Entorno.Pdf("Contrato.pdf"));
+        await _e.Crear<RecibirArchivo>().RecibirAsync(_e.Entorno.Pdf("Contrato.pdf"));
 
         Assert.IsType<ColocarViewModel>(_e.Navegacion.Visible);
         Assert.False(_e.Navegacion.NavegacionPrincipalVisible);

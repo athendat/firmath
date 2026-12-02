@@ -82,7 +82,7 @@ public sealed class RecibirArchivoTests : IDisposable
     public async Task Tras_importar_un_certificado_compartido_se_vuelve_a_la_Mesa_con_el_certificado_elegido()
     {
         await _e.Navegacion.IniciarAsync();
-        await _e.Mesa.RecibirArchivoAsync(_e.Certificado());
+        await _e.Crear<RecibirArchivo>().RecibirAsync(_e.Certificado());
         var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
         importar.Contrasena = CertificadosDePrueba.Contrasena;
         await importar.AbrirCertificadoCommand.ExecuteAsync(null);
@@ -101,7 +101,7 @@ public sealed class RecibirArchivoTests : IDisposable
         var recibido = _e.Entorno.Ruta("documento");
         File.Copy(_e.Entorno.Pdf("Contrato.pdf"), recibido);
 
-        await _e.Mesa.RecibirArchivoAsync(recibido);
+        await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
 
         Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
     }
@@ -142,7 +142,7 @@ public sealed class RecibirArchivoTests : IDisposable
         var recibido = _e.Entorno.Ruta("foto.jpg");
         File.WriteAllBytes(recibido, [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10]);
 
-        await _e.Mesa.RecibirArchivoAsync(recibido);
+        await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
 
         Assert.Same(_e.Mesa, _e.Navegacion.Visible);
         Assert.True(_e.Mesa.HayError);

@@ -5,7 +5,7 @@ using Android.App;
 using Android.Content;
 using Android.Provider;
 
-using Firmath.Presentation.Mesa;
+using Firmath.Presentation.Inicio;
 
 using AndroidUri = Android.Net.Uri;
 
@@ -16,7 +16,7 @@ namespace Firmath.App.Maui.Servicios;
 /// El archivo se copia enseguida a la caché, porque el permiso de lectura es temporal, y se entrega a la Mesa,
 /// que lo clasifica por su contenido. En un arranque en frío la Mesa aún no existe: se guarda como pendiente.
 /// </summary>
-public sealed class ArchivosRecibidos(MesaViewModel mesa)
+public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
 {
     private const string Procesado = "firmath.procesado";
 
@@ -99,7 +99,7 @@ public sealed class ArchivosRecibidos(MesaViewModel mesa)
     }
 
     private void Entregar(string ruta) =>
-        MainThread.BeginInvokeOnMainThread(async () => await mesa.RecibirArchivoAsync(ruta).ConfigureAwait(true));
+        MainThread.BeginInvokeOnMainThread(async () => await recibirArchivo.RecibirAsync(ruta).ConfigureAwait(true));
 
     private static AndroidUri? UriDe(Intent intent) => intent.Action switch
     {
