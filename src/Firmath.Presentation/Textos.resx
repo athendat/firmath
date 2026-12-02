@@ -15,9 +15,6 @@
   <data name="Mesa_Titulo" xml:space="preserve">
     <value>Firmar un documento</value>
   </data>
-  <data name="Mesa_Indicacion" xml:space="preserve">
-    <value>Abre el PDF, coloca tu firma y fírmalo. Tres pasos.</value>
-  </data>
   <data name="Mesa_LineaDePaso" xml:space="preserve">
     <value>Paso 1 de 3 · Abre el PDF</value>
   </data>
