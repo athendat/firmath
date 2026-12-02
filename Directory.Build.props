@@ -5,7 +5,7 @@
        es opcional (por ejemplo `beta.1`). Todos los proyectos la heredan; la app de Android y el paquete MSIX
        derivan de aquí su versión. Las etiquetas de lanzamiento son vX.Y.Z. -->
   <PropertyGroup>
-    <VersionPrefix>0.2.0</VersionPrefix>
+    <VersionPrefix>0.2.1</VersionPrefix>
     <VersionSuffix></VersionSuffix>
   </PropertyGroup>
 

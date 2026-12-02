@@ -16,7 +16,7 @@
   <Identity
     Name="05b84b88-70bb-4a5a-ac94-4dc4afb1537e"
     Publisher="CN=lazaro"
-    Version="0.2.0.0" />
+    Version="0.2.1.0" />
 
   <mp:PhoneIdentity PhoneProductId="05b84b88-70bb-4a5a-ac94-4dc4afb1537e" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
