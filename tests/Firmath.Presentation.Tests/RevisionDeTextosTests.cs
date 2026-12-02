@@ -25,6 +25,14 @@ public sealed partial class RevisionDeTextosTests
     [GeneratedRegex(@"\bhash\b|llave privada|clave privada|PKCS|PAdES|\bCN\b|OCSP|\bCRL\b|SHA-?\d+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PalabrasTecnicas();
 
+    /// <summary>Autoridades cubanas cuya cadena no está comprobada: solo pueden mencionarse como «pendiente de comprobar».</summary>
+    [GeneratedRegex(@"Softel|Tecnomática|Segurmática|DATYS", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex AutoridadesSinComprobar();
+
+    /// <summary>«pendiente de comprobar» en singular o plural, como en «están pendientes de comprobar».</summary>
+    [GeneratedRegex(@"pendientes? de comprobar", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex PendienteDeComprobar();
+
     private static Dictionary<string, string> TodosLosTextos()
     {
         var conjunto = Textos.ResourceManager.GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false)
@@ -73,6 +81,34 @@ public sealed partial class RevisionDeTextosTests
     {
         var intrusos = TodosLosTextos()
             .Where(t => !ClavesDeDetallesTecnicos.Contains(t.Key) && PalabrasTecnicas().IsMatch(t.Value))
+            .Select(t => $"{t.Key}: {t.Value}")
+            .ToList();
+
+        Assert.Empty(intrusos);
+    }
+
+    /// <summary>
+    /// Un texto nombra una autoridad sin comprobar y no dice que está pendiente de comprobar (singular o plural).
+    /// </summary>
+    private static bool NombraAutoridadSinComprobarComoCompatible(string texto) =>
+        AutoridadesSinComprobar().IsMatch(texto) && !PendienteDeComprobar().IsMatch(texto);
+
+    [Theory]
+    [InlineData("Las demás autoridades cubanas (Softel, Tecnomática, Segurmática y DATYS) están pendientes de comprobar.", false)]
+    [InlineData("Softel está pendiente de comprobar.", false)]
+    [InlineData("Softel y DATYS son compatibles.", true)]
+    [InlineData("Con certificados de Tecnomática.", true)]
+    public void Una_autoridad_sin_comprobar_solo_puede_aparecer_como_pendiente(string texto, bool esIntruso)
+    {
+        Assert.Equal(esIntruso, NombraAutoridadSinComprobarComoCompatible(texto));
+    }
+
+    [Fact]
+    public void Ninguna_autoridad_sin_comprobar_aparece_como_compatible()
+    {
+        // XETID es la única autoridad comprobada. Las demás solo pueden aparecer como «pendiente de comprobar».
+        var intrusos = TodosLosTextos()
+            .Where(t => NombraAutoridadSinComprobarComoCompatible(t.Value))
             .Select(t => $"{t.Key}: {t.Value}")
             .ToList();
 

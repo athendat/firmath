@@ -4,7 +4,7 @@
 
 FIRMATH firma un PDF con tu certificado digital en tres pasos (abrir, colocar y firmar) y comprueba las firmas de los PDF que recibes. Todo ocurre en tu equipo: el documento nunca sale de él.
 
-Funciona con certificados de las autoridades cubanas (Softel, Tecnomática, Segurmática, XETID y DATYS) en archivos `.p12` o `.pfx`.
+Comprobado con certificados de XETID, cuya cadena termina en la raíz nacional incluida en la app, en archivos `.p12` o `.pfx`. Las demás autoridades cubanas (Softel, Tecnomática, Segurmática y DATYS) están pendientes de comprobar.
 
 ## Qué hace
 

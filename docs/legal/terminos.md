@@ -44,7 +44,7 @@ Una copia obtenida en otro sitio puede estar alterada. ATHENDAT no responde por 
 - Un certificado digital vigente en archivo .p12 o .pfx, emitido por una autoridad de certificación de la Infraestructura de Llave Pública de Cuba, y su contraseña.
 - Conexión a internet solo si activas la comprobación en línea o el sello de tiempo.
 
-FIRMATH confía en las autoridades de certificación cuya cadena termina en la raíz nacional incluida en la app. La lista de autoridades probadas está en firmath.cu.
+FIRMATH confía en las autoridades de certificación cuya cadena termina en la raíz nacional incluida en la app. Hoy está comprobado con certificados de XETID; las demás autoridades cubanas (Softel, Tecnomática, Segurmática y DATYS) están pendientes de comprobar. La lista de autoridades comprobadas está en firmath.cu.
 
 ## 7. Sistemas sin soporte del fabricante
 

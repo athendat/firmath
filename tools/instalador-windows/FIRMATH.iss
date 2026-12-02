@@ -74,7 +74,7 @@ AppPublisherURL=https://athendat.cu
 AppSupportURL=https://firmath.cu
 AppUpdatesURL=https://firmath.cu
 AppCopyright=© 2026 {#Editor}
-AppComments=Firma digital de documentos PDF con certificados de las autoridades cubanas, sin conexión.
+AppComments=Firma digital de documentos PDF con certificados de XETID, la autoridad cubana comprobada, sin conexión.
 VersionInfoVersion={#Version}
 VersionInfoTextVersion={#VersionApp}
 VersionInfoProductName=FIRMATH
@@ -536,7 +536,7 @@ begin
       WizardForm.WelcomeLabel1.Caption := 'Le damos la bienvenida a FIRMATH';
       WizardForm.WelcomeLabel2.Caption :=
         'Este asistente instalará FIRMATH ' + VersionVisible + ' en su cuenta de Windows.' + #13#10#13#10 +
-        'FIRMATH firma documentos PDF con su certificado digital (.p12 o .pfx) de las autoridades cubanas y ' +
+        'FIRMATH firma documentos PDF con su certificado digital (.p12 o .pfx) de XETID, la autoridad cubana comprobada, y ' +
         'verifica las firmas de los PDF que reciba. Todo ocurre en su equipo: los documentos no salen de él.' + #13#10#13#10 +
         'Si es la primera vez que se instala FIRMATH en este equipo, Windows pedirá permiso de administrador una ' +
         'sola vez, para confiar en el certificado de FIRMATH. Después, cualquier usuario del equipo puede ' +

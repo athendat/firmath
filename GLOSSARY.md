@@ -1,6 +1,6 @@
 # FIRMATH
 
-Firma digital de documentos PDF con certificados de las autoridades de certificación cubanas, sin conexión y sin que el documento salga del equipo. También verifica las firmas de documentos recibidos.
+Firma digital de documentos PDF con certificados de XETID, la autoridad de certificación cubana comprobada, sin conexión y sin que el documento salga del equipo. También verifica las firmas de documentos recibidos.
 
 ## Firmar
 
@@ -50,7 +50,7 @@ La persona natural o jurídica a quien pertenece un certificado.
 _Avoid_: dueño, sujeto
 
 **Autoridad de certificación**:
-Entidad que emite certificados: Softel, Tecnomática, Segurmática, XETID o DATYS.
+Entidad que emite certificados. Comprobada con certificados de XETID; Softel, Tecnomática, Segurmática y DATYS están pendientes de comprobar.
 _Avoid_: CA, emisor (salvo en detalles técnicos)
 
 **Certificado recordado**:
