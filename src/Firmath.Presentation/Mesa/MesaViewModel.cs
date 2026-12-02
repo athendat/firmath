@@ -252,6 +252,10 @@ public sealed partial class MesaViewModel(
         _ => ConfirmarViewModel.Describir(ErrorDeFirma.PdfDanado),
     };
 
+    /// <summary>Muestra en la Mesa que el archivo recibido no se pudo leer. Su salida elige otro PDF desde la app.</summary>
+    public void MostrarArchivoRecibidoIlegible() =>
+        MostrarError(new(Textos.Error_PalabraArchivoNoValido, GravedadDeError.Error, Textos.Abrir_ErrorArchivoRecibido, SalidaDeError.ElegirPdf));
+
     private void MostrarError(ConfirmarViewModel.DescripcionDeError descripcion)
     {
         _salida = descripcion.Salida;

@@ -276,4 +276,19 @@ public sealed class RecibirArchivoTests : IDisposable
         Assert.True(_e.Mesa.HayError);
         Assert.Equal("Conviértelo a PDF y ábrelo aquí", _e.Mesa.ErrorFrase);
     }
+
+    [Fact]
+    public async Task Un_archivo_recibido_que_no_se_puede_leer_se_explica_en_la_Mesa_con_salida_para_elegirlo()
+    {
+        await _e.Navegacion.IniciarAsync();
+
+        await _e.Crear<RecibirArchivo>().NoSePudoLeerAsync();
+
+        Assert.Same(_e.Mesa, _e.Navegacion.Visible);
+        Assert.True(_e.Mesa.HayError);
+        Assert.Equal("Archivo no válido", _e.Mesa.ErrorPalabra);
+        Assert.Equal(GravedadDeError.Error, _e.Mesa.ErrorGravedad);
+        Assert.Equal("No pudimos abrir el archivo que recibiste. Elígelo desde aquí.", _e.Mesa.ErrorFrase);
+        Assert.Equal("Elegir otro PDF", _e.Mesa.ErrorSalida);
+    }
 }

@@ -757,6 +757,9 @@
   <data name="Abrir_ErrorNoEsPdf" xml:space="preserve">
     <value>Conviértelo a PDF y ábrelo aquí</value>
   </data>
+  <data name="Abrir_ErrorArchivoRecibido" xml:space="preserve">
+    <value>No pudimos abrir el archivo que recibiste. Elígelo desde aquí.</value>
+  </data>
   <data name="Abrir_AbrirPdf" xml:space="preserve">
     <value>Abrir PDF</value>
   </data>
