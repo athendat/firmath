@@ -294,6 +294,25 @@ public sealed class ColocarTests : IDisposable
     }
 
     [Fact]
+    public async Task Ver_firmas_y_volver_conserva_el_documento_la_pagina_la_posicion_y_el_tamano_de_la_firma()
+    {
+        var firmado = await FirmarVisibleYVolverALaMesaAsync();
+        var colocar = await AbrirDesdeLaMesaAsync(firmado);
+        await colocar.SeleccionarPaginaCommand.ExecuteAsync(2);
+        colocar.ColocarEn(300, 400);
+        colocar.CambiarTamano(20);
+        var antes = (colocar.NombreDelDocumento, colocar.PaginaVisible, colocar.RecuadroX, colocar.RecuadroY, colocar.RecuadroAncho, colocar.RecuadroAlto);
+
+        await colocar.VerFirmasCommand.ExecuteAsync(null);
+        Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
+        await ((VerificarViewModel)_e.Navegacion.Visible).VolverCommand.ExecuteAsync(null);
+
+        Assert.Same(colocar, _e.Navegacion.Visible);
+        Assert.Equal(antes, (colocar.NombreDelDocumento, colocar.PaginaVisible, colocar.RecuadroX, colocar.RecuadroY, colocar.RecuadroAncho, colocar.RecuadroAlto));
+        Assert.True(colocar.RecuadroVisible);
+    }
+
+    [Fact]
     public async Task Con_una_certificacion_que_no_admite_mas_firmas_lo_dice_en_lacre_y_no_deja_continuar()
     {
         var certificado = _e.Entorno.Ruta("Certificado.pdf");
