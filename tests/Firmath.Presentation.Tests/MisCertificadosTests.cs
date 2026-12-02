@@ -126,6 +126,38 @@ public sealed class MisCertificadosTests : IDisposable
     }
 
     [Fact]
+    public async Task La_confirmacion_nombra_el_certificado_con_su_vencimiento_y_explica_como_volver_a_usarlo()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+
+        vm.Certificados.Single().QuitarCommand.Execute(null);
+
+        Assert.Equal(
+            "¿Quitar el certificado de María Pérez Díaz, que vence el 14 de marzo de 2028? Para volver a usarlo tendrás que importarlo de nuevo con su archivo .p12 o .pfx y su contraseña.",
+            vm.Certificados.Single().ConfirmarQuitarTexto);
+        Assert.Equal("Cancelar", vm.CancelarTexto);
+    }
+
+    [Fact]
+    public async Task La_confirmacion_de_un_certificado_vencido_dice_que_vencio()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var datos = new Firmath.Core.Certificados.DatosDelCertificado(
+            "María Pérez Díaz", "Segurmática", Firmath.Core.Certificados.TipoDeTitular.PersonaNatural,
+            new DateTimeOffset(2024, 6, 30, 12, 0, 0, TimeSpan.Zero), new DateTimeOffset(2025, 6, 30, 12, 0, 0, TimeSpan.Zero), "VENCIDO", "01");
+        _e.Almacen.Guardar(new Firmath.Core.Certificados.CertificadoGuardado(datos, [1], false));
+        var vm = await AbrirAsync();
+
+        vm.Certificados.Single().QuitarCommand.Execute(null);
+
+        Assert.Equal(
+            "¿Quitar el certificado de María Pérez Díaz, que venció el 30 de junio de 2025? Para volver a usarlo tendrás que importarlo de nuevo con su archivo .p12 o .pfx y su contraseña.",
+            vm.Certificados.Single().ConfirmarQuitarTexto);
+    }
+
+    [Fact]
     public async Task Quitar_borra_el_certificado_y_si_era_el_de_la_sesion_deja_de_usarse_para_firmar()
     {
         await _e.Navegacion.IniciarAsync();

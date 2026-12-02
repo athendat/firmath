@@ -727,6 +727,15 @@
   <data name="Certificados_Quitar" xml:space="preserve">
     <value>Quitar</value>
   </data>
+  <data name="Certificados_ConfirmarQuitarVence" xml:space="preserve">
+    <value>¿Quitar el certificado de {0}, que vence el {1}? Para volver a usarlo tendrás que importarlo de nuevo con su archivo .p12 o .pfx y su contraseña.</value>
+  </data>
+  <data name="Certificados_ConfirmarQuitarVencio" xml:space="preserve">
+    <value>¿Quitar el certificado de {0}, que venció el {1}? Para volver a usarlo tendrás que importarlo de nuevo con su archivo .p12 o .pfx y su contraseña.</value>
+  </data>
+  <data name="Certificados_Cancelar" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
   <data name="Certificados_Vacio" xml:space="preserve">
     <value>Aún no has guardado ningún certificado.</value>
   </data>

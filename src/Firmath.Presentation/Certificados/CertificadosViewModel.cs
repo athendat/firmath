@@ -69,6 +69,12 @@ public sealed partial class CertificadoItem(
 
     public string QuitarTexto { get; } = Textos.Certificados_Quitar;
 
+    /// <summary>«¿Quitar el certificado de {titular}, que vence el {fecha}? …» (o «venció» si ya está vencido).</summary>
+    public string ConfirmarQuitarTexto { get; } = Formato.Aplicar(
+        certificado.Estado == EstadoDeCertificado.Vencido ? Textos.Certificados_ConfirmarQuitarVencio : Textos.Certificados_ConfirmarQuitarVence,
+        certificado.Datos.Titular,
+        FechasEnEspanol.Larga(certificado.Datos.ValidoHasta));
+
     public IRelayCommand UsarPorDefectoCommand { get; } = usarPorDefecto;
 
     /// <summary>Abre la confirmación de la fila; no quita nada.</summary>
@@ -111,6 +117,8 @@ public sealed partial class CertificadosViewModel(
     public string UsarPorDefectoTexto { get; } = Textos.Certificados_UsarPorDefecto;
 
     public string QuitarTexto { get; } = Textos.Certificados_Quitar;
+
+    public string CancelarTexto { get; } = Textos.Certificados_Cancelar;
 
     public string VacioTexto { get; } = Textos.Certificados_Vacio;
 
