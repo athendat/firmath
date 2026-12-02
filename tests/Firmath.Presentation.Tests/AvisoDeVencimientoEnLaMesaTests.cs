@@ -20,13 +20,13 @@ public sealed class AvisoDeVencimientoEnLaMesaTests : IDisposable
 
     public void Dispose() => _e.Dispose();
 
-    private async Task ImportarAsync(string nombre, string sujeto, DateTimeOffset hasta)
+    private async Task ImportarAsync(string nombre, string sujeto, DateTimeOffset hasta, bool recordar = true)
     {
         var importar = _e.Crear<ImportarCertificadoViewModel>();
         await importar.AbrirArchivoAsync(_e.Certificado(nombre, sujeto, hasta));
         importar.Contrasena = CertificadosDePrueba.Contrasena;
         await importar.AbrirCertificadoCommand.ExecuteAsync(null);
-        importar.Recordar = true;
+        importar.Recordar = recordar;
         await importar.ContinuarCommand.ExecuteAsync(null);
     }
 
@@ -66,6 +66,38 @@ public sealed class AvisoDeVencimientoEnLaMesaTests : IDisposable
 
         Assert.Equal(string.Empty, _e.Mesa.AvisoDeVencimiento);
         Assert.Equal(EstadoDeLaTarjeta.Vencido, _e.Mesa.Tarjeta.Estado);
+    }
+
+    [Fact]
+    public async Task Un_certificado_activo_no_recordado_que_vence_pronto_tambien_avisa()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Ahora.AddDays(10), recordar: false);
+
+        _e.Mesa.Actualizar();
+
+        Assert.Equal("Tu certificado vence el 12 de diciembre de 2026. Renuévalo antes para seguir firmando.", _e.Mesa.AvisoDeVencimiento);
+    }
+
+    [Fact]
+    public async Task Al_quitar_en_Mis_certificados_el_certificado_que_avisaba_la_Mesa_deja_de_avisar()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Ahora.AddDays(10));
+        await ImportarAsync("juan.p12", "CN=Juan Pérez Ruiz, O=Softel, C=CU", Ahora.AddDays(200));
+        _e.Mesa.Actualizar();
+        Assert.Contains("María Pérez Díaz", _e.Mesa.AvisoDeVencimiento);
+
+        var vm = _e.Crear<CertificadosViewModel>();
+        vm.Actualizar();
+        var fila = vm.Certificados.Single(c => c.Titular == "María Pérez Díaz");
+        fila.QuitarCommand.Execute(null);
+        fila.ConfirmarQuitarCommand.Execute(null);
+
+        // Al volver a la Mesa se vuelve a calcular el aviso.
+        _e.Mesa.Actualizar();
+
+        Assert.Equal(string.Empty, _e.Mesa.AvisoDeVencimiento);
     }
 
     [Fact]
