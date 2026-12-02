@@ -291,4 +291,18 @@ public sealed class RecibirArchivoTests : IDisposable
         Assert.Equal("No pudimos abrir el archivo que recibiste. Elígelo desde aquí.", _e.Mesa.ErrorFrase);
         Assert.Equal("Elegir otro PDF", _e.Mesa.ErrorSalida);
     }
+
+    [Fact]
+    public async Task Un_archivo_que_no_se_puede_leer_con_Antes_de_empezar_abierta_deja_el_error_en_la_Mesa_sin_navegar()
+    {
+        using var e = new Escenario(textosAceptados: false);
+        await e.Crear<Arranque>().IniciarAsync();
+
+        await e.Crear<RecibirArchivo>().NoSePudoLeerAsync();
+
+        Assert.Equal([typeof(MesaViewModel), typeof(AceptacionViewModel)], e.Navegacion.Pila);
+        Assert.IsType<AceptacionViewModel>(e.Navegacion.Visible);
+        Assert.True(e.Mesa.HayError);
+        Assert.Equal("Elegir otro PDF", e.Mesa.ErrorSalida);
+    }
 }
