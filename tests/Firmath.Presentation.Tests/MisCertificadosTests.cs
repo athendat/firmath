@@ -126,6 +126,40 @@ public sealed class MisCertificadosTests : IDisposable
     }
 
     [Fact]
+    public async Task Cancelar_cierra_la_confirmacion_sin_borrar_nada()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+        var certificado = vm.Certificados.Single();
+        certificado.QuitarCommand.Execute(null);
+
+        certificado.CancelarQuitarCommand.Execute(null);
+
+        Assert.False(certificado.EnConfirmacion);
+        Assert.Single(vm.Certificados);
+        Assert.Single(_e.Almacen.Listar());
+        Assert.True(_e.Sesion.HayCertificado);
+    }
+
+    [Fact]
+    public async Task Solo_una_fila_puede_estar_en_confirmacion_y_pedir_otra_cierra_la_anterior()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        await RecordarAsync("ana.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+        var maria = vm.Certificados.Single(c => c.Titular == "María Pérez Díaz");
+        var ana = vm.Certificados.Single(c => c.Titular == "Ana Gómez Ruiz");
+
+        maria.QuitarCommand.Execute(null);
+        ana.QuitarCommand.Execute(null);
+
+        Assert.False(maria.EnConfirmacion);
+        Assert.True(ana.EnConfirmacion);
+    }
+
+    [Fact]
     public async Task La_confirmacion_nombra_el_certificado_con_su_vencimiento_y_explica_como_volver_a_usarlo()
     {
         await _e.Navegacion.IniciarAsync();

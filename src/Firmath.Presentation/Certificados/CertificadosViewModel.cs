@@ -16,7 +16,8 @@ public sealed partial class CertificadoItem(
     CertificadoListado certificado,
     IRelayCommand usarPorDefecto,
     IRelayCommand pedirQuitar,
-    IRelayCommand confirmarQuitar) : ObservableObject
+    IRelayCommand confirmarQuitar,
+    IRelayCommand cancelarQuitar) : ObservableObject
 {
     public string Huella { get; } = certificado.Datos.Huella;
 
@@ -82,6 +83,9 @@ public sealed partial class CertificadoItem(
 
     /// <summary>Quita de verdad, una vez confirmado.</summary>
     public IRelayCommand ConfirmarQuitarCommand { get; } = confirmarQuitar;
+
+    /// <summary>Cierra la confirmación de la fila sin quitar nada.</summary>
+    public IRelayCommand CancelarQuitarCommand { get; } = cancelarQuitar;
 
     /// <summary>Si la fila muestra la confirmación en lugar de sus botones.</summary>
     [ObservableProperty]
@@ -154,7 +158,8 @@ public sealed partial class CertificadosViewModel(
             c,
             new AsyncRelayCommand(() => UsarPorDefectoAsync(c.Datos.Huella)),
             new RelayCommand(() => PedirQuitar(c.Datos.Huella)),
-            new RelayCommand(() => ConfirmarQuitar(c.Datos.Huella))))];
+            new RelayCommand(() => ConfirmarQuitar(c.Datos.Huella)),
+            new RelayCommand(CancelarQuitar)))];
         HayCertificados = Certificados.Count > 0;
     }
 
@@ -169,6 +174,13 @@ public sealed partial class CertificadosViewModel(
     {
         _huellaPendienteDeQuitar = null;
         Quitar(huella);
+    }
+
+    /// <summary>Cierra la confirmación abierta, si la hay, sin quitar nada.</summary>
+    public void CancelarQuitar()
+    {
+        _huellaPendienteDeQuitar = null;
+        MarcarConfirmacion();
     }
 
     private void MarcarConfirmacion()
