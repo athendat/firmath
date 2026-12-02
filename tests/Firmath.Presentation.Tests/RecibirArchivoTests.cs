@@ -85,6 +85,58 @@ public sealed class RecibirArchivoTests : IDisposable
     }
 
     [Fact]
+    public async Task Un_certificado_recibido_la_primera_vez_se_apila_sobre_la_Mesa_y_no_sobre_la_Bienvenida()
+    {
+        using var e = new Escenario(primeraVez: true);
+        await e.Crear<Arranque>().IniciarAsync();
+        Assert.Equal([typeof(MesaViewModel), typeof(BienvenidaViewModel)], e.Navegacion.Pila);
+
+        await e.Crear<RecibirArchivo>().RecibirAsync(e.Certificado());
+
+        Assert.Equal([typeof(MesaViewModel), typeof(ImportarCertificadoViewModel)], e.Navegacion.Pila);
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(e.Navegacion.Visible);
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+    }
+
+    [Fact]
+    public async Task Un_certificado_que_llega_con_Antes_de_empezar_abierta_no_se_apila_y_al_aceptar_abre_Importar()
+    {
+        using var e = new Escenario(textosAceptados: false);
+        await e.Crear<Arranque>().IniciarAsync();
+        Assert.Equal([typeof(MesaViewModel), typeof(AceptacionViewModel)], e.Navegacion.Pila);
+
+        await e.Crear<RecibirArchivo>().RecibirAsync(e.Certificado());
+
+        Assert.Equal([typeof(MesaViewModel), typeof(AceptacionViewModel)], e.Navegacion.Pila);
+        var aceptacion = Assert.IsType<AceptacionViewModel>(e.Navegacion.Visible);
+
+        aceptacion.Acepto = true;
+        await aceptacion.AceptarCommand.ExecuteAsync(null);
+
+        Assert.Equal([typeof(MesaViewModel), typeof(ImportarCertificadoViewModel)], e.Navegacion.Pila);
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(e.Navegacion.Visible);
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+    }
+
+    [Fact]
+    public async Task Un_PDF_que_llega_con_Antes_de_empezar_abierta_no_se_apila_y_al_aceptar_sigue_con_el()
+    {
+        using var e = new Escenario(textosAceptados: false);
+        await e.Crear<Arranque>().IniciarAsync();
+
+        await e.Crear<RecibirArchivo>().RecibirAsync(e.Entorno.Pdf("Contrato.pdf"));
+
+        Assert.Equal([typeof(MesaViewModel), typeof(AceptacionViewModel)], e.Navegacion.Pila);
+        var aceptacion = Assert.IsType<AceptacionViewModel>(e.Navegacion.Visible);
+
+        aceptacion.Acepto = true;
+        await aceptacion.AceptarCommand.ExecuteAsync(null);
+
+        // Sin certificado, el PDF pasa por Importar; «Antes de empezar» ya no está en la pila.
+        Assert.Equal([typeof(MesaViewModel), typeof(ImportarCertificadoViewModel)], e.Navegacion.Pila);
+    }
+
+    [Fact]
     public async Task Un_certificado_recibido_la_primera_vez_acaba_en_Importar_y_despues_crea_la_firma()
     {
         using var e = new Escenario(primeraVez: true);
