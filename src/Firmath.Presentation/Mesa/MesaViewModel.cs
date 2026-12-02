@@ -142,8 +142,8 @@ public sealed partial class MesaViewModel(
     private bool _arrastrando;
 
     /// <summary>
-    /// Pone al día la tarjeta del certificado. Si en esta sesión aún no hay certificado elegido, toma el predeterminado
-    /// de los recordados (que no esté vencido).
+    /// Pone al día la tarjeta del certificado y el aviso de vencimiento. Si en esta sesión aún no hay certificado elegido,
+    /// toma el predeterminado de los recordados (que no esté vencido).
     /// </summary>
     public void Actualizar()
     {
@@ -155,7 +155,17 @@ public sealed partial class MesaViewModel(
         }
 
         Tarjeta.Actualizar();
+        AvisoDeVencimiento = AvisoDelCertificado.Texto(certificados, sesion.Datos);
     }
+
+
+    /// <summary>El aviso de que el certificado vence pronto, o vacío si no hay ninguno que venza dentro de <see cref="GestionarCertificados.DiasDeAviso"/> días.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HayAvisoDeVencimiento))]
+    private string _avisoDeVencimiento = string.Empty;
+
+    /// <summary>Si hay aviso de vencimiento que mostrar.</summary>
+    public bool HayAvisoDeVencimiento => AvisoDeVencimiento.Length > 0;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HayError))]

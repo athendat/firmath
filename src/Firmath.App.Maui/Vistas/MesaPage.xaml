@@ -205,6 +205,19 @@
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
 
+                    <!-- Aviso de que el certificado vence pronto: no es un error, así que lleva el borde ámbar del aviso y no la
+                         franja de error. Sin botón ni ventana emergente. El lector de pantalla lo lee como aviso. -->
+                    <Border
+                        IsVisible="{Binding HayAvisoDeVencimiento}"
+                        Style="{StaticResource aviso-de-error}"
+                        Stroke="{DynamicResource ambar}">
+                        <Label
+                            Style="{StaticResource cuerpo}"
+                            SemanticProperties.Description="{Binding AvisoDeVencimiento}"
+                            Text="{Binding AvisoDeVencimiento}"
+                            TextColor="{DynamicResource tinta}" />
+                    </Border>
+
                     <!-- Al abrir: PDF dañado, protegido o que no es un PDF. En la pantalla, con su salida. -->
                     <controles:FranjaDeError
                         Gravedad="{Binding ErrorGravedad}"
