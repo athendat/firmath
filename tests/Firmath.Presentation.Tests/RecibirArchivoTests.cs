@@ -199,6 +199,41 @@ public sealed class RecibirArchivoTests : IDisposable
     }
 
     [Fact]
+    public async Task Un_certificado_que_llega_del_shell_con_la_app_abierta_abre_Importar_con_su_nombre()
+    {
+        var explorador = new ExploradorSimulado();
+        using var e = new Escenario(plataforma: s => s.AddSingleton<IShellIntegration>(explorador));
+        await e.Crear<Arranque>().IniciarAsync();
+        var certificado = e.Entorno.Ruta("Certificado de Juan.p12");
+        File.Copy(e.Certificado(), certificado);
+
+        await explorador.FirmarConFirmathAsync(certificado);
+
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(e.Navegacion.Visible);
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+        Assert.Equal("Certificado de Juan.p12", importar.NombreDelArchivo);
+    }
+
+    [Fact]
+    public async Task Un_certificado_que_llega_del_shell_antes_de_aceptar_los_textos_espera_en_Antes_de_empezar()
+    {
+        var explorador = new ExploradorSimulado();
+        using var e = new Escenario(plataforma: s => s.AddSingleton<IShellIntegration>(explorador), textosAceptados: false);
+        await explorador.FirmarConFirmathAsync(e.Certificado());
+
+        await e.Crear<Arranque>().IniciarAsync();
+
+        Assert.Equal([typeof(MesaViewModel), typeof(AceptacionViewModel)], e.Navegacion.Pila);
+        var aceptacion = Assert.IsType<AceptacionViewModel>(e.Navegacion.Visible);
+
+        aceptacion.Acepto = true;
+        await aceptacion.AceptarCommand.ExecuteAsync(null);
+
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(e.Navegacion.Visible);
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+    }
+
+    [Fact]
     public async Task Un_PDF_recibido_sin_aceptar_los_textos_espera_y_tras_aceptar_se_sigue_con_el()
     {
         using var e = new Escenario(textosAceptados: false);
