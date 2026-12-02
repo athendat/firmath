@@ -13,8 +13,9 @@ namespace Firmath.App.Maui.Servicios;
 
 /// <summary>
 /// FIRMATH como destino de Compartir (ACTION_SEND) y de Abrir con (ACTION_VIEW), para PDF y .p12/.pfx.
-/// El archivo se copia enseguida a la caché, porque el permiso de lectura es temporal, y se entrega a la Mesa,
-/// que lo clasifica por su contenido. En un arranque en frío la Mesa aún no existe: se guarda como pendiente.
+/// El archivo se copia enseguida a la caché, porque el permiso de lectura es temporal, y se entrega a
+/// RecibirArchivo, la entrada única para los archivos recibidos, que lo clasifica por su contenido. Si la copia falla,
+/// se entrega ese fallo para que la Mesa lo explique. En un arranque en frío la Mesa aún no existe: se guarda como pendiente.
 /// </summary>
 public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
 {
@@ -26,7 +27,7 @@ public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
     private static string CarpetaDeRecibidos => Path.Combine(FileSystem.CacheDirectory, "recibidos");
 
     private readonly object _cerrojo = new();
-    private string? _pendiente;
+    private Func<Task>? _pendiente;
     private bool _mesaLista;
 
     /// <summary>Recoge el archivo del intent, si lo trae. Lo llaman OnCreate y OnNewIntent de la actividad.</summary>
@@ -46,26 +47,18 @@ public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
         }
         catch (Exception ex) when (ex is IOException or Java.Lang.Exception)
         {
-            // Sin permiso o archivo desaparecido: no hay nada que abrir.
+            // Sin permiso o archivo desaparecido: la Mesa lo explica con una salida para elegir el archivo.
+            Entregar(recibirArchivo.NoSePudoLeerAsync);
             return;
         }
 
-        lock (_cerrojo)
-        {
-            if (!_mesaLista)
-            {
-                _pendiente = ruta;
-                return;
-            }
-        }
-
-        Entregar(ruta);
+        Entregar(() => recibirArchivo.RecibirAsync(ruta));
     }
 
     /// <summary>La navegación ya mostró la Mesa: entrega lo que llegó durante el arranque.</summary>
     public void MesaLista()
     {
-        string? pendiente;
+        Func<Task>? pendiente;
         lock (_cerrojo)
         {
             _mesaLista = true;
@@ -98,8 +91,20 @@ public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
         }
     }
 
-    private void Entregar(string ruta) =>
-        MainThread.BeginInvokeOnMainThread(async () => await recibirArchivo.RecibirAsync(ruta).ConfigureAwait(true));
+    /// <summary>Lleva la acción al hilo principal, o la guarda como pendiente si la Mesa aún no está lista.</summary>
+    private void Entregar(Func<Task> accion)
+    {
+        lock (_cerrojo)
+        {
+            if (!_mesaLista)
+            {
+                _pendiente = accion;
+                return;
+            }
+        }
+
+        MainThread.BeginInvokeOnMainThread(async () => await accion().ConfigureAwait(true));
+    }
 
     private static AndroidUri? UriDe(Intent intent) => intent.Action switch
     {
