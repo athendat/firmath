@@ -8,8 +8,11 @@ using Firmath.Presentation.Importar;
 using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Legal;
 using Firmath.Presentation.Mesa;
+using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Tests.Dobles;
 using Firmath.Pruebas.Comun;
+
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Firmath.Presentation.Tests;
 
@@ -104,6 +107,20 @@ public sealed class RecibirArchivoTests : IDisposable
         await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
 
         Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
+    }
+
+    [Fact]
+    public async Task Un_certificado_que_llega_del_shell_se_recibe_por_la_entrada_unica()
+    {
+        var explorador = new ExploradorSimulado();
+        using var e = new Escenario(plataforma: s => s.AddSingleton<IShellIntegration>(explorador));
+        await explorador.FirmarConFirmathAsync(e.Certificado());
+
+        await e.Crear<Arranque>().IniciarAsync();
+
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(e.Navegacion.Visible);
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+        Assert.False(e.Mesa.HayError);
     }
 
     [Fact]

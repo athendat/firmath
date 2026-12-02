@@ -17,7 +17,7 @@ public sealed class Arranque(
     ControlDeAceptacion aceptacion,
     PrimeraPantalla primeraPantalla,
     IShellIntegration shell,
-    AbrirParaFirmar abrirParaFirmar)
+    RecibirArchivo recibirArchivo)
 {
     /// <summary>Muestra la Mesa y, encima, la pantalla que toque.</summary>
     public async Task IniciarAsync()
@@ -33,6 +33,6 @@ public sealed class Arranque(
             await navegacion.NavigateTo<AceptacionViewModel>().ConfigureAwait(true);
         }
 
-        shell.AlRecibirPdf(abrirParaFirmar.AbrirAsync);
+        shell.AlRecibirPdf(recibirArchivo.RecibirAsync);
     }
 }
