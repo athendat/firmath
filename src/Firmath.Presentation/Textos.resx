@@ -499,6 +499,9 @@
   <data name="Verificar_VolverAFirmar" xml:space="preserve">
     <value>Volver a Firmar</value>
   </data>
+  <data name="Verificar_VolverAColocar" xml:space="preserve">
+    <value>Volver a Colocar</value>
+  </data>
   <data name="Verificar_AbrirOtro" xml:space="preserve">
     <value>Abrir otro PDF</value>
   </data>

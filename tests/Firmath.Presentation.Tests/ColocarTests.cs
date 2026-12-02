@@ -279,6 +279,21 @@ public sealed class ColocarTests : IDisposable
     }
 
     [Fact]
+    public async Task Ver_firmas_desde_Colocar_se_sale_volviendo_a_Colocar_y_no_a_la_Mesa()
+    {
+        var firmado = await FirmarVisibleYVolverALaMesaAsync();
+        var colocar = await AbrirDesdeLaMesaAsync(firmado);
+        await colocar.VerFirmasCommand.ExecuteAsync(null);
+        var verificar = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
+
+        Assert.Equal("Volver a Colocar", verificar.VolverTexto);
+
+        await verificar.VolverCommand.ExecuteAsync(null);
+
+        Assert.Same(colocar, _e.Navegacion.Visible);
+    }
+
+    [Fact]
     public async Task Con_una_certificacion_que_no_admite_mas_firmas_lo_dice_en_lacre_y_no_deja_continuar()
     {
         var certificado = _e.Entorno.Ruta("Certificado.pdf");
