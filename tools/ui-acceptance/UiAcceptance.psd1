@@ -7,7 +7,9 @@
     Author            = 'ATHENDAT'
     PowerShellVersion = '7.2'
     FunctionsToExport = @(
-        'New-UiRun', 'Write-UiResult', 'Invoke-UiStep'
+        'New-UiRun', 'Write-UiResult', 'Invoke-UiStep',
+        'Invoke-WinApp', 'Invoke-WinTap', 'Set-WinText', 'Get-WinValue', 'Wait-WinElement', 'Send-WinKeys',
+        'Save-WinScreenshot', 'Get-FirmathAumid', 'Start-FirmathWindows', 'Stop-FirmathWindows'
     )
     CmdletsToExport   = @()
     VariablesToExport = @()
