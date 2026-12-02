@@ -1,0 +1,232 @@
+name: Lanzamiento de Windows
+
+# Se dispara al subir una etiqueta vX.Y.Z (o vX.Y.Z-sufijo), igual que el de Android: la etiqueta debe coincidir con
+# la versión de Directory.Build.props y el instalador FIRMATH-Setup-<versión>.exe se adjunta al mismo GitHub Release.
+# También se puede lanzar a mano (workflow_dispatch): compila, firma y sube el instalador como artefacto del
+# workflow, sin tocar el Release (salvo que se lance sobre una etiqueta con publicar=true).
+#
+# El instalador es el de tools/instalador-windows: Inno Setup con el MSIX firmado dentro (ver su README.md).
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Adjuntar también el instalador al GitHub Release (solo si se lanza sobre una etiqueta vX.Y.Z)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+  # Sujeto del certificado de firma y Publisher del paquete: el mismo que usa Publicar-FIRMATH.ps1 por omisión.
+  PUBLISHER: 'CN=ATHENDAT, O=ATHENDAT, C=CU'
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  build:
+    name: Compilar, probar y generar el instalador
+    # La imagen trae Visual Studio con C++ (para el menú «Firmar con FIRMATH» del Explorador) e Inno Setup.
+    runs-on: windows-latest
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Comprobar que la etiqueta coincide con la versión del producto
+        id: version
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          prefix=$(sed -n 's|.*<VersionPrefix>\([^<]*\)</VersionPrefix>.*|\1|p' Directory.Build.props | head -n1 | tr -d '[:space:]')
+          suffix=$(sed -n 's|.*<VersionSuffix>\([^<]*\)</VersionSuffix>.*|\1|p' Directory.Build.props | head -n1 | tr -d '[:space:]')
+          if ! [[ "$prefix" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::VersionPrefix no es X.Y.Z: '$prefix'"; exit 1
+          fi
+          version="$prefix${suffix:+-$suffix}"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$TAG" != "v$version" ]]; then
+            echo "::error::La etiqueta $TAG no coincide con la versión de Directory.Build.props (v$version)."; exit 1
+          fi
+          if [[ -n "$suffix" ]]; then pre=true; else pre=false; fi
+          {
+            echo "version=$version"
+            echo "prerelease=$pre"
+          } >> "$GITHUB_OUTPUT"
+          echo "Versión $version"
+
+      # Las mismas notas que usa el lanzamiento de Android: el que llegue primero crea el Release con ellas.
+      - name: Extraer las notas de esta versión del CHANGELOG
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/firmath-release"
+          awk -v v="$VERSION" '
+            /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md | tr -d '\r' > "$RUNNER_TEMP/firmath-release/notas.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/firmath-release/notas.md"; then
+            echo "::error::CHANGELOG.md no tiene una sección '## [$VERSION]' con contenido."; exit 1
+          fi
+
+      # Las bibliotecas compilan para net10.0 y net11.0; la app, para net10.0-windows.
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      # Las únicas pruebas que el CI de Linux no ejecuta: las de Windows.Common (DPAPI y el menú del Explorador).
+      - name: Probar lo que solo compila en Windows
+        run: dotnet test tests/Firmath.Windows.Common.Tests/Firmath.Windows.Common.Tests.csproj -c Release
+
+      # Todas las versiones se firman con el mismo certificado: si cambiara, cada equipo tendría que volver a confiar
+      # en el nuevo con permiso de administrador. Publicar-FIRMATH.ps1 lo busca por su sujeto en Cert:\CurrentUser\My
+      # y, si no lo encuentra, crea otro: por eso aquí se exige que el del secreto sirva antes de seguir.
+      - name: Importar el certificado de firma
+        id: certificado
+        env:
+          PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $env:PFX_BASE64 -or -not $env:PFX_PASSWORD) {
+            Write-Host '::error::Faltan los secretos WINDOWS_CERT_PFX_BASE64 o WINDOWS_CERT_PASSWORD (ver README.md, «Firma de Windows»).'
+            exit 1
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP 'firmath-firma.pfx'
+          try {
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:PFX_BASE64))
+            $clave = ConvertTo-SecureString $env:PFX_PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $clave |
+              Where-Object HasPrivateKey | Select-Object -First 1
+          } finally {
+            Remove-Item -LiteralPath $pfx -Force -ErrorAction SilentlyContinue
+          }
+          if (-not $cert) { Write-Host '::error::El PFX no contiene un certificado con clave privada.'; exit 1 }
+          if ($cert.Subject -ne $env:PUBLISHER) {
+            Write-Host "::error::El sujeto del certificado es '$($cert.Subject)' y debe ser '$env:PUBLISHER'."; exit 1
+          }
+          if ($cert.NotAfter -le (Get-Date).AddDays(30)) {
+            Write-Host "::error::El certificado de firma caduca el $($cert.NotAfter.ToString('yyyy-MM-dd')): hay que renovarlo."; exit 1
+          }
+          if (-not (Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Where-Object Thumbprint -eq $cert.Thumbprint)) {
+            Write-Host '::error::El certificado no es de firma de código.'; exit 1
+          }
+          "huella=$($cert.Thumbprint)" >> $env:GITHUB_OUTPUT
+          Write-Host "Certificado de firma: $($cert.Thumbprint) (caduca $($cert.NotAfter.ToString('yyyy-MM-dd')))"
+
+      - name: Publicar el MSIX firmado
+        run: tools/instalador-windows/Publicar-FIRMATH.ps1
+
+      - name: Comprobar el MSIX
+        env:
+          HUELLA: ${{ steps.certificado.outputs.huella }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $salida = 'tools/instalador-windows/salida'
+          $msix = Get-ChildItem $salida -Filter 'FIRMATH-*-windows-*.msix' | Select-Object -First 1
+          $cer = [Security.Cryptography.X509Certificates.X509Certificate2]::new((Resolve-Path "$salida/FIRMATH.cer").Path)
+          if ($cer.Thumbprint -ne $env:HUELLA) {
+            Write-Host "::error::El MSIX se firmó con $($cer.Thumbprint), no con el certificado del secreto ($env:HUELLA)."; exit 1
+          }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead($msix.FullName)
+          try { $archivos = $zip.Entries.FullName } finally { $zip.Dispose() }
+          Write-Host "$($msix.Name): $($archivos.Count) archivos, $([math]::Round($msix.Length / 1MB, 1)) MB"
+          # Sin la DLL de C++ el paquete compila igual, pero sin «Firmar con FIRMATH» en el menú moderno del Explorador.
+          if ($archivos -notcontains 'Firmath.ShellExtension.dll') {
+            Write-Host '::error::El MSIX no lleva Firmath.ShellExtension.dll: el runner no tiene el conjunto de herramientas de C++ que pide Firmath.ShellExtension.vcxproj.'; exit 1
+          }
+          # Sin el runtime dentro, FIRMATH solo abriría en equipos que ya tengan .NET instalado.
+          if ($archivos -notcontains 'coreclr.dll') {
+            Write-Host '::warning::El MSIX no lleva el runtime de .NET (coreclr.dll): FIRMATH necesitará .NET instalado en el equipo.'
+          }
+
+      - name: Generar el instalador
+        run: tools/instalador-windows/Generar-Instalador.ps1
+
+      - name: Reunir los archivos del lanzamiento
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $destino = Join-Path $env:RUNNER_TEMP 'firmath-release'
+          $exe = "FIRMATH-Setup-$env:VERSION.exe"
+          Copy-Item -LiteralPath "tools/instalador-windows/salida/$exe" -Destination $destino
+          # Nombre propio: el lanzamiento de Android sube su SHA256SUMS.txt al mismo Release.
+          $hash = (Get-FileHash -LiteralPath (Join-Path $destino $exe) -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText((Join-Path $destino 'SHA256SUMS-windows.txt'), "$hash  $exe`n")
+          Get-Content (Join-Path $destino 'SHA256SUMS-windows.txt')
+
+      - name: Subir los archivos del lanzamiento
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lanzamiento-windows
+          path: ${{ runner.temp }}/firmath-release
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Borrar el certificado de firma
+        if: always()
+        run: |
+          Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq $env:PUBLISHER | Remove-Item -ErrorAction SilentlyContinue
+
+  release:
+    name: Adjuntar al GitHub Release
+    needs: build
+    if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.publicar)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lanzamiento-windows
+          path: ${{ runner.temp }}/firmath-release
+      - name: Adjuntar el instalador
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/firmath-release"
+          flags=()
+          if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease); fi
+          files=("FIRMATH-Setup-$VERSION.exe" SHA256SUMS-windows.txt)
+          # El lanzamiento de Android publica en el mismo Release y puede crearlo antes: si ya existe, se suben los
+          # archivos encima (--clobber); si no, se crea. Reintentos por si ambos compiten.
+          for intento in 1 2 3 4 5; do
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber && break
+            else
+              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+                --title "FIRMATH $VERSION" --notes-file notas.md "${flags[@]}" "${files[@]}" && break
+            fi
+            if [[ $intento -eq 5 ]]; then echo "::error::No se pudo publicar el Release."; exit 1; fi
+            echo "Reintentando ($intento)..."; sleep $((intento * 5))
+          done

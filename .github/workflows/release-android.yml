@@ -227,7 +227,7 @@ jobs:
           flags=()
           if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease); fi
           files=("FIRMATH-$VERSION-android-arm64-v8a.apk" "FIRMATH-$VERSION-android-armeabi-v7a.apk" SHA256SUMS.txt)
-          # El workflow de Windows adjunta su MSIX al mismo Release y puede crearlo antes: si ya existe,
+          # El workflow de Windows adjunta su instalador al mismo Release y puede crearlo antes: si ya existe,
           # se suben los archivos encima (--clobber); si no, se crea. Reintentos por si ambos compiten.
           for intento in 1 2 3 4 5; do
             if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

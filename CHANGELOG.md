@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+
+- Lanzamiento de Windows automático: al subir la etiqueta `vX.Y.Z`, un runner `windows-latest` de GitHub genera `FIRMATH-Setup-<versión>.exe` y lo adjunta al mismo GitHub Release que los APK de Android.
+
 ## [0.2.0] - 2026-11-26
 
 ### Añadido
