@@ -182,6 +182,18 @@ public sealed class VerificarTests : IDisposable
     }
 
     [Fact]
+    public async Task Atras_no_hace_nada_en_Verificar_abierto_desde_la_Mesa()
+    {
+        var vm = await VerificarAsync(_e.Entorno.Pdf("Libre.pdf"));
+
+        Assert.False(vm.AtrasCommand.CanExecute(null));
+
+        await vm.AtrasCommand.ExecuteAsync(null);
+
+        Assert.Same(vm, _e.Navegacion.Visible);
+    }
+
+    [Fact]
     public async Task Volver_a_Firmar_regresa_a_la_Mesa_y_Abrir_otro_PDF_verifica_el_elegido()
     {
         var vm = await VerificarAsync(_e.Entorno.Pdf("Libre.pdf"));

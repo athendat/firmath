@@ -388,4 +388,12 @@ public sealed partial class VerificarViewModel(
     /// <summary>"Volver a Firmar" (a la Mesa) o "Volver a Colocar" (si se abrió desde Colocar).</summary>
     [RelayCommand]
     private Task VolverAsync() => _volverAColocar ? navegacion.VolverAsync() : navegacion.VolverALaMesaAsync();
+
+    /// <summary>
+    /// Esc o la tecla Atrás: solo si se abrió desde Colocar, vuelve allí. Desde la barra o la Mesa no hace nada, como antes.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(VuelveAColocar))]
+    private Task AtrasAsync() => _volverAColocar ? navegacion.VolverAsync() : Task.CompletedTask;
+
+    private bool VuelveAColocar => _volverAColocar;
 }

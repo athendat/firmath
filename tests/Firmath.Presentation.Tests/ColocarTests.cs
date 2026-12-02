@@ -294,6 +294,21 @@ public sealed class ColocarTests : IDisposable
     }
 
     [Fact]
+    public async Task Atras_desde_Verificar_abierto_desde_Colocar_vuelve_a_Colocar()
+    {
+        var firmado = await FirmarVisibleYVolverALaMesaAsync();
+        var colocar = await AbrirDesdeLaMesaAsync(firmado);
+        await colocar.VerFirmasCommand.ExecuteAsync(null);
+        var verificar = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
+
+        Assert.True(verificar.AtrasCommand.CanExecute(null));
+
+        await verificar.AtrasCommand.ExecuteAsync(null);
+
+        Assert.Same(colocar, _e.Navegacion.Visible);
+    }
+
+    [Fact]
     public async Task Ver_firmas_y_volver_conserva_el_documento_la_pagina_la_posicion_y_el_tamano_de_la_firma()
     {
         var firmado = await FirmarVisibleYVolverALaMesaAsync();

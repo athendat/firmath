@@ -5,8 +5,12 @@ using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Verificar;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+
+using Windows.System;
 
 namespace Firmath.App.WinUI.Vistas;
 
@@ -28,6 +32,17 @@ public sealed partial class VerificarPage : Page
 
         // Con la barra lateral a la vista, ella es la salida; sin ella (abierta de paso desde el flujo de firma), este enlace.
         Volver.Visibility = Vista.Oculto(App.Services.GetRequiredService<INavigationService>().NavegacionPrincipalVisible);
+        Contenido.Focus(FocusState.Programmatic);
         base.OnNavigatedTo(e);
+    }
+
+    /// <summary>Esc o la tecla Atrás: el ViewModel decide si hay adónde volver (solo desde Colocar).</summary>
+    private void Contenido_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key is (VirtualKey.Escape or VirtualKey.GoBack) && ViewModel is { } vm && vm.AtrasCommand.CanExecute(null))
+        {
+            vm.AtrasCommand.Execute(null);
+            e.Handled = true;
+        }
     }
 }

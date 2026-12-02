@@ -8,7 +8,12 @@
     xmlns:vm="using:Firmath.Presentation.Verificar"
     Background="Transparent">
 
-    <ScrollViewer>
+    <!-- El foco va aquí al llegar para que Esc y la tecla Atrás lleguen a la pantalla. -->
+    <ScrollViewer
+        x:Name="Contenido"
+        IsTabStop="True"
+        KeyDown="Contenido_KeyDown"
+        UseSystemFocusVisuals="False">
         <StackPanel
             MaxWidth="1000"
             Padding="{StaticResource esp-8-margen}"
