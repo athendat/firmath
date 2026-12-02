@@ -26,8 +26,12 @@ public sealed partial class RevisionDeTextosTests
     private static partial Regex PalabrasTecnicas();
 
     /// <summary>Autoridades cubanas cuya cadena no está comprobada: solo pueden mencionarse como «pendiente de comprobar».</summary>
-    [GeneratedRegex(@"Softel|Tecnomática|Segurmática|DATYS", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"Softel|Tecnomática|Segurmática|DATYS", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex AutoridadesSinComprobar();
+
+    /// <summary>«pendiente de comprobar» en singular o plural, como en «están pendientes de comprobar».</summary>
+    [GeneratedRegex(@"pendientes? de comprobar", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex PendienteDeComprobar();
 
     private static Dictionary<string, string> TodosLosTextos()
     {
@@ -83,13 +87,28 @@ public sealed partial class RevisionDeTextosTests
         Assert.Empty(intrusos);
     }
 
+    /// <summary>
+    /// Un texto nombra una autoridad sin comprobar y no dice que está pendiente de comprobar (singular o plural).
+    /// </summary>
+    private static bool NombraAutoridadSinComprobarComoCompatible(string texto) =>
+        AutoridadesSinComprobar().IsMatch(texto) && !PendienteDeComprobar().IsMatch(texto);
+
+    [Theory]
+    [InlineData("Las demás autoridades cubanas (Softel, Tecnomática, Segurmática y DATYS) están pendientes de comprobar.", false)]
+    [InlineData("Softel está pendiente de comprobar.", false)]
+    [InlineData("Softel y DATYS son compatibles.", true)]
+    [InlineData("Con certificados de Tecnomática.", true)]
+    public void Una_autoridad_sin_comprobar_solo_puede_aparecer_como_pendiente(string texto, bool esIntruso)
+    {
+        Assert.Equal(esIntruso, NombraAutoridadSinComprobarComoCompatible(texto));
+    }
+
     [Fact]
     public void Ninguna_autoridad_sin_comprobar_aparece_como_compatible()
     {
         // XETID es la única autoridad comprobada. Las demás solo pueden aparecer como «pendiente de comprobar».
         var intrusos = TodosLosTextos()
-            .Where(t => AutoridadesSinComprobar().IsMatch(t.Value)
-                        && !t.Value.Contains("pendiente de comprobar", StringComparison.OrdinalIgnoreCase))
+            .Where(t => NombraAutoridadSinComprobarComoCompatible(t.Value))
             .Select(t => $"{t.Key}: {t.Value}")
             .ToList();
 
