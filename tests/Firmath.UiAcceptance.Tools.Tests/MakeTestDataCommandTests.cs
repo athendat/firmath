@@ -30,6 +30,17 @@ public sealed class MakeTestDataCommandTests : IDisposable
     }
 
     [Fact]
+    public void Run_ElPdfSinFirmarLlevaElTextoDelContratoDeEjemplo()
+    {
+        MakeTestDataCommand.Run(carpeta, TextWriter.Null);
+
+        using var doc = MiPdf.PdfDocument.Open(Path.Combine(carpeta, MakeTestDataCommand.UnsignedPdf));
+        var texto = doc.GetPage(1).ExtractText();
+        Assert.Contains("CONTRATO DE EJEMPLO", texto);
+        Assert.Contains("No tiene valor legal", texto);
+    }
+
+    [Fact]
     public void Run_ElPdfFirmadoTieneUnaFirmaIntegraQueCubreTodo()
     {
         MakeTestDataCommand.Run(carpeta, TextWriter.Null);
@@ -47,6 +58,15 @@ public sealed class MakeTestDataCommandTests : IDisposable
         var firma = Assert.Single(VerificadorIndependiente.Verificar(File.ReadAllBytes(Path.Combine(carpeta, MakeTestDataCommand.ModifiedPdf))));
         Assert.True(firma.Integra);
         Assert.False(firma.CubreTodo);
+    }
+
+    [Fact]
+    public void Run_ElPdfModificadoCambiaDeVerdadElContenidoDeLaPagina()
+    {
+        MakeTestDataCommand.Run(carpeta, TextWriter.Null);
+
+        using var doc = MiPdf.PdfDocument.Open(Path.Combine(carpeta, MakeTestDataCommand.ModifiedPdf));
+        Assert.Contains("CAMBIO DESPUES DE FIRMAR", doc.GetPage(1).ExtractText());
     }
 
     [Fact]

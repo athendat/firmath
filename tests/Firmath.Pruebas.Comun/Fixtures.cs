@@ -62,7 +62,11 @@ public static class Fixtures
     public static void CambiarContenidoDePagina(string origen, string destino)
     {
         using var doc = PdfDocument.Open(origen);
-        doc.GetPage(1).GetCanvas().DrawText("CAMBIO DESPUES DE FIRMAR", PdfStandardFont.Helvetica, 20, 72, 300);
+        // El lienzo escribe lo dibujado al cerrarse: sin using, la revisión incremental quedaba vacía.
+        using (var lienzo = doc.GetPage(1).GetCanvas())
+        {
+            lienzo.DrawText("CAMBIO DESPUES DE FIRMAR", PdfStandardFont.Helvetica, 20, 72, 300);
+        }
         doc.Save(destino, new PdfSaveOptions { Incremental = true });
     }
 

@@ -5,6 +5,7 @@ using Firmath.Pruebas.Comun;
 
 using MiPdf;
 using MiPdf.Fonts;
+using MiPdf.IO;
 
 namespace Firmath.UiAcceptance.Tools;
 
@@ -58,12 +59,18 @@ public static class MakeTestDataCommand
         {
             using (var doc = PdfDocument.Open(temporal))
             {
-                var lienzo = doc.GetPage(1).GetCanvas();
-                lienzo.DrawText("CONTRATO DE EJEMPLO", PdfStandardFont.HelveticaBold, 18, 72, 720);
-                lienzo.DrawText("Documento de prueba para FIRMATH. No tiene valor legal.", PdfStandardFont.Helvetica, 11, 72, 690);
-                lienzo.DrawText("Primera. Las partes acuerdan revisar este documento.", PdfStandardFont.Helvetica, 11, 72, 660);
-                lienzo.DrawText("Segunda. La firma digital se coloca al pie de la pagina.", PdfStandardFont.Helvetica, 11, 72, 640);
-                doc.GetPage(2).GetCanvas().DrawText("Pagina 2 de 2", PdfStandardFont.Helvetica, 11, 72, 720);
+                // El lienzo escribe lo dibujado al cerrarse (Dispose): sin using, la página queda igual.
+                using (var lienzo = doc.GetPage(1).GetCanvas())
+                {
+                    lienzo.DrawText("CONTRATO DE EJEMPLO", PdfStandardFont.HelveticaBold, 18, 72, 720);
+                    lienzo.DrawText("Documento de prueba para FIRMATH. No tiene valor legal.", PdfStandardFont.Helvetica, 11, 72, 690);
+                    lienzo.DrawText("Primera. Las partes acuerdan revisar este documento.", PdfStandardFont.Helvetica, 11, 72, 660);
+                    lienzo.DrawText("Segunda. La firma digital se coloca al pie de la pagina.", PdfStandardFont.Helvetica, 11, 72, 640);
+                }
+                using (var lienzo = doc.GetPage(2).GetCanvas())
+                {
+                    lienzo.DrawText("Pagina 2 de 2", PdfStandardFont.Helvetica, 11, 72, 720);
+                }
                 doc.Save(path);
             }
         }
