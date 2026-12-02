@@ -70,6 +70,25 @@ public sealed class RecibirArchivoTests : IDisposable
     }
 
     [Fact]
+    public async Task Un_certificado_con_longitud_indefinida_que_no_se_puede_leer_se_explica_en_Importar_como_archivo_no_valido()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var recibido = _e.Entorno.Ruta("roto.bin");
+        // Cabecera BER de PKCS#12 válida, pero el contenido no es un PKCS#12.
+        File.WriteAllBytes(recibido, [0x30, 0x80, 0x02, 0x01, 0x03, 0x30, 0x80, 0x04, 0x03, 0xAA, 0xBB, 0xCC, 0x00, 0x00]);
+        await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+
+        importar.Contrasena = CertificadosDePrueba.Contrasena;
+        await importar.AbrirCertificadoCommand.ExecuteAsync(null);
+
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+        Assert.True(importar.HayErrorDelArchivo);
+        Assert.Equal("Archivo no válido", importar.ErrorDelArchivoPalabra);
+        Assert.Same(importar, _e.Navegacion.Visible);
+    }
+
+    [Fact]
     public async Task Un_certificado_recibido_antes_de_aceptar_los_textos_espera_y_al_aceptar_abre_Importar()
     {
         using var e = new Escenario(textosAceptados: false);
