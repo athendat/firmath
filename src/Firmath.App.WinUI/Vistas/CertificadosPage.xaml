@@ -6,8 +6,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Firmath.App.WinUI.Vistas"
     xmlns:vm="using:Firmath.Presentation.Certificados"
-    Background="Transparent"
-    KeyDown="AlPulsarTecla">
+    Background="Transparent">
 
     <ScrollViewer>
         <StackPanel
@@ -37,6 +36,7 @@
                     <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Indicacion}" />
                 </StackPanel>
                 <Button
+                    x:Name="BotonAnadir"
                     Grid.Column="1"
                     VerticalAlignment="Bottom"
                     Command="{x:Bind ViewModel.AnadirCommand}"
@@ -158,18 +158,21 @@
                                     BorderThickness="0,1,0,0"
                                     Spacing="{StaticResource esp-3}"
                                     Visibility="{x:Bind local:Vista.Visible(EnConfirmacion), Mode=OneWay}">
+                                    <!-- LiveSetting: el lector anuncia la pregunta al aparecer, no solo «Cancelar, botón». -->
                                     <TextBlock
+                                        AutomationProperties.LiveSetting="Assertive"
                                         Style="{StaticResource cuerpo}"
                                         Text="{x:Bind ConfirmarQuitarTexto}"
                                         TextWrapping="Wrap" />
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
                                         <Button
                                             x:Name="BotonConfirmarQuitar"
-                                            Command="{x:Bind ConfirmarQuitarCommand}"
+                                            Click="AlConfirmarQuitar"
                                             Content="{x:Bind QuitarTexto}"
                                             Foreground="{ThemeResource lacre}" />
                                         <Button
                                             x:Name="BotonCancelarQuitar"
+                                            AutomationProperties.HelpText="{x:Bind ConfirmarQuitarTexto}"
                                             Command="{x:Bind CancelarQuitarCommand}"
                                             Content="{x:Bind CancelarTexto}" />
                                     </StackPanel>
