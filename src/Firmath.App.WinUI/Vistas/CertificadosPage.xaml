@@ -60,7 +60,10 @@
                 Text="{x:Bind ViewModel.VacioTexto}"
                 Visibility="{x:Bind local:Vista.Oculto(ViewModel.HayCertificados), Mode=OneWay}" />
 
-            <ItemsRepeater x:Name="Lista" ItemsSource="{x:Bind ViewModel.Certificados, Mode=OneWay}">
+            <ItemsRepeater
+                x:Name="Lista"
+                ItemsSource="{x:Bind ViewModel.Certificados, Mode=OneWay}"
+                TabFocusNavigation="Local">
                 <ItemsRepeater.Layout>
                     <UniformGridLayout
                         ItemsStretch="Fill"
