@@ -35,7 +35,7 @@
 
 ---
 
-### Tarea 1: Base del módulo, registro de resultados e ignorar `out/`
+### Task 1: Base del módulo, registro de resultados e ignorar `out/`
 
 **Ficheros:**
 - Crear: `tools/ui-acceptance/UiAcceptance.psd1`, `tools/ui-acceptance/UiAcceptance.psm1`, `tools/ui-acceptance/Private/Results.ps1`
@@ -60,7 +60,7 @@
 - [ ] **Paso 6:** añadir `out/` a `.gitignore`.
 - [ ] **Paso 7:** commit: «Prueba de aceptación: módulo base y registro de resultados».
 
-### Tarea 2: Controlador de Windows sobre `winapp ui`
+### Task 2: Controlador de Windows sobre `winapp ui`
 
 **Ficheros:**
 - Crear: `tools/ui-acceptance/Private/Windows.ps1`, `tools/ui-acceptance/tests/Windows.Tests.ps1`
@@ -87,7 +87,7 @@
 - [ ] **Paso 5: comprobación real.** Con la app de desarrollo abierta, ejecutar `Import-Module ./tools/ui-acceptance/UiAcceptance.psd1; Wait-WinElement 'Firmar' -TimeoutMs 5000; Save-WinScreenshot -Run (New-UiRun windows) -Name smoke`. Tiene que generar un PNG que no esté vacío.
 - [ ] **Paso 6:** commit: «Prueba de aceptación: controlador de Windows».
 
-### Tarea 3: Exploración en vivo y fallos encontrados
+### Task 3: Exploración en vivo y fallos encontrados
 
 No produce código. Sirve para descubrir las pantallas y los fallos antes de escribir los ids y los escenarios.
 
@@ -96,7 +96,7 @@ No produce código. Sirve para descubrir las pantallas y los fallos antes de esc
 - [ ] **Paso 3:** abrir un issue por cada fallo nuevo (etiqueta `bug`, `needs-triage`) y listar los números en las notas.
 - [ ] **Paso 4:** commit de `exploration-notes.md`: «Prueba de aceptación: notas de la exploración».
 
-### Tarea 4: Controlador de Android sobre adb
+### Task 4: Controlador de Android sobre adb
 
 **Ficheros:**
 - Crear: `tools/ui-acceptance/Private/Android.ps1`, `tools/ui-acceptance/tests/Android.Tests.ps1`
@@ -124,7 +124,7 @@ No produce código. Sirve para descubrir las pantallas y los fallos antes de esc
 - [ ] **Paso 5: comprobación real** en el SM-A165F: `Start-FirmathAndroid` seguido de `Save-AndroidScreenshot` genera un PNG con la Mesa.
 - [ ] **Paso 6:** commit: «Prueba de aceptación: controlador de Android».
 
-### Tarea 5: Orden `verify-pdf` para la comprobación independiente
+### Task 5: Orden `verify-pdf` para la comprobación independiente
 
 **Ficheros:**
 - Crear: `tests/Firmath.UiAcceptance.VerifyPdf/Firmath.UiAcceptance.VerifyPdf.csproj` (Exe, `net11.0`, referencia a `Firmath.Pruebas.Comun`), `Program.cs` y `VerifyPdfCommand.cs`
@@ -145,7 +145,7 @@ No produce código. Sirve para descubrir las pantallas y los fallos antes de esc
 - [ ] **Paso 4:** ejecutar de nuevo y confirmar que PASA. Confirmar también que `dotnet build Firmath.slnx` compila.
 - [ ] **Paso 5:** commit: «Prueba de aceptación: verificación independiente de los PDF firmados».
 
-### Tarea 6: Generador del informe
+### Task 6: Generador del informe
 
 **Ficheros:**
 - Crear: `tools/ui-acceptance/Private/Report.ps1`, `tools/ui-acceptance/tests/Report.Tests.ps1`, `tools/ui-acceptance/tests/fixtures/results-sample.jsonl` (con una línea cortada al final)
@@ -168,7 +168,7 @@ No produce código. Sirve para descubrir las pantallas y los fallos antes de esc
 - [ ] **Paso 4:** ejecutar de nuevo y confirmar que PASA.
 - [ ] **Paso 5:** commit: «Prueba de aceptación: generador del informe».
 
-### Tarea 7: `AutomationId` en las dos apps
+### Task 7: `AutomationId` en las dos apps
 
 **Ficheros:**
 - Modificar: las 10 páginas de `src/Firmath.App.WinUI/Vistas/*.xaml` y de `src/Firmath.App.Maui/Vistas/*.xaml`, y `MainWindow.xaml` / `AppShell.xaml` para la navegación
@@ -185,7 +185,7 @@ No produce código. Sirve para descubrir las pantallas y los fallos antes de esc
 - [ ] **Paso 4:** ejecutar de nuevo y confirmar que PASA. Compilar las dos apps en Debug y comprobar en vivo un id por pantalla con `Wait-WinElement` y `Wait-AndroidElement`.
 - [ ] **Paso 5:** commit: «AutomationId en las pantallas de Windows y Android».
 
-### Tarea 8: Catálogo de escenarios
+### Task 8: Catálogo de escenarios
 
 **Ficheros:**
 - Crear: `tests/ui-acceptance/scenarios/01-acceptance-welcome.md`, `02-certificates.md`, `03-create-signature.md`, `04-sign.md`, `05-verify.md`, `06-recent.md`, `07-settings.md`, `08-system-integration.md`, `09-errors.md`, y `catalog.json` (generado a mano o por guion: `CaseId`, título, área, plataforma, captura de manual o `null`, y `manual: true|false`)
@@ -204,7 +204,7 @@ No produce código. Sirve para descubrir las pantallas y los fallos antes de esc
 - [ ] **Paso 2:** comprobar la cobertura de los marcadores con un pequeño guion `tools/ui-acceptance/Test-ManualCoverage.ps1`. Tiene que listar cero marcadores sin caso.
 - [ ] **Paso 3:** commit: «Prueba de aceptación: catálogo de escenarios».
 
-### Tarea 9: Guiones de escenario de Windows
+### Task 9: Guiones de escenario de Windows
 
 **Ficheros:**
 - Crear: `tests/ui-acceptance/windows/Invoke-WindowsPass.ps1` (pasada completa) y un `<NN>-<area>.ps1` por fichero del catálogo
@@ -219,7 +219,7 @@ No produce código. Sirve para descubrir las pantallas y los fallos antes de esc
 - [ ] **Paso 3:** ejecutar `./tests/ui-acceptance/windows/Invoke-WindowsPass.ps1` sobre la compilación de desarrollo. Esperado: cada caso automático aparece una vez en `results.jsonl`, y los `fail` corresponden solo a issues ya abiertos o se abren ahora.
 - [ ] **Paso 4:** commit: «Prueba de aceptación: escenarios de Windows».
 
-### Tarea 10: Guiones de escenario de Android
+### Task 10: Guiones de escenario de Android
 
 **Ficheros:**
 - Crear: `tests/ui-acceptance/android/Invoke-AndroidPass.ps1 -Serial <string>` y un `<NN>-<area>.ps1` por área
@@ -231,7 +231,7 @@ No produce código. Sirve para descubrir las pantallas y los fallos antes de esc
 - [ ] **Paso 2:** ejecutar `./tests/ui-acceptance/android/Invoke-AndroidPass.ps1 -Serial 192.168.1.106:34485` sobre la compilación de desarrollo, con el mismo criterio que en la tarea 9.
 - [ ] **Paso 3:** commit: «Prueba de aceptación: escenarios de Android».
 
-### Tarea 11: Pasada formal sobre la versión candidata 1.0.0 e informe
+### Task 11: Pasada formal sobre la versión candidata 1.0.0 e informe
 
 Requisitos previos: #2, #23, #24 y #25 cerrados; los artefactos `.exe` y APK de la versión candidata 1.0.0 descargados del Release (o compilados por el workflow de la etiqueta de la versión candidata).
 
