@@ -14,10 +14,10 @@ on:
         type: boolean
         default: false
       runner:
-        description: "Runner donde compilar: pagath (dev-lazaro-vps-runner) o docker (vps-runner-1)"
+        description: "Runner donde compilar: self-hosted (cualquier runner autoalojado), pagath (dev-lazaro-vps-runner) o docker (vps-runner-1)"
         type: choice
-        options: [pagath, docker]
-        default: pagath
+        options: [self-hosted, pagath, docker]
+        default: self-hosted
 
 concurrency:
   group: release-android-${{ github.ref }}
@@ -38,7 +38,7 @@ defaults:
 jobs:
   build:
     name: Compilar, probar y firmar el APK
-    runs-on: [self-hosted, linux, x64, "${{ inputs.runner || 'pagath' }}"]
+    runs-on: [self-hosted, linux, x64, "${{ inputs.runner || 'self-hosted' }}"]
     timeout-minutes: 90
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -206,7 +206,7 @@ jobs:
     name: Crear el GitHub Release
     needs: build
     if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.publicar)
-    runs-on: [self-hosted, linux, x64, pagath]
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 15
     permissions:
       contents: write
