@@ -29,6 +29,10 @@ public sealed partial class RevisionDeTextosTests
     [GeneratedRegex(@"Softel|Tecnomática|Segurmática|DATYS", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex AutoridadesSinComprobar();
 
+    /// <summary>Frases que prometen comprobar en línea si un certificado fue revocado (ADR 0006).</summary>
+    [GeneratedRegex(@"conéctate|conectate|en línea", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex PromesaDeComprobacionEnLinea();
+
     /// <summary>«pendiente de comprobar» en singular o plural, como en «están pendientes de comprobar».</summary>
     [GeneratedRegex(@"pendientes? de comprobar", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex PendienteDeComprobar();
@@ -142,7 +146,7 @@ public sealed partial class RevisionDeTextosTests
     public void Ningun_texto_promete_comprobar_en_linea_si_un_certificado_fue_revocado()
     {
         var promesas = TodosLosTextos()
-            .Where(t => Regex.IsMatch(t.Value, "conéctate|conectate|en línea", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+            .Where(t => PromesaDeComprobacionEnLinea().IsMatch(t.Value))
             .Select(t => t.Key)
             .ToList();
 

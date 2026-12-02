@@ -40,7 +40,7 @@ public sealed class VerificarDocumentoTests : IDisposable
     }
 
     /// <summary>Con la revocación fuera de la 1.0 (ADR 0006), una cadena correcta queda «No comprobada» y ese es su único motivo.</summary>
-    private static void CadenaCorrecta(FirmaVerificada firma)
+    private static void Cadena_correcta_queda_no_comprobada_por_revocacion(FirmaVerificada firma)
     {
         Assert.Equal(EstadoDeFirma.NoComprobada, firma.Estado);
         Assert.Equal(MotivoDelEstado.RevocacionNoComprobada, firma.Motivo);
@@ -95,7 +95,7 @@ public sealed class VerificarDocumentoTests : IDisposable
     {
         var firma = Unica(Firmado());
 
-        CadenaCorrecta(firma);
+        Cadena_correcta_queda_no_comprobada_por_revocacion(firma);
         Assert.Equal(1, firma.Numero);
         Assert.Equal(0, firma.Pagina);
         Assert.Equal(NivelDeFirma.PadesBB, firma.Nivel);
@@ -146,7 +146,7 @@ public sealed class VerificarDocumentoTests : IDisposable
 
         var firma = Unica(Firmado(p12: pki.Hoja(conIntermedio: false)));
 
-        CadenaCorrecta(firma);
+        Cadena_correcta_queda_no_comprobada_por_revocacion(firma);
         Assert.Equal([pki.Raiz.Thumbprint], anclas.Anclas.Select(a => a.Thumbprint));
         Assert.Equal([pki.Intermedio.Thumbprint], anclas.Intermedios.Select(a => a.Thumbprint));
     }
@@ -201,7 +201,7 @@ public sealed class VerificarDocumentoTests : IDisposable
         var cambioYDss = e.Ruta("cambio-dss.pdf");
         Fixtures.AnadirDss(cambio, cambioYDss);
 
-        CadenaCorrecta(Unica(soloDss));
+        Cadena_correcta_queda_no_comprobada_por_revocacion(Unica(soloDss));
         var tapada = Unica(cambioYDss);
         Assert.Equal(EstadoDeFirma.DocumentoModificado, tapada.Estado);
         Assert.Equal(MotivoDelEstado.CambiosPosteriores, tapada.Motivo);
@@ -216,7 +216,7 @@ public sealed class VerificarDocumentoTests : IDisposable
         var r = CasoDeUso().Ejecutar(dos);
 
         Assert.Equal([1, 2], r.Firmas.Select(f => f.Numero));
-        Assert.All(r.Firmas, CadenaCorrecta);
+        Assert.All(r.Firmas, Cadena_correcta_queda_no_comprobada_por_revocacion);
         Assert.Equal([false, true], r.Firmas.Select(f => f.CubreTodoElDocumento));
         Assert.Equal([AlgoritmoHash.Sha256, AlgoritmoHash.Sha384], r.Firmas.Select(f => f.Hash));
     }
@@ -240,10 +240,10 @@ public sealed class VerificarDocumentoTests : IDisposable
 
         Assert.Null(despues.Error);
         Assert.Equal([1, 2], despues.Firmas.Select(f => f.Numero));
-        CadenaCorrecta(antes);
+        Cadena_correcta_queda_no_comprobada_por_revocacion(antes);
         Assert.Equal(antes.Estado, despues.Firmas[0].Estado);
         Assert.Equal(antes.Motivo, despues.Firmas[0].Motivo);
-        CadenaCorrecta(despues.Firmas[1]);
+        Cadena_correcta_queda_no_comprobada_por_revocacion(despues.Firmas[1]);
     }
 
     [Fact]
@@ -275,7 +275,7 @@ public sealed class VerificarDocumentoTests : IDisposable
 
         var firma = Unica(FirmadoPorElMotor(p12, Ahora.AddDays(-3)));
 
-        CadenaCorrecta(firma);
+        Cadena_correcta_queda_no_comprobada_por_revocacion(firma);
         Assert.Equal(Ahora.AddDays(-3), firma.Hora);
     }
 
@@ -289,7 +289,7 @@ public sealed class VerificarDocumentoTests : IDisposable
 
         var firma = Unica(FirmadoPorElMotor(p12, Ahora, tsa));
 
-        CadenaCorrecta(firma);
+        Cadena_correcta_queda_no_comprobada_por_revocacion(firma);
         Assert.Equal(NivelDeFirma.PadesBT, firma.Nivel);
         Assert.Equal(horaDelSello, firma.Hora);
         Assert.True(firma.HoraConSello);
@@ -338,7 +338,7 @@ public sealed class VerificarDocumentoTests : IDisposable
         Assert.Equal(NivelDeFirma.PadesBLT, Unica(lt).Nivel);
         var firma = Unica(lta);
         Assert.Equal(NivelDeFirma.PadesBLTA, firma.Nivel);
-        CadenaCorrecta(firma);
+        Cadena_correcta_queda_no_comprobada_por_revocacion(firma);
     }
 
     [Fact]
@@ -351,7 +351,7 @@ public sealed class VerificarDocumentoTests : IDisposable
 
         var firma = Unica(ruta);
 
-        CadenaCorrecta(firma);
+        Cadena_correcta_queda_no_comprobada_por_revocacion(firma);
         Assert.Equal(NivelDeFirma.Pkcs7, firma.Nivel);
         Assert.Equal(horaFirmada, firma.Hora);
         Assert.Equal("Firmante XETID", firma.Firmante!.Titular);
@@ -385,7 +385,7 @@ public sealed class VerificarDocumentoTests : IDisposable
         var conSello = e.Ruta("con-sello.pdf");
         Fixtures.AnadirSelloDeDocumento(Firmado(), conSello, new TsaDePrueba());
 
-        CadenaCorrecta(Unica(conSello));
+        Cadena_correcta_queda_no_comprobada_por_revocacion(Unica(conSello));
     }
 
     [Theory]
@@ -399,7 +399,7 @@ public sealed class VerificarDocumentoTests : IDisposable
 
         var firmado = Firmado(cifrado, contrasenaPdf: Fixtures.ContrasenaDeUsuario);
 
-        CadenaCorrecta(Unica(firmado, Fixtures.ContrasenaDeUsuario));
+        Cadena_correcta_queda_no_comprobada_por_revocacion(Unica(firmado, Fixtures.ContrasenaDeUsuario));
         Assert.Equal(ErrorDeVerificacion.PdfProtegido, CasoDeUso().Ejecutar(firmado).Error);
         Assert.Equal(ErrorDeVerificacion.ContrasenaPdfIncorrecta, CasoDeUso().Ejecutar(firmado, "otra").Error);
     }

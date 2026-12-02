@@ -10,7 +10,6 @@ using Firmath.Core;
 using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
 using Firmath.Core.Verificacion;
-using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
@@ -262,6 +261,7 @@ public sealed partial class VerificarViewModel(
 
     private static string Frase(FirmaVerificada f, string titular, string? fecha) => f.Estado switch
     {
+        // Fuera de la 1.0 (ADR 0006): no se produce hasta que vuelva la comprobación de revocación; se conserva a propósito.
         EstadoDeFirma.Valida => fecha is null
             ? Formato.Aplicar(Textos.Verificar_FraseValidaSinFecha, titular)
             : Formato.Aplicar(Textos.Verificar_FraseValida, titular, fecha),
@@ -274,6 +274,7 @@ public sealed partial class VerificarViewModel(
         _ => Formato.Aplicar(
             f.Motivo switch
             {
+                // Fuera de la 1.0 (ADR 0006): no se produce hasta que vuelva la comprobación de revocación; se conserva a propósito.
                 MotivoDelEstado.CertificadoRevocado => Textos.Verificar_FraseRevocado,
                 MotivoDelEstado.CertificadoAunNoVigente => Textos.Verificar_FraseAunNoVigente,
                 MotivoDelEstado.CertificadoSinUsoDeFirma => Textos.Verificar_FraseSinUsoDeFirma,

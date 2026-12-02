@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Ajustes (móvil): la carpeta de los firmados (solo informativa), el sufijo del nombre y el tema; luego los
-     interruptores (colocación recordada, comprobar en línea y sello de tiempo) y "Editar mi firma". No hay
+     interruptores (colocación recordada y sello de tiempo) y "Editar mi firma". No hay
      "Firmar desde Compartir": en el teléfono siempre está. Cada cambio se guarda al instante. -->
 <ContentPage
     x:Class="Firmath.App.Maui.Vistas.AjustesPage"

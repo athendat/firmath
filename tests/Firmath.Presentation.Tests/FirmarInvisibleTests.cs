@@ -339,17 +339,4 @@ public sealed partial class FirmarInvisibleTests : IDisposable
         Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
         Assert.True(_e.Sesion.HayCertificado);
     }
-
-    [Fact]
-    public async Task Firmar_no_consulta_la_revocacion_del_firmante_aunque_el_certificado_figure_revocado()
-    {
-        _e.Revocacion.Estado = Firmath.Core.Verificacion.EstadoDeRevocacion.Revocado;
-        var vm = await LlegarAConfirmarAsync();
-        vm.Contrasena = CertificadosDePrueba.Contrasena;
-
-        await vm.FirmarCommand.ExecuteAsync(null);
-
-        Assert.IsType<FirmadoViewModel>(_e.Navegacion.Visible);
-        Assert.Equal(0, _e.Revocacion.Consultas);
-    }
 }

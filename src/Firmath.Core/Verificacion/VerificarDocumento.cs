@@ -25,6 +25,7 @@ public enum MotivoDelEstado
     CertificadoSinUsoDeFirma,
     CertificadoVencido,
     CertificadoAunNoVigente,
+    // Fuera de la 1.0 (ADR 0006): no se produce hasta que vuelva la comprobación de revocación; se conserva a propósito.
     CertificadoRevocado,
 
     /// <summary>La cadena no termina en un ancla incluida en FIRMATH.</summary>

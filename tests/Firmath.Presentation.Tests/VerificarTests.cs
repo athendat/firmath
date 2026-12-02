@@ -109,14 +109,23 @@ public sealed class VerificarTests : IDisposable
     }
 
     [Fact]
-    public async Task Verificar_no_consulta_la_revocacion_ni_siquiera_con_una_firma_que_podria_estar_revocada()
+    public async Task Un_archivo_de_ajustes_antiguo_con_comprobar_en_linea_activado_no_reactiva_la_revocacion()
     {
-        _e.Revocacion.Estado = EstadoDeRevocacion.Revocado;
+        // El escenario guarda en el archivo real de ajustes la clave «ComprobarEnLinea»: true de una versión anterior.
+        var vm = await VerificarAsync(_e.Firmar(_e.Confiable, "Acta.pdf"));
 
-        var vm = await VerificarAsync(_e.Firmar(_e.Confiable, "Acta.pdf", sujeto: "CN=Ana Soto Leal, O=DATYS, C=CU"));
+        var firma = Assert.Single(vm.Firmas);
+        Assert.Equal("No comprobada", firma.Palabra);
+        Assert.Equal(
+            "No pudimos confirmar si el certificado de Titular de prueba sigue activo: FIRMATH aún no comprueba si un certificado ha sido revocado.",
+            firma.Frase);
+    }
 
-        Assert.Equal("No comprobada", Assert.Single(vm.Firmas).Palabra);
-        Assert.Equal(0, _e.Revocacion.Consultas);
+    [Fact]
+    public void La_composicion_real_no_registra_la_revocacion_en_linea()
+    {
+        // Si alguien vuelve a registrar el puerto, esta prueba falla: ahí está la vuelta atrás de ADR 0006.
+        Assert.Null(_e.Servicio<IRevocationChecker>());
     }
 
     [Fact]
