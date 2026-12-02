@@ -143,6 +143,40 @@ public sealed class MisCertificadosTests : IDisposable
     }
 
     [Fact]
+    public async Task Usar_por_defecto_en_otra_fila_cierra_la_confirmacion_y_Atras_ya_no_la_consume()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        await RecordarAsync("ana.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+        vm.Certificados.Single(c => c.Titular == "María Pérez Díaz").QuitarCommand.Execute(null);
+
+        vm.Certificados.Single(c => c.Titular == "Ana Gómez Ruiz").UsarPorDefectoCommand.Execute(null);
+
+        Assert.All(vm.Certificados, c => Assert.False(c.EnConfirmacion));
+        Assert.False(vm.AlPulsarAtras());
+    }
+
+    [Fact]
+    public async Task Si_el_almacen_falla_al_confirmar_la_fila_sale_de_la_confirmacion_y_Atras_no_la_consume()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        using var roto = new Escenario(almacen: new AlmacenQueFalla(_e.Almacen));
+        await roto.Navegacion.IniciarAsync();
+        await roto.Navegacion.NavigateTo<CertificadosViewModel>();
+        var vm = Assert.IsType<CertificadosViewModel>(roto.Navegacion.Visible);
+        var fila = vm.Certificados.Single();
+        fila.QuitarCommand.Execute(null);
+
+        fila.ConfirmarQuitarCommand.Execute(null);
+
+        Assert.True(vm.HayError);
+        Assert.False(fila.EnConfirmacion);
+        Assert.False(vm.AlPulsarAtras());
+    }
+
+    [Fact]
     public async Task Solo_una_fila_puede_estar_en_confirmacion_y_pedir_otra_cierra_la_anterior()
     {
         await _e.Navegacion.IniciarAsync();
