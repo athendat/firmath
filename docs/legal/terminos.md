@@ -16,7 +16,7 @@ Para aceptarlos debes ser mayor de 18 años o tener capacidad legal para obligar
 
 FIRMATH es una aplicación gratuita para Windows y Android que firma digitalmente documentos PDF con un certificado de la Infraestructura de Llave Pública de Cuba y comprueba las firmas de los PDF que recibes.
 
-Cada firma crea un archivo nuevo: el original no cambia. Si el PDF ya tenía firmas, se conservan. Si lo configuras, FIRMATH añade un sello de tiempo y comprueba en línea si un certificado fue revocado.
+Cada firma crea un archivo nuevo: el original no cambia. Si el PDF ya tenía firmas, se conservan. Si lo configuras, FIRMATH añade un sello de tiempo.
 
 FIRMATH no es una autoridad de certificación: no emite, renueva ni revoca certificados, ni comprueba la identidad de nadie.
 
@@ -42,7 +42,7 @@ Una copia obtenida en otro sitio puede estar alterada. ATHENDAT no responde por 
 
 - Windows 10 versión 22H2 o Windows 11, o un teléfono o tableta con Android 7.0 o superior y procesador arm64-v8a o armeabi-v7a.
 - Un certificado digital vigente en archivo .p12 o .pfx, emitido por una autoridad de certificación de la Infraestructura de Llave Pública de Cuba, y su contraseña.
-- Conexión a internet solo si activas la comprobación en línea o el sello de tiempo.
+- Conexión a internet solo si activas el sello de tiempo.
 
 FIRMATH confía en las autoridades de certificación cuya cadena termina en la raíz nacional incluida en la app. Hoy está comprobado con certificados de XETID; las demás autoridades cubanas (Softel, Tecnomática, Segurmática y DATYS) están pendientes de comprobar. La lista de autoridades comprobadas está en firmath.cu.
 
@@ -66,7 +66,7 @@ Si no usas sello de tiempo, la firma registra la fecha y la hora del reloj de tu
 
 ## 10. Verificación de firmas
 
-Al comprobar un PDF, FIRMATH muestra para cada firma uno de cuatro estados: «Válida», «No comprobada», «Documento modificado» o «No válida». El resultado es «No comprobada» si la autoridad que emitió el certificado no está entre las incluidas o si no se pudo comprobar la revocación. Otros lectores de PDF pueden mostrar resultados distintos; el Descargo de responsabilidad explica por qué.
+Al comprobar un PDF, FIRMATH muestra para cada firma uno de cuatro estados: «Válida», «No comprobada», «Documento modificado» o «No válida». El resultado es «No comprobada» si la autoridad que emitió el certificado no está entre las incluidas. FIRMATH todavía no comprueba en línea si un certificado fue revocado, así que en esta versión una firma de una autoridad incluida también aparece como «No comprobada». Otros lectores de PDF pueden mostrar resultados distintos; el Descargo de responsabilidad explica por qué.
 
 ## 11. Actualizaciones y soporte
 
