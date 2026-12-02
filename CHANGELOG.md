@@ -15,6 +15,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Android: un archivo recibido que no se puede leer ahora se explica en la Mesa, con una salida para elegir el archivo a mano.
 - Algunos certificados `.p12` y `.pfx` se trataban como un PDF al recibirlos desde fuera de la app; ahora abren Importar.
+- Android: al abrir un certificado con FIRMATH, la contraseña queda enfocada y el teclado abierto.
 
 ## [0.2.0] - 2026-11-26
 
