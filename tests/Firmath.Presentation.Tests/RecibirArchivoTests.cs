@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using Firmath.Presentation.Bienvenida;
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Importar;
@@ -103,6 +104,35 @@ public sealed class RecibirArchivoTests : IDisposable
         await _e.Mesa.RecibirArchivoAsync(recibido);
 
         Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
+    }
+
+    [Fact]
+    public async Task Un_PDF_recibido_sin_aceptar_los_textos_espera_y_tras_aceptar_se_sigue_con_el()
+    {
+        using var e = new Escenario(textosAceptados: false);
+        await e.Navegacion.IniciarAsync();
+
+        await e.Crear<RecibirArchivo>().RecibirAsync(e.Entorno.Pdf("Contrato.pdf"));
+
+        var aceptacion = Assert.IsType<AceptacionViewModel>(e.Navegacion.Visible);
+        aceptacion.Acepto = true;
+        await aceptacion.AceptarCommand.ExecuteAsync(null);
+
+        // Sin certificado, el PDF pasa por Importar, como desde la Mesa.
+        Assert.IsType<ImportarCertificadoViewModel>(e.Navegacion.Visible);
+        Assert.DoesNotContain(typeof(AceptacionViewModel), e.Navegacion.Pila);
+    }
+
+    [Fact]
+    public async Task Un_PDF_recibido_la_primera_vez_espera_en_la_Bienvenida()
+    {
+        using var e = new Escenario(primeraVez: true);
+        await e.Navegacion.IniciarAsync();
+
+        await e.Crear<RecibirArchivo>().RecibirAsync(e.Entorno.Pdf("Contrato.pdf"));
+
+        Assert.IsType<BienvenidaViewModel>(e.Navegacion.Visible);
+        Assert.Equal([typeof(MesaViewModel), typeof(BienvenidaViewModel)], e.Navegacion.Pila);
     }
 
     [Fact]
