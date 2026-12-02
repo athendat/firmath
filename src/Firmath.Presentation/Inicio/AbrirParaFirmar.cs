@@ -19,7 +19,7 @@ namespace Firmath.Presentation.Inicio;
 public sealed record PdfTrasLaPrimeraVez(string Ruta);
 
 /// <summary>
-/// Un PDF que llega desde fuera de la app para firmarlo («Firmar con FIRMATH» en el Explorador): se deja lo que se
+/// Camino de Abrir PDF para un PDF recibido desde fuera de la app (lo llama RecibirArchivo): se deja lo que se
 /// estuviera haciendo y se sigue el camino de Abrir PDF de la Mesa, que termina en Colocar. Si aún no hay certificado
 /// o apariencia, antes se hace lo que falte de la configuración inicial con el PDF esperando. Si aún no se aceptaron los
 /// textos legales, primero se piden, también con el PDF esperando.

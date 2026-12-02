@@ -17,8 +17,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Firmath.Presentation.Tests;
 
 /// <summary>
-/// S3: un archivo que llega con Compartir → FIRMATH. Muchas apps lo envían como application/octet-stream,
-/// así que la Mesa lo clasifica por su contenido, no por el nombre ni por el tipo.
+/// S3: un archivo recibido desde fuera de la app (Compartir, Abrir con o el menú del Explorador). Muchas apps lo envían como application/octet-stream,
+/// así que RecibirArchivo lo clasifica por su contenido, no por el nombre ni por el tipo.
 /// </summary>
 public sealed class RecibirArchivoTests : IDisposable
 {

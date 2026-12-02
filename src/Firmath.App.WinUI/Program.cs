@@ -25,7 +25,7 @@ public static partial class Program
 {
     private const string Clave = "FIRMATH";
 
-    /// <summary>Los PDF que llegan del Explorador, a esta instancia o redirigidos desde otras.</summary>
+    /// <summary>Los archivos que llegan del Explorador, a esta instancia o redirigidos desde otras.</summary>
     internal static IntegracionConElExplorador Explorador { get; } = new(new DespachadorDeLaVentana());
 
     [STAThread]
@@ -57,7 +57,7 @@ public static partial class Program
         return 0;
     }
 
-    /// <summary>Pasa el PDF de la activación, si lo trae, a la integración con el Explorador.</summary>
+    /// <summary>Pasa el archivo de la activación, si lo trae, a la integración con el Explorador.</summary>
     private static void Recibir(AppActivationArguments activacion)
     {
         switch (activacion.Kind)

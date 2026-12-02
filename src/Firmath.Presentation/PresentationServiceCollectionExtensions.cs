@@ -71,7 +71,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<PrimeraPantalla>();
         services.AddSingleton<Arranque>();
 
-        // Los PDF que llegan del shell («Firmar con FIRMATH» en Windows). Sin menú del Explorador, no llega ninguno.
+        // Los archivos que llegan del shell («Firmar con FIRMATH» en Windows). Sin menú del Explorador, no llega ninguno.
         services.TryAddSingleton<IShellIntegration, SinIntegracionConElShell>();
         services.AddSingleton<AbrirParaFirmar>();
 

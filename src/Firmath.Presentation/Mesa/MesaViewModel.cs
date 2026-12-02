@@ -267,5 +267,4 @@ public sealed partial class MesaViewModel(
         ErrorFrase = null;
         ErrorSalida = string.Empty;
     }
-
 }
