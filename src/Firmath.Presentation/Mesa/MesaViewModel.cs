@@ -155,9 +155,37 @@ public sealed partial class MesaViewModel(
         }
 
         Tarjeta.Actualizar();
-        AvisoDeVencimiento = sesion.Datos is { } activo && certificados.EstadoDe(activo) == EstadoDeCertificado.VencePronto
-            ? $"{Formato.Aplicar(Textos.Certificados_AvisoUno, FechasEnEspanol.Larga(activo.ValidoHasta))} {Textos.Certificados_AvisoResto}"
-            : string.Empty;
+        ActualizarAviso();
+    }
+
+    /// <summary>
+    /// Avisa de un certificado que vence pronto: el activo si es ese, o si no, el que antes venza entre los recordados
+    /// y el activo. Con un solo certificado recordado el aviso no lo nombra; con varios, dice de quién es.
+    /// </summary>
+    private void ActualizarAviso()
+    {
+        var recordados = certificados.Listar();
+        var candidatos = recordados.Select(c => c.Datos).ToList();
+        if (sesion.Datos is { } activo && candidatos.All(c => c.Huella != activo.Huella))
+        {
+            candidatos.Add(activo);
+        }
+
+        var prontos = candidatos.Where(d => certificados.EstadoDe(d) == EstadoDeCertificado.VencePronto).ToList();
+        if (prontos.Count == 0)
+        {
+            AvisoDeVencimiento = string.Empty;
+            return;
+        }
+
+        var elegido = sesion.Datos is { } actual && prontos.Any(p => p.Huella == actual.Huella)
+            ? actual
+            : prontos.MinBy(d => d.ValidoHasta)!;
+        var fecha = FechasEnEspanol.Larga(elegido.ValidoHasta);
+        var aviso = recordados.Count > 1
+            ? Formato.Aplicar(Textos.Certificados_AvisoVarios, elegido.Titular, fecha)
+            : Formato.Aplicar(Textos.Certificados_AvisoUno, fecha);
+        AvisoDeVencimiento = $"{aviso} {Textos.Certificados_AvisoResto}";
     }
 
     /// <summary>El aviso de que el certificado vence pronto, o vacío si no hay ninguno que venza dentro de <see cref="GestionarCertificados.DiasDeAviso"/> días.</summary>

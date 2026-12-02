@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Tests.Dobles;
 using Firmath.Pruebas.Comun;
@@ -52,5 +53,43 @@ public sealed class AvisoDeVencimientoEnLaMesaTests : IDisposable
         _e.Mesa.Actualizar();
 
         Assert.Equal(avisa, _e.Mesa.AvisoDeVencimiento.Length > 0);
+    }
+
+    [Fact]
+    public async Task Un_certificado_ya_vencido_no_avisa_que_vence_pronto_y_la_tarjeta_muestra_vencido()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Ahora.AddDays(5));
+        _e.Reloj.Ahora = Ahora.AddDays(6);
+
+        _e.Mesa.Actualizar();
+
+        Assert.Equal(string.Empty, _e.Mesa.AvisoDeVencimiento);
+        Assert.Equal(EstadoDeLaTarjeta.Vencido, _e.Mesa.Tarjeta.Estado);
+    }
+
+    [Fact]
+    public async Task Con_varios_certificados_el_aviso_nombra_el_titular_del_activo_si_vence_pronto()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Ahora.AddDays(10));
+        // Juan queda como activo (la última importación) y también vence dentro de los 30 días.
+        await ImportarAsync("juan.p12", "CN=Juan Pérez Ruiz, O=Softel, C=CU", Ahora.AddDays(20));
+
+        _e.Mesa.Actualizar();
+
+        Assert.Equal("Tu certificado de Juan Pérez Ruiz vence el 22 de diciembre de 2026. Renuévalo antes para seguir firmando.", _e.Mesa.AvisoDeVencimiento);
+    }
+
+    [Fact]
+    public async Task Con_varios_certificados_y_un_activo_vigente_el_aviso_nombra_el_que_antes_vence()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Ahora.AddDays(10));
+        await ImportarAsync("juan.p12", "CN=Juan Pérez Ruiz, O=Softel, C=CU", Ahora.AddDays(200));
+
+        _e.Mesa.Actualizar();
+
+        Assert.Equal("Tu certificado de María Pérez Díaz vence el 12 de diciembre de 2026. Renuévalo antes para seguir firmando.", _e.Mesa.AvisoDeVencimiento);
     }
 }
