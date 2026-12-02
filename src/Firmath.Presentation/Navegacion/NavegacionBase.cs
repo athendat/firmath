@@ -86,6 +86,9 @@ public abstract class NavegacionBase : INavigationService
     }
 
     /// <inheritdoc />
+    public bool ConsumirAtras() => _pila.Count > 0 && _pila[^1] is IAtrasConsumible consumible && consumible.AlPulsarAtras();
+
+    /// <inheritdoc />
     public async Task VolverAsync()
     {
         if (!PuedeVolver)

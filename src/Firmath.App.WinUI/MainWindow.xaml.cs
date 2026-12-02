@@ -7,6 +7,7 @@ using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Temas;
 
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -84,8 +85,9 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Esc, Alt+Izquierda y la tecla Atrás vuelven desde Verificar abierto desde Colocar. Esc y Alt+Izquierda no roban una tecla que
-    /// otro control ya trató (un cuadro de texto o un menú abierto con Esc); la tecla Atrás siempre se atiende.
+    /// Esc, Alt+Izquierda y la tecla Atrás son «atrás»: primero lo que la pantalla visible consume (una confirmación abierta, como en
+    /// Android), y luego volver desde Verificar abierto desde Colocar. Esc y Alt+Izquierda no roban una tecla que otro control ya trató
+    /// (un cuadro de texto o un menú abierto con Esc); la tecla Atrás siempre se atiende.
     /// </summary>
     private void AlPulsarTecla(object sender, KeyRoutedEventArgs e)
     {
@@ -96,7 +98,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (VolverDeVerificar())
+        if (App.Services.GetRequiredService<INavigationService>().ConsumirAtras() || VolverDeVerificar())
         {
             e.Handled = true;
         }

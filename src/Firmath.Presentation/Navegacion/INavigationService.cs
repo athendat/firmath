@@ -32,6 +32,12 @@ public interface INavigationService
     Task NavigateTo<TViewModel>(object? parametro = null)
         where TViewModel : class;
 
+    /// <summary>
+    /// «Atrás» del sistema, antes de volver: si la pantalla visible lo consume (<see cref="IAtrasConsumible"/>, por ejemplo
+    /// para cerrar una confirmación), devuelve verdadero y no sale de ella.
+    /// </summary>
+    bool ConsumirAtras();
+
     /// <summary>Retira la pantalla visible. En la Mesa no hace nada.</summary>
     Task VolverAsync();
 

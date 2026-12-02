@@ -12,10 +12,12 @@ using Firmath.Presentation.Navegacion;
 namespace Firmath.Presentation.Certificados;
 
 /// <summary>Un certificado recordado, tal como lo muestra Mis certificados.</summary>
-public sealed class CertificadoItem(
+public sealed partial class CertificadoItem(
     CertificadoListado certificado,
     IRelayCommand usarPorDefecto,
-    IRelayCommand quitar)
+    IRelayCommand pedirQuitar,
+    IRelayCommand confirmarQuitar,
+    IRelayCommand cancelarQuitar) : ObservableObject
 {
     public string Huella { get; } = certificado.Datos.Huella;
 
@@ -68,9 +70,39 @@ public sealed class CertificadoItem(
 
     public string QuitarTexto { get; } = Textos.Certificados_Quitar;
 
+    public string CancelarTexto { get; } = Textos.Certificados_Cancelar;
+
+    /// <summary>«¿Quitar el certificado de {titular}, que vence el {fecha}? …» (o «venció» si ya está vencido).</summary>
+    public string ConfirmarQuitarTexto { get; } = Formato.Aplicar(
+        certificado.Estado == EstadoDeCertificado.Vencido ? Textos.Certificados_ConfirmarQuitarVencio : Textos.Certificados_ConfirmarQuitarVence,
+        certificado.Datos.Titular,
+        FechasEnEspanol.Larga(certificado.Datos.ValidoHasta));
+
     public IRelayCommand UsarPorDefectoCommand { get; } = usarPorDefecto;
 
-    public IRelayCommand QuitarCommand { get; } = quitar;
+    /// <summary>Abre la confirmación de la fila; no quita nada.</summary>
+    public IRelayCommand QuitarCommand { get; } = pedirQuitar;
+
+    /// <summary>Quita de verdad, una vez confirmado.</summary>
+    public IRelayCommand ConfirmarQuitarCommand { get; } = confirmarQuitar;
+
+    /// <summary>Cierra la confirmación de la fila sin quitar nada.</summary>
+    public IRelayCommand CancelarQuitarCommand { get; } = cancelarQuitar;
+
+    /// <summary>Si la fila muestra la confirmación en lugar de sus botones.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NoEnConfirmacion))]
+    private bool _enConfirmacion;
+
+    /// <summary>Lo contrario de <see cref="EnConfirmacion"/>, para mostrar los botones de la fila en el móvil (sin convertidor inverso).</summary>
+    public bool NoEnConfirmacion => !EnConfirmacion;
+}
+
+/// <summary>La fila cuya confirmación de quitar se cerró sin quitarla.</summary>
+public sealed class ConfirmacionCanceladaEventArgs(string huella) : EventArgs
+{
+    /// <summary>La huella de la fila.</summary>
+    public string Huella { get; } = huella;
 }
 
 /// <summary>
@@ -82,9 +114,18 @@ public sealed partial class CertificadosViewModel(
     CertificadoEnSesion sesion,
     INavigationService navegacion,
     Colocar.ContinuarConElPdf continuar,
-    ITextosDeCertificados textos) : ObservableObject, INavegable
+    ITextosDeCertificados textos) : ObservableObject, INavegable, IAtrasConsumible
 {
     private PdfParaFirmar? _pdfPendiente;
+
+    /// <summary>La huella cuya fila muestra la confirmación de quitar; nula si no hay ninguna abierta. La vista enfoca con ella.</summary>
+    [ObservableProperty]
+    private string? _huellaPendienteDeQuitar;
+
+    /// <summary>
+    /// Se cerró la confirmación de una fila sin quitarla (Cancelar, Esc o Atrás). La vista devuelve el foco a su «Quitar».
+    /// </summary>
+    public event EventHandler<ConfirmacionCanceladaEventArgs>? ConfirmacionCancelada;
 
     public string Titulo { get; } = Textos.Certificados_Titulo;
 
@@ -130,11 +171,61 @@ public sealed partial class CertificadosViewModel(
     /// <summary>Vuelve a leer los certificados recordados; la vista lo llama cada vez que se muestra.</summary>
     public void Actualizar()
     {
+        // Las filas se rehacen sin confirmación: la que estuviera abierta ya no existe para la pantalla.
+        HuellaPendienteDeQuitar = null;
         Certificados = [.. gestion.Listar().Select(c => new CertificadoItem(
             c,
             new AsyncRelayCommand(() => UsarPorDefectoAsync(c.Datos.Huella)),
-            new RelayCommand(() => Quitar(c.Datos.Huella))))];
+            new RelayCommand(() => PedirQuitar(c.Datos.Huella)),
+            new RelayCommand(() => ConfirmarQuitar(c.Datos.Huella)),
+            new RelayCommand(CancelarQuitar)))];
         HayCertificados = Certificados.Count > 0;
+    }
+
+    /// <summary>Solo una fila a la vez puede estar en confirmación: pedir otra cierra la anterior.</summary>
+    private void PedirQuitar(string huella) => HuellaPendienteDeQuitar = huella;
+
+    /// <summary>
+    /// Quita la fila confirmada. Antes cierra su confirmación, también si el almacén falla: así la fila y este ViewModel
+    /// siempre coinciden.
+    /// </summary>
+    private void ConfirmarQuitar(string huella)
+    {
+        HuellaPendienteDeQuitar = null;
+        Quitar(huella);
+    }
+
+    /// <summary>Cierra la confirmación abierta, si la hay, sin quitar nada, y avisa a la vista de qué fila era.</summary>
+    private void CancelarQuitar()
+    {
+        if (HuellaPendienteDeQuitar is not { } huella)
+        {
+            return;
+        }
+
+        HuellaPendienteDeQuitar = null;
+        ConfirmacionCancelada?.Invoke(this, new ConfirmacionCanceladaEventArgs(huella));
+    }
+
+    /// <inheritdoc />
+    public bool AlPulsarAtras()
+    {
+        if (HuellaPendienteDeQuitar is null)
+        {
+            return false;
+        }
+
+        CancelarQuitar();
+        return true;
+    }
+
+    /// <summary>Única sincronización: cada fila muestra la confirmación solo si es la pendiente.</summary>
+    partial void OnHuellaPendienteDeQuitarChanged(string? value)
+    {
+        foreach (var c in Certificados)
+        {
+            c.EnConfirmacion = c.Huella == value;
+        }
     }
 
     private async Task UsarPorDefectoAsync(string huella)

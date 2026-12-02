@@ -36,6 +36,7 @@
                     <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Indicacion}" />
                 </StackPanel>
                 <Button
+                    x:Name="BotonAnadir"
                     Grid.Column="1"
                     VerticalAlignment="Bottom"
                     Command="{x:Bind ViewModel.AnadirCommand}"
@@ -59,7 +60,10 @@
                 Text="{x:Bind ViewModel.VacioTexto}"
                 Visibility="{x:Bind local:Vista.Oculto(ViewModel.HayCertificados), Mode=OneWay}" />
 
-            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Certificados, Mode=OneWay}">
+            <ItemsRepeater
+                x:Name="Lista"
+                ItemsSource="{x:Bind ViewModel.Certificados, Mode=OneWay}"
+                TabFocusNavigation="Local">
                 <ItemsRepeater.Layout>
                     <UniformGridLayout
                         ItemsStretch="Fill"
@@ -135,17 +139,46 @@
                                     BorderBrush="{ThemeResource pliegue}"
                                     BorderThickness="0,1,0,0"
                                     Orientation="Horizontal"
-                                    Spacing="{StaticResource esp-4}">
+                                    Spacing="{StaticResource esp-4}"
+                                    Visibility="{x:Bind local:Vista.Oculto(EnConfirmacion), Mode=OneWay}">
                                     <HyperlinkButton
                                         Padding="0"
                                         Command="{x:Bind UsarPorDefectoCommand}"
                                         Content="{x:Bind UsarPorDefectoTexto}"
                                         Visibility="{x:Bind PuedeUsarPorDefecto}" />
                                     <HyperlinkButton
+                                        x:Name="BotonQuitar"
                                         Padding="0"
                                         Command="{x:Bind QuitarCommand}"
                                         Content="{x:Bind QuitarTexto}"
                                         Foreground="{ThemeResource lacre}" />
+                                </StackPanel>
+
+                                <!-- Confirmación en la propia fila (sin ventanas emergentes). Enfoca «Cancelar» al abrirse. -->
+                                <StackPanel
+                                    Padding="0,6,0,0"
+                                    BorderBrush="{ThemeResource pliegue}"
+                                    BorderThickness="0,1,0,0"
+                                    Spacing="{StaticResource esp-3}"
+                                    Visibility="{x:Bind local:Vista.Visible(EnConfirmacion), Mode=OneWay}">
+                                    <!-- LiveSetting: el lector anuncia la pregunta al aparecer, no solo «Cancelar, botón». -->
+                                    <TextBlock
+                                        AutomationProperties.LiveSetting="Assertive"
+                                        Style="{StaticResource cuerpo}"
+                                        Text="{x:Bind ConfirmarQuitarTexto}"
+                                        TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                                        <Button
+                                            x:Name="BotonConfirmarQuitar"
+                                            Click="AlConfirmarQuitar"
+                                            Content="{x:Bind QuitarTexto}"
+                                            Foreground="{ThemeResource lacre}" />
+                                        <Button
+                                            x:Name="BotonCancelarQuitar"
+                                            AutomationProperties.HelpText="{x:Bind ConfirmarQuitarTexto}"
+                                            Command="{x:Bind CancelarQuitarCommand}"
+                                            Content="{x:Bind CancelarTexto}" />
+                                    </StackPanel>
                                 </StackPanel>
                             </StackPanel>
                         </Border>

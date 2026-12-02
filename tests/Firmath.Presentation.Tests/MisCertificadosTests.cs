@@ -110,7 +110,91 @@ public sealed class MisCertificadosTests : IDisposable
     }
 
     [Fact]
-    public async Task Quitar_borra_el_certificado_y_si_era_el_de_la_sesion_deja_de_usarse_para_firmar()
+    public async Task Quitar_pide_confirmacion_y_no_borra_nada_hasta_confirmar()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+        var certificado = vm.Certificados.Single();
+
+        certificado.QuitarCommand.Execute(null);
+
+        Assert.True(certificado.EnConfirmacion);
+        Assert.Single(vm.Certificados);
+        Assert.Single(_e.Almacen.Listar());
+        Assert.True(_e.Sesion.HayCertificado);
+    }
+
+    [Fact]
+    public async Task Cancelar_cierra_la_confirmacion_sin_borrar_nada()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+        var certificado = vm.Certificados.Single();
+        certificado.QuitarCommand.Execute(null);
+
+        certificado.CancelarQuitarCommand.Execute(null);
+
+        Assert.False(certificado.EnConfirmacion);
+        Assert.Single(vm.Certificados);
+        Assert.Single(_e.Almacen.Listar());
+        Assert.True(_e.Sesion.HayCertificado);
+    }
+
+    [Fact]
+    public async Task Usar_por_defecto_en_otra_fila_cierra_la_confirmacion_y_Atras_ya_no_la_consume()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        await RecordarAsync("ana.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+        vm.Certificados.Single(c => c.Titular == "María Pérez Díaz").QuitarCommand.Execute(null);
+
+        vm.Certificados.Single(c => c.Titular == "Ana Gómez Ruiz").UsarPorDefectoCommand.Execute(null);
+
+        Assert.All(vm.Certificados, c => Assert.False(c.EnConfirmacion));
+        Assert.False(vm.AlPulsarAtras());
+    }
+
+    [Fact]
+    public async Task Si_el_almacen_falla_al_confirmar_la_fila_sale_de_la_confirmacion_y_Atras_no_la_consume()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        using var roto = new Escenario(almacen: new AlmacenQueFalla(_e.Almacen));
+        await roto.Navegacion.IniciarAsync();
+        await roto.Navegacion.NavigateTo<CertificadosViewModel>();
+        var vm = Assert.IsType<CertificadosViewModel>(roto.Navegacion.Visible);
+        var fila = vm.Certificados.Single();
+        fila.QuitarCommand.Execute(null);
+
+        fila.ConfirmarQuitarCommand.Execute(null);
+
+        Assert.True(vm.HayError);
+        Assert.False(fila.EnConfirmacion);
+        Assert.False(vm.AlPulsarAtras());
+    }
+
+    [Fact]
+    public async Task Solo_una_fila_puede_estar_en_confirmacion_y_pedir_otra_cierra_la_anterior()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        await RecordarAsync("ana.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+        var maria = vm.Certificados.Single(c => c.Titular == "María Pérez Díaz");
+        var ana = vm.Certificados.Single(c => c.Titular == "Ana Gómez Ruiz");
+
+        maria.QuitarCommand.Execute(null);
+        ana.QuitarCommand.Execute(null);
+
+        Assert.False(maria.EnConfirmacion);
+        Assert.True(ana.EnConfirmacion);
+    }
+
+    [Fact]
+    public async Task La_confirmacion_nombra_el_certificado_con_su_vencimiento_y_explica_como_volver_a_usarlo()
     {
         await _e.Navegacion.IniciarAsync();
         await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
@@ -118,10 +202,57 @@ public sealed class MisCertificadosTests : IDisposable
 
         vm.Certificados.Single().QuitarCommand.Execute(null);
 
+        Assert.Equal(
+            "¿Quitar el certificado de María Pérez Díaz, que vence el 14 de marzo de 2028? Para volver a usarlo tendrás que importarlo de nuevo con su archivo .p12 o .pfx y su contraseña.",
+            vm.Certificados.Single().ConfirmarQuitarTexto);
+        Assert.Equal("Cancelar", vm.Certificados.Single().CancelarTexto);
+    }
+
+    [Fact]
+    public async Task La_confirmacion_de_un_certificado_vencido_dice_que_vencio()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var datos = new Firmath.Core.Certificados.DatosDelCertificado(
+            "María Pérez Díaz", "Segurmática", Firmath.Core.Certificados.TipoDeTitular.PersonaNatural,
+            new DateTimeOffset(2024, 6, 30, 12, 0, 0, TimeSpan.Zero), new DateTimeOffset(2025, 6, 30, 12, 0, 0, TimeSpan.Zero), "VENCIDO", "01");
+        _e.Almacen.Guardar(new Firmath.Core.Certificados.CertificadoGuardado(datos, [1], false));
+        var vm = await AbrirAsync();
+
+        vm.Certificados.Single().QuitarCommand.Execute(null);
+
+        Assert.Equal(
+            "¿Quitar el certificado de María Pérez Díaz, que venció el 30 de junio de 2025? Para volver a usarlo tendrás que importarlo de nuevo con su archivo .p12 o .pfx y su contraseña.",
+            vm.Certificados.Single().ConfirmarQuitarTexto);
+    }
+
+    [Fact]
+    public async Task Quitar_borra_el_certificado_y_si_era_el_de_la_sesion_deja_de_usarse_para_firmar()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+
+        vm.Certificados.Single().QuitarCommand.Execute(null);
+        vm.Certificados.Single().ConfirmarQuitarCommand.Execute(null);
+
         Assert.Empty(vm.Certificados);
         Assert.False(vm.HayCertificados);
         Assert.Empty(_e.Almacen.Listar());
         Assert.False(_e.Sesion.HayCertificado);
+    }
+
+    [Fact]
+    public async Task Confirmar_quitar_el_activo_deja_la_Mesa_sin_certificado()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+
+        vm.Certificados.Single().QuitarCommand.Execute(null);
+        vm.Certificados.Single().ConfirmarQuitarCommand.Execute(null);
+
+        _e.Mesa.Actualizar();
+        Assert.Equal(EstadoDeLaTarjeta.SinCertificado, _e.Mesa.Tarjeta.Estado);
     }
 
     [Fact]
@@ -134,9 +265,35 @@ public sealed class MisCertificadosTests : IDisposable
         vm.Certificados.Single(c => c.Titular == "María Pérez Díaz").UsarPorDefectoCommand.Execute(null);
 
         vm.Certificados.Single(c => c.Titular == "María Pérez Díaz").QuitarCommand.Execute(null);
+        vm.Certificados.Single(c => c.Titular == "María Pérez Díaz").ConfirmarQuitarCommand.Execute(null);
 
         Assert.Equal("Ana Gómez Ruiz", Assert.Single(vm.Certificados).Titular);
         Assert.Equal("Ana Gómez Ruiz", _e.Sesion.Datos!.Titular);
+    }
+
+    [Fact]
+    public async Task Atras_con_una_confirmacion_abierta_la_cierra_sin_salir_ni_borrar()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+        vm.Certificados.Single().QuitarCommand.Execute(null);
+
+        Assert.True(_e.Navegacion.ConsumirAtras());
+
+        Assert.Same(vm, _e.Navegacion.Visible);
+        Assert.False(vm.Certificados.Single().EnConfirmacion);
+        Assert.Single(_e.Almacen.Listar());
+    }
+
+    [Fact]
+    public async Task Atras_sin_confirmacion_abierta_no_lo_consume_y_la_pantalla_sigue_su_curso()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var vm = await AbrirAsync();
+
+        Assert.False(_e.Navegacion.ConsumirAtras());
+        Assert.Same(vm, _e.Navegacion.Visible);
     }
 
     [Fact]
@@ -179,6 +336,7 @@ public sealed class MisCertificadosTests : IDisposable
         var vm = Assert.IsType<CertificadosViewModel>(roto.Navegacion.Visible);
 
         vm.Certificados.Single().QuitarCommand.Execute(null);
+        vm.Certificados.Single().ConfirmarQuitarCommand.Execute(null);
 
         Assert.True(vm.HayError);
         Assert.Equal("No pudimos guardar el cambio. Prueba otra vez.", vm.ErrorFrase);
