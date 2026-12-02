@@ -8,7 +8,6 @@ using Firmath.Core.Verificacion;
 using Firmath.Infrastructure.Anclas;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Infrastructure.Cms;
-using Firmath.Infrastructure.Revocacion;
 using Firmath.Infrastructure.SelloDeTiempo;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -28,7 +27,6 @@ public static class InfrastructureServiceCollectionExtensions
         services.TryAddSingleton<ICertificateStore, AlmacenDeCertificadosEnMemoria>();
         services.AddSingleton<IFirmanteCms, FirmanteCmsCades>();
         services.AddSingleton<ISignatureVerifier, VerificadorDeCms>();
-        services.AddSingleton<IRevocationChecker>(_ => new RevocacionEnLinea(ClienteHttp(TimeSpan.FromSeconds(10))));
         services.AddSingleton<ITimestampClient>(_ => new ClienteRfc3161(ClienteHttp(TimeSpan.FromSeconds(15))));
         services.AddSingleton(_ => AnclasIncluidas.Cargar());
         return services;

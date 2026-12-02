@@ -12,15 +12,14 @@ public sealed record AjustesDeUsuario(
     string SufijoDelFirmado,
     Tema Tema,
     bool RecordarColocacion,
-    bool ComprobarEnLinea,
     bool AnadirSelloDeTiempo,
     string DireccionDelSello,
     EstadoDeVentana? Ventana = null)
 {
     /// <summary>
-    /// Los valores de la primera vez: la carpeta de la plataforma, "_firmado", tema Papel, Recordar colocación y
-    /// Sello de tiempo encendidos, y Comprobar certificados en línea apagado (no sale a la red hasta que el usuario lo enciende).
+    /// Los valores de la primera vez: la carpeta de la plataforma, "_firmado", tema Papel, y Recordar colocación y
+    /// Sello de tiempo encendidos. Ningún ajuste saca la firma ni la verificación a la red (ADR 0006).
     /// </summary>
     public static AjustesDeUsuario Predeterminados(string carpetaDeFirmados) =>
-        new(carpetaDeFirmados, "_firmado", Tema.Claro, RecordarColocacion: true, ComprobarEnLinea: false, AnadirSelloDeTiempo: true, DireccionDelSello: string.Empty);
+        new(carpetaDeFirmados, "_firmado", Tema.Claro, RecordarColocacion: true, AnadirSelloDeTiempo: true, DireccionDelSello: string.Empty);
 }

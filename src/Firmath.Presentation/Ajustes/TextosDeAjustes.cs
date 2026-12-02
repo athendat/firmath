@@ -22,8 +22,6 @@ public interface ITextosDeAjustes
 
     string TemaAyuda { get; }
 
-    string ComprobarAyuda { get; }
-
     string SelloAyuda { get; }
 }
 
@@ -37,8 +35,6 @@ public sealed class TextosDeAjustesDeEscritorio : ITextosDeAjustes
     public bool PuedeCambiarCarpeta => true;
 
     public string TemaAyuda => Textos.Ajustes_TemaAyuda;
-
-    public string ComprobarAyuda => Textos.Ajustes_ComprobarAyuda;
 
     public string SelloAyuda => Textos.Ajustes_SelloAyuda;
 }
@@ -56,8 +52,6 @@ public sealed class TextosDeAjustesMovil : ITextosDeAjustes
     public bool PuedeCambiarCarpeta => false;
 
     public string TemaAyuda => Textos.MovilVerificar_AjustesTemaAyuda;
-
-    public string ComprobarAyuda => Textos.MovilVerificar_AjustesComprobarAyuda;
 
     public string SelloAyuda => Textos.MovilVerificar_AjustesSelloAyuda;
 }

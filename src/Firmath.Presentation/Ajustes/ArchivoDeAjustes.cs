@@ -82,20 +82,18 @@ internal sealed record DatosDeAjustes(
     string? SufijoDelFirmado,
     string? Tema,
     bool? RecordarColocacion,
-    bool? ComprobarEnLinea,
     bool? AnadirSelloDeTiempo,
     string? DireccionDelSello,
     EstadoDeVentana? Ventana = null)
 {
     public static DatosDeAjustes De(AjustesDeUsuario a) => new(
-        a.CarpetaDeFirmados, a.SufijoDelFirmado, a.Tema.ToString(), a.RecordarColocacion, a.ComprobarEnLinea, a.AnadirSelloDeTiempo, a.DireccionDelSello, a.Ventana);
+        a.CarpetaDeFirmados, a.SufijoDelFirmado, a.Tema.ToString(), a.RecordarColocacion, a.AnadirSelloDeTiempo, a.DireccionDelSello, a.Ventana);
 
     public AjustesDeUsuario A(AjustesDeUsuario p) => new(
         CarpetaDeFirmados ?? p.CarpetaDeFirmados,
         SufijoDelFirmado ?? p.SufijoDelFirmado,
         LeerTema(Tema) ?? p.Tema,
         RecordarColocacion ?? p.RecordarColocacion,
-        ComprobarEnLinea ?? p.ComprobarEnLinea,
         AnadirSelloDeTiempo ?? p.AnadirSelloDeTiempo,
         DireccionDelSello ?? p.DireccionDelSello,
         Ventana);

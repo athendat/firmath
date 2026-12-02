@@ -469,12 +469,6 @@
   <data name="Ajustes_RecordarAyuda" xml:space="preserve">
     <value>En documentos parecidos, la firma aparece donde la pusiste la última vez.</value>
   </data>
-  <data name="Ajustes_ComprobarEtiqueta" xml:space="preserve">
-    <value>Comprobar certificados en línea</value>
-  </data>
-  <data name="Ajustes_ComprobarAyuda" xml:space="preserve">
-    <value>Solo consulta si un certificado fue revocado. El documento nunca sale de tu PC.</value>
-  </data>
   <data name="Ajustes_SelloEtiqueta" xml:space="preserve">
     <value>Añadir sello de tiempo</value>
   </data>
@@ -1029,9 +1023,6 @@
   </data>
   <data name="MovilVerificar_AjustesTemaAyuda" xml:space="preserve">
     <value>El PDF siempre se ve con su color real.</value>
-  </data>
-  <data name="MovilVerificar_AjustesComprobarAyuda" xml:space="preserve">
-    <value>Solo consulta si un certificado fue revocado. El documento nunca sale de tu teléfono.</value>
   </data>
   <data name="MovilVerificar_AjustesSelloAyuda" xml:space="preserve">
     <value>Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu teléfono.</value>

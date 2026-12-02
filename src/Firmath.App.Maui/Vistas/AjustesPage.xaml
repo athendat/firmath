@@ -150,31 +150,6 @@
                         </Grid>
                         <BoxView HeightRequest="1" Color="{DynamicResource pliegue}" />
 
-                        <Grid
-                            Padding="14,12"
-                            ColumnDefinitions="*,Auto"
-                            ColumnSpacing="12"
-                            MinimumHeightRequest="64">
-                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
-                                <Label
-                                    FontAttributes="Bold"
-                                    FontSize="15"
-                                    Text="{Binding ComprobarEtiqueta}" />
-                                <Label
-                                    FontSize="13"
-                                    Text="{Binding ComprobarAyuda}"
-                                    TextColor="{DynamicResource grafito-suave}" />
-                            </VerticalStackLayout>
-                            <Switch
-                                Grid.Column="1"
-                                x:Name="InterruptorComprobarEnLinea"
-                                IsToggled="{Binding ComprobarEnLinea, Mode=TwoWay}"
-                                OnColor="{DynamicResource tinta}"
-                                SemanticProperties.Description="{Binding ComprobarEtiqueta}"
-                                VerticalOptions="Center" />
-                        </Grid>
-                        <BoxView HeightRequest="1" Color="{DynamicResource pliegue}" />
-
                         <!-- Sello de tiempo: no está en el diseño móvil; mismo patrón que las demás filas. -->
                         <Grid
                             Padding="14,12"

@@ -50,7 +50,6 @@ internal sealed class EscenarioDeVerificacion : IDisposable
             .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService))
             .BuildServiceProvider();
         Navegacion = (NavegacionSimulada)_proveedor.GetRequiredService<INavigationService>();
-        AlmacenAjustes.Guardar(AlmacenAjustes.Cargar(Entorno.Ruta("Firmados")) with { ComprobarEnLinea = true });
     }
 
     public Entorno Entorno { get; } = new();

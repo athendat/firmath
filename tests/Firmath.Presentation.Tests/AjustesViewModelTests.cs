@@ -28,9 +28,18 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal("_firmado", ajustes.Sufijo);
         Assert.Equal(Tema.Claro, ajustes.TemaElegido);
         Assert.True(ajustes.RecordarColocacion);
-        Assert.False(ajustes.ComprobarEnLinea);
         Assert.True(ajustes.AnadirSelloDeTiempo);
         Assert.Equal(string.Empty, ajustes.DireccionDelSello);
+    }
+
+    [Fact]
+    public void Ajustes_no_ofrece_la_comprobacion_de_certificados_en_linea_en_la_1_0()
+    {
+        var propiedades = typeof(AjustesViewModel).GetProperties().Select(p => p.Name).ToList();
+
+        Assert.DoesNotContain("ComprobarEnLinea", propiedades);
+        Assert.DoesNotContain("ComprobarEtiqueta", propiedades);
+        Assert.DoesNotContain("ComprobarAyuda", propiedades);
     }
 
     [Fact]
@@ -39,7 +48,6 @@ public sealed class AjustesViewModelTests : IDisposable
         var antes = _e.Crear<AjustesViewModel>();
         antes.Sufijo = "_v2";
         antes.RecordarColocacion = false;
-        antes.ComprobarEnLinea = false;
         antes.AnadirSelloDeTiempo = false;
         antes.DireccionDelSello = "https://tsa.ejemplo.cu";
         antes.ElegirOscuroCommand.Execute(null);
@@ -48,7 +56,6 @@ public sealed class AjustesViewModelTests : IDisposable
 
         Assert.Equal("_v2", despues.Sufijo);
         Assert.False(despues.RecordarColocacion);
-        Assert.False(despues.ComprobarEnLinea);
         Assert.False(despues.AnadirSelloDeTiempo);
         Assert.Equal("https://tsa.ejemplo.cu", despues.DireccionDelSello);
         Assert.Equal(Tema.Oscuro, despues.TemaElegido);
@@ -157,7 +164,6 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal("Oscuro", ajustes.OscuroTexto);
         Assert.Equal("Como Windows", ajustes.ComoWindowsTexto);
         Assert.Equal("Recordar dónde coloco la firma", ajustes.RecordarEtiqueta);
-        Assert.Equal("Comprobar certificados en línea", ajustes.ComprobarEtiqueta);
         Assert.Equal("Añadir sello de tiempo", ajustes.SelloEtiqueta);
         Assert.Equal("Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu PC.", ajustes.SelloAyuda);
         Assert.Equal("Dirección del servicio de sellado", ajustes.DireccionEtiqueta);
