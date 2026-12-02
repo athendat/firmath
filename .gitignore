@@ -509,3 +509,6 @@ AppX/
 
 # Salida de tools/instalador-windows (MSIX firmado, .cer, instalador .exe)
 tools/instalador-windows/salida/
+
+# Pasadas de la prueba de aceptación de la interfaz (resultados y capturas)
+out/
