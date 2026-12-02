@@ -171,7 +171,7 @@ public sealed class MisCertificadosTests : IDisposable
         Assert.Equal(
             "¿Quitar el certificado de María Pérez Díaz, que vence el 14 de marzo de 2028? Para volver a usarlo tendrás que importarlo de nuevo con su archivo .p12 o .pfx y su contraseña.",
             vm.Certificados.Single().ConfirmarQuitarTexto);
-        Assert.Equal("Cancelar", vm.CancelarTexto);
+        Assert.Equal("Cancelar", vm.Certificados.Single().CancelarTexto);
     }
 
     [Fact]

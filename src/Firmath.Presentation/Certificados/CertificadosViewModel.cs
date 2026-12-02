@@ -70,6 +70,8 @@ public sealed partial class CertificadoItem(
 
     public string QuitarTexto { get; } = Textos.Certificados_Quitar;
 
+    public string CancelarTexto { get; } = Textos.Certificados_Cancelar;
+
     /// <summary>«¿Quitar el certificado de {titular}, que vence el {fecha}? …» (o «venció» si ya está vencido).</summary>
     public string ConfirmarQuitarTexto { get; } = Formato.Aplicar(
         certificado.Estado == EstadoDeCertificado.Vencido ? Textos.Certificados_ConfirmarQuitarVencio : Textos.Certificados_ConfirmarQuitarVence,
@@ -105,7 +107,8 @@ public sealed partial class CertificadosViewModel(
 {
     private PdfParaFirmar? _pdfPendiente;
 
-    /// <summary>La huella cuya fila muestra la confirmación de quitar; nula si no hay ninguna abierta.</summary>
+    /// <summary>La huella cuya fila muestra la confirmación de quitar; nula si no hay ninguna abierta. La vista enfoca con ella.</summary>
+    [ObservableProperty]
     private string? _huellaPendienteDeQuitar;
 
     public string Titulo { get; } = Textos.Certificados_Titulo;
@@ -121,8 +124,6 @@ public sealed partial class CertificadosViewModel(
     public string UsarPorDefectoTexto { get; } = Textos.Certificados_UsarPorDefecto;
 
     public string QuitarTexto { get; } = Textos.Certificados_Quitar;
-
-    public string CancelarTexto { get; } = Textos.Certificados_Cancelar;
 
     public string VacioTexto { get; } = Textos.Certificados_Vacio;
 
@@ -166,27 +167,27 @@ public sealed partial class CertificadosViewModel(
     /// <summary>Solo una fila a la vez puede estar en confirmación: pedir otra cierra la anterior.</summary>
     private void PedirQuitar(string huella)
     {
-        _huellaPendienteDeQuitar = huella;
+        HuellaPendienteDeQuitar = huella;
         MarcarConfirmacion();
     }
 
     private void ConfirmarQuitar(string huella)
     {
-        _huellaPendienteDeQuitar = null;
+        HuellaPendienteDeQuitar = null;
         Quitar(huella);
     }
 
     /// <summary>Cierra la confirmación abierta, si la hay, sin quitar nada.</summary>
     public void CancelarQuitar()
     {
-        _huellaPendienteDeQuitar = null;
+        HuellaPendienteDeQuitar = null;
         MarcarConfirmacion();
     }
 
     /// <inheritdoc />
     public bool AlPulsarAtras()
     {
-        if (_huellaPendienteDeQuitar is null)
+        if (HuellaPendienteDeQuitar is null)
         {
             return false;
         }
@@ -199,7 +200,7 @@ public sealed partial class CertificadosViewModel(
     {
         foreach (var c in Certificados)
         {
-            c.EnConfirmacion = c.Huella == _huellaPendienteDeQuitar;
+            c.EnConfirmacion = c.Huella == HuellaPendienteDeQuitar;
         }
     }
 
