@@ -110,6 +110,22 @@ public sealed class MisCertificadosTests : IDisposable
     }
 
     [Fact]
+    public async Task Quitar_pide_confirmacion_y_no_borra_nada_hasta_confirmar()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+        var certificado = vm.Certificados.Single();
+
+        certificado.QuitarCommand.Execute(null);
+
+        Assert.True(certificado.EnConfirmacion);
+        Assert.Single(vm.Certificados);
+        Assert.Single(_e.Almacen.Listar());
+        Assert.True(_e.Sesion.HayCertificado);
+    }
+
+    [Fact]
     public async Task Quitar_borra_el_certificado_y_si_era_el_de_la_sesion_deja_de_usarse_para_firmar()
     {
         await _e.Navegacion.IniciarAsync();
@@ -117,6 +133,7 @@ public sealed class MisCertificadosTests : IDisposable
         var vm = await AbrirAsync();
 
         vm.Certificados.Single().QuitarCommand.Execute(null);
+        vm.Certificados.Single().ConfirmarQuitarCommand.Execute(null);
 
         Assert.Empty(vm.Certificados);
         Assert.False(vm.HayCertificados);
@@ -134,6 +151,7 @@ public sealed class MisCertificadosTests : IDisposable
         vm.Certificados.Single(c => c.Titular == "María Pérez Díaz").UsarPorDefectoCommand.Execute(null);
 
         vm.Certificados.Single(c => c.Titular == "María Pérez Díaz").QuitarCommand.Execute(null);
+        vm.Certificados.Single(c => c.Titular == "María Pérez Díaz").ConfirmarQuitarCommand.Execute(null);
 
         Assert.Equal("Ana Gómez Ruiz", Assert.Single(vm.Certificados).Titular);
         Assert.Equal("Ana Gómez Ruiz", _e.Sesion.Datos!.Titular);
@@ -179,6 +197,7 @@ public sealed class MisCertificadosTests : IDisposable
         var vm = Assert.IsType<CertificadosViewModel>(roto.Navegacion.Visible);
 
         vm.Certificados.Single().QuitarCommand.Execute(null);
+        vm.Certificados.Single().ConfirmarQuitarCommand.Execute(null);
 
         Assert.True(vm.HayError);
         Assert.Equal("No pudimos guardar el cambio. Prueba otra vez.", vm.ErrorFrase);

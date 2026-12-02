@@ -12,10 +12,11 @@ using Firmath.Presentation.Navegacion;
 namespace Firmath.Presentation.Certificados;
 
 /// <summary>Un certificado recordado, tal como lo muestra Mis certificados.</summary>
-public sealed class CertificadoItem(
+public sealed partial class CertificadoItem(
     CertificadoListado certificado,
     IRelayCommand usarPorDefecto,
-    IRelayCommand quitar)
+    IRelayCommand pedirQuitar,
+    IRelayCommand confirmarQuitar) : ObservableObject
 {
     public string Huella { get; } = certificado.Datos.Huella;
 
@@ -70,7 +71,15 @@ public sealed class CertificadoItem(
 
     public IRelayCommand UsarPorDefectoCommand { get; } = usarPorDefecto;
 
-    public IRelayCommand QuitarCommand { get; } = quitar;
+    /// <summary>Abre la confirmación de la fila; no quita nada.</summary>
+    public IRelayCommand QuitarCommand { get; } = pedirQuitar;
+
+    /// <summary>Quita de verdad, una vez confirmado.</summary>
+    public IRelayCommand ConfirmarQuitarCommand { get; } = confirmarQuitar;
+
+    /// <summary>Si la fila muestra la confirmación en lugar de sus botones.</summary>
+    [ObservableProperty]
+    private bool _enConfirmacion;
 }
 
 /// <summary>
@@ -85,6 +94,9 @@ public sealed partial class CertificadosViewModel(
     ITextosDeCertificados textos) : ObservableObject, INavegable
 {
     private PdfParaFirmar? _pdfPendiente;
+
+    /// <summary>La huella cuya fila muestra la confirmación de quitar; nula si no hay ninguna abierta.</summary>
+    private string? _huellaPendienteDeQuitar;
 
     public string Titulo { get; } = Textos.Certificados_Titulo;
 
@@ -133,8 +145,30 @@ public sealed partial class CertificadosViewModel(
         Certificados = [.. gestion.Listar().Select(c => new CertificadoItem(
             c,
             new AsyncRelayCommand(() => UsarPorDefectoAsync(c.Datos.Huella)),
-            new RelayCommand(() => Quitar(c.Datos.Huella))))];
+            new RelayCommand(() => PedirQuitar(c.Datos.Huella)),
+            new RelayCommand(() => ConfirmarQuitar(c.Datos.Huella))))];
         HayCertificados = Certificados.Count > 0;
+    }
+
+    /// <summary>Solo una fila a la vez puede estar en confirmación: pedir otra cierra la anterior.</summary>
+    private void PedirQuitar(string huella)
+    {
+        _huellaPendienteDeQuitar = huella;
+        MarcarConfirmacion();
+    }
+
+    private void ConfirmarQuitar(string huella)
+    {
+        _huellaPendienteDeQuitar = null;
+        Quitar(huella);
+    }
+
+    private void MarcarConfirmacion()
+    {
+        foreach (var c in Certificados)
+        {
+            c.EnConfirmacion = c.Huella == _huellaPendienteDeQuitar;
+        }
     }
 
     private async Task UsarPorDefectoAsync(string huella)
