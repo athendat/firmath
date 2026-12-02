@@ -32,9 +32,11 @@ public sealed partial class VerificarPage : Page
 
         // Con la barra lateral a la vista, ella es la salida; sin ella (abierta de paso desde el flujo de firma), este enlace.
         Volver.Visibility = Vista.Oculto(App.Services.GetRequiredService<INavigationService>().NavegacionPrincipalVisible);
-        Contenido.Focus(FocusState.Programmatic);
         base.OnNavigatedTo(e);
     }
+
+    /// <summary>Al mostrarse la página, el foco va al contenido para que Esc y la tecla Atrás lleguen aquí.</summary>
+    private void Pagina_Loaded(object sender, RoutedEventArgs e) => Contenido.Focus(FocusState.Programmatic);
 
     /// <summary>Esc o la tecla Atrás: el ViewModel decide si hay adónde volver (solo desde Colocar).</summary>
     private void Contenido_KeyDown(object sender, KeyRoutedEventArgs e)

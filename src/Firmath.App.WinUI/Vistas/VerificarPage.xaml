@@ -6,7 +6,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Firmath.App.WinUI.Vistas"
     xmlns:vm="using:Firmath.Presentation.Verificar"
-    Background="Transparent">
+    Background="Transparent"
+    Loaded="Pagina_Loaded">
 
     <!-- El foco va aquí al llegar para que Esc y la tecla Atrás lleguen a la pantalla. -->
     <ScrollViewer
