@@ -87,6 +87,17 @@
             </uap2:SupportedVerbs>
           </uap:FileTypeAssociation>
         </uap:Extension>
+
+        <!-- Los certificados: FIRMATH sale en «Abrir con» para .p12 y .pfx, sin verbos y sin ser la app predeterminada de
+             esos archivos. Lo que abre el archivo lo decide RecibirArchivo por su contenido, no por la extensión. -->
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="firmathcertificado">
+            <uap:SupportedFileTypes>
+              <uap:FileType>.p12</uap:FileType>
+              <uap:FileType>.pfx</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
       </Extensions>
     </Application>
   </Applications>
