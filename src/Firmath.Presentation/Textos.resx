@@ -79,7 +79,7 @@
     <value>Titular</value>
   </data>
   <data name="Importar_EtiquetaEmisor" xml:space="preserve">
-    <value>Lo emitió</value>
+    <value>Emitido por</value>
   </data>
   <data name="Importar_EtiquetaValidoHasta" xml:space="preserve">
     <value>Válido hasta</value>
