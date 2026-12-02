@@ -126,3 +126,13 @@ Se anotan aquí; no bloquean la fase 1.
 - [ ] Una TSA (servicio de sellado de tiempo) cubana: hoy el sello es opcional y la dirección la pone el usuario.
 - [ ] OCSP y listas de revocación (CRL) de las autoridades cubanas: comprobar que existen, que responden y desde dónde.
 - [ ] PDF/A y PAdES B-LT (validación a largo plazo): fuera del alcance de la fase 1.
+
+## 12. Abrir un certificado con FIRMATH (Windows)
+
+- [ ] Clic derecho sobre un `.p12` → «Abrir con»: FIRMATH aparece en la lista. Lo mismo con un `.pfx`.
+- [ ] Tras instalar, FIRMATH no es la aplicación predeterminada de `.p12` ni de `.pfx`: sigue la que estuviera antes.
+- [ ] Con la app cerrada, abrir un certificado con FIRMATH muestra Importar con el nombre del archivo y el foco en el campo de la contraseña.
+- [ ] Con la app abierta, en cualquier pantalla, abrir un certificado con FIRMATH no abre una segunda ventana: la existente pasa al frente y muestra Importar.
+- [ ] Con los textos legales sin aceptar, el certificado espera en «Antes de empezar»; al aceptar, se abre Importar con ese archivo.
+- [ ] «Firmar con FIRMATH» en el menú del Explorador sale solo sobre un PDF, no sobre un `.p12` ni un `.pfx`.
+- [ ] «Abrir con» de un PDF se comporta como antes: abre Colocar, o Importar si falta el certificado.
