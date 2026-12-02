@@ -48,11 +48,11 @@ public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
         catch (Exception ex) when (ex is IOException or Java.Lang.Exception)
         {
             // Sin permiso o archivo desaparecido: la Mesa lo explica con una salida para elegir el archivo.
-            Entregar(recibirArchivo.NoSePudoLeerAsync);
+            Entregar(recibirArchivo.NoSePudoLeerAsync, legible: false);
             return;
         }
 
-        Entregar(() => recibirArchivo.RecibirAsync(ruta));
+        Entregar(() => recibirArchivo.RecibirAsync(ruta), legible: true);
     }
 
     /// <summary>La navegación ya mostró la Mesa: entrega lo que llegó durante el arranque.</summary>
@@ -68,7 +68,7 @@ public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
 
         if (pendiente is not null)
         {
-            Entregar(pendiente);
+            Entregar(pendiente, legible: true);
         }
     }
 
@@ -91,14 +91,21 @@ public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
         }
     }
 
-    /// <summary>Lleva la acción al hilo principal, o la guarda como pendiente si la Mesa aún no está lista.</summary>
-    private void Entregar(Func<Task> accion)
+    /// <summary>
+    /// Lleva la acción al hilo principal o, si la Mesa aún no está lista, la guarda como pendiente. Un fallo (no legible)
+    /// no sustituye a un archivo legible que ya esté pendiente: el arranque abre el que sí se pudo copiar.
+    /// </summary>
+    private void Entregar(Func<Task> accion, bool legible)
     {
         lock (_cerrojo)
         {
             if (!_mesaLista)
             {
-                _pendiente = accion;
+                if (legible || _pendiente is null)
+                {
+                    _pendiente = accion;
+                }
+
                 return;
             }
         }
