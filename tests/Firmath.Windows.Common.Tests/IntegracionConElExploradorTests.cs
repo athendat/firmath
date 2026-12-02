@@ -28,7 +28,7 @@ public sealed class IntegracionConElExploradorTests
         shell.RecibirArgumentos(@"--firmar ""C:\Users\María\Documentos\Mi contrato.pdf""");
         Assert.Empty(_abiertos);
 
-        shell.AlRecibirPdf(Abrir);
+        shell.AlRecibirArchivo(Abrir);
 
         Assert.Equal([@"C:\Users\María\Documentos\Mi contrato.pdf"], _abiertos);
     }
@@ -37,7 +37,7 @@ public sealed class IntegracionConElExploradorTests
     public void Con_la_app_ya_abierta_el_PDF_redirigido_se_entrega_enseguida()
     {
         var shell = new IntegracionConElExplorador(_hiloUi);
-        shell.AlRecibirPdf(Abrir);
+        shell.AlRecibirArchivo(Abrir);
 
         shell.RecibirArgumentos(@"--firmar ""D:\factura.pdf""");
         shell.RecibirArchivo(@"D:\otro.pdf");
@@ -55,7 +55,7 @@ public sealed class IntegracionConElExploradorTests
         var shell = new IntegracionConElExplorador(_hiloUi);
         shell.RecibirArgumentos(argumentos);
 
-        shell.AlRecibirPdf(Abrir);
+        shell.AlRecibirArchivo(Abrir);
 
         Assert.Empty(_abiertos);
     }
@@ -66,7 +66,7 @@ public sealed class IntegracionConElExploradorTests
     public void Entiende_la_ruta_con_o_sin_comillas_y_con_el_ejecutable_delante(string argumentos, string esperada)
     {
         var shell = new IntegracionConElExplorador(_hiloUi);
-        shell.AlRecibirPdf(Abrir);
+        shell.AlRecibirArchivo(Abrir);
 
         shell.RecibirArgumentos(argumentos);
 

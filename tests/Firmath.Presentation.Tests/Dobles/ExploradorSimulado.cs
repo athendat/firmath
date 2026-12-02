@@ -14,7 +14,7 @@ internal sealed class ExploradorSimulado : IShellIntegration
     private readonly List<string> _pendientes = [];
     private Func<string, Task>? _abrir;
 
-    public void AlRecibirPdf(Func<string, Task> abrir)
+    public void AlRecibirArchivo(Func<string, Task> abrir)
     {
         _abrir = abrir;
         foreach (var ruta in _pendientes)

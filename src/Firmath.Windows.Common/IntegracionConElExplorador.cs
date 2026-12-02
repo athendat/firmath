@@ -10,7 +10,7 @@ namespace Firmath.Windows.Common;
 /// <summary>
 /// «Firmar con FIRMATH» en el menú del Explorador. El comando del menú moderno (IExplorerCommand) y el verbo clásico
 /// lanzan la app con <c>--firmar "ruta"</c>; «Abrir con» la activa con el archivo. La app le pasa cada activación (la
-/// suya y las que otras instancias le redirigen) y esta clase entrega los PDF en el hilo de la interfaz; los que llegan
+/// suya y las que otras instancias le redirigen) y esta clase entrega los archivos en el hilo de la interfaz; los que llegan
 /// antes de que la app esté lista esperan.
 /// </summary>
 public sealed class IntegracionConElExplorador(IDispatcher hiloDeInterfaz) : IShellIntegration
@@ -23,7 +23,7 @@ public sealed class IntegracionConElExplorador(IDispatcher hiloDeInterfaz) : ISh
     private Func<string, Task>? _abrir;
 
     /// <inheritdoc />
-    public void AlRecibirPdf(Func<string, Task> abrir)
+    public void AlRecibirArchivo(Func<string, Task> abrir)
     {
         ArgumentNullException.ThrowIfNull(abrir);
         string[] pendientes;
