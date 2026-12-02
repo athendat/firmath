@@ -4,6 +4,7 @@
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Inicio;
+using Firmath.Presentation.Legal;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Tests.Dobles;
 using Firmath.Pruebas.Comun;
@@ -30,6 +31,27 @@ public sealed class RecibirArchivoTests : IDisposable
         await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
 
         var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+        Assert.Equal("adjunto.bin", importar.NombreDelArchivo);
+    }
+
+    [Fact]
+    public async Task Un_certificado_recibido_antes_de_aceptar_los_textos_espera_y_al_aceptar_abre_Importar()
+    {
+        using var e = new Escenario(textosAceptados: false);
+        await e.Navegacion.IniciarAsync();
+        var recibido = e.Entorno.Ruta("adjunto.bin");
+        File.Copy(e.Certificado(), recibido);
+
+        await e.Crear<RecibirArchivo>().RecibirAsync(recibido);
+
+        var aceptacion = Assert.IsType<AceptacionViewModel>(e.Navegacion.Visible);
+        Assert.Equal([typeof(MesaViewModel), typeof(AceptacionViewModel)], e.Navegacion.Pila);
+
+        aceptacion.Acepto = true;
+        await aceptacion.AceptarCommand.ExecuteAsync(null);
+
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(e.Navegacion.Visible);
         Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
         Assert.Equal("adjunto.bin", importar.NombreDelArchivo);
     }

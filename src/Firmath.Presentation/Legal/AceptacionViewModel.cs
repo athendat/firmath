@@ -4,6 +4,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Firmath.Presentation.Importar;
 using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Servicios;
@@ -24,6 +25,7 @@ public sealed partial class AceptacionViewModel(
     IAbridorDeEnlaces enlaces) : ObservableObject, INavegable, IBloqueaVolver
 {
     private PdfTrasLaPrimeraVez? _pdf;
+    private CertificadoRecibido? _certificado;
 
     public string Titulo { get; } = Textos.Aceptacion_Titulo;
 
@@ -58,6 +60,7 @@ public sealed partial class AceptacionViewModel(
     public Task AlLlegarAsync(object? parametro)
     {
         _pdf = parametro as PdfTrasLaPrimeraVez;
+        _certificado = parametro as CertificadoRecibido;
         return Task.CompletedTask;
     }
 
@@ -86,6 +89,13 @@ public sealed partial class AceptacionViewModel(
         if (_pdf is { } pdf)
         {
             await abrirParaFirmar.AbrirAsync(pdf.Ruta).ConfigureAwait(true);
+            return;
+        }
+
+        if (_certificado is { } certificado)
+        {
+            await navegacion.VolverALaMesaAsync().ConfigureAwait(true);
+            await navegacion.NavigateTo<ImportarCertificadoViewModel>(certificado).ConfigureAwait(true);
             return;
         }
 
