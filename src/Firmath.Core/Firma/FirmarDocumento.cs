@@ -52,9 +52,6 @@ public sealed record SolicitudDeFirma(string RutaOriginal, string RutaDestino, C
     /// <summary>El ajuste «Dirección del servicio de sellado» (vacía por defecto: sin sello).</summary>
     public string? DireccionDelSello { get; init; }
 
-    /// <summary>El ajuste «Comprobar certificados en línea»: si está activado, se mira antes de firmar si el certificado está revocado.</summary>
-    public bool ComprobarEnLinea { get; init; }
-
     /// <summary>El ajuste «Recordar dónde coloco la firma»: con firma visible y activado, se guarda la colocación.</summary>
     public bool RecordarColocacion { get; init; }
 }
@@ -73,7 +70,7 @@ public sealed record ResultadoDeFirma(string? RutaDelFirmado, AlgoritmoHash Hash
 /// </summary>
 public sealed class FirmarDocumento(
     IPdfEngine motor, IFirmanteCms firmanteCms, ISignatureVerifier verificador, ITimestampClient tsa, IClock reloj,
-    IColocacionRecordadaStore recordadas, IRevocationChecker revocacion)
+    IColocacionRecordadaStore recordadas)
 {
     public ResultadoDeFirma Ejecutar(SolicitudDeFirma solicitud)
     {
@@ -88,9 +85,6 @@ public sealed class FirmarDocumento(
                 ErrorDeCertificado.AunNoVigente => ErrorDeFirma.CertificadoAunNoVigente,
                 _ => ErrorDeFirma.CertificadoVencido,
             });
-
-        if (solicitud.ComprobarEnLinea && EstaRevocado(certificado))
-            return new(null, hash, ErrorDeFirma.CertificadoVencido);
 
         var (selloPedido, direccion) = DireccionDelSello(solicitud);
         var carpeta = Path.GetDirectoryName(Path.GetFullPath(solicitud.RutaDestino))!;
@@ -146,23 +140,6 @@ public sealed class FirmarDocumento(
         {
             if (File.Exists(temporal)) File.Delete(temporal);
         }
-    }
-
-    /// <summary>
-    /// Pregunta a <see cref="IRevocationChecker"/> (OCSP o CRL; se ejecuta fuera del hilo de interfaz, como todo el caso
-    /// de uso) si el certificado del firmante está revocado hoy. Sin red o sin respuesta no bloquea: FIRMATH es primero sin conexión.
-    /// </summary>
-    private bool EstaRevocado(CertificadoAbierto certificado)
-    {
-        using var cadena = new System.Security.Cryptography.X509Certificates.X509Chain();
-        var p = cadena.ChainPolicy;
-        p.RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck;
-        p.DisableCertificateDownloads = true;
-        p.VerificationFlags = System.Security.Cryptography.X509Certificates.X509VerificationFlags.AllFlags;
-        foreach (var i in certificado.Intermedios) p.ExtraStore.Add(i);
-        cadena.Build(certificado.Certificado);
-        var elementos = cadena.ChainElements.Select(el => el.Certificate).ToList();
-        return revocacion.Consultar(certificado.Certificado, elementos, reloj.Ahora, permitida: true) == EstadoDeRevocacion.Revocado;
     }
 
     /// <summary>

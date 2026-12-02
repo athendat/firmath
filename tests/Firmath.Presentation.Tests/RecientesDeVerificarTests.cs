@@ -28,7 +28,7 @@ public sealed class RecientesDeVerificarTests : IDisposable
         Assert.Equal("Acta_firmado.pdf", vm.NombreDelArchivo);
         Assert.True(vm.HayArchivo);
         Assert.True(vm.HayFirmas);
-        Assert.Equal("Válida", Assert.Single(vm.Firmas).Palabra);
+        Assert.Equal("No comprobada", Assert.Single(vm.Firmas).Palabra);
         Assert.Equal(Path.GetFileName(firmado), vm.NombreDelArchivo);
     }
 
@@ -81,7 +81,7 @@ public sealed class RecientesConUriTests : IDisposable
         var vm = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
         Assert.Equal([Uri], _e.Uris.Consultadas);
         Assert.Equal("Contrato_firmado.pdf", vm.NombreDelArchivo);
-        Assert.Equal("Válida", Assert.Single(vm.Firmas).Palabra);
+        Assert.Equal("No comprobada", Assert.Single(vm.Firmas).Palabra);
         Assert.Single(_e.AlmacenDeRecientes.Leer());
     }
 

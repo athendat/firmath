@@ -29,28 +29,30 @@ public sealed class VerificarTests : IDisposable
     }
 
     [Fact]
-    public async Task Una_firma_valida_muestra_su_palabra_su_frase_sus_metadatos_y_el_resumen()
+    public async Task Una_firma_de_cadena_correcta_queda_No_comprobada_con_su_frase_sus_metadatos_y_el_resumen()
     {
         var vm = await VerificarAsync(_e.Firmar(_e.Confiable, "Acta.pdf"));
 
         Assert.Equal("Verificar firmas", vm.Titulo);
         Assert.Equal("Acta.pdf", vm.NombreDelArchivo);
-        Assert.Equal("1 firma: 1 válida", vm.Resumen);
-        Assert.Equal("Acta.pdf · 1 firma: 1 válida", vm.Subtitulo);
+        Assert.Equal("1 firma: 1 no comprobada", vm.Resumen);
+        Assert.Equal("Acta.pdf · 1 firma: 1 no comprobada", vm.Subtitulo);
         Assert.True(vm.HayFirmas);
         Assert.False(vm.SinFirmas);
         var firma = Assert.Single(vm.Firmas);
-        Assert.Equal(EstadoDeFirma.Valida, firma.Estado);
-        Assert.Equal("Válida", firma.Palabra);
+        Assert.Equal(EstadoDeFirma.NoComprobada, firma.Estado);
+        Assert.Equal("No comprobada", firma.Palabra);
         Assert.Equal("Firma 1 de 1", firma.Numeracion);
-        Assert.Matches(@"^Firma válida de Titular de prueba, el \d{1,2} de \p{L}+ de \d{4}\. El documento no ha cambiado\.$", firma.Frase);
-        Assert.Matches(@"^Certificado de AC intermedia de prueba Confiable · comprobado en línea hoy, \d{2}:\d{2}$", firma.Metadatos);
+        Assert.Equal(
+            "No pudimos confirmar si el certificado de Titular de prueba sigue activo: FIRMATH aún no comprueba si un certificado ha sido revocado.",
+            firma.Frase);
+        Assert.Matches(@"^Certificado de AC intermedia de prueba Confiable · firmada el \d{1,2} de \p{L}+ de \d{4}$", firma.Metadatos);
         Assert.Equal("Detalles técnicos", firma.AlternarTexto);
         Assert.False(firma.DetallesVisibles);
     }
 
     [Fact]
-    public async Task Los_cuatro_estados_y_el_resumen_de_tres_firmas()
+    public async Task Las_firmas_se_resumen_por_estado_con_no_comprobadas_y_con_cambios()
     {
         using var desconocida = new Firmath.Pruebas.Comun.PkiDePrueba("Desconocida");
         var primera = _e.Firmar(_e.Confiable, "1.pdf", sujeto: "CN=Juan Ramos Gil, O=Softel, C=CU");
@@ -60,9 +62,9 @@ public sealed class VerificarTests : IDisposable
 
         var vm = await VerificarAsync(tercera);
 
-        Assert.Equal("3 firmas: 1 válida, 1 no comprobada, 1 con cambios", vm.Resumen);
-        Assert.Equal("4.pdf · 3 firmas: 1 válida, 1 no comprobada, 1 con cambios", vm.Subtitulo);
-        var (modificada, noComprobada, valida) = (vm.Firmas[0], vm.Firmas[1], vm.Firmas[2]);
+        Assert.Equal("3 firmas: 2 no comprobadas, 1 con cambios", vm.Resumen);
+        Assert.Equal("4.pdf · 3 firmas: 2 no comprobadas, 1 con cambios", vm.Subtitulo);
+        var (modificada, noConfiable, sinRevocar) = (vm.Firmas[0], vm.Firmas[1], vm.Firmas[2]);
 
         Assert.Equal("Documento modificado", modificada.Palabra);
         Assert.Equal("Firma 1 de 3", modificada.Numeracion);
@@ -70,51 +72,17 @@ public sealed class VerificarTests : IDisposable
         Assert.Matches(@"^Certificado de AC intermedia de prueba Confiable · firmada el \d{1,2} de \p{L}+ de \d{4}$", modificada.Metadatos);
         Assert.True(modificada.EsRechazada);
 
-        Assert.Equal("No comprobada", noComprobada.Palabra);
+        Assert.Equal("No comprobada", noConfiable.Palabra);
         Assert.Equal(
             "El certificado de Ana Soto Leal es de una autoridad que FIRMATH no reconoce, así que no podemos confirmar esta firma.",
-            noComprobada.Frase);
-        Assert.True(noComprobada.EsNoComprobada);
-        Assert.False(noComprobada.PuedeComprobarDeNuevo);
+            noConfiable.Frase);
+        Assert.True(noConfiable.EsNoComprobada);
 
-        Assert.Equal("Válida", valida.Palabra);
-        Assert.True(valida.EsValida);
-    }
-
-    [Fact]
-    public async Task Comprobar_de_nuevo_consulta_la_revocacion_aunque_el_ajuste_este_apagado()
-    {
-        _e.AlmacenAjustes.Guardar(_e.AlmacenAjustes.Cargar(_e.Entorno.Ruta("Firmados")) with { ComprobarEnLinea = false });
-        _e.Revocacion.Estado = EstadoDeRevocacion.NoComprobado;
-        var vm = await VerificarAsync(_e.Firmar(_e.Confiable, "Acta.pdf", sujeto: "CN=Ana Soto Leal, O=DATYS, C=CU"));
-        var firma = Assert.Single(vm.Firmas);
-        Assert.Equal("No comprobada", firma.Palabra);
-
-        // Con el ajuste apagado la verificación normal no sale a la red, pero el usuario pidió comprobar ahora.
-        _e.Revocacion.Estado = EstadoDeRevocacion.NoRevocado;
-        await firma.ComprobarDeNuevoCommand.ExecuteAsync(null);
-
-        Assert.Equal("Válida", Assert.Single(vm.Firmas).Palabra);
-    }
-
-    [Fact]
-    public async Task Sin_conexion_la_firma_es_No_comprobada_con_su_frase_y_Comprobar_de_nuevo_la_revalida()
-    {
-        _e.Revocacion.Estado = EstadoDeRevocacion.NoComprobado;
-        var vm = await VerificarAsync(_e.Firmar(_e.Confiable, "Acta.pdf", sujeto: "CN=Ana Soto Leal, O=DATYS, C=CU"));
-        var firma = Assert.Single(vm.Firmas);
-
-        Assert.Equal("No comprobada", firma.Palabra);
-        Assert.Equal("No pudimos comprobar si el certificado de Ana Soto Leal sigue activo. Conéctate para confirmarlo.", firma.Frase);
-        Assert.Equal("1 firma: 1 no comprobada", vm.Resumen);
-        Assert.True(firma.PuedeComprobarDeNuevo);
-        Assert.Equal("Comprobar de nuevo", firma.ComprobarDeNuevoTexto);
-
-        _e.Revocacion.Estado = EstadoDeRevocacion.NoRevocado;
-        await firma.ComprobarDeNuevoCommand.ExecuteAsync(null);
-
-        Assert.Equal("1 firma: 1 válida", vm.Resumen);
-        Assert.Equal("Válida", Assert.Single(vm.Firmas).Palabra);
+        Assert.Equal("No comprobada", sinRevocar.Palabra);
+        Assert.Equal(
+            "No pudimos confirmar si el certificado de Luis Vera Cruz sigue activo: FIRMATH aún no comprueba si un certificado ha sido revocado.",
+            sinRevocar.Frase);
+        Assert.True(sinRevocar.EsNoComprobada);
     }
 
     [Theory]
@@ -140,41 +108,15 @@ public sealed class VerificarTests : IDisposable
         Assert.Matches(@"^\d{2}/\d{2}/\d{4}, \d{2}:\d{2} · con sello de tiempo$", Assert.Single(detalles, d => d.Etiqueta == "Hora").Valor);
     }
 
-    /// <summary>La consulta de revocación (OCSP/CRL) puede tardar 10 s: no debe tener ocupada la interfaz.</summary>
     [Fact]
-    public async Task Comprobar_de_nuevo_consulta_la_revocacion_fuera_del_hilo_de_la_interfaz()
-    {
-        _e.Revocacion.Estado = EstadoDeRevocacion.NoComprobado;
-        var vm = await VerificarAsync(_e.Firmar(_e.Confiable, "Acta.pdf"));
-        var firma = Assert.Single(vm.Firmas);
-        _e.Revocacion.Estado = EstadoDeRevocacion.NoRevocado;
-        _e.Revocacion.Entro.Reset();
-        _e.Revocacion.Pausa = new ManualResetEventSlim();
-
-        var comprobando = firma.ComprobarDeNuevoCommand.ExecuteAsync(null);
-
-        // Si la consulta corriera en este hilo, el comando no habría vuelto hasta terminar.
-        Assert.True(_e.Revocacion.Entro.Wait(TimeSpan.FromSeconds(10)));
-        Assert.False(comprobando.IsCompleted);
-        Assert.True(vm.Verificando);
-        _e.Revocacion.Pausa.Set();
-        await comprobando;
-        Assert.False(vm.Verificando);
-        Assert.Equal("1 firma: 1 válida", vm.Resumen);
-    }
-
-    [Fact]
-    public async Task Un_certificado_revocado_es_No_valida_con_su_frase()
+    public async Task Verificar_no_consulta_la_revocacion_ni_siquiera_con_una_firma_que_podria_estar_revocada()
     {
         _e.Revocacion.Estado = EstadoDeRevocacion.Revocado;
 
         var vm = await VerificarAsync(_e.Firmar(_e.Confiable, "Acta.pdf", sujeto: "CN=Ana Soto Leal, O=DATYS, C=CU"));
 
-        var firma = Assert.Single(vm.Firmas);
-        Assert.Equal("No válida", firma.Palabra);
-        Assert.Equal("El certificado de Ana Soto Leal fue revocado por su autoridad de certificación. Esta firma no es válida.", firma.Frase);
-        Assert.Equal("1 firma: 1 no válida", vm.Resumen);
-        Assert.True(firma.EsRechazada);
+        Assert.Equal("No comprobada", Assert.Single(vm.Firmas).Palabra);
+        Assert.Equal(0, _e.Revocacion.Consultas);
     }
 
     [Fact]
@@ -241,7 +183,7 @@ public sealed class VerificarTests : IDisposable
         await vm.AbrirOtroCommand.ExecuteAsync(null);
 
         Assert.Same(vm, _e.Navegacion.Visible);
-        Assert.Equal("Firmado.pdf · 1 firma: 1 válida", vm.Subtitulo);
+        Assert.Equal("Firmado.pdf · 1 firma: 1 no comprobada", vm.Subtitulo);
         Assert.True(vm.HayFirmas);
 
         await vm.VolverCommand.ExecuteAsync(null);

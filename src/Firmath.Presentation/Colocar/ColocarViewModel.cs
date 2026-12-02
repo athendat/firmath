@@ -508,8 +508,7 @@ public sealed partial class ColocarViewModel(
     {
         var ruta = _ruta;
         var contrasena = _contrasenaPdf;
-        var enLinea = almacenDeAjustes.Cargar(rutas.CarpetaDeFirmados).ComprobarEnLinea;
-        var resultado = await Task.Run(() => verificar.Ejecutar(ruta, contrasena, enLinea)).ConfigureAwait(true);
+        var resultado = await Task.Run(() => verificar.Ejecutar(ruta, contrasena)).ConfigureAwait(true);
         var firmas = resultado.Firmas;
         if (resultado.Error is not null || firmas.Count == 0)
         {

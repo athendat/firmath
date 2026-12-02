@@ -16,22 +16,18 @@ public sealed partial class FirmaDeVerificacion : ObservableObject
 {
     internal FirmaDeVerificacion(
         EstadoDeFirma estado,
-        bool puedeComprobarDeNuevo,
         string palabra,
         string numeracion,
         string frase,
         string metadatos,
-        IReadOnlyList<DetalleTecnico> detalles,
-        Func<Task> comprobarDeNuevo)
+        IReadOnlyList<DetalleTecnico> detalles)
     {
         Estado = estado;
-        PuedeComprobarDeNuevo = puedeComprobarDeNuevo;
         Palabra = palabra;
         Numeracion = numeracion;
         Frase = frase;
         Metadatos = metadatos;
         Detalles = detalles;
-        ComprobarDeNuevoCommand = new AsyncRelayCommand(comprobarDeNuevo);
     }
 
     public EstadoDeFirma Estado { get; }
@@ -55,13 +51,6 @@ public sealed partial class FirmaDeVerificacion : ObservableObject
     public string Metadatos { get; }
 
     public IReadOnlyList<DetalleTecnico> Detalles { get; }
-
-    /// <summary>"Comprobar de nuevo": solo cuando no se pudo consultar la revocación.</summary>
-    public bool PuedeComprobarDeNuevo { get; }
-
-    public string ComprobarDeNuevoTexto { get; } = Textos.Verificar_ComprobarDeNuevo;
-
-    public IAsyncRelayCommand ComprobarDeNuevoCommand { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AlternarTexto))]

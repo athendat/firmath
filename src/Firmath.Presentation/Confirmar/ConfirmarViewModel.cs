@@ -374,7 +374,6 @@ public sealed partial class ConfirmarViewModel(
             AnadirSelloDeTiempo = ajustes.AnadirSelloDeTiempo,
             DireccionDelSello = ajustes.DireccionDelSello,
             RecordarColocacion = ajustes.RecordarColocacion,
-            ComprobarEnLinea = ajustes.ComprobarEnLinea,
         });
         if (resultado.Error is not null)
         {

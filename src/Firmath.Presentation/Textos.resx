@@ -572,7 +572,7 @@
     <value>Firma válida de {0}. El documento no ha cambiado.</value>
   </data>
   <data name="Verificar_FraseRevocacionNoComprobada" xml:space="preserve">
-    <value>No pudimos comprobar si el certificado de {0} sigue activo. Conéctate para confirmarlo.</value>
+    <value>No pudimos confirmar si el certificado de {0} sigue activo: FIRMATH aún no comprueba si un certificado ha sido revocado.</value>
   </data>
   <data name="Verificar_FraseAutoridadDesconocida" xml:space="preserve">
     <value>El certificado de {0} es de una autoridad que FIRMATH no reconoce, así que no podemos confirmar esta firma.</value>
@@ -594,9 +594,6 @@
   </data>
   <data name="Verificar_FraseSinUsoDeFirma" xml:space="preserve">
     <value>El certificado de {0} no permite firmar documentos. Esta firma no es válida.</value>
-  </data>
-  <data name="Verificar_MetaComprobada" xml:space="preserve">
-    <value>Certificado de {0} · comprobado en línea hoy, {1}</value>
   </data>
   <data name="Verificar_MetaFirmada" xml:space="preserve">
     <value>Certificado de {0} · firmada el {1}</value>
