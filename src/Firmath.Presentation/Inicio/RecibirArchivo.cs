@@ -13,7 +13,11 @@ namespace Firmath.Presentation.Inicio;
 /// Explorador y Abrir con en Windows). Clasifica el archivo por su contenido: un certificado abre Importar con el
 /// archivo ya cargado; cualquier otra cosa sigue el camino de Abrir PDF, con las comprobaciones del arranque.
 /// </summary>
-public sealed class RecibirArchivo(INavigationService navegacion, ControlDeAceptacion aceptacion, AbrirParaFirmar abrirParaFirmar)
+public sealed class RecibirArchivo(
+    INavigationService navegacion,
+    ControlDeAceptacion aceptacion,
+    MesaViewModel mesa,
+    AbrirParaFirmar abrirParaFirmar)
 {
     /// <summary>Atiende un archivo recibido, ya copiado a una ruta local.</summary>
     /// <param name="ruta">La ruta local del archivo.</param>
@@ -29,8 +33,10 @@ public sealed class RecibirArchivo(INavigationService navegacion, ControlDeAcept
                 return;
             }
 
-            // Volver a la Mesa evita apilar Importar encima de otra pantalla de arranque.
+            // Volver a la Mesa evita apilar Importar encima de otra pantalla de arranque; con certificados recordados, el
+            // predeterminado queda elegido, como al abrir un PDF.
             await navegacion.VolverALaMesaAsync().ConfigureAwait(true);
+            mesa.Actualizar();
             await navegacion.NavigateTo<ImportarCertificadoViewModel>(new CertificadoRecibido(ruta)).ConfigureAwait(true);
             return;
         }

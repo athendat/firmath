@@ -22,6 +22,7 @@ public sealed partial class AceptacionViewModel(
     ControlDeAceptacion control,
     PrimeraPantalla primeraPantalla,
     AbrirParaFirmar abrirParaFirmar,
+    RecibirArchivo recibirArchivo,
     IAbridorDeEnlaces enlaces) : ObservableObject, INavegable, IBloqueaVolver
 {
     private PdfTrasLaPrimeraVez? _pdf;
@@ -94,8 +95,8 @@ public sealed partial class AceptacionViewModel(
 
         if (_certificado is { } certificado)
         {
-            await navegacion.VolverALaMesaAsync().ConfigureAwait(true);
-            await navegacion.NavigateTo<ImportarCertificadoViewModel>(certificado).ConfigureAwait(true);
+            // Ya aceptados, RecibirArchivo lo lleva a la Mesa y abre Importar con él.
+            await recibirArchivo.RecibirAsync(certificado.Ruta).ConfigureAwait(true);
             return;
         }
 

@@ -62,6 +62,29 @@ public sealed class RecibirArchivoTests : IDisposable
     }
 
     [Fact]
+    public async Task Con_un_predeterminado_recordado_al_aceptar_los_textos_la_Mesa_queda_con_el_elegido()
+    {
+        using var e = new Escenario(textosAceptados: false);
+        e.Almacen.Guardar(new Firmath.Core.Certificados.CertificadoGuardado(
+            new Firmath.Core.Certificados.DatosDelCertificado(
+                "María Pérez Díaz", "Softel", Firmath.Core.Certificados.TipoDeTitular.PersonaNatural,
+                new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero), new DateTimeOffset(2099, 1, 1, 0, 0, 0, TimeSpan.Zero), "VIGENTE", "01"),
+            [1], Predeterminado: true));
+        await e.Crear<Arranque>().IniciarAsync();
+
+        await e.Crear<RecibirArchivo>().RecibirAsync(e.Certificado());
+        var aceptacion = Assert.IsType<AceptacionViewModel>(e.Navegacion.Visible);
+        aceptacion.Acepto = true;
+        await aceptacion.AceptarCommand.ExecuteAsync(null);
+        Assert.IsType<ImportarCertificadoViewModel>(e.Navegacion.Visible);
+
+        await e.Navegacion.VolverAsync();
+
+        Assert.IsType<MesaViewModel>(e.Navegacion.Visible);
+        Assert.True(e.Sesion.HayCertificado);
+    }
+
+    [Fact]
     public async Task Un_certificado_recibido_la_primera_vez_acaba_en_Importar_y_despues_crea_la_firma()
     {
         using var e = new Escenario(primeraVez: true);
