@@ -26,6 +26,16 @@ public interface IAlVolver
 }
 
 /// <summary>
+/// Un ViewModel que puede cerrar algo de su pantalla con «Atrás» antes de dejarla (por ejemplo, una confirmación abierta).
+/// Con el botón Atrás de Android, si lo consume, la pantalla se queda.
+/// </summary>
+public interface IAtrasConsumible
+{
+    /// <summary>Si hay algo que cerrar, lo cierra y devuelve verdadero; si no, devuelve falso y «Atrás» sigue su curso.</summary>
+    bool AlPulsarAtras();
+}
+
+/// <summary>
 /// Un ViewModel cuya pantalla no se puede dejar con «Atrás» mientras <see cref="BloqueaVolver"/> sea verdadero (por
 /// ejemplo, la aceptación de los textos legales: hasta aceptarlos no se usa la app). Con el botón Atrás de Android,
 /// la app sale en lugar de volver.

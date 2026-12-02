@@ -224,6 +224,31 @@ public sealed class MisCertificadosTests : IDisposable
     }
 
     [Fact]
+    public async Task Atras_con_una_confirmacion_abierta_la_cierra_sin_salir_ni_borrar()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await RecordarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Marzo2028);
+        var vm = await AbrirAsync();
+        vm.Certificados.Single().QuitarCommand.Execute(null);
+
+        Assert.True(_e.Navegacion.ConsumirAtras());
+
+        Assert.Same(vm, _e.Navegacion.Visible);
+        Assert.False(vm.Certificados.Single().EnConfirmacion);
+        Assert.Single(_e.Almacen.Listar());
+    }
+
+    [Fact]
+    public async Task Atras_sin_confirmacion_abierta_no_lo_consume_y_la_pantalla_sigue_su_curso()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var vm = await AbrirAsync();
+
+        Assert.False(_e.Navegacion.ConsumirAtras());
+        Assert.Same(vm, _e.Navegacion.Visible);
+    }
+
+    [Fact]
     public async Task Anadir_certificado_lleva_a_Importar_y_al_volver_aparece_en_la_lista()
     {
         await _e.Navegacion.IniciarAsync();

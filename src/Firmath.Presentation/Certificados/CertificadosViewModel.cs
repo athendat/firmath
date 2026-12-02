@@ -101,7 +101,7 @@ public sealed partial class CertificadosViewModel(
     CertificadoEnSesion sesion,
     INavigationService navegacion,
     Colocar.ContinuarConElPdf continuar,
-    ITextosDeCertificados textos) : ObservableObject, INavegable
+    ITextosDeCertificados textos) : ObservableObject, INavegable, IAtrasConsumible
 {
     private PdfParaFirmar? _pdfPendiente;
 
@@ -181,6 +181,18 @@ public sealed partial class CertificadosViewModel(
     {
         _huellaPendienteDeQuitar = null;
         MarcarConfirmacion();
+    }
+
+    /// <inheritdoc />
+    public bool AlPulsarAtras()
+    {
+        if (_huellaPendienteDeQuitar is null)
+        {
+            return false;
+        }
+
+        CancelarQuitar();
+        return true;
     }
 
     private void MarcarConfirmacion()
