@@ -14,6 +14,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Cambiado
 
 - Los textos de la app, el README, el glosario, los textos legales y el instalador afirman solo la compatibilidad comprobada: FIRMATH está comprobado con certificados de XETID. Softel, Tecnomática, Segurmática y DATYS están pendientes de comprobar (#22).
+- Importar dice «Emitido por» el nombre de la autoridad del certificado, como ya hacen Confirmar y Mis certificados; antes decía «Lo emitió». Verificar conserva «Autoridad de certificación» en los detalles técnicos (#27).
 
 ### Eliminado
 
