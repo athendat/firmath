@@ -49,7 +49,7 @@
     <value>Importa tu certificado</value>
   </data>
   <data name="Importar_Indicacion" xml:space="preserve">
-    <value>Es el archivo .p12 o .pfx que te entregó tu autoridad de certificación: Softel, Tecnomática, Segurmática, XETID o DATYS.</value>
+    <value>Es el archivo .p12 o .pfx que te entregó tu autoridad de certificación. FIRMATH está comprobado con certificados de XETID.</value>
   </data>
   <data name="Importar_ZonaTitulo" xml:space="preserve">
     <value>Arrastra aquí tu certificado</value>

@@ -25,6 +25,10 @@ public sealed partial class RevisionDeTextosTests
     [GeneratedRegex(@"\bhash\b|llave privada|clave privada|PKCS|PAdES|\bCN\b|OCSP|\bCRL\b|SHA-?\d+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PalabrasTecnicas();
 
+    /// <summary>Autoridades cubanas cuya cadena no está comprobada: solo pueden mencionarse como «pendiente de comprobar».</summary>
+    [GeneratedRegex(@"Softel|Tecnomática|Segurmática|DATYS", RegexOptions.CultureInvariant)]
+    private static partial Regex AutoridadesSinComprobar();
+
     private static Dictionary<string, string> TodosLosTextos()
     {
         var conjunto = Textos.ResourceManager.GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false)
@@ -73,6 +77,19 @@ public sealed partial class RevisionDeTextosTests
     {
         var intrusos = TodosLosTextos()
             .Where(t => !ClavesDeDetallesTecnicos.Contains(t.Key) && PalabrasTecnicas().IsMatch(t.Value))
+            .Select(t => $"{t.Key}: {t.Value}")
+            .ToList();
+
+        Assert.Empty(intrusos);
+    }
+
+    [Fact]
+    public void Ninguna_autoridad_sin_comprobar_aparece_como_compatible()
+    {
+        // XETID es la única autoridad comprobada. Las demás solo pueden aparecer como «pendiente de comprobar».
+        var intrusos = TodosLosTextos()
+            .Where(t => AutoridadesSinComprobar().IsMatch(t.Value)
+                        && !t.Value.Contains("pendiente de comprobar", StringComparison.OrdinalIgnoreCase))
             .Select(t => $"{t.Key}: {t.Value}")
             .ToList();
 

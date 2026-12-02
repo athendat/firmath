@@ -24,7 +24,7 @@ public sealed class ImportarCertificadoViewModelTests : IDisposable
         Assert.Equal("Configuración inicial · 1 de 2", vm.Etapa);
         Assert.Equal("Importa tu certificado", vm.Titulo);
         Assert.Equal(
-            "Es el archivo .p12 o .pfx que te entregó tu autoridad de certificación: Softel, Tecnomática, Segurmática, XETID o DATYS.",
+            "Es el archivo .p12 o .pfx que te entregó tu autoridad de certificación. FIRMATH está comprobado con certificados de XETID.",
             vm.Indicacion);
         Assert.Equal("Arrastra aquí tu certificado", vm.ZonaTitulo);
         Assert.Equal("elige el archivo", vm.ZonaElegir);
