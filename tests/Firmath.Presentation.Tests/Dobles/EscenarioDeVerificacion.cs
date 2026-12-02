@@ -29,14 +29,17 @@ internal sealed class EscenarioDeVerificacion : IDisposable
     public EscenarioDeVerificacion()
     {
         Picker = new FilePickerSimulado();
-        Revocacion = new RevocacionSimulada { Estado = EstadoDeRevocacion.NoRevocado };
         Confiable = new PkiDePrueba("Confiable");
         Tsa = new TsaSimulada(Confiable.Tsa());
+        // Un archivo de ajustes de una versión anterior, con «Comprobar certificados en línea» activado. Se lee con el
+        // almacén de verdad, así que Verificar tiene que ignorar esa clave.
+        var rutaAjustes = Entorno.Ruta("ajustes-de-version-anterior.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(rutaAjustes)!);
+        File.WriteAllText(rutaAjustes, "{ \"CarpetaDeFirmados\": \"Firmados\", \"RecordarColocacion\": true, \"ComprobarEnLinea\": true }");
         _proveedor = new ServiceCollection()
             .AddFirmath<ITextPdfEngine>()
             .AddSingleton(new AnclasDeConfianza([Confiable.Raiz]))
-            .AddSingleton<IRevocationChecker>(Revocacion)
-            .AddSingleton<Firmath.Presentation.Ajustes.ISettingsStore>(AlmacenAjustes)
+            .AddSingleton<Firmath.Presentation.Ajustes.ISettingsStore>(new Firmath.Presentation.Ajustes.ArchivoDeAjustes(rutaAjustes))
             .AddSingleton<ITimestampClient>(Tsa)
             .AddSingleton<IFilePicker>(Picker)
             .AddSingleton<IResolutorDeDocumentos>(Uris)
@@ -50,7 +53,6 @@ internal sealed class EscenarioDeVerificacion : IDisposable
             .AddSingleton<INavigationService>(sp => new NavegacionSimulada(sp.GetRequiredService))
             .BuildServiceProvider();
         Navegacion = (NavegacionSimulada)_proveedor.GetRequiredService<INavigationService>();
-        AlmacenAjustes.Guardar(AlmacenAjustes.Cargar(Entorno.Ruta("Firmados")) with { ComprobarEnLinea = true });
     }
 
     public Entorno Entorno { get; } = new();
@@ -67,10 +69,8 @@ internal sealed class EscenarioDeVerificacion : IDisposable
 
     public AlmacenDeRecientesEnMemoria AlmacenDeRecientes { get; } = new();
 
-    /// <summary>Los ajustes de la prueba: parte con «Comprobar certificados en línea» encendido, para que cada prueba lo diga si cambia.</summary>
-    public AlmacenDeAjustesSimulado AlmacenAjustes { get; } = new();
-
-    public RevocacionSimulada Revocacion { get; }
+    /// <summary>Un servicio de la composición real (sin dobles), o null si no está registrado.</summary>
+    public T? Servicio<T>() where T : class => _proveedor.GetService<T>();
 
     public NavegacionSimulada Navegacion { get; }
 
@@ -109,29 +109,6 @@ internal sealed class EscenarioDeVerificacion : IDisposable
         _proveedor.Dispose();
         Confiable.Dispose();
         Entorno.Dispose();
-    }
-
-    internal sealed class RevocacionSimulada : IRevocationChecker
-    {
-        public EstadoDeRevocacion Estado { get; set; }
-
-        /// <summary>Cuántas veces se consultó la revocación.</summary>
-        public int Consultas { get; private set; }
-
-        /// <summary>Si no es null, la consulta espera a que se libere antes de responder (como una red lenta).</summary>
-        public ManualResetEventSlim? Pausa { get; set; }
-
-        /// <summary>Se activa cuando una consulta empieza.</summary>
-        public ManualResetEventSlim Entro { get; } = new();
-
-        public EstadoDeRevocacion Consultar(X509Certificate2 certificado, IReadOnlyList<X509Certificate2> cadena, DateTimeOffset aFecha, bool permitida)
-        {
-            Consultas++;
-            Entro.Set();
-            // El tiempo de espera evita colgar la prueba si el comando bloqueara el hilo que debe liberarla.
-            Pausa?.Wait(TimeSpan.FromSeconds(10));
-            return permitida ? Estado : EstadoDeRevocacion.NoComprobado;
-        }
     }
 
     /// <summary>Una TSA local de BouncyCastle detrás de <see cref="ITimestampClient"/>.</summary>

@@ -74,10 +74,6 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     public string RecordarAyuda { get; } = Textos.Ajustes_RecordarAyuda;
 
-    public string ComprobarEtiqueta { get; } = Textos.Ajustes_ComprobarEtiqueta;
-
-    public string ComprobarAyuda => _textos.ComprobarAyuda;
-
     public string SelloEtiqueta { get; } = Textos.Ajustes_SelloEtiqueta;
 
     public string SelloAyuda => _textos.SelloAyuda;
@@ -163,12 +159,6 @@ public sealed partial class AjustesViewModel : ObservableObject
     {
         get => _ajustes.RecordarColocacion;
         set => Cambiar(a => a with { RecordarColocacion = value }, nameof(RecordarColocacion));
-    }
-
-    public bool ComprobarEnLinea
-    {
-        get => _ajustes.ComprobarEnLinea;
-        set => Cambiar(a => a with { ComprobarEnLinea = value }, nameof(ComprobarEnLinea));
     }
 
     public bool AnadirSelloDeTiempo

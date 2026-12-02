@@ -25,6 +25,7 @@ public enum MotivoDelEstado
     CertificadoSinUsoDeFirma,
     CertificadoVencido,
     CertificadoAunNoVigente,
+    // Fuera de la 1.0 (ADR 0006): no se produce hasta que vuelva la comprobación de revocación; se conserva a propósito.
     CertificadoRevocado,
 
     /// <summary>La cadena no termina en un ancla incluida en FIRMATH.</summary>
@@ -110,14 +111,13 @@ public sealed record ResultadoDeVerificacion(IReadOnlyList<FirmaVerificada> Firm
 /// construye la cadena solo con las anclas incluidas y decide qué cambios posteriores se permiten.
 /// </summary>
 public sealed class VerificarDocumento(
-    IPdfEngine motor, ISignatureVerifier verificador, AnclasDeConfianza anclas, IRevocationChecker revocacion, IClock reloj)
+    IPdfEngine motor, ISignatureVerifier verificador, AnclasDeConfianza anclas, IClock reloj)
 {
     private static readonly TipoDeRevision[] Permitidas = [TipoDeRevision.Firma, TipoDeRevision.SelloDeDocumento, TipoDeRevision.Dss];
 
     /// <param name="ruta">El PDF que se verifica.</param>
     /// <param name="contrasenaPdf">La contraseña de apertura, si el PDF la tiene.</param>
-    /// <param name="comprobarEnLinea">El ajuste «Comprobar certificados en línea» (activado por defecto).</param>
-    public ResultadoDeVerificacion Ejecutar(string ruta, string? contrasenaPdf = null, bool comprobarEnLinea = true)
+    public ResultadoDeVerificacion Ejecutar(string ruta, string? contrasenaPdf = null)
     {
         DocumentoPdf doc;
         List<(CampoDeFirmaPdf Campo, FirmaPdfLeida Firma)> firmas;
@@ -145,12 +145,12 @@ public sealed class VerificarDocumento(
         var bytes = File.ReadAllBytes(ruta);
         var resultado = new List<FirmaVerificada>(firmas.Count);
         foreach (var (campo, firma) in firmas)
-            resultado.Add(Verificar(resultado.Count + 1, campo, firma, bytes, doc.Revisiones, comprobarEnLinea));
+            resultado.Add(Verificar(resultado.Count + 1, campo, firma, bytes, doc.Revisiones));
         return new(resultado, null);
     }
 
     private FirmaVerificada Verificar(
-        int numero, CampoDeFirmaPdf campo, FirmaPdfLeida firma, byte[] pdf, IReadOnlyList<RevisionPdf> revisiones, bool comprobarEnLinea)
+        int numero, CampoDeFirmaPdf campo, FirmaPdfLeida firma, byte[] pdf, IReadOnlyList<RevisionPdf> revisiones)
     {
         var firmados = firma.BytesFirmados(pdf);
         var cms = firmados is null ? ComprobacionDeCms.NoIntegra : verificador.Comprobar(firmados, firma.Cms);
@@ -181,18 +181,13 @@ public sealed class VerificarDocumento(
         if (momento < Utc(firmante.NotBefore)) return Con(EstadoDeFirma.NoValida, MotivoDelEstado.CertificadoAunNoVigente);
         if (momento > Utc(firmante.NotAfter)) return Con(EstadoDeFirma.NoValida, MotivoDelEstado.CertificadoVencido);
 
-        var (confiable, vencida, cadena) = Cadena(firmante, cms.Certificados, momento);
+        var (confiable, vencida) = Cadena(firmante, cms.Certificados, momento);
         if (vencida) return Con(EstadoDeFirma.NoValida, MotivoDelEstado.CertificadoVencido);
         if (!confiable) return Con(EstadoDeFirma.NoComprobada, MotivoDelEstado.AutoridadDesconocida);
 
-        // La revocación se consulta siempre a fecha de hoy: un certificado revocado no da una firma válida aunque la
-        // hora declarada sea anterior a la revocación (esa hora la pone quien firma).
-        return revocacion.Consultar(firmante, cadena, reloj.Ahora, comprobarEnLinea) switch
-        {
-            EstadoDeRevocacion.NoRevocado => Con(EstadoDeFirma.Valida, MotivoDelEstado.Ninguno),
-            EstadoDeRevocacion.Revocado => Con(EstadoDeFirma.NoValida, MotivoDelEstado.CertificadoRevocado),
-            _ => Con(EstadoDeFirma.NoComprobada, MotivoDelEstado.RevocacionNoComprobada),
-        };
+        // La comprobación de revocación (OCSP/CRL) queda fuera de la 1.0 (ADR 0006): no se consulta nunca, así que una
+        // cadena correcta no llega a «Válida». Cuando vuelva, se consultará aquí a fecha de hoy, no a la hora declarada.
+        return Con(EstadoDeFirma.NoComprobada, MotivoDelEstado.RevocacionNoComprobada);
     }
 
     /// <summary>
@@ -215,7 +210,7 @@ public sealed class VerificarDocumento(
     /// Cadena hasta un ancla incluida, sin el almacén del sistema, sin descargas y sin revocación (eso va aparte), a la
     /// hora de la firma. El uso de clave del firmante se comprueba aparte.
     /// </summary>
-    private (bool Confiable, bool Vencida, IReadOnlyList<X509Certificate2> Cadena) Cadena(
+    private (bool Confiable, bool Vencida) Cadena(
         X509Certificate2 firmante, IReadOnlyList<X509Certificate2> delCms, DateTimeOffset momento)
     {
         using var cadena = new X509Chain();
@@ -241,7 +236,7 @@ public sealed class VerificarDocumento(
         bool vencida = terminaEnAncla && (estados & X509ChainStatusFlags.NotTimeValid) != 0
             && (estados & ~(X509ChainStatusFlags.NotTimeValid | X509ChainStatusFlags.NotTimeNested)) == 0;
         bool confiable = construida && terminaEnAncla && estados == X509ChainStatusFlags.NoError;
-        return (confiable, vencida, certificados);
+        return (confiable, vencida);
     }
 
     /// <summary>

@@ -162,11 +162,6 @@
                                             Text="{x:Bind Frase}"
                                             TextWrapping="WrapWholeWords" />
                                         <TextBlock Style="{StaticResource nota}" Text="{x:Bind Metadatos}" />
-                                        <Button
-                                            Margin="0,8,0,0"
-                                            Command="{x:Bind ComprobarDeNuevoCommand}"
-                                            Content="{x:Bind ComprobarDeNuevoTexto}"
-                                            Visibility="{x:Bind PuedeComprobarDeNuevo}" />
                                     </StackPanel>
 
                                     <HyperlinkButton

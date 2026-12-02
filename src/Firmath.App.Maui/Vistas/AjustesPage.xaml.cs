@@ -87,7 +87,6 @@ public partial class AjustesPage : ContentPage
     private void RefrescarInterruptores()
     {
         RefrescarInterruptor(InterruptorRecordarColocacion);
-        RefrescarInterruptor(InterruptorComprobarEnLinea);
         RefrescarInterruptor(InterruptorAnadirSelloDeTiempo);
     }
 

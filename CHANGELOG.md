@@ -10,6 +10,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Los textos de la app, el README, el glosario, los textos legales y el instalador afirman solo la compatibilidad comprobada: FIRMATH está comprobado con certificados de XETID. Softel, Tecnomática, Segurmática y DATYS están pendientes de comprobar (#22).
 
+### Eliminado
+
+- La comprobación de certificados revocados en línea (OCSP/CRL) sale de la 1.0: el ajuste «Comprobar certificados en línea» y el botón «Comprobar de nuevo» de cada firma desaparecen, y Verificar y Firmar ya no consultan la revocación en línea. Un ajuste guardado con esa opción activada no la reactiva (ADR 0006).
+
 ## [0.2.1] - 2026-12-02
 
 ### Añadido

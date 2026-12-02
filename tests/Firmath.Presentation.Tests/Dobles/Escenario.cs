@@ -70,7 +70,6 @@ internal sealed class Escenario : IDisposable
             .AddSingleton<IPdfPageRenderer>(Paginas)
             .AddSingleton<IAparienciaStore>(Apariencias)
             .AddSingleton<IClock>(Reloj)
-            .AddSingleton<IRevocationChecker>(Revocacion)
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
             .AddSingleton<ISettingsStore>(AlmacenAjustes)
             .AddSingleton<IThemeService>(Temas)
@@ -106,8 +105,6 @@ internal sealed class Escenario : IDisposable
 
     public RelojSimulado Reloj { get; }
 
-    /// <summary>La consulta de revocación al firmar: por defecto «no revocado», sin red.</summary>
-    public EscenarioDeVerificacion.RevocacionSimulada Revocacion { get; } = new() { Estado = Firmath.Core.Verificacion.EstadoDeRevocacion.NoRevocado };
     public AlmacenDeAjustesSimulado AlmacenAjustes { get; }
 
     /// <summary>La aceptación de los textos legales; por defecto, la de esta versión.</summary>

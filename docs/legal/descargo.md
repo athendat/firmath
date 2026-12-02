@@ -32,7 +32,7 @@ Si no usas sello de tiempo, la fecha y la hora de la firma salen del reloj de tu
 
 ## 6. Resultados de verificación
 
-FIRMATH muestra lo que se puede saber en ese momento con la información disponible. Sin conexión, o con la comprobación en línea apagada, no puede saber si un certificado fue revocado, y el resultado es «No comprobada». Una firma que hoy aparece como «Válida» puede dejar de verse así si el certificado se revoca después. Sin sello de tiempo, cuando el certificado caduque puede que no se pueda demostrar que la firma se hizo mientras estaba vigente.
+FIRMATH muestra lo que se puede saber en ese momento con la información disponible. Todavía no comprueba en línea si un certificado fue revocado, así que una firma de una autoridad incluida aparece como «No comprobada», y no como «Válida». Quien necesite saber si un certificado está revocado debe consultarlo con la autoridad que lo emitió. Sin sello de tiempo, cuando el certificado caduque puede que no se pueda demostrar que la firma se hizo mientras estaba vigente.
 
 FIRMATH comprueba las firmas con las autoridades de certificación que incluye: hoy, solo XETID. Softel, Tecnomática, Segurmática y DATYS están pendientes de comprobar. Una firma de una autoridad que no esté incluida aparecerá como «No comprobada», aunque sea correcta.
 

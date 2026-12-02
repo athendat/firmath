@@ -47,13 +47,13 @@ public sealed class SelloDeTiempoTests : IDisposable
     private ResultadoDeFirma Firmar(bool anadirSello, string? direccion)
     {
         using var c = new LectorPkcs12().Leer(pki.Hoja(), CertificadosDePrueba.Contrasena).Certificado!;
-        return new FirmarDocumento(motor, new FirmanteCmsCades(), new VerificadorDeCms(), tsa, reloj, new AlmacenDeColocacionEnMemoria(), new RevocacionDePrueba())
+        return new FirmarDocumento(motor, new FirmanteCmsCades(), new VerificadorDeCms(), tsa, reloj, new AlmacenDeColocacionEnMemoria())
             .Ejecutar(new SolicitudDeFirma(e.Pdf(), e.Ruta("firmado.pdf"), c) { AnadirSelloDeTiempo = anadirSello, DireccionDelSello = direccion });
     }
 
     private FirmaVerificada Verificar(string ruta)
     {
-        var verificar = new VerificarDocumento(motor, new VerificadorDeCms(), new AnclasDeConfianza([pki.Raiz]), new SinRevocar(), reloj);
+        var verificar = new VerificarDocumento(motor, new VerificadorDeCms(), new AnclasDeConfianza([pki.Raiz]), reloj);
         return Assert.Single(verificar.Ejecutar(ruta).Firmas);
     }
 
@@ -68,7 +68,7 @@ public sealed class SelloDeTiempoTests : IDisposable
         Assert.Equal(EstadoDelSello.Anadido, r.Sello);
         Assert.Equal([new Uri(Direccion)], tsa.Direcciones);
         var firma = Verificar(r.RutaDelFirmado!);
-        Assert.Equal(EstadoDeFirma.Valida, firma.Estado);
+        Assert.Equal(EstadoDeFirma.NoComprobada, firma.Estado);
         Assert.Equal(NivelDeFirma.PadesBT, firma.Nivel);
         Assert.True(firma.HoraConSello);
         Assert.Equal(Ahora.AddMinutes(-3), firma.Hora);
@@ -85,7 +85,7 @@ public sealed class SelloDeTiempoTests : IDisposable
         Assert.Equal(EstadoDelSello.Fallido, r.Sello);
         Assert.Equal(1, tsaDePrueba.Peticiones);
         var firma = Verificar(r.RutaDelFirmado!);
-        Assert.Equal(EstadoDeFirma.Valida, firma.Estado);
+        Assert.Equal(EstadoDeFirma.NoComprobada, firma.Estado);
         Assert.Equal(NivelDeFirma.PadesBB, firma.Nivel);
         Assert.False(firma.HoraConSello);
     }
@@ -133,11 +133,4 @@ public sealed class SelloDeTiempoTests : IDisposable
         }
     }
 
-    private sealed class SinRevocar : IRevocationChecker
-    {
-        public EstadoDeRevocacion Consultar(
-            System.Security.Cryptography.X509Certificates.X509Certificate2 certificado,
-            IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2> cadena, DateTimeOffset aFecha, bool permitida)
-            => EstadoDeRevocacion.NoRevocado;
-    }
 }

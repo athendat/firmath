@@ -29,10 +29,10 @@ public sealed class RegistroDeInfrastructureTests
     }
 
     [Fact]
-    public void Registra_la_revocacion_en_linea_por_OCSP_y_CRL()
+    public void No_registra_la_revocacion_en_linea_porque_queda_fuera_de_la_1_0()
     {
         using var proveedor = new ServiceCollection().AddFirmathInfrastructure().BuildServiceProvider();
 
-        Assert.IsType<Revocacion.RevocacionEnLinea>(proveedor.GetRequiredService<Core.Verificacion.IRevocationChecker>());
+        Assert.Null(proveedor.GetService<Core.Verificacion.IRevocationChecker>());
     }
 }

@@ -22,7 +22,7 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     public void Los_ajustes_guardados_se_leen_al_reabrir_la_app()
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
-        var elegidos = new AjustesDeUsuario("Archivos › FIRMATH › Firmados", "_v2", Tema.Oscuro, RecordarColocacion: false, ComprobarEnLinea: false, AnadirSelloDeTiempo: false, "https://tsa.ejemplo.test");
+        var elegidos = new AjustesDeUsuario("Archivos › FIRMATH › Firmados", "_v2", Tema.Oscuro, RecordarColocacion: false, AnadirSelloDeTiempo: false, "https://tsa.ejemplo.test");
         new ArchivoDeAjustes(ruta).Guardar(elegidos);
 
         var despues = new ArchivoDeAjustes(ruta).Cargar("otra");
@@ -31,13 +31,17 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     }
 
     [Fact]
-    public void Un_archivo_sin_la_clave_de_comprobar_en_linea_lee_apagado()
+    public void Un_archivo_antiguo_con_comprobar_en_linea_activado_no_lo_reactiva_y_al_guardarse_la_clave_desaparece()
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
         Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
-        File.WriteAllText(ruta, """{ "CarpetaDeFirmados": "carpeta", "SufijoDelFirmado": "_firmado", "RecordarColocacion": true }""");
+        File.WriteAllText(ruta, """{ "CarpetaDeFirmados": "carpeta", "RecordarColocacion": true, "ComprobarEnLinea": true }""");
 
-        Assert.False(new ArchivoDeAjustes(ruta).Cargar("carpeta").ComprobarEnLinea);
+        var cargados = new ArchivoDeAjustes(ruta).Cargar("carpeta");
+        new ArchivoDeAjustes(ruta).Guardar(cargados);
+
+        Assert.DoesNotContain("ComprobarEnLinea", File.ReadAllText(ruta));
+        Assert.Equal("carpeta", new ArchivoDeAjustes(ruta).Cargar("otra").CarpetaDeFirmados);
     }
 
     [Theory]
@@ -62,16 +66,6 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
 
         Assert.Contains("\"DelSistema\"", File.ReadAllText(ruta));
         Assert.Equal(Tema.DelSistema, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
-    }
-
-    [Fact]
-    public void Un_ajuste_de_comprobar_en_linea_guardado_en_true_sigue_en_true()
-    {
-        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
-        var guardados = AjustesDeUsuario.Predeterminados("carpeta") with { ComprobarEnLinea = true };
-        new ArchivoDeAjustes(ruta).Guardar(guardados);
-
-        Assert.True(new ArchivoDeAjustes(ruta).Cargar("carpeta").ComprobarEnLinea);
     }
 
     [Fact]

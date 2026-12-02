@@ -177,13 +177,6 @@
                                                 HorizontalOptions="Start"
                                                 Style="{StaticResource enlace}"
                                                 Text="{Binding AlternarTexto}" />
-                                            <Button
-                                                Padding="0"
-                                                Command="{Binding ComprobarDeNuevoCommand}"
-                                                HorizontalOptions="Start"
-                                                IsVisible="{Binding PuedeComprobarDeNuevo}"
-                                                Style="{StaticResource enlace}"
-                                                Text="{Binding ComprobarDeNuevoTexto}" />
                                         </VerticalStackLayout>
                                     </Grid>
 

@@ -12,7 +12,7 @@ Comprobado con certificados de XETID, cuya cadena termina en la raíz nacional i
 - **Verificar.** Para cada firma de un PDF recibido muestra uno de cuatro estados, en español llano: *Válida*, *No comprobada*, *Documento modificado* o *No válida*. Los detalles técnicos quedan en una sección plegable.
 - **Tu firma.** La apariencia se dibuja con el dedo, el ratón o el lápiz, se escribe con una letra manuscrita o se toma de una imagen, con nombre, fecha y hora, lugar, motivo y logo opcionales. Una imagen sola no es una firma digital: FIRMATH siempre añade la firma con tu certificado.
 - **Mis certificados.** Guarda los certificados que recuerdas, cifrados en el equipo. La contraseña nunca se guarda.
-- **Sello de tiempo y revocación.** Opcionales: sello RFC 3161 y comprobación en línea de certificados revocados (OCSP/CRL). Solo se envía una huella del documento.
+- **Sello de tiempo.** Opcional: sello RFC 3161. Solo se envía una huella del documento. La comprobación de certificados revocados en línea (OCSP/CRL) queda fuera de la 1.0 (ADR 0006).
 - **Confianza acotada.** Verificar solo confía en las autoridades cubanas incluidas en la app, igual en todos los equipos y sin usar el almacén del sistema.
 
 ## Plataformas
@@ -32,7 +32,7 @@ Capas, de dentro hacia fuera, bajo `src/`:
 | Proyecto | Qué contiene |
 | --- | --- |
 | `Firmath.Core` | Casos de uso y reglas del producto (firmar, verificar, elegir el hash, estados de las firmas) y los puertos que usan. No conoce ninguna biblioteca PDF ni ninguna interfaz. |
-| `Firmath.Infrastructure` | Lo que no depende del motor PDF: CMS, PKCS#12, OCSP/CRL y sello de tiempo, con BouncyCastle; almacenes de ajustes y certificados. |
+| `Firmath.Infrastructure` | Lo que no depende del motor PDF: CMS, PKCS#12, sello de tiempo y, sin registrar en la 1.0, OCSP/CRL, con BouncyCastle; almacenes de ajustes y certificados. |
 | `Firmath.Pdf.IText` | Motor PDF por defecto de las apps (iText 9.8), portado de la demo. |
 | `Firmath.Pdf.MiPdf` | Motor PDF alternativo (miPDFlib, Apache-2.0); no se incluye en las apps, pero conserva sus pruebas. |
 | `Firmath.Presentation` | ViewModels, navegación y textos en español, compartidos por todas las apps. |
@@ -47,6 +47,7 @@ Las decisiones importantes están en `docs/adr/`:
 - [ADR 0001](docs/adr/0001-biblioteca-pdf-mipdflib-con-itext-de-respaldo.md): miPDFlib como biblioteca PDF, con iText como respaldo.
 - [ADR 0002](docs/adr/0002-confianza-solo-en-autoridades-cubanas-incluidas.md): confianza solo en las autoridades cubanas incluidas.
 - [ADR 0003](docs/adr/0003-motor-pdf-intercambiable-con-reglas-en-core.md): motor PDF intercambiable, con las reglas en Core.
+- [ADR 0006](docs/adr/0006-sin-revocacion-en-linea-en-1-0.md): la comprobación de revocación en línea queda fuera de la 1.0.
 
 El vocabulario del dominio (firma, apariencia, colocación, sello de tiempo…) está en [`GLOSSARY.md`](GLOSSARY.md). La especificación de la fase 1 y sus tickets, en [`.scratch/firmath-fase-1/`](.scratch/firmath-fase-1/spec.md).
 

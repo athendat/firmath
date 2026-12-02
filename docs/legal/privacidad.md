@@ -2,7 +2,7 @@
 
 Versión 1.0 · Vigente desde el [FECHA DE PUBLICACIÓN DE FIRMATH 1.0]
 
-**En corto:** FIRMATH firma en tu equipo. No necesitas cuenta, no hay telemetría y ATHENDAT no recibe tus documentos, tu certificado ni tu contraseña. Solo hay dos conexiones, y las dos son opcionales: la comprobación de revocación y el sello de tiempo.
+**En corto:** FIRMATH firma en tu equipo. No necesitas cuenta, no hay telemetría y ATHENDAT no recibe tus documentos, tu certificado ni tu contraseña. La única conexión es opcional: el sello de tiempo, si lo activas.
 
 ## 1. Quién es responsable
 
@@ -37,16 +37,15 @@ Revisa qué datos incluye tu certificado antes de firmar documentos que vayas a 
 
 ## 4. Cuándo se conecta FIRMATH a internet
 
-FIRMATH solo se conecta en estos dos casos, y los dos se activan en Ajustes:
+FIRMATH solo se conecta en este caso, que se activa en Ajustes:
 
-- **Comprobar certificados en línea** (apagado al instalar). Para saber si un certificado fue revocado, FIRMATH consulta la dirección que figura en el propio certificado, que pertenece a la autoridad que lo emitió. Por OCSP envía el emisor y el número de serie del certificado; si descarga la lista de revocación (CRL), no envía datos del certificado. Esto ocurre al firmar y también al comprobar las firmas de otras personas, cuyo certificado se consulta igual.
 - **Sello de tiempo** (sin servicio configurado al instalar). Si escribes la dirección de un servicio de sello de tiempo, FIRMATH le envía una huella del documento y un número aleatorio. Nunca el documento.
 
-En las dos consultas, el servidor que responde ve tu dirección IP y la hora de la consulta, y trata esos datos según sus propias normas. FIRMATH no hace ninguna otra conexión: no envía estadísticas de uso, informes de errores ni publicidad, y no busca actualizaciones. Los enlaces a estos textos y al código fuente se abren en tu navegador solo si los pulsas.
+En esa consulta, el servidor que responde ve tu dirección IP y la hora de la consulta, y trata esos datos según sus propias normas. FIRMATH no hace ninguna otra conexión: no envía estadísticas de uso, informes de errores ni publicidad, y no busca actualizaciones. Los enlaces a estos textos y al código fuente se abren en tu navegador solo si los pulsas.
 
 ## 5. Permisos que pide la app
 
-- **Android.** Internet y estado de la red, solo para las dos conexiones opcionales. Almacenamiento, solo en Android 7 a 9, para guardar el PDF firmado en Documentos. Para fotografiar una firma en papel usa la app de cámara del teléfono: FIRMATH no pide permiso de cámara.
+- **Android.** Internet y estado de la red, solo para la conexión opcional del sello de tiempo. Almacenamiento, solo en Android 7 a 9, para guardar el PDF firmado en Documentos. Para fotografiar una firma en papel usa la app de cámara del teléfono: FIRMATH no pide permiso de cámara.
 - **Windows.** FIRMATH añade la opción «Firmar con FIRMATH» al menú del Explorador. Se quita al desinstalar.
 
 ## 6. El sitio firmath.cu y las descargas

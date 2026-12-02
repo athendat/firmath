@@ -10,7 +10,6 @@ using Firmath.Core;
 using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
 using Firmath.Core.Verificacion;
-using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
@@ -28,11 +27,8 @@ public sealed partial class VerificarViewModel(
     MesaViewModel mesa,
     IFilePicker selector,
     IDispatcher despachador,
-    IClock reloj,
     INavigationService navegacion,
     IRecentDocumentsStore almacenDeRecientes,
-    ISettingsStore almacenDeAjustes,
-    IRutasDeUsuario rutas,
     IResolutorDeDocumentos resolutor) : ObservableObject, INavegable
 {
     private static readonly string[] Meses =
@@ -143,20 +139,16 @@ public sealed partial class VerificarViewModel(
         almacenDeRecientes.Leer().FirstOrDefault(r => string.Equals(r.Ruta, ruta, StringComparison.OrdinalIgnoreCase))?.Nombre
         ?? Path.GetFileName(ruta);
 
-    /// <param name="forzarComprobacion">
-    /// "Comprobar de nuevo" de una firma: el usuario lo pide ahora, así que se consulta la revocación aunque el ajuste esté apagado.
-    /// </param>
-    private async Task VerificarAsync(bool forzarComprobacion = false)
+    private async Task VerificarAsync()
     {
         Verificando = true;
         LimpiarError();
         var ruta = _ruta;
         var contrasena = PideContrasenaPdf && ContrasenaPdf.Length > 0 ? ContrasenaPdf : null;
-        var enLinea = forzarComprobacion || almacenDeAjustes.Cargar(rutas.CarpetaDeFirmados).ComprobarEnLinea;
         try
         {
             // Verificar lee el archivo y hace criptografía: fuera del hilo de la interfaz.
-            var resultado = await Task.Run(() => verificar.Ejecutar(ruta, contrasena, enLinea)).ConfigureAwait(true);
+            var resultado = await Task.Run(() => verificar.Ejecutar(ruta, contrasena)).ConfigureAwait(true);
             await despachador.InvokeAsync(() => Aplicar(resultado)).ConfigureAwait(true);
         }
         finally
@@ -237,7 +229,7 @@ public sealed partial class VerificarViewModel(
             string.Join(", ", partes));
     }
 
-    private FirmaDeVerificacion Presentar(FirmaVerificada f, int total)
+    private static FirmaDeVerificacion Presentar(FirmaVerificada f, int total)
     {
         var titular = f.Firmante?.Titular;
         var emisor = f.Firmante?.Emisor ?? string.Empty;
@@ -254,25 +246,22 @@ public sealed partial class VerificarViewModel(
             : Formato.Aplicar(Textos.Verificar_Numeracion, f.Numero, total);
         var metadatos = f.Firmante is null
             ? string.Empty
-            : f.Estado == EstadoDeFirma.Valida
-                ? Formato.Aplicar(Textos.Verificar_MetaComprobada, emisor, reloj.Ahora.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture))
-                : fecha is null
-                    ? Formato.Aplicar(Textos.Verificar_MetaSinFecha, emisor)
-                    : Formato.Aplicar(Textos.Verificar_MetaFirmada, emisor, fecha);
+            : fecha is null
+                ? Formato.Aplicar(Textos.Verificar_MetaSinFecha, emisor)
+                : Formato.Aplicar(Textos.Verificar_MetaFirmada, emisor, fecha);
 
         return new FirmaDeVerificacion(
             f.Estado,
-            f.Motivo == MotivoDelEstado.RevocacionNoComprobada,
             palabra,
             numeracion,
             Frase(f, titular ?? string.Empty, fecha),
             metadatos,
-            Detalles(f),
-            () => VerificarAsync(forzarComprobacion: true));
+            Detalles(f));
     }
 
     private static string Frase(FirmaVerificada f, string titular, string? fecha) => f.Estado switch
     {
+        // Fuera de la 1.0 (ADR 0006): no se produce hasta que vuelva la comprobación de revocación; se conserva a propósito.
         EstadoDeFirma.Valida => fecha is null
             ? Formato.Aplicar(Textos.Verificar_FraseValidaSinFecha, titular)
             : Formato.Aplicar(Textos.Verificar_FraseValida, titular, fecha),
@@ -285,6 +274,7 @@ public sealed partial class VerificarViewModel(
         _ => Formato.Aplicar(
             f.Motivo switch
             {
+                // Fuera de la 1.0 (ADR 0006): no se produce hasta que vuelva la comprobación de revocación; se conserva a propósito.
                 MotivoDelEstado.CertificadoRevocado => Textos.Verificar_FraseRevocado,
                 MotivoDelEstado.CertificadoAunNoVigente => Textos.Verificar_FraseAunNoVigente,
                 MotivoDelEstado.CertificadoSinUsoDeFirma => Textos.Verificar_FraseSinUsoDeFirma,

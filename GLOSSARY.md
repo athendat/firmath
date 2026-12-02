@@ -68,10 +68,10 @@ Estado de un certificado vigente al que le quedan pocos días de validez.
 El veredicto sobre una firma de un documento: Válida, No comprobada, Documento modificado o No válida.
 
 **Válida**:
-La firma corresponde al documento sin cambios, su certificado era válido al firmar, es de una autoridad de confianza y no está revocado.
+La firma corresponde al documento sin cambios, su certificado era válido al firmar, es de una autoridad de confianza y no está revocado. En la 1.0 ninguna firma llega a «Válida», porque la comprobación de revocación queda fuera (ADR 0006).
 
 **No comprobada**:
-La firma está íntegra pero no se pudo confirmar el certificado: no se pudo consultar la revocación o la autoridad no es de confianza. Nunca se presenta como válida.
+La firma está íntegra pero no se pudo confirmar el certificado: la autoridad no es de confianza, o FIRMATH todavía no comprueba si el certificado fue revocado (ADR 0006). Nunca se presenta como válida.
 
 **Documento modificado**:
 El documento cambió después de firmarse; esa firma ya no lo respalda.

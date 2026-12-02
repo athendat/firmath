@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Ajustes (móvil): la carpeta de los firmados (solo informativa), el sufijo del nombre y el tema; luego los
-     interruptores (colocación recordada, comprobar en línea y sello de tiempo) y "Editar mi firma". No hay
+     interruptores (colocación recordada y sello de tiempo) y "Editar mi firma". No hay
      "Firmar desde Compartir": en el teléfono siempre está. Cada cambio se guarda al instante. -->
 <ContentPage
     x:Class="Firmath.App.Maui.Vistas.AjustesPage"
@@ -146,31 +146,6 @@
                                 IsToggled="{Binding RecordarColocacion, Mode=TwoWay}"
                                 OnColor="{DynamicResource tinta}"
                                 SemanticProperties.Description="{Binding RecordarEtiqueta}"
-                                VerticalOptions="Center" />
-                        </Grid>
-                        <BoxView HeightRequest="1" Color="{DynamicResource pliegue}" />
-
-                        <Grid
-                            Padding="14,12"
-                            ColumnDefinitions="*,Auto"
-                            ColumnSpacing="12"
-                            MinimumHeightRequest="64">
-                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
-                                <Label
-                                    FontAttributes="Bold"
-                                    FontSize="15"
-                                    Text="{Binding ComprobarEtiqueta}" />
-                                <Label
-                                    FontSize="13"
-                                    Text="{Binding ComprobarAyuda}"
-                                    TextColor="{DynamicResource grafito-suave}" />
-                            </VerticalStackLayout>
-                            <Switch
-                                Grid.Column="1"
-                                x:Name="InterruptorComprobarEnLinea"
-                                IsToggled="{Binding ComprobarEnLinea, Mode=TwoWay}"
-                                OnColor="{DynamicResource tinta}"
-                                SemanticProperties.Description="{Binding ComprobarEtiqueta}"
                                 VerticalOptions="Center" />
                         </Grid>
                         <BoxView HeightRequest="1" Color="{DynamicResource pliegue}" />

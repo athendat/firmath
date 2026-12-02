@@ -182,24 +182,6 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Spacing="{StaticResource esp-1}">
-                            <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.ComprobarEtiqueta}" />
-                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.ComprobarAyuda}" />
-                        </StackPanel>
-                        <ToggleSwitch
-                            Grid.Column="1"
-                            IsOn="{x:Bind ViewModel.ComprobarEnLinea, Mode=TwoWay}"
-                            OffContent="{x:Bind ViewModel.DesactivadoTexto}"
-                            OnContent="{x:Bind ViewModel.ActivadoTexto}" />
-                    </Grid>
-
-                    <Rectangle Height="1" Fill="{ThemeResource pliegue}" />
-
-                    <Grid ColumnSpacing="{StaticResource esp-4}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Spacing="{StaticResource esp-1}">
                             <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.SelloEtiqueta}" />
                             <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.SelloAyuda}" />
                         </StackPanel>

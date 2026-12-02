@@ -8,7 +8,6 @@ using Firmath.Core.Verificacion;
 using Firmath.Infrastructure.Anclas;
 using Firmath.Infrastructure.Certificados;
 using Firmath.Infrastructure.Cms;
-using Firmath.Infrastructure.Revocacion;
 using Firmath.Infrastructure.SelloDeTiempo;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Firmath.Infrastructure;
 
-/// <summary>Registro en DI de lo que no depende del motor PDF: CMS, PKCS#12, OCSP/CRL y TSA.</summary>
+/// <summary>Registro en DI de lo que no depende del motor PDF: CMS, PKCS#12 y TSA. OCSP/CRL queda sin registrar en la 1.0 (ADR 0006).</summary>
 public static class InfrastructureServiceCollectionExtensions
 {
     /// <summary>Registra los adaptadores de Infrastructure.</summary>
@@ -28,7 +27,6 @@ public static class InfrastructureServiceCollectionExtensions
         services.TryAddSingleton<ICertificateStore, AlmacenDeCertificadosEnMemoria>();
         services.AddSingleton<IFirmanteCms, FirmanteCmsCades>();
         services.AddSingleton<ISignatureVerifier, VerificadorDeCms>();
-        services.AddSingleton<IRevocationChecker>(_ => new RevocacionEnLinea(ClienteHttp(TimeSpan.FromSeconds(10))));
         services.AddSingleton<ITimestampClient>(_ => new ClienteRfc3161(ClienteHttp(TimeSpan.FromSeconds(15))));
         services.AddSingleton(_ => AnclasIncluidas.Cargar());
         return services;
