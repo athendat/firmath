@@ -119,6 +119,21 @@ public sealed partial class RevisionDeTextosTests
         Assert.Empty(intrusos);
     }
 
+    /// <summary>
+    /// Ticket 27: el emisor del certificado se nombra «Emitido por» en las pantallas de uso (Importar, Confirmar,
+    /// Mis certificados) y «Autoridad de certificación» solo en Detalles técnicos. Ningún texto usa otra forma.
+    /// </summary>
+    [Fact]
+    public void Ningun_texto_nombra_el_emisor_con_otra_forma_que_Emitido_por()
+    {
+        var variantes = TodosLosTextos()
+            .Where(t => Regex.IsMatch(t.Value, @"\blo emitió\b|\bemisor\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+            .Select(t => $"{t.Key}: {t.Value}")
+            .ToList();
+
+        Assert.Empty(variantes);
+    }
+
     [Fact]
     public void Los_textos_de_Detalles_tecnicos_existen()
     {
