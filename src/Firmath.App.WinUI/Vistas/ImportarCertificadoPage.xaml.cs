@@ -30,11 +30,13 @@ public sealed partial class ImportarCertificadoPage : Page
         ArgumentNullException.ThrowIfNull(e);
         ViewModel = (ImportarCertificadoViewModel)e.Parameter;
         ViewModel.PropertyChanged += ViewModel_PropertyChanged;
+        Loaded += Pagina_Cargada;
         base.OnNavigatedTo(e);
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
+        Loaded -= Pagina_Cargada;
         ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
         base.OnNavigatedFrom(e);
     }
@@ -55,6 +57,17 @@ public sealed partial class ImportarCertificadoPage : Page
         if (await ZonaDeArrastre.RutaSoltadaAsync(e) is { } ruta)
         {
             await ViewModel.AbrirArchivoAsync(ruta);
+        }
+    }
+
+    // Un certificado recibido de fuera llega ya en la fase de la contraseña, antes de que exista el campo: enfocarlo
+    // antes de la carga no hace nada, así que se enfoca al cargar la página.
+    private void Pagina_Cargada(object sender, RoutedEventArgs e)
+    {
+        Loaded -= Pagina_Cargada;
+        if (ViewModel.Fase == FaseDeImportacion.EscribirContrasena)
+        {
+            CampoContrasena.Focus(FocusState.Programmatic);
         }
     }
 
