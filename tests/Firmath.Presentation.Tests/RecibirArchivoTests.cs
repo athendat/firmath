@@ -276,4 +276,32 @@ public sealed class RecibirArchivoTests : IDisposable
         Assert.True(_e.Mesa.HayError);
         Assert.Equal("Conviértelo a PDF y ábrelo aquí", _e.Mesa.ErrorFrase);
     }
+
+    [Fact]
+    public async Task Un_archivo_recibido_que_no_se_puede_leer_se_explica_en_la_Mesa_con_salida_para_elegirlo()
+    {
+        await _e.Navegacion.IniciarAsync();
+
+        await _e.Crear<RecibirArchivo>().NoSePudoLeerAsync();
+
+        Assert.Same(_e.Mesa, _e.Navegacion.Visible);
+        Assert.True(_e.Mesa.HayError);
+        Assert.Equal("Archivo no leído", _e.Mesa.ErrorPalabra);
+        Assert.Equal(GravedadDeError.Error, _e.Mesa.ErrorGravedad);
+        Assert.Equal("No pudimos leer el archivo que recibiste. Si es un PDF, ábrelo desde aquí; si es tu certificado, impórtalo en Mis certificados.", _e.Mesa.ErrorFrase);
+        Assert.Equal("Elegir otro PDF", _e.Mesa.ErrorSalida);
+    }
+
+    [Fact]
+    public async Task Un_archivo_que_no_se_puede_leer_con_Antes_de_empezar_abierta_no_navega_ni_deja_error_en_la_Mesa()
+    {
+        using var e = new Escenario(textosAceptados: false);
+        await e.Crear<Arranque>().IniciarAsync();
+
+        await e.Crear<RecibirArchivo>().NoSePudoLeerAsync();
+
+        Assert.Equal([typeof(MesaViewModel), typeof(AceptacionViewModel)], e.Navegacion.Pila);
+        Assert.IsType<AceptacionViewModel>(e.Navegacion.Visible);
+        Assert.False(e.Mesa.HayError);
+    }
 }

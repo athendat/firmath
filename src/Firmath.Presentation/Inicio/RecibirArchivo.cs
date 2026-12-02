@@ -43,4 +43,18 @@ public sealed class RecibirArchivo(
 
         await abrirParaFirmar.AbrirAsync(ruta).ConfigureAwait(true);
     }
+
+    /// <summary>Atiende un archivo recibido que no se pudo leer: la Mesa lo explica con su error y su salida.</summary>
+    public async Task NoSePudoLeerAsync()
+    {
+        // Con «Antes de empezar» abierta no hay nada que explicar todavía: al aceptar, la Mesa aparece sin contexto y un
+        // error guardado llegaría a verse después, sin saber de dónde viene. Por eso no se muestra ni se guarda.
+        if (!aceptacion.EstaAceptada)
+        {
+            return;
+        }
+
+        await navegacion.VolverALaMesaAsync().ConfigureAwait(true);
+        mesa.MostrarArchivoRecibidoNoLeido();
+    }
 }

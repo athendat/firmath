@@ -174,6 +174,9 @@
   <data name="Error_PalabraArchivoNoValido" xml:space="preserve">
     <value>Archivo no válido</value>
   </data>
+  <data name="Error_PalabraArchivoNoLeido" xml:space="preserve">
+    <value>Archivo no leído</value>
+  </data>
   <data name="Error_PalabraContrasenaIncorrecta" xml:space="preserve">
     <value>Contraseña incorrecta</value>
   </data>
@@ -756,6 +759,9 @@
   </data>
   <data name="Abrir_ErrorNoEsPdf" xml:space="preserve">
     <value>Conviértelo a PDF y ábrelo aquí</value>
+  </data>
+  <data name="Abrir_ErrorArchivoRecibido" xml:space="preserve">
+    <value>No pudimos leer el archivo que recibiste. Si es un PDF, ábrelo desde aquí; si es tu certificado, impórtalo en Mis certificados.</value>
   </data>
   <data name="Abrir_AbrirPdf" xml:space="preserve">
     <value>Abrir PDF</value>
