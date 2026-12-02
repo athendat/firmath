@@ -20,10 +20,16 @@ public partial class AppShell : Shell
     }
 
     // El botón y el gesto Atrás del sistema pasan por la pila de Presentation para que no se
-    // desincronice. En la Mesa, Atrás sale de la app como siempre.
+    // desincronice. Primero da a la pantalla la opción de cerrar algo abierto (una confirmación);
+    // en la Mesa, Atrás sale de la app como siempre.
     protected override bool OnBackButtonPressed()
     {
         var navegacion = _servicios.GetRequiredService<INavigationService>();
+        if (navegacion.ConsumirAtras())
+        {
+            return true;
+        }
+
         if (!navegacion.PuedeVolver)
         {
             return base.OnBackButtonPressed();

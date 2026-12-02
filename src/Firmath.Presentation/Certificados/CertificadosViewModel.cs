@@ -91,7 +91,11 @@ public sealed partial class CertificadoItem(
 
     /// <summary>Si la fila muestra la confirmación en lugar de sus botones.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NoEnConfirmacion))]
     private bool _enConfirmacion;
+
+    /// <summary>Lo contrario de <see cref="EnConfirmacion"/>, para mostrar los botones de la fila en el móvil (sin convertidor inverso).</summary>
+    public bool NoEnConfirmacion => !EnConfirmacion;
 }
 
 /// <summary>
