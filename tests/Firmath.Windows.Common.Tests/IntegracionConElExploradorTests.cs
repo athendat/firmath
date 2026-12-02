@@ -45,6 +45,18 @@ public sealed class IntegracionConElExploradorTests
         Assert.Equal([@"D:\factura.pdf", @"D:\otro.pdf"], _abiertos);
     }
 
+    [Fact]
+    public void Un_certificado_que_llega_antes_de_que_la_app_este_lista_se_entrega_como_cualquier_archivo()
+    {
+        var shell = new IntegracionConElExplorador(_hiloUi);
+        shell.RecibirArchivo(@"C:\Users\María\Descargas\Certificado XETID.pfx");
+        Assert.Empty(_abiertos);
+
+        shell.AlRecibirArchivo(Abrir);
+
+        Assert.Equal([@"C:\Users\María\Descargas\Certificado XETID.pfx"], _abiertos);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("--otra-cosa")]

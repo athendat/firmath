@@ -58,6 +58,16 @@ public sealed partial class ImportarCertificadoPage : Page
         }
     }
 
+    // Un certificado recibido de fuera llega ya en la fase de la contraseña, antes de que exista el campo: enfocarlo
+    // antes de la carga no hace nada, así que se enfoca al cargar la página.
+    private void Page_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.Fase == FaseDeImportacion.EscribirContrasena)
+        {
+            CampoContrasena.Focus(FocusState.Programmatic);
+        }
+    }
+
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ImportarCertificadoViewModel.EnfocarContrasena) && ViewModel.EnfocarContrasena)
