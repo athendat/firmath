@@ -241,3 +241,41 @@ Requisitos previos: #2, #23, #24 y #25 cerrados; los artefactos `.exe` y APK de 
 - [ ] **Paso 4:** `New-UiReport -RunDirs <las dos carpetas> -Catalog tests/ui-acceptance/scenarios/catalog.json -OutFile "D:\Libraries\GitHub\Proyectos\PA068_FIRMATH\doc.firmath\Expediente para Registro\borradores\Informe_de_Pruebas_FIRMATH_v1.0.0.md" -UnitTestSummary <resumen>`. Copiar al expediente las capturas marcadas para manuales, en `borradores\capturas\`.
 - [ ] **Paso 5:** revisar a mano que ninguna captura publicada muestre datos del certificado real.
 - [ ] **Paso 6:** commit en el repo de los cambios que haya en los escenarios. El informe y las capturas viven en el expediente, no en el repo.
+
+### Task 12: Revisión detallada contra el diseño inicial
+
+Lo pidió el usuario el 2026-12-02 como tarea final. La referencia es el lienzo de diseño «FIRMATH — Pantallas» (https://claude.ai/artifact/7pKPMQ5AonRJcAmcMx4pcX), que usa el sistema de diseño FIRMATH. Tiene 11 artboards de 1280×800:
+
+1. Bienvenida (`Main.dc.html`)
+2. Importar certificado (`Certificado.dc.html`)
+3. Crear mi firma (`CrearFirma.dc.html`)
+4. Mesa (`Mesa.dc.html`)
+5. Colocar (`Colocar.dc.html`)
+6. Confirmar (`Confirmar.dc.html`)
+7. Firmado (`Firmado.dc.html`)
+8. Verificar (`Verificar.dc.html`)
+9. Mis certificados (`Certificados.dc.html`)
+10. Ajustes (`Ajustes.dc.html`)
+11. Estados de error (`Estados.dc.html`)
+
+**Ficheros:**
+- Crear: `tests/ui-acceptance/design-review.md`, con una sección por artboard
+- Las capturas van a la carpeta de la pasada, en `out/`
+
+**Interfaces:**
+- Consume: las tareas 2, 4 y 7 (controladores e ids) y la pasada formal de la tarea 11, que es la fuente de las capturas de la app.
+
+- [ ] **Paso 1:** leer del lienzo `project/canvas.json`, los 11 `.dc.html` y el `tokens.json` del sistema de diseño FIRMATH (Artifact `read` con `paths`). Se lee solo, sin modificar el lienzo.
+- [ ] **Paso 2:** para cada artboard, sacar la captura de la pantalla equivalente en Windows (ventana de 1280×800 al 100 %) y en Android, en el mismo estado que dibuja el artboard. Comparar por puntos:
+  - estructura y orden de los bloques;
+  - textos (palabra por palabra);
+  - tipografía, colores contra los tokens, espaciado y radios;
+  - estados (vacío, error, cargando, éxito);
+  - controles y su comportamiento (los artboards son navegables);
+  - accesibilidad visible (foco, contraste).
+- [ ] **Paso 3:** clasificar cada diferencia en una de tres categorías:
+  - **desviación aceptada**, por un ADR (p. ej. 0004/0005, navegación) o por un ticket cerrado;
+  - **fallo**, que lleva un issue con las etiquetas `bug` y `needs-triage`, con las dos capturas;
+  - **mejora del diseño en la app**, que se anota para actualizar el lienzo si el usuario lo pide.
+- [ ] **Paso 4:** escribir `design-review.md`, con una tabla por artboard (punto, diseño, app, categoría, issue) y un resumen con los totales.
+- [ ] **Paso 5:** commit: «Revisión de la interfaz contra el diseño inicial».
