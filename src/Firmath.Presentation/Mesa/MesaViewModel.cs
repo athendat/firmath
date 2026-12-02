@@ -190,7 +190,11 @@ public sealed partial class MesaViewModel(
 
     /// <summary>El aviso de que el certificado vence pronto, o vacío si no hay ninguno que venza dentro de <see cref="GestionarCertificados.DiasDeAviso"/> días.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HayAvisoDeVencimiento))]
     private string _avisoDeVencimiento = string.Empty;
+
+    /// <summary>Si hay aviso de vencimiento que mostrar.</summary>
+    public bool HayAvisoDeVencimiento => AvisoDeVencimiento.Length > 0;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HayError))]

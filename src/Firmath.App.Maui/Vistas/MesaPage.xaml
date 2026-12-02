@@ -206,6 +206,17 @@
                     </VerticalStackLayout>
 
                     <!-- Al abrir: PDF dañado, protegido o que no es un PDF. En la pantalla, con su salida. -->
+                    <!-- Aviso de que el certificado vence pronto: borde ámbar, sin botón ni ventana emergente. -->
+                    <Border
+                        IsVisible="{Binding HayAvisoDeVencimiento}"
+                        Style="{StaticResource aviso-de-error}"
+                        Stroke="{DynamicResource ambar}">
+                        <Label
+                            Style="{StaticResource cuerpo}"
+                            Text="{Binding AvisoDeVencimiento}"
+                            TextColor="{DynamicResource tinta}" />
+                    </Border>
+
                     <controles:FranjaDeError
                         Gravedad="{Binding ErrorGravedad}"
                         EspaciadoDelTexto="10"

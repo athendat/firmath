@@ -39,6 +39,7 @@ public sealed class AvisoDeVencimientoEnLaMesaTests : IDisposable
         _e.Mesa.Actualizar();
 
         Assert.Equal("Tu certificado vence el 12 de diciembre de 2026. Renuévalo antes para seguir firmando.", _e.Mesa.AvisoDeVencimiento);
+        Assert.True(_e.Mesa.HayAvisoDeVencimiento);
     }
 
     [Theory]
@@ -65,6 +66,7 @@ public sealed class AvisoDeVencimientoEnLaMesaTests : IDisposable
         _e.Mesa.Actualizar();
 
         Assert.Equal(string.Empty, _e.Mesa.AvisoDeVencimiento);
+        Assert.False(_e.Mesa.HayAvisoDeVencimiento);
         Assert.Equal(EstadoDeLaTarjeta.Vencido, _e.Mesa.Tarjeta.Estado);
     }
 

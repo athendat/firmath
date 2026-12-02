@@ -43,6 +43,13 @@
                 </HyperlinkButton>
             </Grid>
 
+            <!-- Aviso de que el certificado vence pronto: línea en ámbar, sin botón ni ventana emergente. -->
+            <InfoBar
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.HayAvisoDeVencimiento, Mode=OneWay}"
+                Message="{x:Bind ViewModel.AvisoDeVencimiento, Mode=OneWay}"
+                Severity="Warning" />
+
             <!-- Errores al abrir el PDF, con su frase y su salida. Nunca una ventana emergente. -->
             <InfoBar
                 IsClosable="False"
