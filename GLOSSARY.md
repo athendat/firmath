@@ -50,7 +50,7 @@ La persona natural o jurídica a quien pertenece un certificado.
 _Avoid_: dueño, sujeto
 
 **Autoridad de certificación**:
-Entidad que emite certificados. Comprobada con certificados de XETID; Softel, Tecnomática, Segurmática y DATYS están pendientes de comprobar.
+Entidad que emite certificados. Comprobada con certificados de XETID; Softel, Tecnomática, Segurmática y DATYS están pendientes de comprobar. Es el dato que muestra la app como «Emitido por» seguido del nombre de la autoridad en las pantallas de uso (Importar, Confirmar, Mis certificados); en los detalles técnicos de Verificar, la misma entidad aparece como «Autoridad de certificación».
 _Avoid_: CA, emisor (salvo en detalles técnicos)
 
 **Certificado recordado**:

@@ -79,7 +79,7 @@
     <value>Titular</value>
   </data>
   <data name="Importar_EtiquetaEmisor" xml:space="preserve">
-    <value>Lo emitió</value>
+    <value>Emitido por</value>
   </data>
   <data name="Importar_EtiquetaValidoHasta" xml:space="preserve">
     <value>Válido hasta</value>
@@ -590,10 +590,10 @@
     <value>El certificado de {0} no permite firmar documentos. Esta firma no es válida.</value>
   </data>
   <data name="Verificar_MetaFirmada" xml:space="preserve">
-    <value>Certificado de {0} · firmada el {1}</value>
+    <value>Emitido por {0} · firmada el {1}</value>
   </data>
   <data name="Verificar_MetaSinFecha" xml:space="preserve">
-    <value>Certificado de {0}</value>
+    <value>Emitido por {0}</value>
   </data>
   <data name="Verificar_Detalles" xml:space="preserve">
     <value>Detalles técnicos</value>
