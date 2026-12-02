@@ -137,6 +137,18 @@ public sealed partial class RevisionDeTextosTests
         Assert.Empty(inexistentes);
     }
 
+    /// <summary>ADR 0006: la comprobación de revocación en línea no está en la 1.0; ningún texto puede prometerla.</summary>
+    [Fact]
+    public void Ningun_texto_promete_comprobar_en_linea_si_un_certificado_fue_revocado()
+    {
+        var promesas = TodosLosTextos()
+            .Where(t => Regex.IsMatch(t.Value, "conéctate|conectate|en línea", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+            .Select(t => t.Key)
+            .ToList();
+
+        Assert.Empty(promesas);
+    }
+
     [Fact]
     public void Ningun_error_se_muestra_en_una_ventana_emergente()
     {
