@@ -155,7 +155,14 @@ public sealed partial class MesaViewModel(
         }
 
         Tarjeta.Actualizar();
+        AvisoDeVencimiento = sesion.Datos is { } activo && certificados.EstadoDe(activo) == EstadoDeCertificado.VencePronto
+            ? $"{Formato.Aplicar(Textos.Certificados_AvisoUno, FechasEnEspanol.Larga(activo.ValidoHasta))} {Textos.Certificados_AvisoResto}"
+            : string.Empty;
     }
+
+    /// <summary>El aviso de que el certificado vence pronto, o vacío si no hay ninguno que venza dentro de <see cref="GestionarCertificados.DiasDeAviso"/> días.</summary>
+    [ObservableProperty]
+    private string _avisoDeVencimiento = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HayError))]
