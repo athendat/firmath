@@ -10,37 +10,37 @@ namespace Firmath.Windows.Common;
 /// <summary>
 /// «Firmar con FIRMATH» en el menú del Explorador. El comando del menú moderno (IExplorerCommand) y el verbo clásico
 /// lanzan la app con <c>--firmar "ruta"</c>; «Abrir con» la activa con el archivo. La app le pasa cada activación (la
-/// suya y las que otras instancias le redirigen) y esta clase entrega los PDF en el hilo de la interfaz; los que llegan
+/// suya y las que otras instancias le redirigen) y esta clase entrega los archivos en el hilo de la interfaz; los que llegan
 /// antes de que la app esté lista esperan.
 /// </summary>
 public sealed class IntegracionConElExplorador(IDispatcher hiloDeInterfaz) : IShellIntegration
 {
-    /// <summary>La opción de la línea de comandos que precede a la ruta del PDF.</summary>
+    /// <summary>La opción de la línea de comandos que precede a la ruta del archivo.</summary>
     public const string OpcionFirmar = "--firmar";
 
     private readonly object _cerrojo = new();
     private readonly List<string> _pendientes = [];
-    private Func<string, Task>? _abrir;
+    private Func<string, Task>? _recibir;
 
     /// <inheritdoc />
-    public void AlRecibirPdf(Func<string, Task> abrir)
+    public void AlRecibirArchivo(Func<string, Task> recibir)
     {
-        ArgumentNullException.ThrowIfNull(abrir);
+        ArgumentNullException.ThrowIfNull(recibir);
         string[] pendientes;
         lock (_cerrojo)
         {
-            _abrir = abrir;
+            _recibir = recibir;
             pendientes = [.. _pendientes];
             _pendientes.Clear();
         }
 
         foreach (var ruta in pendientes)
         {
-            Entregar(abrir, ruta);
+            Entregar(recibir, ruta);
         }
     }
 
-    /// <summary>Una activación de tipo Launch: abre el PDF si los argumentos traen <c>--firmar "ruta"</c>.</summary>
+    /// <summary>Una activación de tipo Launch: abre el archivo si los argumentos traen <c>--firmar "ruta"</c>.</summary>
     public void RecibirArgumentos(string? argumentos)
     {
         if (RutaEn(argumentos) is { } ruta)
@@ -53,23 +53,23 @@ public sealed class IntegracionConElExplorador(IDispatcher hiloDeInterfaz) : ISh
     public void RecibirArchivo(string ruta)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ruta);
-        Func<string, Task>? abrir;
+        Func<string, Task>? recibir;
         lock (_cerrojo)
         {
-            abrir = _abrir;
-            if (abrir is null)
+            recibir = _recibir;
+            if (recibir is null)
             {
                 _pendientes.Add(ruta);
                 return;
             }
         }
 
-        Entregar(abrir, ruta);
+        Entregar(recibir, ruta);
     }
 
-    // Como un comando de la interfaz: si abrir falla, la excepción llega al hilo de la interfaz en lugar de perderse.
-    private void Entregar(Func<string, Task> abrir, string ruta) =>
-        _ = hiloDeInterfaz.InvokeAsync(async () => await abrir(ruta).ConfigureAwait(true));
+    // Como un comando de la interfaz: si recibir falla, la excepción llega al hilo de la interfaz en lugar de perderse.
+    private void Entregar(Func<string, Task> recibir, string ruta) =>
+        _ = hiloDeInterfaz.InvokeAsync(async () => await recibir(ruta).ConfigureAwait(true));
 
     /// <summary>La ruta que sigue a <see cref="OpcionFirmar"/>, con o sin comillas, o null si no la hay.</summary>
     internal static string? RutaEn(string? argumentos)

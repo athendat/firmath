@@ -142,7 +142,7 @@ public partial class App : Application
     /// La inicialización que cubre el splash: los servicios se arrancan fuera del hilo de interfaz; las pantallas, en él. Muestra
     /// la Mesa (con el certificado predeterminado, si hay recordados); encima, «Antes de empezar» si faltan por aceptar los
     /// textos legales, y si no, la Bienvenida la primera vez o Importar si falta
-    /// el certificado. Después, el PDF de «Firmar con FIRMATH», si la app se abrió con uno.
+    /// el certificado. Después, el archivo de «Firmar con FIRMATH», si la app se abrió con uno.
     /// </summary>
     private async Task InicializarAsync()
     {

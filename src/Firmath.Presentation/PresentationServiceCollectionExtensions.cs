@@ -71,9 +71,12 @@ public static class PresentationServiceCollectionExtensions
         services.AddSingleton<PrimeraPantalla>();
         services.AddSingleton<Arranque>();
 
-        // Los PDF que llegan del shell («Firmar con FIRMATH» en Windows). Sin menú del Explorador, no llega ninguno.
+        // Los archivos que llegan del shell («Firmar con FIRMATH» en Windows). Sin menú del Explorador, no llega ninguno.
         services.TryAddSingleton<IShellIntegration, SinIntegracionConElShell>();
         services.AddSingleton<AbrirParaFirmar>();
+
+        // La entrada única de los archivos recibidos (Android y Windows): pasa antes por las comprobaciones del arranque.
+        services.AddSingleton<RecibirArchivo>();
         services.TryAddSingleton<Ajustes.ISettingsStore, Ajustes.AlmacenDeAjustesEnMemoria>();
         // El reciente es una ruta; Android la sustituye por una que lee MediaStore.
         services.TryAddSingleton<IResolutorDeDocumentos, ResolutorDeRutaLocal>();

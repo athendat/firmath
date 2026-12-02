@@ -4,6 +4,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using Firmath.Presentation.Importar;
 using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Servicios;
@@ -13,7 +14,7 @@ namespace Firmath.Presentation.Legal;
 /// <summary>
 /// «Antes de empezar»: la aceptación de los Términos y condiciones, la Política de privacidad y el Descargo de
 /// responsabilidad. Se ve antes que cualquier otra pantalla la primera vez y cada vez que una versión nueva de la app
-/// trae textos nuevos. Hasta aceptarlos no se puede volver a la Mesa. Puede recibir un <see cref="PdfTrasLaPrimeraVez"/>
+/// trae textos nuevos. Hasta aceptarlos no se puede volver a la Mesa. Puede recibir un <see cref="PdfTrasLaPrimeraVez"/> o un <see cref="CertificadoRecibido"/>
 /// (llegó desde fuera de la app) y sigue con él al aceptar.
 /// </summary>
 public sealed partial class AceptacionViewModel(
@@ -21,9 +22,11 @@ public sealed partial class AceptacionViewModel(
     ControlDeAceptacion control,
     PrimeraPantalla primeraPantalla,
     AbrirParaFirmar abrirParaFirmar,
+    RecibirArchivo recibirArchivo,
     IAbridorDeEnlaces enlaces) : ObservableObject, INavegable, IBloqueaVolver
 {
     private PdfTrasLaPrimeraVez? _pdf;
+    private CertificadoRecibido? _certificado;
 
     public string Titulo { get; } = Textos.Aceptacion_Titulo;
 
@@ -58,6 +61,7 @@ public sealed partial class AceptacionViewModel(
     public Task AlLlegarAsync(object? parametro)
     {
         _pdf = parametro as PdfTrasLaPrimeraVez;
+        _certificado = parametro as CertificadoRecibido;
         return Task.CompletedTask;
     }
 
@@ -70,7 +74,7 @@ public sealed partial class AceptacionViewModel(
     [RelayCommand]
     private Task VerDescargoAsync() => enlaces.AbrirAsync(TextosLegales.Descargo);
 
-    /// <summary>Guarda la aceptación y sigue: con el PDF que esperaba, o con la pantalla que toque sobre la Mesa.</summary>
+    /// <summary>Guarda la aceptación y sigue: con lo que esperaba (un PDF o un certificado), o con la pantalla que toque sobre la Mesa.</summary>
     [RelayCommand(CanExecute = nameof(Acepto))]
     private async Task AceptarAsync()
     {
@@ -86,6 +90,13 @@ public sealed partial class AceptacionViewModel(
         if (_pdf is { } pdf)
         {
             await abrirParaFirmar.AbrirAsync(pdf.Ruta).ConfigureAwait(true);
+            return;
+        }
+
+        if (_certificado is { } certificado)
+        {
+            // Ya aceptados, RecibirArchivo lo lleva a la Mesa y abre Importar con él.
+            await recibirArchivo.RecibirAsync(certificado.Ruta).ConfigureAwait(true);
             return;
         }
 
