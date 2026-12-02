@@ -219,6 +219,13 @@ public sealed class ColocarTests : IDisposable
         return Path.Combine(_e.Carpeta, "Contrato_firmado.pdf");
     }
 
+    /// <summary>En Colocar con un PDF ya firmado: «Ver firmas» y devuelve la pantalla de Verificar que se abre.</summary>
+    private async Task<VerificarViewModel> VerFirmasDesdeColocarAsync(ColocarViewModel colocar)
+    {
+        await colocar.VerFirmasCommand.ExecuteAsync(null);
+        return Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
+    }
+
     private async Task<ColocarViewModel> AbrirDesdeLaMesaAsync(string pdf)
     {
         _e.Picker.Pdf = pdf;
@@ -283,8 +290,7 @@ public sealed class ColocarTests : IDisposable
     {
         var firmado = await FirmarVisibleYVolverALaMesaAsync();
         var colocar = await AbrirDesdeLaMesaAsync(firmado);
-        await colocar.VerFirmasCommand.ExecuteAsync(null);
-        var verificar = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
+        var verificar = await VerFirmasDesdeColocarAsync(colocar);
 
         Assert.Equal("Volver a Colocar", verificar.VolverTexto);
 
@@ -298,8 +304,7 @@ public sealed class ColocarTests : IDisposable
     {
         var firmado = await FirmarVisibleYVolverALaMesaAsync();
         var colocar = await AbrirDesdeLaMesaAsync(firmado);
-        await colocar.VerFirmasCommand.ExecuteAsync(null);
-        var verificar = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
+        var verificar = await VerFirmasDesdeColocarAsync(colocar);
 
         Assert.True(verificar.AtrasCommand.CanExecute(null));
 
@@ -318,9 +323,8 @@ public sealed class ColocarTests : IDisposable
         colocar.CambiarTamano(20);
         var antes = (colocar.NombreDelDocumento, colocar.PaginaVisible, colocar.RecuadroX, colocar.RecuadroY, colocar.RecuadroAncho, colocar.RecuadroAlto);
 
-        await colocar.VerFirmasCommand.ExecuteAsync(null);
-        Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
-        await ((VerificarViewModel)_e.Navegacion.Visible).VolverCommand.ExecuteAsync(null);
+        var verificar = await VerFirmasDesdeColocarAsync(colocar);
+        await verificar.VolverCommand.ExecuteAsync(null);
 
         Assert.Same(colocar, _e.Navegacion.Visible);
         Assert.Equal(antes, (colocar.NombreDelDocumento, colocar.PaginaVisible, colocar.RecuadroX, colocar.RecuadroY, colocar.RecuadroAncho, colocar.RecuadroAlto));

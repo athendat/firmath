@@ -5,12 +5,9 @@ using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Verificar;
 
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
-
-using Windows.System;
 
 namespace Firmath.App.WinUI.Vistas;
 
@@ -32,19 +29,23 @@ public sealed partial class VerificarPage : Page
 
         // Con la barra lateral a la vista, ella es la salida; sin ella (abierta de paso desde el flujo de firma), este enlace.
         Volver.Visibility = Vista.Oculto(App.Services.GetRequiredService<INavigationService>().NavegacionPrincipalVisible);
+
         base.OnNavigatedTo(e);
     }
 
-    /// <summary>Al mostrarse la página, el foco va al contenido para que Esc y la tecla Atrás lleguen aquí.</summary>
-    private void Pagina_Loaded(object sender, RoutedEventArgs e) => Contenido.Focus(FocusState.Programmatic);
-
-    /// <summary>Esc o la tecla Atrás: el ViewModel decide si hay adónde volver (solo desde Colocar).</summary>
-    private void Contenido_KeyDown(object sender, KeyRoutedEventArgs e)
+    /// <summary>
+    /// Esc o Alt+Izquierda: el ViewModel decide si hay adónde volver. Si no puede actuar, la tecla sigue su curso.
+    /// </summary>
+    private void Atras_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (e.Key is (VirtualKey.Escape or VirtualKey.GoBack) && ViewModel is { } vm && vm.AtrasCommand.CanExecute(null))
+        if (ViewModel is { } vm && vm.AtrasCommand.CanExecute(null))
         {
             vm.AtrasCommand.Execute(null);
-            e.Handled = true;
+            args.Handled = true;
+        }
+        else
+        {
+            args.Handled = false;
         }
     }
 }

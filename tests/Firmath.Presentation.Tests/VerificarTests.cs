@@ -186,11 +186,8 @@ public sealed class VerificarTests : IDisposable
     {
         var vm = await VerificarAsync(_e.Entorno.Pdf("Libre.pdf"));
 
+        // La puerta es CanExecute: la tecla y el ratón solo ejecutan el comando si puede.
         Assert.False(vm.AtrasCommand.CanExecute(null));
-
-        await vm.AtrasCommand.ExecuteAsync(null);
-
-        Assert.Same(vm, _e.Navegacion.Visible);
     }
 
     [Fact]

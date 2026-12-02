@@ -6,15 +6,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Firmath.App.WinUI.Vistas"
     xmlns:vm="using:Firmath.Presentation.Verificar"
-    Background="Transparent"
-    Loaded="Pagina_Loaded">
+    Background="Transparent">
 
-    <!-- El foco va aquí al llegar para que Esc y la tecla Atrás lleguen a la pantalla. -->
-    <ScrollViewer
-        x:Name="Contenido"
-        IsTabStop="True"
-        KeyDown="Contenido_KeyDown"
-        UseSystemFocusVisuals="False">
+    <!-- Alt+Izquierda vuelve desde Verificar con el foco en la página (comprobado en vivo). Esc se declara pero no se ha visto disparar en vivo. La tecla Atrás no se puede declarar: la app se cierra al volver. Solo actúan si Verificar se abrió desde Colocar. -->
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="Escape" Invoked="Atras_Invoked" />
+        <KeyboardAccelerator Key="Left" Modifiers="Menu" Invoked="Atras_Invoked" />
+    </Page.KeyboardAccelerators>
+
+    <ScrollViewer>
         <StackPanel
             MaxWidth="1000"
             Padding="{StaticResource esp-8-margen}"

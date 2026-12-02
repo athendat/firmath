@@ -40,8 +40,8 @@ public sealed partial class VerificarViewModel(
     private string _ruta = string.Empty;
     private SalidaDeError _salida;
 
-    // Verificar se abrió desde Colocar («Ver firmas»): su salida es volver allí, no a la Mesa.
-    private bool _volverAColocar;
+    /// <summary>Verificar se abrió desde Colocar («Ver firmas»): su salida es volver allí, no a la Mesa.</summary>
+    private bool VuelveAColocar { get; set; }
 
     public string Titulo { get; } = Textos.Verificar_Titulo;
 
@@ -113,8 +113,8 @@ public sealed partial class VerificarViewModel(
     public async Task AlLlegarAsync(object? parametro)
     {
         // Antes de apilarse esta pantalla, la pila todavía acaba en la pantalla desde la que se abre.
-        _volverAColocar = navegacion.Pila[^1] == typeof(ColocarViewModel);
-        VolverTexto = _volverAColocar ? Textos.Verificar_VolverAColocar : Textos.Verificar_VolverAFirmar;
+        VuelveAColocar = navegacion.Pila[^1] == typeof(ColocarViewModel);
+        VolverTexto = VuelveAColocar ? Textos.Verificar_VolverAColocar : Textos.Verificar_VolverAFirmar;
 
         if (parametro is null)
         {
@@ -387,13 +387,11 @@ public sealed partial class VerificarViewModel(
 
     /// <summary>"Volver a Firmar" (a la Mesa) o "Volver a Colocar" (si se abrió desde Colocar).</summary>
     [RelayCommand]
-    private Task VolverAsync() => _volverAColocar ? navegacion.VolverAsync() : navegacion.VolverALaMesaAsync();
+    private Task VolverAsync() => VuelveAColocar ? navegacion.VolverAsync() : navegacion.VolverALaMesaAsync();
 
     /// <summary>
     /// Esc o la tecla Atrás: solo si se abrió desde Colocar, vuelve allí. Desde la barra o la Mesa no hace nada, como antes.
     /// </summary>
     [RelayCommand(CanExecute = nameof(VuelveAColocar))]
-    private Task AtrasAsync() => _volverAColocar ? navegacion.VolverAsync() : Task.CompletedTask;
-
-    private bool VuelveAColocar => _volverAColocar;
+    private Task AtrasAsync() => navegacion.VolverAsync();
 }
