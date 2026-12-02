@@ -7,6 +7,9 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
+using Org.BouncyCastle.Pkcs;
+using Org.BouncyCastle.Security;
+
 namespace Firmath.Pruebas.Comun;
 
 public enum TipoClave { Rsa2048, P256, P384, P521 }
@@ -278,6 +281,60 @@ public static class CertificadosDePrueba
         using var conClave = AnadirClave(emitido, clave);
         var coleccion = new X509Certificate2Collection { conClave, X509CertificateLoader.LoadCertificate(ac.RawData) };
         return coleccion.Export(X509ContentType.Pfx, Contrasena)!;
+    }
+
+    /// <summary>
+    /// Vuelve a codificar en BER con longitud indefinida solo la SEQUENCE exterior de un PKCS#12 en DER
+    /// (<c>30 80 … 00 00</c>). El contenido no cambia; lo interior sigue en DER.
+    /// </summary>
+    public static byte[] CodificadoEnBerIndefinido(byte[] der)
+    {
+        ArgumentNullException.ThrowIfNull(der);
+        if (der.Length < 2 || der[0] != 0x30 || der[1] == 0x80 || der[1] > 0x84)
+        {
+            throw new ArgumentException("Se esperaba la SEQUENCE DER de longitud definida.", nameof(der));
+        }
+
+        // Cabecera DER: 30 LL (forma corta) o 30 8N seguido de N bytes de longitud.
+        var cabecera = der[1] < 0x80 ? 2 : 2 + (der[1] & 0x7F);
+        var contenido = der.AsSpan(cabecera);
+        var salida = new byte[2 + contenido.Length + 2];
+        salida[0] = 0x30;
+        salida[1] = 0x80;
+        contenido.CopyTo(salida.AsSpan(2));
+        return salida;
+    }
+
+    /// <summary>
+    /// Reescribe un PKCS#12 con BouncyCastle sin codificación DER (su valor por defecto): la SEQUENCE exterior y los
+    /// contenidos (las SEQUENCE y los [0] con longitud indefinida, dentro también), como lo escriben las herramientas. El certificado y
+    /// la clave son los mismos que los de <paramref name="der"/>.
+    /// </summary>
+    public static byte[] EnBerComoLoEscribenLasHerramientas(byte[] der)
+    {
+        ArgumentNullException.ThrowIfNull(der);
+        var origen = new Pkcs12StoreBuilder().Build();
+        using (var entrada = new MemoryStream(der, writable: false))
+        {
+            origen.Load(entrada, Contrasena.ToCharArray());
+        }
+
+        var destino = new Pkcs12StoreBuilder().Build();
+        foreach (var alias in origen.Aliases)
+        {
+            if (origen.IsKeyEntry(alias))
+            {
+                destino.SetKeyEntry(alias, origen.GetKey(alias), origen.GetCertificateChain(alias));
+            }
+            else if (origen.IsCertificateEntry(alias))
+            {
+                destino.SetCertificateEntry(alias, origen.GetCertificate(alias));
+            }
+        }
+
+        using var salida = new MemoryStream();
+        destino.Save(salida, Contrasena.ToCharArray(), new SecureRandom());
+        return salida.ToArray();
     }
 
     /// <summary>Carga un PKCS#12 de prueba como lo haría la app (clave efímera en memoria).</summary>

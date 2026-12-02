@@ -41,6 +41,103 @@ public sealed class RecibirArchivoTests : IDisposable
     }
 
     [Fact]
+    public async Task Un_certificado_con_longitud_indefinida_compartido_abre_Importar_pidiendo_su_contrasena()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var recibido = _e.Entorno.Ruta("adjunto.bin");
+        File.WriteAllBytes(recibido, CertificadosDePrueba.CodificadoEnBerIndefinido(File.ReadAllBytes(_e.Certificado())));
+
+        await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
+
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+        Assert.Equal("adjunto.bin", importar.NombreDelArchivo);
+    }
+
+    [Fact]
+    public async Task Un_certificado_con_longitud_indefinida_se_abre_con_su_contrasena_y_queda_listo()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var recibido = _e.Entorno.Ruta("adjunto.bin");
+        File.WriteAllBytes(recibido, CertificadosDePrueba.CodificadoEnBerIndefinido(File.ReadAllBytes(_e.Certificado())));
+        await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+
+        importar.Contrasena = CertificadosDePrueba.Contrasena;
+        await importar.AbrirCertificadoCommand.ExecuteAsync(null);
+
+        Assert.Equal(FaseDeImportacion.Listo, importar.Fase);
+    }
+
+    [Fact]
+    public async Task Un_certificado_en_BER_como_lo_escriben_las_herramientas_compartido_abre_Importar_pidiendo_su_contrasena()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var recibido = _e.Entorno.Ruta("adjunto.bin");
+        File.WriteAllBytes(recibido, CertificadosDePrueba.EnBerComoLoEscribenLasHerramientas(File.ReadAllBytes(_e.Certificado())));
+
+        await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
+
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+        Assert.Equal("adjunto.bin", importar.NombreDelArchivo);
+    }
+
+    [Fact]
+    public async Task Un_certificado_en_BER_como_lo_escriben_las_herramientas_con_su_contrasena_queda_listo_con_su_titular()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var recibido = _e.Entorno.Ruta("adjunto.bin");
+        File.WriteAllBytes(recibido, CertificadosDePrueba.EnBerComoLoEscribenLasHerramientas(File.ReadAllBytes(_e.Certificado())));
+        await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+
+        importar.Contrasena = CertificadosDePrueba.Contrasena;
+        await importar.AbrirCertificadoCommand.ExecuteAsync(null);
+
+        Assert.Equal(FaseDeImportacion.Listo, importar.Fase);
+        Assert.False(importar.HayErrorDelArchivo);
+        Assert.Equal("María Pérez Díaz", importar.Titular);
+    }
+
+    [Fact]
+    public async Task Un_certificado_en_BER_como_lo_escriben_las_herramientas_con_otra_contrasena_dice_que_es_incorrecta()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var recibido = _e.Entorno.Ruta("adjunto.bin");
+        File.WriteAllBytes(recibido, CertificadosDePrueba.EnBerComoLoEscribenLasHerramientas(File.ReadAllBytes(_e.Certificado())));
+        await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+
+        importar.Contrasena = "otra-contrasena";
+        await importar.AbrirCertificadoCommand.ExecuteAsync(null);
+
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+        Assert.True(importar.HayErrorDeContrasena);
+        Assert.Equal(Textos.Contrasena_Incorrecta, importar.ErrorDeContrasena);
+        Assert.False(importar.HayErrorDelArchivo);
+    }
+
+    [Fact]
+    public async Task Un_certificado_con_longitud_indefinida_que_no_se_puede_leer_se_explica_en_Importar_como_archivo_no_valido()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var recibido = _e.Entorno.Ruta("roto.bin");
+        // Cabecera BER de PKCS#12 válida, pero el contenido no es un PKCS#12.
+        File.WriteAllBytes(recibido, [0x30, 0x80, 0x02, 0x01, 0x03, 0x30, 0x80, 0x04, 0x03, 0xAA, 0xBB, 0xCC, 0x00, 0x00]);
+        await _e.Crear<RecibirArchivo>().RecibirAsync(recibido);
+        var importar = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+
+        importar.Contrasena = CertificadosDePrueba.Contrasena;
+        await importar.AbrirCertificadoCommand.ExecuteAsync(null);
+
+        Assert.Equal(FaseDeImportacion.EscribirContrasena, importar.Fase);
+        Assert.True(importar.HayErrorDelArchivo);
+        Assert.Equal("Archivo no válido", importar.ErrorDelArchivoPalabra);
+        Assert.Same(importar, _e.Navegacion.Visible);
+    }
+
+    [Fact]
     public async Task Un_certificado_recibido_antes_de_aceptar_los_textos_espera_y_al_aceptar_abre_Importar()
     {
         using var e = new Escenario(textosAceptados: false);
