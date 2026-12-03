@@ -231,6 +231,15 @@ public sealed partial class RecursosXamlDeWinUiTests
         AssertLightPaperCommented(ElementWithName(xaml, "Recuadro"));
     }
 
+    [Fact]
+    public void Firmado_puts_the_signed_sheet_in_light_paper()
+    {
+        // La hoja firmada de Firmado (el trazo con su tinta y el sello) va en papel claro, como la de Colocar (#55).
+        var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "FirmadoPage.xaml"));
+        AssertLightPaperCommented(ElementWithName(xaml, "Trazo"));
+        AssertLightPaperCommented(ElementWithName(xaml, "Sello"));
+    }
+
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
 
     [Fact]
