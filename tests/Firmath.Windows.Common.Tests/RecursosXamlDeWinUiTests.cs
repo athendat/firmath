@@ -276,6 +276,28 @@ public sealed partial class RecursosXamlDeWinUiTests
         }
     }
 
+    [Fact]
+    public void RequestedTheme_in_XAML_is_only_the_static_Light_on_paper_elements()
+    {
+        // En XAML el único RequestedTheme permitido es el «Light» estático de un elemento de papel real (#55). Un «Dark» o un
+        // enlace sería un segundo interruptor de tema, y la ventana y App.xaml no lo llevan (#53).
+        var culpables = new List<string>();
+        foreach (var archivo in ArchivosXaml())
+        {
+            var nombre = Path.GetFileName(archivo);
+            foreach (var elemento in XDocument.Load(archivo).Descendants())
+            {
+                var valor = (string?)elemento.Attribute("RequestedTheme");
+                if (valor is not null && (valor != "Light" || nombre is "App.xaml" or "MainWindow.xaml"))
+                {
+                    culpables.Add($"{nombre}: RequestedTheme=\"{valor}\"");
+                }
+            }
+        }
+
+        Assert.True(culpables.Count == 0, "RequestedTheme fuera de lo permitido: " + string.Join(", ", culpables));
+    }
+
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
 
     [Fact]
