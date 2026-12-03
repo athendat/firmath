@@ -47,6 +47,7 @@ public sealed partial class FirmadoPage : Page
         }
 
         var tintaSeca = ((SolidColorBrush)Trazo.Stroke).Color;
+        // Papel real: la tinta fresca de la firma sobre la hoja; es la misma con cualquier tema (#55).
         var tintaFresca = new SolidColorBrush(Color.FromArgb(0xFF, 0x2F, 0x45, 0xB8));
         Trazo.Stroke = tintaFresca;
         Sello.Opacity = 0;

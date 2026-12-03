@@ -15,9 +15,11 @@
             Spacing="{StaticResource esp-6}">
 
             <!-- La hoja: renglones, la firma con tinta fresca y el sello. -->
+            <!-- Papel real: la hoja firmada se ve siempre clara, con cualquier tema; el trazo y el sello van sobre ella (#55). -->
             <Border
                 Width="240"
                 Height="150"
+                RequestedTheme="Light"
                 HorizontalAlignment="Center"
                 Shadow="{StaticResource sombra-hoja}"
                 Style="{StaticResource superficie}"
