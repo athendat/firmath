@@ -250,6 +250,32 @@ public sealed partial class RecursosXamlDeWinUiTests
         AssertLightPaperCommented(apariencia);
     }
 
+    [Fact]
+    public void Crear_firma_puts_the_drawing_canvas_and_the_preview_in_light_paper()
+    {
+        // El lienzo donde se dibuja la firma y la vista previa van en papel claro, con tinta oscura fija en los dos temas (#55).
+        var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "CrearFirmaPage.xaml"));
+        AssertLightPaperCommented(ElementWithName(xaml, "Lienzo"));
+        AssertLightPaperCommented(ElementWithName(xaml, "Previa"));
+    }
+
+    [Fact]
+    public void Crear_firma_shows_the_three_handwriting_samples_as_light_paper()
+    {
+        // Las tres muestras de letra (Caveat, Nothing You Could Do y Reenie Beanie) son la firma escrita sobre papel: cada tarjeta
+        // va en papel claro, para que la tinta de marca se lea oscura con cualquier tema (#55).
+        var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "CrearFirmaPage.xaml"));
+        var muestras = xaml.Descendants()
+            .Where(e => e.Name.LocalName == "RadioButton" && (string?)e.Attribute("Style") == "{StaticResource EstiloRadio}")
+            .ToList();
+
+        Assert.Equal(3, muestras.Count);
+        foreach (var muestra in muestras)
+        {
+            AssertLightPaperCommented(muestra);
+        }
+    }
+
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
 
     [Fact]

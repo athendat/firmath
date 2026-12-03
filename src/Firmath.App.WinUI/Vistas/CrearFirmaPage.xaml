@@ -156,9 +156,10 @@
                             HorizontalAlignment="Left"
                             Stretch="Uniform"
                             StretchDirection="DownOnly">
-                            <!-- 480 × 240: el mismo lienzo que usa el ViewModel. -->
+                            <!-- Papel real: 480 × 240, el mismo lienzo que usa el ViewModel; va siempre claro, con tinta oscura (#55). -->
                             <Border
                                 x:Name="Lienzo"
+                                RequestedTheme="Light"
                                 Width="480"
                                 Height="240"
                                 AutomationProperties.Name="{x:Bind ViewModel.LienzoAccesible}"
@@ -225,9 +226,11 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
+                            <!-- Papel real: la muestra de la firma va sobre papel claro con cualquier tema (#55). -->
                             <RadioButton
                                 GroupName="Estilo"
                                 IsChecked="{x:Bind ViewModel.EsCaveat, Mode=TwoWay}"
+                                RequestedTheme="Light"
                                 Style="{StaticResource EstiloRadio}">
                                 <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
                                     <TextBlock
@@ -243,10 +246,12 @@
                                         Text="{x:Bind ViewModel.NombreCaveat}" />
                                 </StackPanel>
                             </RadioButton>
+                            <!-- Papel real: la muestra de la firma va sobre papel claro con cualquier tema (#55). -->
                             <RadioButton
                                 Grid.Column="1"
                                 GroupName="Estilo"
                                 IsChecked="{x:Bind ViewModel.EsNothingYouCouldDo, Mode=TwoWay}"
+                                RequestedTheme="Light"
                                 Style="{StaticResource EstiloRadio}">
                                 <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
                                     <TextBlock
@@ -262,10 +267,12 @@
                                         Text="{x:Bind ViewModel.NombreNothingYouCouldDo}" />
                                 </StackPanel>
                             </RadioButton>
+                            <!-- Papel real: la muestra de la firma va sobre papel claro con cualquier tema (#55). -->
                             <RadioButton
                                 Grid.Column="2"
                                 GroupName="Estilo"
                                 IsChecked="{x:Bind ViewModel.EsReenieBeanie, Mode=TwoWay}"
+                                RequestedTheme="Light"
                                 Style="{StaticResource EstiloRadio}">
                                 <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
                                     <TextBlock
@@ -358,7 +365,8 @@
                             <Grid
                                 MinHeight="92"
                                 Padding="12"
-                                Background="#FFFDF8"
+                                RequestedTheme="Light"
+                                Background="{ThemeResource papel-hoja}"
                                 CornerRadius="6">
                                 <Rectangle
                                     RadiusX="6"
@@ -375,14 +383,14 @@
                                 <TextBlock
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Foreground="#6B6B72"
+                                    Foreground="{ThemeResource grafito-suave}"
                                     Style="{StaticResource nota}"
                                     Text="{x:Bind ViewModel.TuTrazo}"
                                     Visibility="{x:Bind ViewModel.MuestraVistaPreviaVacia, Mode=OneWay}" />
                                 <!-- Papel real: un velo del color de la hoja que se retira de izquierda a derecha: el trazo "se escribe". -->
                                 <Rectangle
                                     x:Name="Velo"
-                                    Fill="#FFFDF8"
+                                    Fill="{ThemeResource papel-hoja}"
                                     IsHitTestVisible="False"
                                     RenderTransformOrigin="1,0.5"
                                     Visibility="Collapsed">
