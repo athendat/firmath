@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Tema «Como Windows», claro: las mismas claves que Papel y Papel nocturno, apuntando a los recursos de Windows 11
+<!-- Tema «Como Windows», claro: las mismas claves que Papel, apuntando a los recursos de Windows 11
      (rellenos de superficie y de tarjeta, colores de texto, trazos y acento del usuario). Así las pantallas no se
      escriben dos veces: solo cambia el diccionario. No redefine ningún recurso de Fluent, para que mande Windows.
-     Los pinceles usan ThemeResource para seguir en caliente al acento. Si cambia una clave, cámbiala en los cuatro temas. -->
+     Los pinceles usan ThemeResource para seguir en caliente al acento. Si cambia una clave, cámbiala en los dos temas. -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">

@@ -247,7 +247,7 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Aplica el tema de FIRMATH: sus colores, su material y su modo (Como Windows sigue el claro u oscuro de Windows).
+    /// Aplica el tema de FIRMATH: sus colores y su material. Siempre en modo claro (ADR 0007).
     /// </summary>
     internal void AplicarTema(Tema tema)
     {
