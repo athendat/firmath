@@ -240,6 +240,16 @@ public sealed partial class RecursosXamlDeWinUiTests
         AssertLightPaperCommented(ElementWithName(xaml, "Sello"));
     }
 
+    [Fact]
+    public void Confirmar_shows_the_signature_appearance_in_light_paper()
+    {
+        // La apariencia de la firma en Confirmar es la vista previa de la firma: va en papel claro, como en Crear firma (#55).
+        var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "ConfirmarPage.xaml"));
+        var apariencia = xaml.Descendants().Single(e => e.Name.LocalName == "Image"
+            && ((string?)e.Attribute("Source") ?? "").Contains("AparienciaPng", StringComparison.Ordinal));
+        AssertLightPaperCommented(apariencia);
+    }
+
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
 
     [Fact]

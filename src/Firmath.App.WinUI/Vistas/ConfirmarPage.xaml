@@ -26,7 +26,9 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <!-- Papel real: la apariencia de la firma se ve sobre papel claro en los dos temas (#55). -->
                 <Border
+                    RequestedTheme="Light"
                     Width="112"
                     Height="52"
                     Padding="{StaticResource esp-1-margen}"
