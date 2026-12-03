@@ -157,12 +157,13 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     [Fact]
-    public void Dos_grupos_de_estados_de_una_plantilla_no_fijan_la_misma_propiedad()
+    public void Las_plantillas_de_AjustesPage_no_fijan_la_misma_propiedad_desde_dos_grupos_de_estados()
     {
         // Si dos VisualStateGroup de un mismo ControlTemplate fijan el mismo Target, se pisan: al salir de un estado, la
         // propiedad vuelve al valor base y no al del otro grupo. Así perdía el relleno «segmento» al apartar el ratón (#54).
         // Acotado a AjustesPage.xaml: CrearFirmaPage.xaml tiene un caso igual (Tarjeta.BorderBrush), pendiente aparte.
         var culpables = new List<string>();
+        var plantillasConDosGrupos = 0;
         var archivo = Path.Combine(CarpetaWinUi(), "Vistas", "AjustesPage.xaml");
         foreach (var plantilla in XDocument.Load(archivo).Descendants().Where(e => e.Name.LocalName == "ControlTemplate"))
         {
@@ -173,6 +174,11 @@ public sealed partial class RecursosXamlDeWinUiTests
                     .Select(s => (string)s.Attribute("Target")!)
                     .ToHashSet())
                 .ToList();
+
+            if (destinosPorGrupo.Count >= 2)
+            {
+                plantillasConDosGrupos++;
+            }
 
             for (var i = 0; i < destinosPorGrupo.Count; i++)
             {
@@ -186,6 +192,8 @@ public sealed partial class RecursosXamlDeWinUiTests
             }
         }
 
+        // Si «segmento» sale de este archivo, la prueba no debe pasar por no encontrar nada que mirar.
+        Assert.True(plantillasConDosGrupos > 0, "AjustesPage.xaml no tiene ninguna plantilla con dos grupos de estados.");
         Assert.Empty(culpables);
     }
 
