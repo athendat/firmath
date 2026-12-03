@@ -220,6 +220,17 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.True(sinMarca.Count == 0, "Colores escritos a mano sin «papel real» ni «color fijo:»: " + string.Join(", ", sinMarca));
     }
 
+    [Fact]
+    public void Colocar_puts_the_sheet_and_the_placement_frame_in_light_paper()
+    {
+        // La hoja de Colocar (el Grid «Hoja»: el PDF, las firmas que ya están y el recuadro de colocación) va en papel claro
+        // con RequestedTheme="Light" como atributo estático, para que sus recursos de tema salgan del diccionario Papel con
+        // cualquier tema (#55).
+        var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "ColocarPage.xaml"));
+        AssertLightPaperCommented(ElementWithName(xaml, "Hoja"));
+        AssertLightPaperCommented(ElementWithName(xaml, "Recuadro"));
+    }
+
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
 
     [Fact]
@@ -277,6 +288,20 @@ public sealed partial class RecursosXamlDeWinUiTests
         }
 
         return false;
+    }
+
+    private static XElement ElementWithName(XDocument xaml, string name) =>
+        xaml.Descendants().Single(e => (string?)e.Attribute(X + "Name") == name);
+
+    private static void AssertLightPaperCommented(XElement element)
+    {
+        // Un elemento de papel real tiene RequestedTheme="Light" en sí mismo o en un ancestro, y ese punto va precedido de un
+        // comentario que empieza por «Papel real», para que quien lea la vista sepa por qué no sigue al tema.
+        var root = element.AncestorsAndSelf().FirstOrDefault(e => (string?)e.Attribute("RequestedTheme") == "Light");
+        Assert.NotNull(root);
+        Assert.True(
+            root.PreviousNode is XComment comment && comment.Value.Trim().StartsWith("Papel real", StringComparison.Ordinal),
+            $"{element.Name.LocalName}: falta el comentario «Papel real» justo encima del RequestedTheme=\"Light\".");
     }
 
     private static IEnumerable<string> CodigoDeLaApp() =>

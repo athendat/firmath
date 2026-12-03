@@ -173,6 +173,7 @@
                                     Tag="{x:Bind Numero}">
                                     <StackPanel Spacing="{StaticResource esp-1}">
                                         <Grid Width="84" Height="{x:Bind local:Vista.AltoProporcional(84, Ancho, Alto)}">
+                                            <!-- Papel real: la miniatura de la página es blanca con cualquier tema, como la hoja (#55). -->
                                             <Border
                                                 Background="White"
                                                 BorderBrush="{ThemeResource pliegue}"
@@ -231,10 +232,12 @@
                     KeyDown="Superficie_KeyDown"
                     UseSystemFocusVisuals="True">
                     <Viewbox Stretch="Uniform" StretchDirection="Both">
+                        <!-- Papel real: la hoja se ve siempre clara, con cualquier tema. Va con su blanco, sus firmas y el recuadro (#55). -->
                         <Grid
                             x:Name="Hoja"
                             Width="{x:Bind ViewModel.AnchoDePagina, Mode=OneWay}"
                             Height="{x:Bind ViewModel.AltoDePagina, Mode=OneWay}"
+                            RequestedTheme="Light"
                             Background="White"
                             Shadow="{StaticResource sombra-hoja}"
                             Tapped="Hoja_Tapped"
