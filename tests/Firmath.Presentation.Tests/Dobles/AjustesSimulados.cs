@@ -23,6 +23,15 @@ internal sealed class AlmacenDeAjustesSimulado : AlmacenDeAjustesEnMemoria
     }
 }
 
+/// <summary>El servicio de tema simulado: anota cada tema que se le pide aplicar, en orden.</summary>
+internal sealed class ServicioDeTemaSimulado : IServicioDeTema
+{
+    /// <summary>Los temas aplicados, en el orden en que se aplicaron.</summary>
+    public List<Tema> Aplicados { get; } = [];
+
+    public void Aplicar(Tema tema) => Aplicados.Add(tema);
+}
+
 /// <summary>Una versión fija, distinta de la del ensamblado, para comprobar que el pie la toma de la costura.</summary>
 internal sealed class VersionSimulada(string version) : IVersionDelProducto
 {

@@ -41,13 +41,39 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Ajustes_no_ofrece_ninguna_opcion_de_tema_en_la_1_0()
+    public void El_tema_predeterminado_es_Sistema()
     {
-        // Papel es el único tema (ADR 0007, #2): ni la sección Tema, ni «Como Windows», ni «Del sistema», ni «Oscuro».
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        Assert.Equal(Tema.Sistema, ajustes.Tema);
+    }
+
+    [Theory]
+    [InlineData(Tema.Claro)]
+    [InlineData(Tema.Oscuro)]
+    [InlineData(Tema.Sistema)]
+    public void Elegir_un_tema_lo_guarda_y_lo_aplica_una_vez(Tema elegido)
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        ajustes.Tema = elegido;
+
+        Assert.Equal(elegido, _e.Crear<AjustesViewModel>().Tema);
+        Assert.Equal([elegido], _e.ServicioDeTema.Aplicados);
+    }
+
+    [Fact]
+    public void Las_opciones_de_tema_son_Claro_Oscuro_y_Sistema_y_no_hay_Como_Windows_ni_Del_sistema()
+    {
+        // La 1.0 de Windows ofrece tres temas (#53): ni «Como Windows» ni «Del sistema», que eran de la versión anterior.
+        var ajustes = _e.Crear<AjustesViewModel>();
         var miembros = typeof(AjustesViewModel).GetMembers().Select(m => m.Name).ToList();
 
-        Assert.DoesNotContain(miembros, n => n.Contains("Tema") || n.Contains("Claro") || n.Contains("ComoWindows")
-            || n.Contains("DelSistema") || n.Contains("Oscuro"));
+        Assert.DoesNotContain(miembros, n => n.Contains("ComoWindows") || n.Contains("DelSistema"));
+        Assert.Equal("Tema", ajustes.TemaEtiqueta);
+        Assert.Equal("Claro", ajustes.ClaroTexto);
+        Assert.Equal("Oscuro", ajustes.OscuroTexto);
+        Assert.Equal("Sistema", ajustes.SistemaTexto);
     }
 
     [Fact]

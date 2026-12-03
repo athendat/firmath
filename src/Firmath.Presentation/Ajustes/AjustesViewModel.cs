@@ -21,6 +21,7 @@ public sealed partial class AjustesViewModel : ObservableObject
     private readonly INavigationService _navegacion;
     private readonly ITextosDeAjustes _textos;
     private readonly IAbridorDeEnlaces _enlaces;
+    private readonly IServicioDeTema _tema;
     private readonly string _version;
     private AjustesDeUsuario _ajustes;
 
@@ -32,13 +33,15 @@ public sealed partial class AjustesViewModel : ObservableObject
         INavigationService navegacion,
         ITextosDeAjustes textos,
         IVersionDelProducto producto,
-        IAbridorDeEnlaces enlaces)
+        IAbridorDeEnlaces enlaces,
+        IServicioDeTema tema)
     {
         _almacen = almacen;
         _selector = selector;
         _navegacion = navegacion;
         _textos = textos;
         _enlaces = enlaces;
+        _tema = tema;
         _version = producto.Version;
         _ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
     }
@@ -52,6 +55,16 @@ public sealed partial class AjustesViewModel : ObservableObject
     public string CambiarTexto { get; } = Textos.Ajustes_Cambiar;
 
     public string SufijoEtiqueta { get; } = Textos.Ajustes_SufijoEtiqueta;
+
+    public string TemaEtiqueta { get; } = Textos.Ajustes_TemaEtiqueta;
+
+    public string TemaAyuda { get; } = Textos.Ajustes_TemaAyuda;
+
+    public string ClaroTexto { get; } = Textos.Ajustes_TemaClaro;
+
+    public string OscuroTexto { get; } = Textos.Ajustes_TemaOscuro;
+
+    public string SistemaTexto { get; } = Textos.Ajustes_TemaSistema;
 
     public string RecordarEtiqueta { get; } = Textos.Ajustes_RecordarEtiqueta;
 
@@ -128,6 +141,61 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     /// <summary>El ejemplo de "Añadir al nombre del archivo".</summary>
     public string Ejemplo => Formato.Aplicar(Textos.Ajustes_Ejemplo, Sufijo);
+
+    /// <summary>
+    /// El tema elegido (Claro, Oscuro o Sistema). Al cambiarlo se guarda y se aplica a toda la ventana, una sola vez. Si no se
+    /// puede guardar, no se aplica: queda el tema guardado.
+    /// </summary>
+    public Tema Tema
+    {
+        get => _ajustes.Tema;
+        set
+        {
+            if (Cambiar(a => a with { Tema = value }, nameof(Tema), nameof(EsClaro), nameof(EsOscuro), nameof(EsSistema)))
+            {
+                _tema.Aplicar(value);
+            }
+        }
+    }
+
+    /// <summary>La opción «Claro» del selector de tema (Papel).</summary>
+    public bool EsClaro
+    {
+        get => Tema == Tema.Claro;
+        set
+        {
+            if (value)
+            {
+                Tema = Tema.Claro;
+            }
+        }
+    }
+
+    /// <summary>La opción «Oscuro» del selector de tema (Papel nocturno).</summary>
+    public bool EsOscuro
+    {
+        get => Tema == Tema.Oscuro;
+        set
+        {
+            if (value)
+            {
+                Tema = Tema.Oscuro;
+            }
+        }
+    }
+
+    /// <summary>La opción «Sistema» del selector de tema: sigue al esquema de Windows.</summary>
+    public bool EsSistema
+    {
+        get => Tema == Tema.Sistema;
+        set
+        {
+            if (value)
+            {
+                Tema = Tema.Sistema;
+            }
+        }
+    }
 
     public bool RecordarColocacion
     {

@@ -46,6 +46,7 @@ internal sealed class Escenario : IDisposable
             Apariencias.Guardada = AparienciaDeEjemplo();
         }
         AlmacenAjustes = new AlmacenDeAjustesSimulado();
+        ServicioDeTema = new ServicioDeTemaSimulado();
         if (textosAceptados)
         {
             Aceptacion.Guardada = new AceptacionDeTextos(TextosLegales.Version, new DateTimeOffset(2026, 11, 1, 9, 0, 0, TimeSpan.FromHours(-5)));
@@ -70,6 +71,7 @@ internal sealed class Escenario : IDisposable
             .AddSingleton<IClock>(Reloj)
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
             .AddSingleton<ISettingsStore>(AlmacenAjustes)
+            .AddSingleton<IServicioDeTema>(ServicioDeTema)
             .AddSingleton<IVersionDelProducto>(new VersionSimulada("2.4.7"))
             .AddSingleton<IAceptacionStore>(Aceptacion)
             .AddSingleton<IAbridorDeEnlaces>(Enlaces)
@@ -103,6 +105,9 @@ internal sealed class Escenario : IDisposable
     public RelojSimulado Reloj { get; }
 
     public AlmacenDeAjustesSimulado AlmacenAjustes { get; }
+
+    /// <summary>El servicio que aplica el tema a la ventana; en las pruebas, solo anota lo aplicado.</summary>
+    public ServicioDeTemaSimulado ServicioDeTema { get; }
 
     /// <summary>La aceptación de los textos legales; por defecto, la de esta versión.</summary>
     public AlmacenDeAceptacionEnMemoria Aceptacion { get; } = new();
