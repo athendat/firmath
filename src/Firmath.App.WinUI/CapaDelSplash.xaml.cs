@@ -19,7 +19,7 @@ namespace Firmath.App.WinUI;
 
 /// <summary>
 /// El splash como capa de la ventana principal: el símbolo y la palabra FIRMATH en el centro y, abajo, «Desarrollado por
-/// ATHENDAT» teñido con el grafito-suave de Papel, el único tema de colores de la app (ADR 0007). Los tiempos
+/// ATHENDAT» teñido con el grafito-suave del esquema activo (Papel o Papel nocturno, #53). Los tiempos
 /// (mínimo, indicador y límite) los decide <see cref="SplashDeArranque"/>; aquí solo se pinta.
 /// </summary>
 public sealed partial class CapaDelSplash : UserControl

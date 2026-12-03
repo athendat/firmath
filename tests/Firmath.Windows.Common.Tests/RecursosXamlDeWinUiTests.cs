@@ -8,8 +8,8 @@ namespace Firmath.Windows.Common.Tests;
 
 /// <summary>
 /// Guardas sobre los diccionarios de recursos de la app WinUI: un recurso que falta en un tema o de
-/// tipo equivocado no falla al compilar, sino al cargar la página o al arrancar. La 1.0 tiene un solo tema, Papel
-/// (ADR 0007), y no cambia de tema con la app abierta (#2).
+/// tipo equivocado no falla al compilar, sino al cargar la página o al arrancar. Los dos temas, Papel y Papel nocturno,
+/// tienen las mismas claves; el tema lo decide la ventana y no se cambia en otro sitio (#53, #2).
 /// </summary>
 public sealed partial class RecursosXamlDeWinUiTests
 {
