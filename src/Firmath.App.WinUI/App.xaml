@@ -2,7 +2,8 @@
 <Application
     x:Class="Firmath.App.WinUI.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedTheme="Light">
     <Application.Resources>
         <!-- Las claves de FIRMATH van en este mismo diccionario, que fusiona XamlControlsResources,
              para que ganen a las de Fluent. -->
@@ -11,12 +12,13 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <ResourceDictionary Source="ms-appx:///Temas/Tokens.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- Los colores dependen del tema de FIRMATH: Como Windows (ComoWindowsClaro/Oscuro) o Papel y Papel nocturno,
-                 que además redefinen el acento con la tinta (AcentoDeTinta.xaml). Los pone ServicioDeTema al arrancar y
-                 al cambiar de tema; estos son los del tema por defecto. -->
+            <!-- Los colores dependen del tema de FIRMATH: Como Windows (ComoWindowsClaro) o Papel, que además redefinen el
+                 acento con la tinta (AcentoDeTinta.xaml). Los pone PaletaDelTema al arrancar y al cambiar de tema; estos son
+                 los del tema por defecto. La app es siempre clara (RequestedTheme, ADR 0007): «Dark» apunta al mismo
+                 diccionario claro, por si un cambio momentáneo a Dark lo resuelve. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light" Source="ms-appx:///Temas/ComoWindowsClaro.xaml" />
-                <ResourceDictionary x:Key="Dark" Source="ms-appx:///Temas/ComoWindowsOscuro.xaml" />
+                <ResourceDictionary x:Key="Dark" Source="ms-appx:///Temas/ComoWindowsClaro.xaml" />
             </ResourceDictionary.ThemeDictionaries>
 
             <!-- Radios Fluent: 4 px en controles y 8 px en superficies. -->

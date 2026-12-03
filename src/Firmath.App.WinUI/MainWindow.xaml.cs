@@ -27,7 +27,7 @@ namespace Firmath.App.WinUI;
 /// <summary>
 /// Ventana principal: el splash como capa mientras la app se inicializa, barra de título propia, el material del tema, la barra lateral
 /// con los destinos de primer nivel y el Frame donde se navega entre pantallas. El material es Mica base sin tinte en Como Windows
-/// y Mica teñido con papel en Papel y Papel nocturno; en Windows 10, el fondo sólido del tema.
+/// y Mica teñido con papel en Papel; en Windows 10, el fondo sólido del tema. Todo es claro, también con Windows en modo oscuro (ADR 0007).
 /// </summary>
 public sealed partial class MainWindow : Window
 {
@@ -254,11 +254,9 @@ public sealed partial class MainWindow : Window
         _comoWindows = tema == Tema.DelSistema;
         PaletaDelTema.Aplicar(_comoWindows);
         PonerElMaterial();
-        Refrescar(tema switch
-        {
-            Tema.Claro => ElementTheme.Light,
-            _ => ElementTheme.Default,
-        });
+
+        // Siempre claro: Como Windows no sigue el modo oscuro de Windows (ADR 0007).
+        Refrescar(ElementTheme.Light);
         AlCambiarElTema();
     }
 
@@ -272,7 +270,7 @@ public sealed partial class MainWindow : Window
         Raiz.RequestedTheme = modo;
     }
 
-    /// <summary>Mica base sin tinte en Como Windows (nunca Mica Alt) y Mica teñido con papel en Papel y Papel nocturno.</summary>
+    /// <summary>Mica base sin tinte en Como Windows (nunca Mica Alt) y Mica teñido con papel en Papel.</summary>
     private void PonerElMaterial()
     {
         if (!PapelMicaBackdrop.Disponible)
@@ -297,19 +295,6 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void AlCambiarElTema()
-    {
-        var oscuro = Raiz.ActualTheme == ElementTheme.Dark;
-        if (!_comoWindows)
-        {
-            _papelMica?.AplicarTema(oscuro);
-        }
-
-        AppWindow.TitleBar.PreferredTheme = Raiz.RequestedTheme switch
-        {
-            ElementTheme.Light => TitleBarTheme.Light,
-            ElementTheme.Dark => TitleBarTheme.Dark,
-            _ => TitleBarTheme.UseDefaultAppMode,
-        };
-    }
+    /// <summary>La barra de título es clara siempre: la app no tiene modo oscuro en la 1.0 (ADR 0007).</summary>
+    private void AlCambiarElTema() => AppWindow.TitleBar.PreferredTheme = TitleBarTheme.Light;
 }

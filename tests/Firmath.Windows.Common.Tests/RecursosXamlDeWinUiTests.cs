@@ -99,6 +99,25 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     [Fact]
+    public void La_app_fija_el_tema_claro_para_que_Fluent_y_los_controles_del_sistema_no_pasen_a_oscuro()
+    {
+        // Sin modo oscuro en la 1.0 (ADR 0007): Como Windows se ve siempre en Fluent claro, aunque Windows esté en oscuro.
+        var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Root!;
+
+        Assert.Equal("Light", (string?)app.Attribute("RequestedTheme"));
+    }
+
+    [Fact]
+    public void El_diccionario_Dark_de_la_app_apunta_al_claro_y_no_hay_ningun_tema_oscuro()
+    {
+        // Refrescar pasa un instante por Dark para volver a resolver los recursos: ese instante tiene que ver el papel claro.
+        var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Descendants()
+            .Single(e => (string?)e.Attribute(X + "Key") == "Dark");
+
+        Assert.Equal("ms-appx:///Temas/ComoWindowsClaro.xaml", (string?)app.Attribute("Source"));
+    }
+
+    [Fact]
     public void Cada_recurso_propio_que_usa_el_XAML_existe_en_los_diccionarios()
     {
         // Lo que no depende del tema puede estar en cualquier XAML de la app (Tokens.xaml, App.xaml y los recursos locales
