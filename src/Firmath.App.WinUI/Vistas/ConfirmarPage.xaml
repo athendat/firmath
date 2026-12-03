@@ -30,6 +30,7 @@
                 <Border
                     RequestedTheme="Light"
                     Width="112"
+                    Background="{ThemeResource papel-hoja}"
                     Height="52"
                     Padding="{StaticResource esp-1-margen}"
                     BorderBrush="{ThemeResource tinta-lavada}"

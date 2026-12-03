@@ -248,6 +248,7 @@ public sealed partial class RecursosXamlDeWinUiTests
         var apariencia = xaml.Descendants().Single(e => e.Name.LocalName == "Image"
             && ((string?)e.Attribute("Source") ?? "").Contains("AparienciaPng", StringComparison.Ordinal));
         AfirmarPapelClaroComentado(apariencia);
+        AfirmarFondoDePapel(apariencia);
     }
 
     [Fact]
@@ -257,6 +258,7 @@ public sealed partial class RecursosXamlDeWinUiTests
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "CrearFirmaPage.xaml"));
         AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Lienzo"));
         AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Previa"));
+        AfirmarFondoDePapel(ElementoConNombre(xaml, "Previa"));
     }
 
     [Fact]
@@ -307,6 +309,7 @@ public sealed partial class RecursosXamlDeWinUiTests
             && ((string?)e.Attribute("Source") ?? "").Contains("AparienciaPng", StringComparison.Ordinal)
             && e.Ancestors().Any(a => (string?)a.Attribute("Height") == "76"));
         AfirmarPapelClaroComentado(tarjeta);
+        AfirmarFondoDePapel(tarjeta);
     }
 
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
@@ -380,6 +383,36 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.True(
             raiz.PreviousNode is XComment comentario && comentario.Value.Trim().StartsWith("Papel real", StringComparison.Ordinal),
             $"{elemento.Name.LocalName}: falta el comentario «Papel real» justo encima del RequestedTheme=\"Light\".");
+    }
+
+    private static void AfirmarFondoDePapel(XElement imagen)
+    {
+        // Una apariencia es un PNG transparente: sobre el fondo de la página o de una tarjeta de tema no se lee en Oscuro.
+        // Desde la imagen hasta su raíz de papel claro (incluida) tiene que haber un fondo de papel: un token {ThemeResource papel…}
+        // o un color literal con «Papel real» justo encima de su elemento.
+        var raiz = imagen.AncestorsAndSelf().FirstOrDefault(e => (string?)e.Attribute("RequestedTheme") == "Light");
+        Assert.NotNull(raiz);
+        var hayFondoDePapel = false;
+        foreach (var elemento in imagen.AncestorsAndSelf())
+        {
+            var fondo = (string?)elemento.Attribute("Background");
+            if (fondo is not null && fondo.StartsWith("{ThemeResource papel", StringComparison.Ordinal))
+            {
+                hayFondoDePapel = true;
+            }
+            else if (fondo is not null && fondo != "Transparent"
+                && elemento.PreviousNode is XComment comentario && comentario.Value.Trim().StartsWith("Papel real", StringComparison.Ordinal))
+            {
+                hayFondoDePapel = true;
+            }
+
+            if (hayFondoDePapel || elemento == raiz)
+            {
+                break;
+            }
+        }
+
+        Assert.True(hayFondoDePapel, $"{imagen.Name.LocalName}: la apariencia transparente no tiene fondo de papel (un {{ThemeResource papel…}} o un color «Papel real») hasta su raíz de papel claro.");
     }
 
     private static IEnumerable<string> CodigoDeLaApp() => ArchivosDeLaApp(".cs");
