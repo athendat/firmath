@@ -190,7 +190,7 @@
                                         Stroke="{ThemeResource pliegue}"
                                         StrokeDashArray="4 3" />
                                     <Canvas x:Name="Tinta" IsHitTestVisible="False" />
-                                    <!-- Solo para usar su pincel de tinta de marca (con el tema, nunca el acento) en los trazos. -->
+                                    <!-- Solo para usar su pincel de tinta de marca (en papel claro, nunca el acento) en los trazos. -->
                                     <Rectangle
                                         x:Name="MuestraDeTinta"
                                         Width="0"
@@ -361,7 +361,7 @@
                         Translation="0,0,16">
                         <StackPanel Spacing="{StaticResource esp-2}">
                             <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.VistaPreviaTitulo}" />
-                            <!-- Papel real: la firma va sobre una página blanca: la vista previa usa siempre el papel claro. -->
+                            <!-- Papel real: la firma va sobre una página blanca: la vista previa usa siempre el papel claro (#55). -->
                             <Grid
                                 MinHeight="92"
                                 Padding="12"
@@ -379,7 +379,7 @@
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Center"
                                     Stretch="Uniform" />
-                                <!-- Papel real: el texto «Tu trazo» de la vista previa vacía va sobre la hoja blanca (#55). -->
+                                <!-- El texto «Tu trazo» va sobre la vista previa, que es papel claro. -->
                                 <TextBlock
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
@@ -387,7 +387,7 @@
                                     Style="{StaticResource nota}"
                                     Text="{x:Bind ViewModel.TuTrazo}"
                                     Visibility="{x:Bind ViewModel.MuestraVistaPreviaVacia, Mode=OneWay}" />
-                                <!-- Papel real: un velo del color de la hoja que se retira de izquierda a derecha: el trazo "se escribe". -->
+                                <!-- Un velo del color de la hoja que se retira de izquierda a derecha: el trazo "se escribe". -->
                                 <Rectangle
                                     x:Name="Velo"
                                     Fill="{ThemeResource papel-hoja}"
