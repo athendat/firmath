@@ -235,8 +235,8 @@ public sealed partial class RecursosXamlDeWinUiTests
         // con RequestedTheme="Light" como atributo estático, para que sus recursos de tema salgan del diccionario Papel con
         // cualquier tema (#55).
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "ColocarPage.xaml"));
-        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Hoja"));
-        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Recuadro"));
+        AfirmarEnPapelClaro(ElementoConNombre(xaml, "Hoja"));
+        AfirmarEnPapelClaro(ElementoConNombre(xaml, "Recuadro"));
     }
 
     [Fact]
@@ -244,8 +244,8 @@ public sealed partial class RecursosXamlDeWinUiTests
     {
         // La hoja firmada de Firmado (el trazo con su tinta y el sello) va en papel claro, como la de Colocar (#55).
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "FirmadoPage.xaml"));
-        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Trazo"));
-        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Sello"));
+        AfirmarEnPapelClaro(ElementoConNombre(xaml, "Trazo"));
+        AfirmarEnPapelClaro(ElementoConNombre(xaml, "Sello"));
     }
 
     [Fact]
@@ -255,7 +255,7 @@ public sealed partial class RecursosXamlDeWinUiTests
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "ConfirmarPage.xaml"));
         var apariencia = xaml.Descendants().Single(e => e.Name.LocalName == "Image"
             && ((string?)e.Attribute("Source") ?? "").Contains("AparienciaPng", StringComparison.Ordinal));
-        AfirmarPapelClaroComentado(apariencia);
+        AfirmarEnPapelClaro(apariencia);
         AfirmarFondoDePapel(apariencia);
     }
 
@@ -264,8 +264,8 @@ public sealed partial class RecursosXamlDeWinUiTests
     {
         // El lienzo donde se dibuja la firma y la vista previa van en papel claro, con tinta oscura fija en los dos temas (#55).
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "CrearFirmaPage.xaml"));
-        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Lienzo"));
-        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Previa"));
+        AfirmarEnPapelClaro(ElementoConNombre(xaml, "Lienzo"));
+        AfirmarEnPapelClaro(ElementoConNombre(xaml, "Previa"));
         AfirmarFondoDePapel(ElementoConNombre(xaml, "Previa"));
     }
 
@@ -282,25 +282,41 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Equal(3, muestras.Count);
         foreach (var muestra in muestras)
         {
-            AfirmarPapelClaroComentado(muestra);
+            AfirmarEnPapelClaro(muestra);
         }
     }
 
     [Fact]
     public void En_XAML_RequestedTheme_solo_es_Light_estatico_en_elementos_de_papel()
     {
-        // En XAML el único RequestedTheme permitido es el «Light» estático de un elemento de papel real (#55). Un «Dark» o un
-        // enlace sería un segundo interruptor de tema, y la ventana y App.xaml no lo llevan (#53).
+        // En XAML el único RequestedTheme permitido es el «Light» estático de un elemento de papel real (#55). Un RequestedTheme
+        // con otro valor, un Setter de RequestedTheme (en un estilo, cambiaría el tema de todo lo que lo use) o cualquiera en
+        // App.xaml o MainWindow.xaml sería un segundo interruptor de tema (#53). Y cada elemento con RequestedTheme="Light" lleva
+        // justo encima un comentario que empieza por «Papel real», para que se sepa por qué no sigue al tema.
         var culpables = new List<string>();
         foreach (var archivo in ArchivosXaml())
         {
             var nombre = Path.GetFileName(archivo);
             foreach (var elemento in XDocument.Load(archivo).Descendants())
             {
+                if (elemento.Name.LocalName == "Setter" && (string?)elemento.Attribute("Property") == "RequestedTheme")
+                {
+                    culpables.Add($"{nombre}: Setter de RequestedTheme");
+                }
+
                 var valor = (string?)elemento.Attribute("RequestedTheme");
-                if (valor is not null && (valor != "Light" || nombre is "App.xaml" or "MainWindow.xaml"))
+                if (valor is null)
+                {
+                    continue;
+                }
+
+                if (valor != "Light" || nombre is "App.xaml" or "MainWindow.xaml")
                 {
                     culpables.Add($"{nombre}: RequestedTheme=\"{valor}\"");
+                }
+                else if (!(elemento.PreviousNode is XComment comentario && comentario.Value.Trim().StartsWith("Papel real", StringComparison.Ordinal)))
+                {
+                    culpables.Add($"{nombre}: {elemento.Name.LocalName} con RequestedTheme=\"Light\" sin «Papel real» justo encima");
                 }
             }
         }
@@ -316,7 +332,7 @@ public sealed partial class RecursosXamlDeWinUiTests
         var tarjeta = xaml.Descendants().Single(e => e.Name.LocalName == "Image"
             && ((string?)e.Attribute("Source") ?? "").Contains("AparienciaPng", StringComparison.Ordinal)
             && e.Ancestors().Any(a => (string?)a.Attribute("Height") == "76"));
-        AfirmarPapelClaroComentado(tarjeta);
+        AfirmarEnPapelClaro(tarjeta);
         AfirmarFondoDePapel(tarjeta);
     }
 
@@ -464,15 +480,11 @@ public sealed partial class RecursosXamlDeWinUiTests
     private static XElement ElementoConNombre(XDocument xaml, string nombre) =>
         xaml.Descendants().Single(e => (string?)e.Attribute(X + "Name") == nombre);
 
-    private static void AfirmarPapelClaroComentado(XElement elemento)
+    private static void AfirmarEnPapelClaro(XElement elemento)
     {
-        // Un elemento de papel real tiene RequestedTheme="Light" en sí mismo o en un ancestro, y ese punto va precedido de un
-        // comentario que empieza por «Papel real», para que quien lea la vista sepa por qué no sigue al tema.
-        var raiz = elemento.AncestorsAndSelf().FirstOrDefault(e => (string?)e.Attribute("RequestedTheme") == "Light");
-        Assert.NotNull(raiz);
-        Assert.True(
-            raiz.PreviousNode is XComment comentario && comentario.Value.Trim().StartsWith("Papel real", StringComparison.Ordinal),
-            $"{elemento.Name.LocalName}: falta el comentario «Papel real» justo encima del RequestedTheme=\"Light\".");
+        // El elemento está en papel claro: él mismo o un ancestro tiene RequestedTheme="Light". Que ese punto lleve su comentario
+        // «Papel real» lo exige la prueba general de En_XAML_RequestedTheme_solo_es_Light_estatico_en_elementos_de_papel.
+        Assert.NotNull(elemento.AncestorsAndSelf().FirstOrDefault(e => (string?)e.Attribute("RequestedTheme") == "Light"));
     }
 
     private static void AfirmarFondoDePapel(XElement imagen)
