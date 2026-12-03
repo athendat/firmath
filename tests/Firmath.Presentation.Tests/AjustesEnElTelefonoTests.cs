@@ -27,7 +27,6 @@ public sealed class AjustesEnElTelefonoTests : IDisposable
 
         Assert.Equal("Dónde se guardan los firmados", vm.CarpetaEtiqueta);
         Assert.Equal("Archivos › FIRMATH › Firmados", vm.CarpetaMostrada);
-        Assert.Equal("El PDF siempre se ve con su color real.", vm.TemaAyuda);
         Assert.Equal("Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu teléfono.", vm.SelloAyuda);
         Assert.Equal("Recordar dónde coloco la firma", vm.RecordarEtiqueta);
         Assert.Equal("Editar mi firma", vm.EditarFirmaTexto);
@@ -42,16 +41,5 @@ public sealed class AjustesEnElTelefonoTests : IDisposable
         Assert.Equal("Carpeta de los documentos firmados", vm.CarpetaEtiqueta);
         Assert.Equal(vm.Carpeta, vm.CarpetaMostrada);
         Assert.True(vm.PuedeCambiarCarpeta);
-    }
-
-    [Fact]
-    public void El_tema_elegido_en_el_telefono_se_guarda_y_se_aplica()
-    {
-        var vm = _telefono.Crear<AjustesViewModel>();
-
-        vm.ElegirDelSistemaCommand.Execute(null);
-
-        Assert.Equal(Temas.Tema.DelSistema, _telefono.Temas.Actual);
-        Assert.Equal(Temas.Tema.DelSistema, _telefono.AlmacenAjustes.Cargar(_telefono.Carpeta).Tema);
     }
 }

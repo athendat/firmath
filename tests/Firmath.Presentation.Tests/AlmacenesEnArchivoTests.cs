@@ -3,7 +3,6 @@
 
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Recientes;
-using Firmath.Presentation.Temas;
 using Firmath.Pruebas.Comun;
 
 namespace Firmath.Presentation.Tests;
@@ -22,7 +21,7 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     public void Los_ajustes_guardados_se_leen_al_reabrir_la_app()
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
-        var elegidos = new AjustesDeUsuario("Archivos › FIRMATH › Firmados", "_v2", Tema.DelSistema, RecordarColocacion: false, AnadirSelloDeTiempo: false, "https://tsa.ejemplo.test");
+        var elegidos = new AjustesDeUsuario("Archivos › FIRMATH › Firmados", "_v2", RecordarColocacion: false, AnadirSelloDeTiempo: false, DireccionDelSello: "https://tsa.ejemplo.test");
         new ArchivoDeAjustes(ruta).Guardar(elegidos);
 
         var despues = new ArchivoDeAjustes(ruta).Cargar("otra");
@@ -45,27 +44,23 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     }
 
     [Theory]
-    [InlineData("ComoWindows", Tema.DelSistema)]
-    [InlineData("DelSistema", Tema.DelSistema)]
-    [InlineData("Claro", Tema.Claro)]
-    [InlineData("Oscuro", Tema.Claro)]
-    public void Cada_tema_guardado_se_lee_como_su_valor(string guardado, Tema esperado)
+    [InlineData("ComoWindows")]
+    [InlineData("DelSistema")]
+    [InlineData("Claro")]
+    [InlineData("Oscuro")]
+    public void Un_tema_de_una_version_anterior_se_ignora_sin_error_y_no_se_vuelve_a_guardar(string guardado)
     {
+        // La 1.0 tiene un solo tema (ADR 0007, #2): el valor «Tema» de un ajustes.json antiguo no se lee ni se escribe.
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
         Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
-        File.WriteAllText(ruta, "{ \"CarpetaDeFirmados\": \"carpeta\", \"Tema\": \"" + guardado + "\" }");
+        File.WriteAllText(ruta, "{ \"CarpetaDeFirmados\": \"carpeta\", \"SufijoDelFirmado\": \"_v2\", \"Tema\": \"" + guardado + "\" }");
 
-        Assert.Equal(esperado, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
-    }
+        var cargados = new ArchivoDeAjustes(ruta).Cargar("otra");
+        new ArchivoDeAjustes(ruta).Guardar(cargados);
 
-    [Fact]
-    public void El_tema_Del_sistema_se_guarda_como_DelSistema_y_se_lee_igual()
-    {
-        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
-        new ArchivoDeAjustes(ruta).Guardar(AjustesDeUsuario.Predeterminados("carpeta") with { Tema = Tema.DelSistema });
-
-        Assert.Contains("\"DelSistema\"", File.ReadAllText(ruta));
-        Assert.Equal(Tema.DelSistema, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
+        Assert.Equal("carpeta", cargados.CarpetaDeFirmados);
+        Assert.Equal("_v2", cargados.SufijoDelFirmado);
+        Assert.DoesNotContain("Tema", File.ReadAllText(ruta));
     }
 
     [Fact]

@@ -4,7 +4,6 @@
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Mesa;
-using Firmath.Presentation.Temas;
 using Firmath.Presentation.Tests.Dobles;
 
 namespace Firmath.Presentation.Tests;
@@ -26,7 +25,6 @@ public sealed class AjustesViewModelTests : IDisposable
 
         Assert.Equal(_e.Carpeta, ajustes.Carpeta);
         Assert.Equal("_firmado", ajustes.Sufijo);
-        Assert.Equal(Tema.Claro, ajustes.TemaElegido);
         Assert.True(ajustes.RecordarColocacion);
         Assert.True(ajustes.AnadirSelloDeTiempo);
         Assert.Equal(string.Empty, ajustes.DireccionDelSello);
@@ -43,15 +41,13 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Ajustes_no_ofrece_el_tema_oscuro_y_solo_hay_Claro_y_Del_sistema()
+    public void Ajustes_no_ofrece_ninguna_opcion_de_tema_en_la_1_0()
     {
-        var propiedades = typeof(AjustesViewModel).GetProperties().Select(p => p.Name).ToList();
-        var comandos = typeof(AjustesViewModel).GetMethods().Select(m => m.Name).ToList();
+        // Papel es el único tema (ADR 0007, #2): ni la sección Tema, ni «Como Windows», ni «Del sistema», ni «Oscuro».
+        var miembros = typeof(AjustesViewModel).GetMembers().Select(m => m.Name).ToList();
 
-        Assert.DoesNotContain("EsOscuro", propiedades);
-        Assert.DoesNotContain("OscuroTexto", propiedades);
-        Assert.DoesNotContain("ElegirOscuro", comandos);
-        Assert.Equal(["DelSistema", "Claro"], Enum.GetNames<Tema>());
+        Assert.DoesNotContain(miembros, n => n.Contains("Tema") || n.Contains("Claro") || n.Contains("ComoWindows")
+            || n.Contains("DelSistema") || n.Contains("Oscuro"));
     }
 
     [Fact]
@@ -62,7 +58,6 @@ public sealed class AjustesViewModelTests : IDisposable
         antes.RecordarColocacion = false;
         antes.AnadirSelloDeTiempo = false;
         antes.DireccionDelSello = "https://tsa.ejemplo.cu";
-        antes.ElegirDelSistemaCommand.Execute(null);
 
         var despues = _e.Crear<AjustesViewModel>();
 
@@ -70,7 +65,6 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.False(despues.RecordarColocacion);
         Assert.False(despues.AnadirSelloDeTiempo);
         Assert.Equal("https://tsa.ejemplo.cu", despues.DireccionDelSello);
-        Assert.Equal(Tema.DelSistema, despues.TemaElegido);
     }
 
     [Fact]
@@ -83,29 +77,6 @@ public sealed class AjustesViewModelTests : IDisposable
         ajustes.Sufijo = "_v2";
 
         Assert.Equal("Contrato.pdf → Contrato_v2.pdf", ajustes.Ejemplo);
-    }
-
-    [Fact]
-    public void El_tema_se_aplica_al_momento()
-    {
-        var ajustes = _e.Crear<AjustesViewModel>();
-
-        ajustes.ElegirClaroCommand.Execute(null);
-
-        Assert.Equal(Tema.Claro, _e.Temas.Actual);
-        Assert.Equal(Tema.Claro, ajustes.TemaElegido);
-    }
-
-    [Fact]
-    public void La_opcion_Del_sistema_se_puede_elegir_desde_Ajustes()
-    {
-        var ajustes = _e.Crear<AjustesViewModel>();
-
-        ajustes.ElegirDelSistemaCommand.Execute(null);
-
-        Assert.Equal(Tema.DelSistema, _e.Temas.Actual);
-        Assert.Equal(Tema.DelSistema, ajustes.TemaElegido);
-        Assert.True(ajustes.EsDelSistema);
     }
 
     [Fact]
@@ -153,15 +124,6 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void La_opcion_de_Android_se_llama_Del_sistema_y_la_de_Windows_Como_Windows()
-    {
-        var ajustes = _e.Crear<AjustesViewModel>();
-
-        Assert.Equal("Del sistema", ajustes.TemaDelSistemaAndroidTexto);
-        Assert.Equal("Como Windows", ajustes.ComoWindowsTexto);
-    }
-
-    [Fact]
     public void Los_textos_son_los_del_diseno_mas_los_aprobados()
     {
         var ajustes = _e.Crear<AjustesViewModel>();
@@ -171,9 +133,6 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal("Carpeta de los documentos firmados", ajustes.CarpetaEtiqueta);
         Assert.Equal("Cambiar", ajustes.CambiarTexto);
         Assert.Equal("Añadir al nombre del archivo", ajustes.SufijoEtiqueta);
-        Assert.Equal("Tema", ajustes.TemaEtiqueta);
-        Assert.Equal("Claro", ajustes.ClaroTexto);
-        Assert.Equal("Como Windows", ajustes.ComoWindowsTexto);
         Assert.Equal("Recordar dónde coloco la firma", ajustes.RecordarEtiqueta);
         Assert.Equal("Añadir sello de tiempo", ajustes.SelloEtiqueta);
         Assert.Equal("Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu PC.", ajustes.SelloAyuda);

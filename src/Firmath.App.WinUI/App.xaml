@@ -5,21 +5,32 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     RequestedTheme="Light">
     <Application.Resources>
-        <!-- Las claves de FIRMATH van en este mismo diccionario, que fusiona XamlControlsResources,
-             para que ganen a las de Fluent. -->
+        <!-- Las claves de FIRMATH van en este mismo diccionario, que fusiona XamlControlsResources, para que ganen a las de Fluent.
+             La 1.0 tiene un solo tema, Papel (ADR 0007), en los dos diccionarios: la app no cambia de tema con la ventana abierta
+             (#2). -->
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <ResourceDictionary Source="ms-appx:///Temas/Tokens.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- Los colores dependen del tema de FIRMATH: Como Windows (ComoWindowsClaro) o Papel, que además redefinen el
-                 acento con la tinta (AcentoDeTinta.xaml). Los pone PaletaDelTema al arrancar y al cambiar de tema; estos son
-                 los del tema por defecto. La app es siempre clara (RequestedTheme, ADR 0007): «Dark» apunta al mismo
-                 diccionario claro, por si un cambio momentáneo a Dark lo resuelve. -->
+
+            <!-- Los colores de FIRMATH son Papel. «Dark» apunta al mismo diccionario, claro: la 1.0 no tiene modo oscuro. -->
             <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light" Source="ms-appx:///Temas/ComoWindowsClaro.xaml" />
-                <ResourceDictionary x:Key="Dark" Source="ms-appx:///Temas/ComoWindowsClaro.xaml" />
+                <ResourceDictionary x:Key="Light" Source="ms-appx:///Temas/Papel.xaml" />
+                <ResourceDictionary x:Key="Dark" Source="ms-appx:///Temas/Papel.xaml" />
             </ResourceDictionary.ThemeDictionaries>
+
+            <!-- El acento de Fluent es la tinta, y no el del usuario en Windows. Estos colores van aquí, en la propia app,
+                 y no en un diccionario de tema: Fluent lee el acento la primera vez que un control usa sus pinceles, así que
+                 tienen que estar antes de que se cree ninguna ventana. Sin ellos, los interruptores, las casillas y los
+                 botones de acento saldrían en azul de Windows. -->
+            <Color x:Key="SystemAccentColor">#3D4C9B</Color>
+            <Color x:Key="SystemAccentColorDark1">#1E2C6E</Color>
+            <Color x:Key="SystemAccentColorDark2">#121A45</Color>
+            <Color x:Key="SystemAccentColorDark3">#121A45</Color>
+            <Color x:Key="SystemAccentColorLight1">#7F92E0</Color>
+            <Color x:Key="SystemAccentColorLight2">#9FB0F0</Color>
+            <Color x:Key="SystemAccentColorLight3">#C3CEF6</Color>
 
             <!-- Radios Fluent: 4 px en controles y 8 px en superficies. -->
             <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>

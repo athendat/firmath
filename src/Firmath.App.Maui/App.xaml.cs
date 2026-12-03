@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
-using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Servicios;
-using Firmath.Presentation.Temas;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,8 +20,8 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        // El tema guardado en Ajustes, antes de dibujar nada (sin él, Claro, el predeterminado).
-        _servicios.GetRequiredService<IThemeService>().Aplicar(TemaGuardado());
+        // La app es siempre clara, con Papel (ADR 0007): el modo noche del teléfono no cambia FIRMATH.
+        UserAppTheme = AppTheme.Light;
         var ventana = new Window(_servicios.GetRequiredService<AppShell>());
         ventana.Created += async (_, _) =>
         {
@@ -35,19 +33,5 @@ public partial class App : Application
             _servicios.GetRequiredService<Servicios.ArchivosRecibidos>().MesaLista();
         };
         return ventana;
-    }
-
-    private Tema TemaGuardado()
-    {
-        try
-        {
-            return _servicios.GetRequiredService<ISettingsStore>()
-                .Cargar(_servicios.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados).Tema;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Ajustes ilegibles: la app abre igual, con el tema predeterminado (Claro, AjustesDeUsuario.Predeterminados).
-            return Tema.Claro;
-        }
     }
 }

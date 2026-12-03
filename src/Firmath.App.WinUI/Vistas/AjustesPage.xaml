@@ -113,41 +113,6 @@
                             Text="{x:Bind ViewModel.Sufijo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     </Grid>
 
-                    <Rectangle Height="1" Fill="{ThemeResource pliegue}" />
-
-                    <StackPanel Spacing="{StaticResource esp-2}">
-                        <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.TemaEtiqueta}" />
-                        <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.TemaAyuda}" />
-                        <!-- Selector de tema: se aplica al momento a todas las ventanas. -->
-                        <Border
-                            HorizontalAlignment="Left"
-                            Background="{ThemeResource papel}"
-                            BorderBrush="{ThemeResource pliegue}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="2">
-                            <StackPanel
-                                AutomationProperties.Name="{x:Bind ViewModel.TemaEtiqueta}"
-                                PreviewKeyDown="TemaTecla"
-                                Orientation="Horizontal"
-                                Spacing="2">
-                                <RadioButton
-                                    Checked="TemaMarcado"
-                                    Content="{x:Bind ViewModel.ClaroTexto}"
-                                    GroupName="Tema"
-                                    IsChecked="{x:Bind ViewModel.EsClaro, Mode=OneWay}"
-                                    Style="{StaticResource segmento}"
-                                    Tag="Claro" />
-                                <RadioButton
-                                    Checked="TemaMarcado"
-                                    Content="{x:Bind ViewModel.ComoWindowsTexto}"
-                                    GroupName="Tema"
-                                    IsChecked="{x:Bind ViewModel.EsDelSistema, Mode=OneWay}"
-                                    Style="{StaticResource segmento}"
-                                    Tag="ComoWindows" />
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
 
                     <Rectangle Height="1" Fill="{ThemeResource pliegue}" />
 

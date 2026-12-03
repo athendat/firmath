@@ -18,7 +18,6 @@ using Firmath.Presentation.Legal;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
-using Firmath.Presentation.Temas;
 
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.LifecycleEvents;
@@ -52,7 +51,7 @@ public static class MauiProgram
 #if ANDROID
             eventos.AddAndroid(android => android
                 // El tema se aplica antes de que exista la ventana: las barras del sistema se pintan al mostrarse.
-                .OnResume(_ => ServicioDeTema.PintarBarrasDelSistema())
+                .OnResume(_ => BarrasDelSistema.Pintar())
                 // Compartir → FIRMATH: en frío llega en OnCreate; con la app abierta (SingleTask), en OnNewIntent.
                 .OnCreate((actividad, _) =>
                     IPlatformApplication.Current?.Services.GetService<ArchivosRecibidos>()?.Recibir(actividad, actividad.Intent))
@@ -67,8 +66,6 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<Movimiento>();
         builder.Services.AddSingleton<INavigationService, NavegacionConShell>();
-        builder.Services.AddSingleton<ServicioDeTema>();
-        builder.Services.AddSingleton<IThemeService>(s => s.GetRequiredService<ServicioDeTema>());
         builder.Services.AddSingleton<AppShell>();
         builder.Services.AddSingleton<MesaPage>();
         builder.Services.AddTransient<ImportarCertificadoPage>();

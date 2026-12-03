@@ -13,7 +13,6 @@ using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
-using Firmath.Presentation.Temas;
 using Firmath.Pruebas.Comun;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -51,7 +50,6 @@ internal sealed class Escenario : IDisposable
         {
             Aceptacion.Guardada = new AceptacionDeTextos(TextosLegales.Version, new DateTimeOffset(2026, 11, 1, 9, 0, 0, TimeSpan.FromHours(-5)));
         }
-        Temas = new TemaSimulado();
 
         var servicios = new ServiceCollection().AddFirmath<ITextPdfEngine>();
         if (almacen is not null)
@@ -72,7 +70,6 @@ internal sealed class Escenario : IDisposable
             .AddSingleton<IClock>(Reloj)
             .AddSingleton<IRutasDeUsuario>(new RutasSimuladas(Carpeta))
             .AddSingleton<ISettingsStore>(AlmacenAjustes)
-            .AddSingleton<IThemeService>(Temas)
             .AddSingleton<IVersionDelProducto>(new VersionSimulada("2.4.7"))
             .AddSingleton<IAceptacionStore>(Aceptacion)
             .AddSingleton<IAbridorDeEnlaces>(Enlaces)
@@ -111,8 +108,6 @@ internal sealed class Escenario : IDisposable
     public AlmacenDeAceptacionEnMemoria Aceptacion { get; } = new();
 
     public AbridorDeEnlacesSimulado Enlaces { get; } = new();
-
-    public TemaSimulado Temas { get; }
 
     public NavegacionSimulada Navegacion { get; }
 

@@ -8,7 +8,8 @@ namespace Firmath.Windows.Common.Tests;
 
 /// <summary>
 /// Guardas sobre los diccionarios de recursos de la app WinUI: un recurso que falta en un tema o de
-/// tipo equivocado no falla al compilar, sino al cargar la página o al cambiar de tema.
+/// tipo equivocado no falla al compilar, sino al cargar la página o al arrancar. La 1.0 tiene un solo tema, Papel
+/// (ADR 0007), y no cambia de tema con la app abierta (#2).
 /// </summary>
 public sealed partial class RecursosXamlDeWinUiTests
 {
@@ -31,85 +32,59 @@ public sealed partial class RecursosXamlDeWinUiTests
             .Where(e => e.Attribute(X + "Key") is not null)
             .ToDictionary(e => (string)e.Attribute(X + "Key")!, e => e.Name.LocalName);
 
-    [Theory]
-    [InlineData("Temas/ComoWindowsClaro.xaml")]
-    public void Como_Windows_define_las_mismas_claves_propias_con_los_mismos_tipos_que_Papel(string archivo)
+    [Fact]
+    public void La_app_usa_Papel_como_su_unico_tema_claro_y_oscuro_y_arranca_en_claro()
     {
-        var papel = TiposPropios("Temas/Papel.xaml");
-        var comoWindows = TiposPropios(archivo);
+        // Sin Como Windows ni modo oscuro en la 1.0 (ADR 0007): los dos diccionarios de tema son Papel, y la app fija Claro.
+        var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Root!;
+        var temas = app.Descendants()
+            .Where(e => e.Name.LocalName == "ResourceDictionary" && e.Attribute(X + "Key") is not null)
+            .ToDictionary(e => (string)e.Attribute(X + "Key")!, e => (string?)e.Attribute("Source"));
 
-        Assert.Empty(papel.Keys.Except(comoWindows.Keys));
-        Assert.Empty(comoWindows.Keys.Except(papel.Keys));
-        Assert.All(papel, par => Assert.Equal(par.Value, comoWindows[par.Key]));
-    }
-
-    [Theory]
-    [InlineData("Temas/ComoWindowsClaro.xaml")]
-    public void Como_Windows_no_redefine_ningun_recurso_de_Windows(string archivo)
-    {
-        // Sin claves de Fluent (PascalCase): los colores, el acento y los materiales son los de Windows.
-        var deFluent = Claves(archivo).Keys.Where(clave => !EsPropia(clave));
-
-        Assert.Empty(deFluent);
+        Assert.Equal("ms-appx:///Temas/Papel.xaml", temas["Light"]);
+        Assert.Equal("ms-appx:///Temas/Papel.xaml", temas["Dark"]);
+        Assert.Equal("Light", (string?)app.Attribute("RequestedTheme"));
+        Assert.False(File.Exists(Path.Combine(CarpetaWinUi(), "Temas", "ComoWindowsClaro.xaml")));
     }
 
     [Fact]
-    public void El_acento_de_tinta_solo_se_redefine_en_Papel()
+    public void Los_colores_de_acento_de_tinta_estan_en_los_recursos_de_la_app_antes_de_los_controles()
     {
-        // En App.xaml mandaría también en Como Windows; el acento de tinta va en su propio diccionario, que solo se
-        // fusiona con Papel.
-        var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Descendants()
+        // Fluent lee el acento una vez, la primera vez que un control usa sus pinceles: el acento de tinta va en los
+        // recursos de la propia app (no en un diccionario de tema ni en uno fusionado), así que ya está al arrancar.
+        var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Root!;
+        var recursosDeLaApp = app.Element(XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml/presentation") + "Application.Resources")!
+            .Element(XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml/presentation") + "ResourceDictionary")!
+            .Elements(XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml/presentation") + "Color")
             .Select(e => (string?)e.Attribute(X + "Key"))
-            .OfType<string>();
-        var acentoDeTinta = Claves("Temas/AcentoDeTinta.xaml");
+            .ToHashSet();
 
-        Assert.DoesNotContain(app, clave => clave.StartsWith("SystemAccentColor", StringComparison.Ordinal));
-        Assert.Contains("SystemAccentColor", acentoDeTinta.Keys);
-        Assert.All(acentoDeTinta.Keys, clave => Assert.StartsWith("SystemAccentColor", clave, StringComparison.Ordinal));
+        Assert.Contains("SystemAccentColor", recursosDeLaApp);
+        Assert.Contains("SystemAccentColorDark1", recursosDeLaApp);
+        Assert.Contains("SystemAccentColorDark2", recursosDeLaApp);
     }
 
-    [Theory]
-    [InlineData("Temas/Papel.xaml", "#1E2C6E")]
-    [InlineData("Temas/ComoWindowsClaro.xaml", "#1E2C6E")]
-    public void La_tinta_de_marca_es_el_azul_de_FIRMATH_y_no_depende_del_acento(string archivo, string azul)
+    [Fact]
+    public void La_tinta_de_marca_es_el_azul_de_FIRMATH_y_no_depende_del_acento()
     {
-        var raiz = XDocument.Load(Path.Combine(CarpetaWinUi(), archivo)).Root!;
+        var raiz = XDocument.Load(Path.Combine(CarpetaWinUi(), "Temas", "Papel.xaml")).Root!;
         var color = raiz.Elements().Single(e => (string?)e.Attribute(X + "Key") == "tinta-marca-color");
         var pincel = raiz.Elements().Single(e => (string?)e.Attribute(X + "Key") == "tinta-marca");
 
         Assert.Equal("Color", color.Name.LocalName);
-        Assert.Equal(azul, color.Value.Trim(), ignoreCase: true);
+        Assert.Equal("#1E2C6E", color.Value.Trim(), ignoreCase: true);
         Assert.Equal("SolidColorBrush", pincel.Name.LocalName);
         Assert.Equal("{StaticResource tinta-marca-color}", (string?)pincel.Attribute("Color"));
-    }
-
-    [Fact]
-    public void La_app_fija_el_tema_claro_para_que_Fluent_y_los_controles_del_sistema_no_pasen_a_oscuro()
-    {
-        // Sin modo oscuro en la 1.0 (ADR 0007): Como Windows se ve siempre en Fluent claro, aunque Windows esté en oscuro.
-        var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Root!;
-
-        Assert.Equal("Light", (string?)app.Attribute("RequestedTheme"));
-    }
-
-    [Fact]
-    public void El_diccionario_Dark_de_la_app_apunta_al_claro_y_no_hay_ningun_tema_oscuro()
-    {
-        // Refrescar pasa un instante por Dark para volver a resolver los recursos: ese instante tiene que ver el papel claro.
-        var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Descendants()
-            .Single(e => (string?)e.Attribute(X + "Key") == "Dark");
-
-        Assert.Equal("ms-appx:///Temas/ComoWindowsClaro.xaml", (string?)app.Attribute("Source"));
     }
 
     [Fact]
     public void Cada_recurso_propio_que_usa_el_XAML_existe_en_los_diccionarios()
     {
         // Lo que no depende del tema puede estar en cualquier XAML de la app (Tokens.xaml, App.xaml y los recursos locales
-        // de las páginas). Lo que depende del tema tiene que estar en los cuatro diccionarios de tema.
-        var temas = DiccionariosDeTema.Select(d => Claves(d).Keys.ToHashSet()).ToList();
+        // de las páginas). Lo que depende del tema tiene que estar en Papel.
+        var temas = Claves("Temas/Papel.xaml").Keys.ToHashSet();
         var definidos = ArchivosXaml()
-            .Where(f => !DiccionariosDeTema.Any(d => f.EndsWith(d.Replace('/', Path.DirectorySeparatorChar), StringComparison.Ordinal)))
+            .Where(f => !f.EndsWith($"{Path.DirectorySeparatorChar}Temas{Path.DirectorySeparatorChar}Papel.xaml", StringComparison.Ordinal))
             .SelectMany(f => XDocument.Load(f).Descendants())
             .Select(e => (string?)e.Attribute(X + "Key"))
             .OfType<string>()
@@ -118,15 +93,12 @@ public sealed partial class RecursosXamlDeWinUiTests
         var faltan = new List<string>();
         foreach (var archivo in ArchivosXaml())
         {
-            var propias = archivo.Contains($"{Path.DirectorySeparatorChar}Temas{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
-                ? Claves(Path.GetRelativePath(CarpetaWinUi(), archivo)).Keys.ToHashSet()
-                : [];
             foreach (Match m in ReferenciaRegex().Matches(File.ReadAllText(archivo)))
             {
                 var clave = m.Groups["clave"].Value;
 
                 // Las claves en minúscula son de FIRMATH; las de Fluent (PascalCase) las pone el SDK.
-                if (EsPropia(clave) && !definidos.Contains(clave) && !propias.Contains(clave) && !temas.All(t => t.Contains(clave)))
+                if (EsPropia(clave) && !definidos.Contains(clave) && !temas.Contains(clave))
                 {
                     faltan.Add($"{Path.GetFileName(archivo)}: {clave}");
                 }
@@ -134,6 +106,29 @@ public sealed partial class RecursosXamlDeWinUiTests
         }
 
         Assert.Empty(faltan);
+    }
+
+    [Fact]
+    public void Ningun_codigo_de_la_app_crea_XamlControlsResources_en_tiempo_de_ejecucion()
+    {
+        // Recrear los recursos de Fluent con la ventana abierta hace que la app se cierre al cambiar de tema (#2).
+        var culpables = CodigoDeLaApp()
+            .Where(f => File.ReadAllText(f).Contains("new XamlControlsResources(", StringComparison.Ordinal))
+            .Select(Path.GetFileName);
+
+        Assert.Empty(culpables);
+    }
+
+    [Fact]
+    public void Ningun_codigo_de_la_app_cambia_RequestedTheme_en_tiempo_de_ejecucion()
+    {
+        // Cambiar el modo con la ventana abierta hace que todo el contenido vuelva a resolver sus recursos: en la 1.0 el
+        // tema se fija en App.xaml y no cambia (#2).
+        var culpables = CodigoDeLaApp()
+            .Where(f => Regex.IsMatch(File.ReadAllText(f), @"\bRequestedTheme\s*="))
+            .Select(Path.GetFileName);
+
+        Assert.Empty(culpables);
     }
 
     [Fact]
@@ -148,33 +143,7 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Equal(("Double", "420"), recursos["alto-zona-sin-recientes"]);
     }
 
-    private static readonly string[] DiccionariosDeTema = ["Temas/Papel.xaml", "Temas/ComoWindowsClaro.xaml"];
-
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
-
-    /// <summary>
-    /// Las claves propias de un diccionario de tema con el tipo del recurso al que llevan: un StaticResource toma el tipo del
-    /// recurso al que apunta y, si es de Windows, el que dice su nombre en Fluent (los pinceles acaban en "Brush").
-    /// </summary>
-    private static Dictionary<string, string> TiposPropios(string archivo)
-    {
-        var claves = Claves(archivo);
-        var elementos = XDocument.Load(Path.Combine(CarpetaWinUi(), archivo)).Root!.Elements()
-            .Where(e => e.Attribute(X + "Key") is not null)
-            .ToDictionary(e => (string)e.Attribute(X + "Key")!);
-
-        string Tipo(string clave)
-        {
-            if (!claves.TryGetValue(clave, out var tipo))
-            {
-                return clave.EndsWith("Brush", StringComparison.Ordinal) ? "SolidColorBrush" : "Color";
-            }
-
-            return tipo == "StaticResource" ? Tipo((string)elementos[clave].Attribute("ResourceKey")!) : tipo;
-        }
-
-        return claves.Keys.Where(EsPropia).ToDictionary(clave => clave, Tipo);
-    }
 
     [Fact]
     public void Padding_Margin_y_BorderThickness_solo_usan_recursos_Thickness()
@@ -198,6 +167,11 @@ public sealed partial class RecursosXamlDeWinUiTests
 
     private static IEnumerable<string> ArchivosXaml() =>
         Directory.EnumerateFiles(CarpetaWinUi(), "*.xaml", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+                     && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
+
+    private static IEnumerable<string> CodigoDeLaApp() =>
+        Directory.EnumerateFiles(CarpetaWinUi(), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                      && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
 

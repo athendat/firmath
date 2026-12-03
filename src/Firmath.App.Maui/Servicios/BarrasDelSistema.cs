@@ -2,7 +2,6 @@
 // Copyright © 2026 ATHENDAT S.R.L.
 
 using Firmath.App.Maui.Temas;
-using Firmath.Presentation.Temas;
 #if ANDROID
 using Microsoft.Maui.Platform;
 #endif
@@ -10,30 +9,16 @@ using Microsoft.Maui.Platform;
 namespace Firmath.App.Maui.Servicios;
 
 /// <summary>
-/// <see cref="IThemeService"/> de Android. La app es siempre clara: Claro y Del sistema muestran Papel, también con el
-/// teléfono en modo noche (ADR 0007). Papel está fusionado en App.xaml y las vistas lo usan con DynamicResource.
+/// Pinta las barras del sistema de Android con Papel. La app es siempre clara (ADR 0007): el modo noche del teléfono no la
+/// cambia. Papel está fusionado en App.xaml y las vistas lo usan con DynamicResource.
 /// </summary>
-public sealed class ServicioDeTema : IThemeService
+public static class BarrasDelSistema
 {
-    /// <inheritdoc />
-    public Tema Actual { get; private set; } = Tema.Claro;
-
-    /// <inheritdoc />
-    public void Aplicar(Tema tema)
-    {
-        var app = Application.Current ?? throw new InvalidOperationException("La app aún no existe.");
-        Actual = tema;
-
-        // Fijado en claro: el modo noche del teléfono no cambia FIRMATH.
-        app.UserAppTheme = AppTheme.Light;
-        PintarBarras(PapelDeLaApp());
-    }
-
     /// <summary>
-    /// Pinta las barras del sistema con Papel. MauiProgram lo llama cuando la actividad vuelve al frente,
-    /// porque el tema se aplica antes de que exista la ventana de Android.
+    /// MauiProgram lo llama cuando la actividad vuelve al frente, porque al crear la ventana todavía no existe la actividad
+    /// de Android.
     /// </summary>
-    public static void PintarBarrasDelSistema() => PintarBarras(PapelDeLaApp());
+    public static void Pintar() => PintarBarras(PapelDeLaApp());
 
     // El diccionario de Papel fusionado en la app, o nulo si la app aún no existe.
     private static Papel? PapelDeLaApp() =>

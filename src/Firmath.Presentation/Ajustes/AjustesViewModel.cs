@@ -7,7 +7,6 @@ using CommunityToolkit.Mvvm.Input;
 using Firmath.Presentation.Legal;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Servicios;
-using Firmath.Presentation.Temas;
 
 namespace Firmath.Presentation.Ajustes;
 
@@ -19,7 +18,6 @@ public sealed partial class AjustesViewModel : ObservableObject
 {
     private readonly ISettingsStore _almacen;
     private readonly IFilePicker _selector;
-    private readonly IThemeService _temas;
     private readonly INavigationService _navegacion;
     private readonly ITextosDeAjustes _textos;
     private readonly IAbridorDeEnlaces _enlaces;
@@ -31,7 +29,6 @@ public sealed partial class AjustesViewModel : ObservableObject
         ISettingsStore almacen,
         IRutasDeUsuario rutas,
         IFilePicker selector,
-        IThemeService temas,
         INavigationService navegacion,
         ITextosDeAjustes textos,
         IVersionDelProducto producto,
@@ -39,7 +36,6 @@ public sealed partial class AjustesViewModel : ObservableObject
     {
         _almacen = almacen;
         _selector = selector;
-        _temas = temas;
         _navegacion = navegacion;
         _textos = textos;
         _enlaces = enlaces;
@@ -56,17 +52,6 @@ public sealed partial class AjustesViewModel : ObservableObject
     public string CambiarTexto { get; } = Textos.Ajustes_Cambiar;
 
     public string SufijoEtiqueta { get; } = Textos.Ajustes_SufijoEtiqueta;
-
-    public string TemaEtiqueta { get; } = Textos.Ajustes_TemaEtiqueta;
-
-    public string TemaAyuda => _textos.TemaAyuda;
-
-    public string ClaroTexto { get; } = Textos.Ajustes_Claro;
-
-    public string ComoWindowsTexto { get; } = Textos.Ajustes_ComoWindows;
-
-    /// <summary>Texto de la opción «Del sistema» en Android (MAUI). Solo lo usa Android.</summary>
-    public string TemaDelSistemaAndroidTexto { get; } = Textos.Ajustes_TemaDelSistemaAndroid;
 
     public string RecordarEtiqueta { get; } = Textos.Ajustes_RecordarEtiqueta;
 
@@ -144,13 +129,6 @@ public sealed partial class AjustesViewModel : ObservableObject
     /// <summary>El ejemplo de "Añadir al nombre del archivo".</summary>
     public string Ejemplo => Formato.Aplicar(Textos.Ajustes_Ejemplo, Sufijo);
 
-    public Tema TemaElegido => _ajustes.Tema;
-
-    /// <summary>Para los botones del selector de tema (la vista enlaza un bool por opción).</summary>
-    public bool EsClaro => _ajustes.Tema == Tema.Claro;
-
-    public bool EsDelSistema => _ajustes.Tema == Tema.DelSistema;
-
     public bool RecordarColocacion
     {
         get => _ajustes.RecordarColocacion;
@@ -170,12 +148,6 @@ public sealed partial class AjustesViewModel : ObservableObject
     }
 
     public bool HayError => !string.IsNullOrEmpty(ErrorPalabra);
-
-    [RelayCommand]
-    private void ElegirClaro() => ElegirTema(Tema.Claro);
-
-    [RelayCommand]
-    private void ElegirDelSistema() => ElegirTema(Tema.DelSistema);
 
     [RelayCommand]
     private async Task ElegirCarpetaAsync()
@@ -207,14 +179,6 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     [RelayCommand]
     private Task AbrirAthendatAsync() => _enlaces.AbrirAsync(PieAthendatSitio);
-
-    private void ElegirTema(Tema tema)
-    {
-        if (Cambiar(a => a with { Tema = tema }, nameof(TemaElegido), nameof(EsClaro), nameof(EsDelSistema)))
-        {
-            _temas.Aplicar(tema);
-        }
-    }
 
     /// <summary>Guarda el cambio. Devuelve false si no se pudo, y en ese caso muestra el error y revierte la pantalla.</summary>
     private bool Cambiar(Func<AjustesDeUsuario, AjustesDeUsuario> cambio, params string[] propiedades)

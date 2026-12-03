@@ -15,7 +15,6 @@ using Firmath.Presentation.Legal;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
-using Firmath.Presentation.Temas;
 using Firmath.Windows.Common;
 using Firmath.Windows.Common.Certificados;
 
@@ -55,7 +54,6 @@ public partial class App : Application
         builder.Services.AddSingleton<MainWindow>();
         builder.Services.AddSingleton<Movimiento>();
         builder.Services.AddSingleton<INavigationService, NavegacionConFrame>();
-        builder.Services.AddSingleton<IThemeService, ServicioDeTema>();
         builder.Services.AddSingleton<IFilePicker, WinUiFilePicker>();
         builder.Services.AddSingleton<IDispatcher>(_ => new WinUiDispatcher(DispatcherQueue));
         builder.Services.AddSingleton<ILanzadorDeArchivos, LanzadorDeArchivos>();
@@ -163,7 +161,6 @@ public partial class App : Application
         EstadoDeLaVentana.Aplicar(Window.AppWindow, ajustes.Ventana);
         Window.AppWindow.Closing += (_, _) =>
             EstadoDeLaVentana.Guardar(almacen, carpetaPorDefecto, EstadoDeLaVentana.Leer(Window.AppWindow));
-        _host.Services.GetRequiredService<IThemeService>().Aplicar(ajustes.Tema);
     }
 
     /// <summary>«Cerrar FIRMATH» en el error del splash.</summary>
