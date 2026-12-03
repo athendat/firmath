@@ -46,7 +46,7 @@ public partial class App : Application
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Ajustes ilegibles: la app abre igual, con el tema del sistema.
+            // Ajustes ilegibles: la app abre igual, con el tema por defecto.
             return Tema.DelSistema;
         }
     }

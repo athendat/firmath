@@ -62,7 +62,7 @@ public sealed class LienzoDeFirma : IDrawable
         }
     }
 
-    // El color de tinta del tema (cambia en modo noche).
+    // El color de tinta del tema (Papel).
     private static Color Tinta() =>
         Application.Current?.Resources.TryGetValue("tinta", out var valor) == true && valor is Color color ? color : Colors.Black;
 }

@@ -50,10 +50,7 @@ public static class MauiProgram
         builder.ConfigureLifecycleEvents(eventos =>
         {
 #if ANDROID
-            // Modo noche cambiado con la app abierta: RequestedThemeChanged no siempre llega.
             eventos.AddAndroid(android => android
-                .OnConfigurationChanged((_, _) =>
-                    IPlatformApplication.Current?.Services.GetService<ServicioDeTema>()?.AlCambiarElSistema())
                 // El tema se aplica antes de que exista la ventana: las barras del sistema se pintan al mostrarse.
                 .OnResume(_ => ServicioDeTema.PintarBarrasDelSistema())
                 // Compartir → FIRMATH: en frío llega en OnCreate; con la app abierta (SingleTask), en OnNewIntent.
