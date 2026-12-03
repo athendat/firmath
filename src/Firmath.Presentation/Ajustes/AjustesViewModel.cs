@@ -151,6 +151,12 @@ public sealed partial class AjustesViewModel : ObservableObject
         get => _ajustes.Tema;
         set
         {
+            // Volver a elegir el tema guardado no es un cambio: no se guarda ni se aplica otra vez, ni se borra un error.
+            if (value == _ajustes.Tema)
+            {
+                return;
+            }
+
             if (Cambiar(a => a with { Tema = value }, nameof(Tema), nameof(EsClaro), nameof(EsOscuro), nameof(EsSistema)))
             {
                 _tema.Aplicar(value);

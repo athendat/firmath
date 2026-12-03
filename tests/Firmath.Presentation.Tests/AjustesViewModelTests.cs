@@ -81,6 +81,37 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Volver_a_elegir_el_tema_ya_guardado_no_guarda_ni_aplica_nada()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+        ajustes.Tema = Tema.Claro;
+
+        ajustes.Tema = Tema.Claro;
+        ajustes.EsClaro = true;
+
+        Assert.Equal(1, _e.AlmacenAjustes.Intentos);
+        Assert.Equal([Tema.Claro], _e.ServicioDeTema.Aplicados);
+    }
+
+    [Fact]
+    public void Tras_un_error_al_guardar_volver_a_marcar_el_tema_guardado_no_guarda_otra_vez_ni_quita_el_error()
+    {
+        // Así lo escribe el enlace de las opciones al revertir la pantalla: EsClaro = true con Claro guardado.
+        var ajustes = _e.Crear<AjustesViewModel>();
+        ajustes.Tema = Tema.Claro;
+        _e.AlmacenAjustes.FallaAlGuardar = true;
+        ajustes.Tema = Tema.Oscuro;
+        _e.AlmacenAjustes.FallaAlGuardar = false;
+
+        ajustes.EsClaro = true;
+
+        Assert.True(ajustes.HayError);
+        Assert.Equal(2, _e.AlmacenAjustes.Intentos);
+        Assert.Equal([Tema.Claro], _e.ServicioDeTema.Aplicados);
+        Assert.Equal(Tema.Claro, _e.Crear<AjustesViewModel>().Tema);
+    }
+
+    [Fact]
     public void Las_opciones_de_tema_son_Claro_Oscuro_y_Sistema_y_no_hay_Como_Windows_ni_Del_sistema()
     {
         // La 1.0 de Windows ofrece tres temas (#53): ni «Como Windows» ni «Del sistema», que eran de la versión anterior.
