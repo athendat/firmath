@@ -198,7 +198,7 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     [Fact]
-    public void Every_hand_written_color_in_the_WinUI_app_is_marked_as_paper_or_as_fixed()
+    public void Cada_color_escrito_a_mano_de_la_app_WinUI_es_papel_real_o_color_fijo()
     {
         // Un color escrito a mano (#RRGGBB, #AARRGGBB o Color.FromArgb) es papel real (lo que se ve sobre la hoja o se estampa
         // en el PDF, y no cambia con el tema) o un color fijo por una razón técnica (el acento de Fluent, el respaldo de Mica,
@@ -210,7 +210,7 @@ public sealed partial class RecursosXamlDeWinUiTests
             var lineas = File.ReadAllLines(archivo);
             for (var i = 0; i < lineas.Length; i++)
             {
-                if (ColorEscritoAManoRegex().IsMatch(lineas[i]) && !Marcada(lineas, i))
+                if (ColorEscritoAManoRegex().IsMatch(lineas[i]) && !TieneMarcaDeColor(lineas, i))
                 {
                     sinMarca.Add($"{Path.GetFileName(archivo)}:{i + 1}");
                 }
@@ -221,46 +221,46 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     [Fact]
-    public void Colocar_puts_the_sheet_and_the_placement_frame_in_light_paper()
+    public void Colocar_pone_la_hoja_y_el_recuadro_en_papel_claro()
     {
         // La hoja de Colocar (el Grid «Hoja»: el PDF, las firmas que ya están y el recuadro de colocación) va en papel claro
         // con RequestedTheme="Light" como atributo estático, para que sus recursos de tema salgan del diccionario Papel con
         // cualquier tema (#55).
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "ColocarPage.xaml"));
-        AssertLightPaperCommented(ElementWithName(xaml, "Hoja"));
-        AssertLightPaperCommented(ElementWithName(xaml, "Recuadro"));
+        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Hoja"));
+        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Recuadro"));
     }
 
     [Fact]
-    public void Firmado_puts_the_signed_sheet_in_light_paper()
+    public void Firmado_pone_la_hoja_firmada_en_papel_claro()
     {
         // La hoja firmada de Firmado (el trazo con su tinta y el sello) va en papel claro, como la de Colocar (#55).
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "FirmadoPage.xaml"));
-        AssertLightPaperCommented(ElementWithName(xaml, "Trazo"));
-        AssertLightPaperCommented(ElementWithName(xaml, "Sello"));
+        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Trazo"));
+        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Sello"));
     }
 
     [Fact]
-    public void Confirmar_shows_the_signature_appearance_in_light_paper()
+    public void Confirmar_muestra_la_apariencia_de_la_firma_en_papel_claro()
     {
         // La apariencia de la firma en Confirmar es la vista previa de la firma: va en papel claro, como en Crear firma (#55).
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "ConfirmarPage.xaml"));
         var apariencia = xaml.Descendants().Single(e => e.Name.LocalName == "Image"
             && ((string?)e.Attribute("Source") ?? "").Contains("AparienciaPng", StringComparison.Ordinal));
-        AssertLightPaperCommented(apariencia);
+        AfirmarPapelClaroComentado(apariencia);
     }
 
     [Fact]
-    public void Crear_firma_puts_the_drawing_canvas_and_the_preview_in_light_paper()
+    public void Crear_firma_pone_el_lienzo_y_la_vista_previa_en_papel_claro()
     {
         // El lienzo donde se dibuja la firma y la vista previa van en papel claro, con tinta oscura fija en los dos temas (#55).
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "CrearFirmaPage.xaml"));
-        AssertLightPaperCommented(ElementWithName(xaml, "Lienzo"));
-        AssertLightPaperCommented(ElementWithName(xaml, "Previa"));
+        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Lienzo"));
+        AfirmarPapelClaroComentado(ElementoConNombre(xaml, "Previa"));
     }
 
     [Fact]
-    public void Crear_firma_shows_the_three_handwriting_samples_as_light_paper()
+    public void Crear_firma_muestra_las_tres_letras_en_papel_claro()
     {
         // Las tres muestras de letra (Caveat, Nothing You Could Do y Reenie Beanie) son la firma escrita sobre papel: cada tarjeta
         // va en papel claro, para que la tinta de marca se lea oscura con cualquier tema (#55).
@@ -272,12 +272,12 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Equal(3, muestras.Count);
         foreach (var muestra in muestras)
         {
-            AssertLightPaperCommented(muestra);
+            AfirmarPapelClaroComentado(muestra);
         }
     }
 
     [Fact]
-    public void RequestedTheme_in_XAML_is_only_the_static_Light_on_paper_elements()
+    public void En_XAML_RequestedTheme_solo_es_Light_estatico_en_elementos_de_papel()
     {
         // En XAML el único RequestedTheme permitido es el «Light» estático de un elemento de papel real (#55). Un «Dark» o un
         // enlace sería un segundo interruptor de tema, y la ventana y App.xaml no lo llevan (#53).
@@ -299,14 +299,14 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     [Fact]
-    public void Colocar_shows_the_your_signature_card_in_light_paper()
+    public void Colocar_muestra_la_tarjeta_Tu_firma_en_papel_claro()
     {
         // La tarjeta «Tu firma» del panel lateral enseña la apariencia sobre papel: va en papel claro, como la hoja (#55).
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "ColocarPage.xaml"));
         var tarjeta = xaml.Descendants().Single(e => e.Name.LocalName == "Image"
             && ((string?)e.Attribute("Source") ?? "").Contains("AparienciaPng", StringComparison.Ordinal)
             && e.Ancestors().Any(a => (string?)a.Attribute("Height") == "76"));
-        AssertLightPaperCommented(tarjeta);
+        AfirmarPapelClaroComentado(tarjeta);
     }
 
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
@@ -331,19 +331,19 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Empty(mal);
     }
 
-    private static IEnumerable<string> ArchivosXaml() =>
-        Directory.EnumerateFiles(CarpetaWinUi(), "*.xaml", SearchOption.AllDirectories)
+    private static IEnumerable<string> ArchivosDeLaApp(params string[] extensiones) =>
+        Directory.EnumerateFiles(CarpetaWinUi(), "*.*", SearchOption.AllDirectories)
+            .Where(f => extensiones.Any(extension => f.EndsWith(extension, StringComparison.Ordinal)))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                      && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
 
-    private static IEnumerable<string> FuentesDeLaApp() =>
-        Directory.EnumerateFiles(CarpetaWinUi(), "*.*", SearchOption.AllDirectories)
-            .Where(f => f.EndsWith(".xaml", StringComparison.Ordinal) || f.EndsWith(".cs", StringComparison.Ordinal))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                     && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
-                     && !f.Contains($"{Path.DirectorySeparatorChar}Temas{Path.DirectorySeparatorChar}"));
+    private static IEnumerable<string> ArchivosXaml() => ArchivosDeLaApp(".xaml");
 
-    private static bool Marcada(string[] lineas, int i)
+    private static IEnumerable<string> FuentesDeLaApp() =>
+        ArchivosDeLaApp(".xaml", ".cs")
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}Temas{Path.DirectorySeparatorChar}"));
+
+    private static bool TieneMarcaDeColor(string[] lineas, int i)
     {
         // Las líneas de color seguidas forman un bloque (p. ej. los acentos de App.xaml): la marca de encima vale para todo.
         var inicio = i;
@@ -368,24 +368,21 @@ public sealed partial class RecursosXamlDeWinUiTests
         return false;
     }
 
-    private static XElement ElementWithName(XDocument xaml, string name) =>
-        xaml.Descendants().Single(e => (string?)e.Attribute(X + "Name") == name);
+    private static XElement ElementoConNombre(XDocument xaml, string nombre) =>
+        xaml.Descendants().Single(e => (string?)e.Attribute(X + "Name") == nombre);
 
-    private static void AssertLightPaperCommented(XElement element)
+    private static void AfirmarPapelClaroComentado(XElement elemento)
     {
         // Un elemento de papel real tiene RequestedTheme="Light" en sí mismo o en un ancestro, y ese punto va precedido de un
         // comentario que empieza por «Papel real», para que quien lea la vista sepa por qué no sigue al tema.
-        var root = element.AncestorsAndSelf().FirstOrDefault(e => (string?)e.Attribute("RequestedTheme") == "Light");
-        Assert.NotNull(root);
+        var raiz = elemento.AncestorsAndSelf().FirstOrDefault(e => (string?)e.Attribute("RequestedTheme") == "Light");
+        Assert.NotNull(raiz);
         Assert.True(
-            root.PreviousNode is XComment comment && comment.Value.Trim().StartsWith("Papel real", StringComparison.Ordinal),
-            $"{element.Name.LocalName}: falta el comentario «Papel real» justo encima del RequestedTheme=\"Light\".");
+            raiz.PreviousNode is XComment comentario && comentario.Value.Trim().StartsWith("Papel real", StringComparison.Ordinal),
+            $"{elemento.Name.LocalName}: falta el comentario «Papel real» justo encima del RequestedTheme=\"Light\".");
     }
 
-    private static IEnumerable<string> CodigoDeLaApp() =>
-        Directory.EnumerateFiles(CarpetaWinUi(), "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                     && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
+    private static IEnumerable<string> CodigoDeLaApp() => ArchivosDeLaApp(".cs");
 
     [GeneratedRegex(@"\{(?:ThemeResource|StaticResource)\s+(?<clave>[^\s}]+)\s*\}")]
     private static partial Regex ReferenciaRegex();
