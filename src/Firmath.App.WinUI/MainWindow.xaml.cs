@@ -257,7 +257,6 @@ public sealed partial class MainWindow : Window
         Refrescar(tema switch
         {
             Tema.Claro => ElementTheme.Light,
-            Tema.Oscuro => ElementTheme.Dark,
             _ => ElementTheme.Default,
         });
         AlCambiarElTema();

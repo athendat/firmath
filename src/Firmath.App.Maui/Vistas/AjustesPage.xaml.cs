@@ -38,8 +38,7 @@ public partial class AjustesPage : ContentPage
 
     private void AlCambiarUnaPropiedad(object? remitente, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(AjustesViewModel.EsClaro) or nameof(AjustesViewModel.EsOscuro)
-            or nameof(AjustesViewModel.EsDelSistema))
+        if (e.PropertyName is nameof(AjustesViewModel.EsClaro) or nameof(AjustesViewModel.EsDelSistema))
         {
             PintarOpcionesDeTema();
         }
@@ -56,7 +55,6 @@ public partial class AjustesPage : ContentPage
         }
 
         PintarOpcion(BotonClaro, _modelo.EsClaro);
-        PintarOpcion(BotonOscuro, _modelo.EsOscuro);
         PintarOpcion(BotonDelSistema, _modelo.EsDelSistema);
     }
 

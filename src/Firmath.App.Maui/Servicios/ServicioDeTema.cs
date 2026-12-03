@@ -35,7 +35,6 @@ public sealed class ServicioDeTema : IThemeService
         app.UserAppTheme = tema switch
         {
             Tema.Claro => AppTheme.Light,
-            Tema.Oscuro => AppTheme.Dark,
             _ => AppTheme.Unspecified,
         };
 

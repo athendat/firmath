@@ -445,13 +445,10 @@
     <value>Tema</value>
   </data>
   <data name="Ajustes_TemaAyuda" xml:space="preserve">
-    <value>Papel nocturno para trabajar de noche. El PDF siempre se ve con su color real.</value>
+    <value>El PDF siempre se ve con su color real.</value>
   </data>
   <data name="Ajustes_Claro" xml:space="preserve">
     <value>Claro</value>
-  </data>
-  <data name="Ajustes_Oscuro" xml:space="preserve">
-    <value>Oscuro</value>
   </data>
   <data name="Ajustes_ComoWindows" xml:space="preserve">
     <value>Como Windows</value>

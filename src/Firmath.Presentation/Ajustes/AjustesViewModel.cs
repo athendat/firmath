@@ -63,8 +63,6 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     public string ClaroTexto { get; } = Textos.Ajustes_Claro;
 
-    public string OscuroTexto { get; } = Textos.Ajustes_Oscuro;
-
     public string ComoWindowsTexto { get; } = Textos.Ajustes_ComoWindows;
 
     /// <summary>Texto del tercer tema en la app Android (MAUI). Solo lo usa Android, hasta la etapa 2 del rediseño.</summary>
@@ -151,8 +149,6 @@ public sealed partial class AjustesViewModel : ObservableObject
     /// <summary>Para los botones del selector de tema (la vista enlaza un bool por opción).</summary>
     public bool EsClaro => _ajustes.Tema == Tema.Claro;
 
-    public bool EsOscuro => _ajustes.Tema == Tema.Oscuro;
-
     public bool EsDelSistema => _ajustes.Tema == Tema.DelSistema;
 
     public bool RecordarColocacion
@@ -177,9 +173,6 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     [RelayCommand]
     private void ElegirClaro() => ElegirTema(Tema.Claro);
-
-    [RelayCommand]
-    private void ElegirOscuro() => ElegirTema(Tema.Oscuro);
 
     [RelayCommand]
     private void ElegirDelSistema() => ElegirTema(Tema.DelSistema);
@@ -217,7 +210,7 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     private void ElegirTema(Tema tema)
     {
-        if (Cambiar(a => a with { Tema = tema }, nameof(TemaElegido), nameof(EsClaro), nameof(EsOscuro), nameof(EsDelSistema)))
+        if (Cambiar(a => a with { Tema = tema }, nameof(TemaElegido), nameof(EsClaro), nameof(EsDelSistema)))
         {
             _temas.Aplicar(tema);
         }

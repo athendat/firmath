@@ -140,13 +140,6 @@
                                     Tag="Claro" />
                                 <RadioButton
                                     Checked="TemaMarcado"
-                                    Content="{x:Bind ViewModel.OscuroTexto}"
-                                    GroupName="Tema"
-                                    IsChecked="{x:Bind ViewModel.EsOscuro, Mode=OneWay}"
-                                    Style="{StaticResource segmento}"
-                                    Tag="Oscuro" />
-                                <RadioButton
-                                    Checked="TemaMarcado"
                                     Content="{x:Bind ViewModel.ComoWindowsTexto}"
                                     GroupName="Tema"
                                     IsChecked="{x:Bind ViewModel.EsDelSistema, Mode=OneWay}"
