@@ -18,6 +18,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Eliminado
 
+- El tema «Oscuro» (Papel nocturno) sale de la 1.0 en Windows y en Android: Ajustes ofrece solo «Claro» y «Como Windows» (en Android, «Claro» y «Del sistema»), y «Como Windows» se ve claro aunque Windows esté en oscuro. Un ajustes.json con «Oscuro» se lee como «Claro». Los diccionarios oscuros se borran del repositorio y se recuperan desde git (ADR 0007).
 - La comprobación de certificados revocados en línea (OCSP/CRL) sale de la 1.0: el ajuste «Comprobar certificados en línea» y el botón «Comprobar de nuevo» de cada firma desaparecen, y Verificar y Firmar ya no consultan la revocación en línea. Un ajuste guardado con esa opción activada no la reactiva (ADR 0006).
 
 ### Corregido

@@ -48,6 +48,7 @@ Las decisiones importantes están en `docs/adr/`:
 - [ADR 0002](docs/adr/0002-confianza-solo-en-autoridades-cubanas-incluidas.md): confianza solo en las autoridades cubanas incluidas.
 - [ADR 0003](docs/adr/0003-motor-pdf-intercambiable-con-reglas-en-core.md): motor PDF intercambiable, con las reglas en Core.
 - [ADR 0006](docs/adr/0006-sin-revocacion-en-linea-en-1-0.md): la comprobación de revocación en línea queda fuera de la 1.0.
+- [ADR 0007](docs/adr/0007-sin-modo-oscuro-en-1-0.md): sin modo oscuro en la 1.0; solo temas claros.
 
 El vocabulario del dominio (firma, apariencia, colocación, sello de tiempo…) está en [`GLOSSARY.md`](GLOSSARY.md). La especificación de la fase 1 y sus tickets, en [`.scratch/firmath-fase-1/`](.scratch/firmath-fase-1/spec.md).
 
