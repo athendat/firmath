@@ -130,10 +130,10 @@ internal sealed class Escenario : IDisposable
         where T : notnull => _proveedor.GetRequiredService<T>();
 
     /// <summary>Un .p12 autofirmado de prueba en disco; devuelve su ruta.</summary>
-    public string Certificado(string nombre = "maria.p12", string sujeto = "CN=María Pérez Díaz, O=Softel, C=CU", DateTimeOffset? hasta = null, string emisor = "CN=Autoridad de Certificación de Softel, O=Softel, C=CU")
+    public string Certificado(string nombre = "maria.p12", string sujeto = "CN=María Pérez Díaz, O=Softel, C=CU", DateTimeOffset? hasta = null, string emisor = "CN=Autoridad de Certificación de Softel, O=Softel, C=CU", DateTimeOffset? desde = null)
     {
         var ruta = Entorno.Ruta(nombre);
-        File.WriteAllBytes(ruta, CertificadosDePrueba.Pkcs12(sujeto: sujeto, hasta: hasta, emisor: emisor));
+        File.WriteAllBytes(ruta, CertificadosDePrueba.Pkcs12(sujeto: sujeto, desde: desde, hasta: hasta, emisor: emisor));
         return ruta;
     }
 
