@@ -298,6 +298,17 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.True(culpables.Count == 0, "RequestedTheme fuera de lo permitido: " + string.Join(", ", culpables));
     }
 
+    [Fact]
+    public void Colocar_shows_the_your_signature_card_in_light_paper()
+    {
+        // La tarjeta «Tu firma» del panel lateral enseña la apariencia sobre papel: va en papel claro, como la hoja (#55).
+        var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "ColocarPage.xaml"));
+        var tarjeta = xaml.Descendants().Single(e => e.Name.LocalName == "Image"
+            && ((string?)e.Attribute("Source") ?? "").Contains("AparienciaPng", StringComparison.Ordinal)
+            && e.Ancestors().Any(a => (string?)a.Attribute("Height") == "76"));
+        AssertLightPaperCommented(tarjeta);
+    }
+
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
 
     [Fact]

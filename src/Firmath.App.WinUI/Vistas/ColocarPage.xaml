@@ -482,8 +482,10 @@
                             FontSize="15"
                             Style="{StaticResource cuerpo-fuerte}"
                             Text="{x:Bind ViewModel.TuFirmaTitulo}" />
+                        <!-- Papel real: la tarjeta «Tu firma» enseña la apariencia sobre papel claro, con cualquier tema (#55). -->
                         <Border
                             Height="76"
+                            RequestedTheme="Light"
                             Padding="{StaticResource esp-2-margen}"
                             Background="{ThemeResource papel-hoja}"
                             BorderBrush="{ThemeResource pliegue}"
