@@ -197,6 +197,29 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Empty(culpables);
     }
 
+    [Fact]
+    public void Every_hand_written_color_in_the_WinUI_app_is_marked_as_paper_or_as_fixed()
+    {
+        // Un color escrito a mano (#RRGGBB, #AARRGGBB o Color.FromArgb) es papel real (lo que se ve sobre la hoja o se estampa
+        // en el PDF, y no cambia con el tema) o un color fijo por una razón técnica (el acento de Fluent, el respaldo de Mica,
+        // lo transparente). Cada uno lleva «papel real» o «color fijo:» en su línea o en las líneas de comentario contiguas de
+        // encima (hasta 6, sin línea en blanco de por medio). Así un color de interfaz escrito a mano no pasa sin marca.
+        var sinMarca = new List<string>();
+        foreach (var archivo in FuentesDeLaApp())
+        {
+            var lineas = File.ReadAllLines(archivo);
+            for (var i = 0; i < lineas.Length; i++)
+            {
+                if (ColorEscritoAManoRegex().IsMatch(lineas[i]) && !Marcada(lineas, i))
+                {
+                    sinMarca.Add($"{Path.GetFileName(archivo)}:{i + 1}");
+                }
+            }
+        }
+
+        Assert.True(sinMarca.Count == 0, "Colores escritos a mano sin «papel real» ni «color fijo:»: " + string.Join(", ", sinMarca));
+    }
+
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
 
     [Fact]
@@ -224,6 +247,38 @@ public sealed partial class RecursosXamlDeWinUiTests
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                      && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
 
+    private static IEnumerable<string> FuentesDeLaApp() =>
+        Directory.EnumerateFiles(CarpetaWinUi(), "*.*", SearchOption.AllDirectories)
+            .Where(f => f.EndsWith(".xaml", StringComparison.Ordinal) || f.EndsWith(".cs", StringComparison.Ordinal))
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+                     && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
+                     && !f.Contains($"{Path.DirectorySeparatorChar}Temas{Path.DirectorySeparatorChar}"));
+
+    private static bool Marcada(string[] lineas, int i)
+    {
+        // Las líneas de color seguidas forman un bloque (p. ej. los acentos de App.xaml): la marca de encima vale para todo.
+        var inicio = i;
+        while (inicio > 0 && ColorEscritoAManoRegex().IsMatch(lineas[inicio - 1]))
+        {
+            inicio--;
+        }
+
+        if (MarcaDeColorRegex().IsMatch(lineas[i]))
+        {
+            return true;
+        }
+
+        for (var j = inicio - 1; j >= 0 && j >= inicio - 6 && lineas[j].Trim().Length > 0; j--)
+        {
+            if (MarcaDeColorRegex().IsMatch(lineas[j]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static IEnumerable<string> CodigoDeLaApp() =>
         Directory.EnumerateFiles(CarpetaWinUi(), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
@@ -231,6 +286,12 @@ public sealed partial class RecursosXamlDeWinUiTests
 
     [GeneratedRegex(@"\{(?:ThemeResource|StaticResource)\s+(?<clave>[^\s}]+)\s*\}")]
     private static partial Regex ReferenciaRegex();
+
+    [GeneratedRegex(@"#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6})\b|Color\.FromArgb\(")]
+    private static partial Regex ColorEscritoAManoRegex();
+
+    [GeneratedRegex(@"papel real|color fijo:", RegexOptions.IgnoreCase)]
+    private static partial Regex MarcaDeColorRegex();
 
     [GeneratedRegex(@"(?<atributo>Padding|Margin|BorderThickness)=""\{(?:ThemeResource|StaticResource)\s+(?<clave>[^\s}]+)\s*\}""")]
     private static partial Regex ThicknessRegex();

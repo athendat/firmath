@@ -34,6 +34,7 @@ public sealed class RenderizadorDeApariencia : IAppearanceRenderer
     private const float AltoDeLinea = 15;
     private const float AltoDelLogo = 20;
 
+    // Papel real: tinta, grafito y pliegue con que se estampa la apariencia en el PDF. Son los mismos con cualquier tema (#55).
     private static readonly Color Tinta = Color.FromArgb(0xFF, 0x1E, 0x2C, 0x6E);
     private static readonly Color Grafito = Color.FromArgb(0xFF, 0x2A, 0x2A, 0x2E);
     private static readonly Color Pliegue = Color.FromArgb(0xFF, 0xE4, 0xDE, 0xD2);
@@ -71,6 +72,7 @@ public sealed class RenderizadorDeApariencia : IAppearanceRenderer
         using var destino = new CanvasRenderTarget(dispositivo, ancho, alto, Ppp);
         using (var sesion = destino.CreateDrawingSession())
         {
+            // Color fijo: transparente; el fondo de la apariencia no es papel.
             sesion.Clear(Color.FromArgb(0, 0, 0, 0));
             sesion.Antialiasing = CanvasAntialiasing.Antialiased;
             var bloque = new Rect(Margen, (alto - BloqueAlto) / 2, BloqueAncho, BloqueAlto);

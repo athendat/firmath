@@ -21,7 +21,7 @@ public sealed partial class PapelMicaBackdrop : SystemBackdrop
 {
     private const float OpacidadDelTinte = 0.85f;
 
-    // Respaldo si el diccionario no tiene el color: los mismos valores que papel-color de Papel y Papel nocturno.
+    // Color fijo: respaldo si el diccionario no tiene el color: los mismos valores que papel-color de Papel y Papel nocturno.
     private static readonly Color PapelClaroRespaldo = Color.FromArgb(0xFF, 0xF8, 0xF5, 0xEE);
     private static readonly Color PapelOscuroRespaldo = Color.FromArgb(0xFF, 0x14, 0x16, 0x1F);
 

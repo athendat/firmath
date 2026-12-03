@@ -354,7 +354,7 @@
                         Translation="0,0,16">
                         <StackPanel Spacing="{StaticResource esp-2}">
                             <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.VistaPreviaTitulo}" />
-                            <!-- La firma va sobre una página blanca: la vista previa usa siempre el papel claro. -->
+                            <!-- Papel real: la firma va sobre una página blanca: la vista previa usa siempre el papel claro. -->
                             <Grid
                                 MinHeight="92"
                                 Padding="12"
@@ -371,6 +371,7 @@
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Center"
                                     Stretch="Uniform" />
+                                <!-- Papel real: el texto «Tu trazo» de la vista previa vacía va sobre la hoja blanca (#55). -->
                                 <TextBlock
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
@@ -378,7 +379,7 @@
                                     Style="{StaticResource nota}"
                                     Text="{x:Bind ViewModel.TuTrazo}"
                                     Visibility="{x:Bind ViewModel.MuestraVistaPreviaVacia, Mode=OneWay}" />
-                                <!-- Un velo del color de la hoja que se retira de izquierda a derecha: el trazo "se escribe". -->
+                                <!-- Papel real: un velo del color de la hoja que se retira de izquierda a derecha: el trazo "se escribe". -->
                                 <Rectangle
                                     x:Name="Velo"
                                     Fill="#FFFDF8"

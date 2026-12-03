@@ -37,6 +37,7 @@ public sealed class RenderizadorDePaginasWindows : IPdfPageRenderer, IDisposable
             using var pdfPage = documento.GetPage((uint)(pagina - 1));
             var ancho = (uint)anchoEnPixeles;
             var alto = (uint)Math.Max(1, Math.Round(anchoEnPixeles * pdfPage.Size.Height / pdfPage.Size.Width));
+            // Papel real: el blanco de la página del PDF, detrás del render; no cambia con el tema (#55).
             var opciones = new PdfPageRenderOptions
             {
                 DestinationWidth = ancho,

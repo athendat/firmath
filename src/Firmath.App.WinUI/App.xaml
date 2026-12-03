@@ -19,7 +19,7 @@
                 <ResourceDictionary x:Key="Dark" Source="ms-appx:///Temas/PapelNocturno.xaml" />
             </ResourceDictionary.ThemeDictionaries>
 
-            <!-- El acento de Fluent es la tinta, y no el del usuario en Windows. Estos colores van aquí, en la propia app,
+            <!-- Color fijo: el acento de Fluent es la tinta, y no el del usuario en Windows. Estos colores van aquí, en la propia app,
                  y no en un diccionario de tema: Fluent lee el acento la primera vez que un control usa sus pinceles, así que
                  tienen que estar antes de que se cree ninguna ventana. Sin ellos, los interruptores, las casillas y los
                  botones de acento saldrían en azul de Windows. -->
