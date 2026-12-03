@@ -24,11 +24,17 @@
                  tienen que estar antes de que se cree ninguna ventana. Sin ellos, los interruptores, las casillas y los
                  botones de acento saldrían en azul de Windows. -->
             <Color x:Key="SystemAccentColor">#3D4C9B</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
             <Color x:Key="SystemAccentColorDark1">#1E2C6E</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
             <Color x:Key="SystemAccentColorDark2">#121A45</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
             <Color x:Key="SystemAccentColorDark3">#121A45</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
             <Color x:Key="SystemAccentColorLight1">#7F92E0</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
             <Color x:Key="SystemAccentColorLight2">#9FB0F0</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
             <Color x:Key="SystemAccentColorLight3">#C3CEF6</Color>
 
             <!-- Radios Fluent: 4 px en controles y 8 px en superficies. -->

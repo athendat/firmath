@@ -2,6 +2,7 @@
 // Copyright © 2026 ATHENDAT S.R.L.
 
 using System.Text.RegularExpressions;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace Firmath.Windows.Common.Tests;
@@ -200,24 +201,31 @@ public sealed partial class RecursosXamlDeWinUiTests
     [Fact]
     public void Cada_color_escrito_a_mano_de_la_app_WinUI_es_papel_real_o_color_fijo()
     {
-        // Un color escrito a mano (#RRGGBB, #AARRGGBB o Color.FromArgb) es papel real (lo que se ve sobre la hoja o se estampa
-        // en el PDF, y no cambia con el tema) o un color fijo por una razón técnica (el acento de Fluent, el respaldo de Mica,
-        // lo transparente). Cada uno lleva «papel real» o «color fijo:» en su línea o en las líneas de comentario contiguas de
-        // encima (hasta 6, sin línea en blanco de por medio). Así un color de interfaz escrito a mano no pasa sin marca.
+        // Un color escrito a mano es papel real (lo que se ve sobre la hoja o se estampa en el PDF, y no cambia con el tema) o un
+        // color fijo por una razón técnica (el acento de Fluent, el respaldo de Mica, el respaldo de un color del esquema). Cuenta
+        // como escrito a mano: un #RGB, #RGBA, #RRGGBB o #AARRGGBB; un nombre de color (White, Black…) como valor de un atributo de
+        // color o de un Setter de color; un Color con texto en un diccionario; Colors.Nombre o Microsoft.UI.Colors.Nombre en C#;
+        // Color.FromArgb, ColorHelper.FromArgb o new Color { … }. Transparent no cuenta: no es una decisión de color, así que se
+        // deja fuera de la guarda. La marca «papel real» o «color fijo:» tiene que estar en un comentario: en la misma línea, o en
+        // el bloque de comentario contiguo que termina justo encima del elemento (XAML) o de la línea (C#). Una línea de código
+        // entre medias rompe la asociación.
         var sinMarca = new List<string>();
         foreach (var archivo in FuentesDeLaApp())
         {
             var lineas = File.ReadAllLines(archivo);
-            for (var i = 0; i < lineas.Length; i++)
+            var indices = archivo.EndsWith(".xaml", StringComparison.Ordinal)
+                ? LiteralesDeColorEnXaml(archivo).ToList()
+                : LiteralesDeColorEnCodigo(lineas).ToList();
+            foreach (var indice in indices.Distinct())
             {
-                if (ColorEscritoAManoRegex().IsMatch(lineas[i]) && !TieneMarcaDeColor(lineas, i))
+                if (!EstaMarcado(lineas, indice))
                 {
-                    sinMarca.Add($"{Path.GetFileName(archivo)}:{i + 1}");
+                    sinMarca.Add($"{Path.GetFileName(archivo)}:{indice + 1}");
                 }
             }
         }
 
-        Assert.True(sinMarca.Count == 0, "Colores escritos a mano sin «papel real» ni «color fijo:»: " + string.Join(", ", sinMarca));
+        Assert.True(sinMarca.Count == 0, "Colores escritos a mano sin «papel real» ni «color fijo:» en un comentario: " + string.Join(", ", sinMarca));
     }
 
     [Fact]
@@ -346,25 +354,107 @@ public sealed partial class RecursosXamlDeWinUiTests
         ArchivosDeLaApp(".xaml", ".cs")
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}Temas{Path.DirectorySeparatorChar}"));
 
-    private static bool TieneMarcaDeColor(string[] lineas, int i)
+    private static readonly string[] AtributosDeColor = ["Background", "Foreground", "Fill", "Stroke", "BorderBrush", "Color"];
+
+    private static IEnumerable<int> LiteralesDeColorEnXaml(string archivo)
     {
-        // Las líneas de color seguidas forman un bloque (p. ej. los acentos de App.xaml): la marca de encima vale para todo.
-        var inicio = i;
-        while (inicio > 0 && ColorEscritoAManoRegex().IsMatch(lineas[inicio - 1]))
+        // Devuelve la línea (base 0) de cada elemento que fija un color escrito a mano: en un atributo de color, en el Value de un
+        // Setter cuya Property es de color, o en el texto de un Color de diccionario. Va por elementos, así que el comentario se
+        // busca justo encima de la etiqueta de apertura, como pide la guarda.
+        var documento = XDocument.Load(archivo, LoadOptions.SetLineInfo);
+        foreach (var elemento in documento.Descendants())
         {
-            inicio--;
-        }
-
-        if (MarcaDeColorRegex().IsMatch(lineas[i]))
-        {
-            return true;
-        }
-
-        for (var j = inicio - 1; j >= 0 && j >= inicio - 6 && lineas[j].Trim().Length > 0; j--)
-        {
-            if (MarcaDeColorRegex().IsMatch(lineas[j]))
+            var valores = elemento.Attributes()
+                .Where(a => AtributosDeColor.Contains(a.Name.LocalName))
+                .Select(a => a.Value)
+                .ToList();
+            if (elemento.Name.LocalName == "Setter" && AtributosDeColor.Contains((string?)elemento.Attribute("Property") ?? ""))
             {
-                return true;
+                valores.Add((string?)elemento.Attribute("Value") ?? "");
+            }
+
+            if (elemento.Name.LocalName == "Color")
+            {
+                valores.Add(elemento.Value);
+            }
+
+            if (valores.Any(EsColorEscritoAMano))
+            {
+                yield return ((IXmlLineInfo)elemento).LineNumber - 1;
+            }
+        }
+    }
+
+    private static IEnumerable<int> LiteralesDeColorEnCodigo(string[] lineas)
+    {
+        for (var i = 0; i < lineas.Length; i++)
+        {
+            if (!lineas[i].TrimStart().StartsWith("//", StringComparison.Ordinal) && ColorEscritoAManoCodigoRegex().IsMatch(lineas[i]))
+            {
+                yield return i;
+            }
+        }
+    }
+
+    private static bool EsColorEscritoAMano(string valor)
+    {
+        var texto = valor.Trim();
+        return ColorHexadecimalRegex().IsMatch(texto) || ColorNombradoRegex().IsMatch(texto);
+    }
+
+    private static bool EstaMarcado(string[] lineas, int indice) =>
+        MarcaEnComentarioDeLaLinea(lineas[indice]) || MarcaEnBloqueDeComentarioEncima(lineas, indice);
+
+    private static bool MarcaEnComentarioDeLaLinea(string linea)
+    {
+        // La marca cuenta solo si va después del inicio de un comentario (// o <!--) en la misma línea.
+        var marca = MarcaDeColorRegex().Match(linea);
+        if (!marca.Success)
+        {
+            return false;
+        }
+
+        var inicios = new[] { linea.IndexOf("//", StringComparison.Ordinal), linea.IndexOf("<!--", StringComparison.Ordinal) }
+            .Where(k => k >= 0);
+        return inicios.Any(k => k < marca.Index);
+    }
+
+    private static bool MarcaEnBloqueDeComentarioEncima(string[] lineas, int indice)
+    {
+        // El bloque de comentario contiguo que termina en la línea de encima (// seguidas, o un <!-- … --> de varias líneas).
+        var j = indice - 1;
+        if (j < 0)
+        {
+            return false;
+        }
+
+        var encima = lineas[j].Trim();
+        if (encima.StartsWith("//", StringComparison.Ordinal))
+        {
+            for (; j >= 0 && lineas[j].Trim().StartsWith("//", StringComparison.Ordinal); j--)
+            {
+                if (MarcaDeColorRegex().IsMatch(lineas[j]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        if (encima.EndsWith("-->", StringComparison.Ordinal))
+        {
+            for (; j >= 0; j--)
+            {
+                if (MarcaDeColorRegex().IsMatch(lineas[j]))
+                {
+                    return true;
+                }
+
+                if (lineas[j].Contains("<!--", StringComparison.Ordinal))
+                {
+                    return false;
+                }
             }
         }
 
@@ -420,8 +510,14 @@ public sealed partial class RecursosXamlDeWinUiTests
     [GeneratedRegex(@"\{(?:ThemeResource|StaticResource)\s+(?<clave>[^\s}]+)\s*\}")]
     private static partial Regex ReferenciaRegex();
 
-    [GeneratedRegex(@"#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6})\b|Color\.FromArgb\(")]
-    private static partial Regex ColorEscritoAManoRegex();
+    [GeneratedRegex(@"#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{3})\b|Color\.FromArgb\(|ColorHelper\.FromArgb\(|\bColors\.(?!Transparent\b)[A-Z]\w*|new\s+(?:Windows\.UI\.|Microsoft\.UI\.)?Color\s*\{")]
+    private static partial Regex ColorEscritoAManoCodigoRegex();
+
+    [GeneratedRegex(@"^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")]
+    private static partial Regex ColorHexadecimalRegex();
+
+    [GeneratedRegex(@"^(?:White|Black|Red|Green|Blue|Gray|Grey|Navy|Silver|Yellow|Orange|Purple|Brown|Pink|Cyan|Magenta|Lime|Olive|Maroon|Teal|Aqua|Fuchsia|DarkGray|LightGray|Gold)$", RegexOptions.IgnoreCase)]
+    private static partial Regex ColorNombradoRegex();
 
     [GeneratedRegex(@"papel real|color fijo:", RegexOptions.IgnoreCase)]
     private static partial Regex MarcaDeColorRegex();

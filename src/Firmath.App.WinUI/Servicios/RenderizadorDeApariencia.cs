@@ -34,9 +34,11 @@ public sealed class RenderizadorDeApariencia : IAppearanceRenderer
     private const float AltoDeLinea = 15;
     private const float AltoDelLogo = 20;
 
-    // Papel real: tinta, grafito y pliegue con que se estampa la apariencia en el PDF. Son los mismos con cualquier tema (#55).
+    // Papel real: tinta de la apariencia estampada en el PDF; igual con cualquier tema (#55).
     private static readonly Color Tinta = Color.FromArgb(0xFF, 0x1E, 0x2C, 0x6E);
+    // Papel real: grafito de la apariencia estampada en el PDF (#55).
     private static readonly Color Grafito = Color.FromArgb(0xFF, 0x2A, 0x2A, 0x2E);
+    // Papel real: pliegue de la apariencia estampada en el PDF (#55).
     private static readonly Color Pliegue = Color.FromArgb(0xFF, 0xE4, 0xDE, 0xD2);
 
     /// <inheritdoc />

@@ -18,6 +18,7 @@
         <Style x:Key="esquina" TargetType="Border">
             <Setter Property="Width" Value="8" />
             <Setter Property="Height" Value="8" />
+            <!-- Papel real: el asa de la esquina se dibuja sobre la hoja blanca; es papel con cualquier tema (#55). -->
             <Setter Property="Background" Value="White" />
             <Setter Property="BorderBrush" Value="{ThemeResource tinta}" />
             <Setter Property="BorderThickness" Value="1.5" />
