@@ -10,3 +10,7 @@ La historia 17 de la fase 1 hizo de la Mesa la única pantalla principal, sin pe
 - El icono de la sección elegida va relleno: con tinta en el tema claro y con papel en el oscuro.
 - La tarjeta del certificado predeterminado, que en Windows va al pie de la barra lateral, va en Android arriba de la Mesa. El icono de Certificados no lleva insignia de «vence pronto».
 - Sustituye en Android a la historia 17, como el ADR 0004 la sustituyó en Windows.
+
+## Nota (2026-12-03, #35)
+
+Desde el ADR 0007 no hay tema oscuro en la 1.0: el icono de la sección elegida va relleno solo en tinta. El relleno en papel para el tema oscuro, de esta decisión, ya no aplica.
