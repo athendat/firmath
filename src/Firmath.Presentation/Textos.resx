@@ -455,7 +455,7 @@
   </data>
   <data name="Ajustes_TemaDelSistemaAndroid" xml:space="preserve">
     <value>Del sistema</value>
-    <comment>Solo Android: el tercer tema en MAUI hasta la etapa 2 del rediseño. En Windows es Como Windows.</comment>
+    <comment>Solo Android: la opción de Ajustes que muestra Papel. En Windows la opción es Como Windows.</comment>
   </data>
   <data name="Ajustes_RecordarEtiqueta" xml:space="preserve">
     <value>Recordar dónde coloco la firma</value>

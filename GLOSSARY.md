@@ -90,11 +90,11 @@ El tema claro propio de FIRMATH, con la paleta de papel y tinta. En el selector 
 _Avoid_: tema claro, modo claro
 
 **Como Windows**:
-El tercer tema en Windows: adopta el aspecto nativo de Windows (sus colores, su color de acento y sus materiales), siempre en su variante clara, aunque Windows esté en modo oscuro (ADR 0007). Conserva la tipografía de FIRMATH.
+La opción de Ajustes en Windows que adopta el aspecto nativo de Windows (sus colores, su color de acento y sus materiales), siempre en su variante clara, aunque Windows esté en modo oscuro (ADR 0007). Conserva la tipografía de FIRMATH.
 _Avoid_: modo del sistema, automático
 
 **Del sistema**:
-El tercer tema en Android: muestra Papel, también con el teléfono en modo noche (ADR 0007). No adopta el aspecto nativo de Android.
+La opción de Ajustes en Android que muestra Papel, también con el teléfono en modo noche (ADR 0007). No adopta el aspecto nativo de Android.
 _Avoid_: automático, Material You
 
 **Sección**:

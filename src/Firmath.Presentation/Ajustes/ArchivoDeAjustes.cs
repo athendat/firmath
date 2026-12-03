@@ -99,7 +99,7 @@ internal sealed record DatosDeAjustes(
         Ventana);
 
     /// <summary>
-    /// "ComoWindows" es el nombre que tenía el tercer tema en versiones anteriores y se sigue leyendo como tal. "Oscuro" (Papel
+    /// "ComoWindows" es el nombre que tenía la opción Como Windows en versiones anteriores y se sigue leyendo como tal. "Oscuro" (Papel
     /// nocturno) se retiró en la 1.0 (ADR 0007): se lee como Claro.
     /// </summary>
     private static Tema? LeerTema(string? texto) => texto switch

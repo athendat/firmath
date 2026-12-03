@@ -97,7 +97,7 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void El_tercer_tema_se_puede_elegir_desde_Ajustes()
+    public void La_opcion_Del_sistema_se_puede_elegir_desde_Ajustes()
     {
         var ajustes = _e.Crear<AjustesViewModel>();
 
@@ -153,7 +153,7 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void El_tercer_tema_de_Android_se_llama_Del_sistema_y_Windows_sigue_como_Como_Windows()
+    public void La_opcion_de_Android_se_llama_Del_sistema_y_la_de_Windows_Como_Windows()
     {
         var ajustes = _e.Crear<AjustesViewModel>();
 
