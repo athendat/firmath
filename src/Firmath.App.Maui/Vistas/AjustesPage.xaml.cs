@@ -16,8 +16,6 @@ public partial class AjustesPage : ContentPage
     {
         InitializeComponent();
         BindingContextChanged += (_, _) => AlCambiarElContexto();
-        Loaded += (_, _) => Application.Current!.RequestedThemeChanged += AlCambiarElTema;
-        Unloaded += (_, _) => Application.Current!.RequestedThemeChanged -= AlCambiarElTema;
     }
 
     private void AlCambiarElContexto()
@@ -45,8 +43,7 @@ public partial class AjustesPage : ContentPage
     }
 
     // La opción elegida va en tinta, con el texto sobre-tinta y en negrita; las demás, con lo del estilo. Se pone aquí
-    // y no con DataTrigger porque al soltarse un trigger MAUI devuelve el color que tenía al activarse, del tema
-    // anterior, y el texto quedaba con ese color tras cambiar de tema en caliente.
+    // y no con DataTrigger: al soltarse, un trigger MAUI devuelve el color que tenía al activarse.
     private void PintarOpcionesDeTema()
     {
         if (_modelo is null)
@@ -77,25 +74,4 @@ public partial class AjustesPage : ContentPage
             boton.FontAttributes = FontAttributes.None;
         }
     }
-
-    // Tras cambiar el tema en caliente, el carril y la bolita apagados de Android se quedaban con lo del tema anterior.
-    private void AlCambiarElTema(object? remitente, AppThemeChangedEventArgs e) =>
-        Dispatcher.Dispatch(RefrescarInterruptores);
-
-    private void RefrescarInterruptores()
-    {
-        RefrescarInterruptor(InterruptorRecordarColocacion);
-        RefrescarInterruptor(InterruptorAnadirSelloDeTiempo);
-    }
-
-    private static void RefrescarInterruptor(Switch interruptor)
-    {
-        // Soltar y volver a poner el color obliga a MAUI a repintar el interruptor con el color del tema nuevo.
-        interruptor.RemoveDynamicResource(Switch.OnColorProperty);
-        interruptor.ClearValue(Switch.OnColorProperty);
-        interruptor.SetDynamicResource(Switch.OnColorProperty, "tinta");
-        RefrescarInterruptorEnLaPlataforma(interruptor);
-    }
-
-    static partial void RefrescarInterruptorEnLaPlataforma(Switch interruptor);
 }

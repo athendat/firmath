@@ -22,7 +22,7 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        // El tema guardado en Ajustes, antes de dibujar nada (sin él, Del sistema).
+        // El tema guardado en Ajustes, antes de dibujar nada (sin él, Claro, el predeterminado).
         _servicios.GetRequiredService<IThemeService>().Aplicar(TemaGuardado());
         var ventana = new Window(_servicios.GetRequiredService<AppShell>());
         ventana.Created += async (_, _) =>
@@ -46,8 +46,8 @@ public partial class App : Application
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Ajustes ilegibles: la app abre igual, con el tema por defecto.
-            return Tema.DelSistema;
+            // Ajustes ilegibles: la app abre igual, con el tema predeterminado (Claro, AjustesDeUsuario.Predeterminados).
+            return Tema.Claro;
         }
     }
 }
