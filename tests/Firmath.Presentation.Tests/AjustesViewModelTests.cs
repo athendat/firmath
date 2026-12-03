@@ -63,6 +63,24 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Si_no_se_puede_guardar_el_tema_se_ve_el_error_y_queda_aplicado_el_guardado()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+        ajustes.Tema = Tema.Claro;
+        _e.AlmacenAjustes.FallaAlGuardar = true;
+
+        ajustes.Tema = Tema.Oscuro;
+
+        Assert.True(ajustes.HayError);
+        Assert.Equal("Sin permiso para guardar", ajustes.ErrorPalabra);
+        Assert.Equal(Tema.Claro, ajustes.Tema);
+        Assert.True(ajustes.EsClaro);
+        Assert.False(ajustes.EsOscuro);
+        Assert.Equal(Tema.Claro, _e.Crear<AjustesViewModel>().Tema);
+        Assert.Equal([Tema.Claro], _e.ServicioDeTema.Aplicados);
+    }
+
+    [Fact]
     public void Las_opciones_de_tema_son_Claro_Oscuro_y_Sistema_y_no_hay_Como_Windows_ni_Del_sistema()
     {
         // La 1.0 de Windows ofrece tres temas (#53): ni «Como Windows» ni «Del sistema», que eran de la versión anterior.
