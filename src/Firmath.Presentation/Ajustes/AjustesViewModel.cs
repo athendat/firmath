@@ -190,7 +190,7 @@ public sealed partial class AjustesViewModel : ObservableObject
         }
     }
 
-    /// <summary>La opción «Sistema» del selector de tema: sigue al esquema de Windows.</summary>
+    /// <summary>La opción «Sistema» del selector de tema: sigue al esquema claro u oscuro del sistema.</summary>
     public bool EsSistema
     {
         get => Tema == Tema.Sistema;

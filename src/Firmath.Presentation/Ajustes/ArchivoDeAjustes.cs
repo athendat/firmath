@@ -104,8 +104,8 @@ internal sealed record DatosDeAjustes(
     private static Tema LeerTema(object? guardado) => guardado is JsonElement { ValueKind: JsonValueKind.String } texto
         ? texto.GetString() switch
         {
-            "Claro" => Tema.Claro,
-            "Oscuro" => Tema.Oscuro,
+            nameof(Tema.Claro) => Tema.Claro,
+            nameof(Tema.Oscuro) => Tema.Oscuro,
             _ => Tema.Sistema,
         }
         : Tema.Sistema;
