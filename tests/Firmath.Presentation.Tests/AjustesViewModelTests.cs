@@ -54,12 +54,15 @@ public sealed class AjustesViewModelTests : IDisposable
     [InlineData(Tema.Sistema)]
     public void Elegir_un_tema_lo_guarda_y_lo_aplica_una_vez(Tema elegido)
     {
+        // Se parte de otro tema: elegir el que ya está guardado no es un cambio (ver Volver_a_elegir_el_tema_ya_guardado...).
         var ajustes = _e.Crear<AjustesViewModel>();
+        var previo = elegido == Tema.Claro ? Tema.Oscuro : Tema.Claro;
+        ajustes.Tema = previo;
 
         ajustes.Tema = elegido;
 
         Assert.Equal(elegido, _e.Crear<AjustesViewModel>().Tema);
-        Assert.Equal([elegido], _e.ServicioDeTema.Aplicados);
+        Assert.Equal([previo, elegido], _e.ServicioDeTema.Aplicados);
     }
 
     [Fact]
