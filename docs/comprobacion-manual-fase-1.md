@@ -18,7 +18,7 @@ Para Android, despliega la app MAUI (`net11.0-android`) en un teléfono o emulad
 Sin tocar el ratón, en cada pantalla (Bienvenida, Importar, Crear firma, Mesa, Colocar, Confirmar, Firmado, Verificar, Mis certificados, Ajustes):
 
 - [ ] Tab y Mayús+Tab recorren todos los controles en un orden lógico, sin trampas de foco.
-- [ ] El anillo de foco se ve siempre en el tema claro, también con Windows en modo oscuro.
+- [ ] El anillo de foco se ve en Claro y en Oscuro.
 - [ ] Enter y Espacio activan botones, pestañas y casillas.
 - [ ] Colocar: la firma se mueve con las flechas y se cambia de tamaño con el teclado; Esc y Atrás funcionan.
 - [ ] Mesa: se elige un archivo y se abre un reciente solo con teclado.
@@ -43,10 +43,9 @@ En cada una: nada se corta, no hay barras de desplazamiento horizontales, los bo
 
 ## 4. Temas y movimiento
 
-- [ ] Solo «Claro» y «Como Windows» en Ajustes de la app de Windows; el cambio se aplica al instante y se conserva al reabrir.
-- [ ] Con Windows en modo oscuro, «Como Windows» se ve claro: también la barra de título, los menús y los diálogos. Cambiar el modo de Windows con la app abierta no la oscurece.
+- [ ] La app de Windows ofrece «Claro», «Oscuro» y «Sistema» en Ajustes; el cambio se aplica al instante y se conserva al reabrir. Los pasos detallados de cada tema están en el punto 13.
 - [ ] Solo «Claro» y «Del sistema» en la app de Android; las dos se ven en papel aunque el teléfono esté en modo noche.
-- [ ] Un ajustes.json antiguo con «Oscuro» se abre como «Claro», sin error.
+- [ ] Un ajustes.json antiguo con «Claro» u «Oscuro» conserva ese tema; uno con «ComoWindows», «DelSistema» o un valor desconocido se abre como «Sistema», sin error.
 - [ ] El PDF siempre se ve con su color real.
 - [ ] Con la reducción de movimiento activada en el sistema (Windows: Accesibilidad > Efectos visuales > Efectos de animación; Android: Quitar animaciones) no hay animaciones en ninguna de las dos apps.
 
@@ -130,6 +129,25 @@ Solo a mano. El certificado `.p12` personal nunca se copia al repositorio ni se 
 - [ ] Con los textos legales sin aceptar, el certificado espera en «Antes de empezar»; al aceptar, se abre Importar con ese archivo.
 - [ ] «Firmar con FIRMATH» en el menú del Explorador sale solo sobre un PDF, no sobre un `.p12` ni un `.pfx`.
 - [ ] «Abrir con» de un PDF se comporta como antes: abre Colocar, o Importar si falta el certificado.
+
+## 13. Windows: temas (Claro, Oscuro y Sistema)
+
+**Aviso:** `winapp ui` mueve el ratón y el teclado. Avisa antes y no uses el equipo durante las tandas.
+
+- [ ] **Cambios con clics reales.** Con la barra lateral visible, haz 120 cambios de tema en 6 tandas de 20, relanzando la app entre tandas. Dentro de cada tanda, repite cinco veces la secuencia Oscuro → Claro → Sistema → Claro, con un clic en cada opción:
+
+   ```powershell
+   winapp ui invoke DestinoAjustes -a Firmath.App.WinUI
+   winapp ui click "Oscuro" --type RadioButton -a Firmath.App.WinUI
+   ```
+
+   Tras cada clic, la app sigue abierta y `ajustes.json` (en `%LOCALAPPDATA%\Packages\<paquete>\LocalState\` si la app va empaquetada, o en `%LOCALAPPDATA%\FIRMATH\` si no) guarda el tema del clic. Esperado: 0 cierres.
+- [ ] **«Sistema» en vivo.** Con «Sistema» elegido y la app abierta, cambia el modo de Windows de claro a oscuro y de oscuro a claro: en Configuración → Personalización → Colores, «Elige tu modo»; o con el valor `AppsUseLightTheme` de `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`. La ventana, el Mica, la barra de título y la barra lateral cambian solos en unos segundos, en los dos sentidos.
+- [ ] **Claro y Oscuro no siguen a Windows.** Con cada uno elegido, cambia el modo de Windows. La app no cambia.
+- [ ] **Arranque sin destello.** Con Oscuro guardado, cierra y abre la app con Windows en oscuro y con Windows en claro. La ventana aparece ya oscura, sin ningún fotograma claro.
+- [ ] **La opción elegida se lee.** Tras hacer clic en cada opción y apartar el ratón, la opción elegida conserva su relleno y su texto se lee, en Claro y en Oscuro.
+- [ ] **Los tooltips siguen al tema elegido.** Por ejemplo, el del enlace de ATHENDAT al pie de Ajustes, con Claro elegido y Windows en oscuro.
+- [ ] **Al terminar.** Deja el modo de Windows y el tema de la app como estaban.
 
 ## Pendientes externos (fuera de esta fase)
 

@@ -25,7 +25,7 @@
                                     <VisualState x:Name="Unchecked" />
                                     <VisualState x:Name="Checked">
                                         <VisualState.Setters>
-                                            <Setter Target="Raiz.Background" Value="{ThemeResource tinta-media}" />
+                                            <Setter Target="Marca.Opacity" Value="1" />
                                             <Setter Target="Contenido.Foreground" Value="{ThemeResource sobre-tinta}" />
                                         </VisualState.Setters>
                                     </VisualState>
@@ -42,6 +42,11 @@
                                     <VisualState x:Name="Disabled" />
                                 </VisualStateGroup>
                             </VisualStateManager.VisualStateGroups>
+                            <Border
+                                x:Name="Marca"
+                                Background="{ThemeResource tinta-media}"
+                                CornerRadius="6"
+                                Opacity="0" />
                             <ContentPresenter
                                 x:Name="Contenido"
                                 Padding="{TemplateBinding Padding}"
