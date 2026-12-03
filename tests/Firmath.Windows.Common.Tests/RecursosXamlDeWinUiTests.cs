@@ -8,8 +8,8 @@ namespace Firmath.Windows.Common.Tests;
 
 /// <summary>
 /// Guardas sobre los diccionarios de recursos de la app WinUI: un recurso que falta en un tema o de
-/// tipo equivocado no falla al compilar, sino al cargar la página o al arrancar. La 1.0 tiene un solo tema, Papel
-/// (ADR 0007), y no cambia de tema con la app abierta (#2).
+/// tipo equivocado no falla al compilar, sino al cargar la página o al arrancar. Los dos temas, Papel y Papel nocturno,
+/// tienen las mismas claves; el tema lo decide la ventana y no se cambia en otro sitio (#53, #2).
 /// </summary>
 public sealed partial class RecursosXamlDeWinUiTests
 {
@@ -33,18 +33,30 @@ public sealed partial class RecursosXamlDeWinUiTests
             .ToDictionary(e => (string)e.Attribute(X + "Key")!, e => e.Name.LocalName);
 
     [Fact]
-    public void La_app_usa_Papel_como_su_unico_tema_claro_y_oscuro_y_arranca_en_claro()
+    public void La_app_tiene_los_temas_Papel_y_Papel_nocturno_y_sigue_al_sistema()
     {
-        // Sin Como Windows ni modo oscuro en la 1.0 (ADR 0007): los dos diccionarios de tema son Papel, y la app fija Claro.
+        // Los dos diccionarios de tema son Papel (claro) y Papel nocturno (oscuro). Ninguno de los dos se fija en App.xaml:
+        // el tema lo decide la ventana (#53), y sin RequestedTheme la app sigue al sistema por defecto.
         var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Root!;
         var temas = app.Descendants()
             .Where(e => e.Name.LocalName == "ResourceDictionary" && e.Attribute(X + "Key") is not null)
             .ToDictionary(e => (string)e.Attribute(X + "Key")!, e => (string?)e.Attribute("Source"));
 
         Assert.Equal("ms-appx:///Temas/Papel.xaml", temas["Light"]);
-        Assert.Equal("ms-appx:///Temas/Papel.xaml", temas["Dark"]);
-        Assert.Equal("Light", (string?)app.Attribute("RequestedTheme"));
+        Assert.Equal("ms-appx:///Temas/PapelNocturno.xaml", temas["Dark"]);
+        Assert.Null(app.Attribute("RequestedTheme"));
         Assert.False(File.Exists(Path.Combine(CarpetaWinUi(), "Temas", "ComoWindowsClaro.xaml")));
+    }
+
+    [Fact]
+    public void Papel_y_Papel_nocturno_tienen_exactamente_las_mismas_claves_x_Key()
+    {
+        // Un token que falta en un tema se nota al cambiar de tema, no al compilar: las dos paletas tienen las mismas claves.
+        var claro = Claves("Temas/Papel.xaml").Keys.ToHashSet();
+        var oscuro = Claves("Temas/PapelNocturno.xaml").Keys.ToHashSet();
+
+        Assert.Empty(claro.Except(oscuro));
+        Assert.Empty(oscuro.Except(claro));
     }
 
     [Fact]
@@ -120,15 +132,16 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     [Fact]
-    public void Ningun_codigo_de_la_app_cambia_RequestedTheme_en_tiempo_de_ejecucion()
+    public void Solo_la_ventana_principal_asigna_RequestedTheme_y_una_sola_vez()
     {
-        // Cambiar el modo con la ventana abierta hace que todo el contenido vuelva a resolver sus recursos: en la 1.0 el
-        // tema se fija en App.xaml y no cambia (#2).
-        var culpables = CodigoDeLaApp()
-            .Where(f => Regex.IsMatch(File.ReadAllText(f), @"\bRequestedTheme\s*="))
-            .Select(Path.GetFileName);
+        // El tema es un solo interruptor (#53): RequestedTheme de la raíz de MainWindow, una asignación por cambio. Asignarlo
+        // en otro sitio, o repetirlo, es el cambio de tema con la ventana abierta que cerró la app (#2).
+        var asignaciones = CodigoDeLaApp()
+            .Select(f => (Archivo: Path.GetFileName(f), Veces: Regex.Matches(File.ReadAllText(f), @"\bRequestedTheme\s*=").Count))
+            .Where(a => a.Veces > 0)
+            .ToList();
 
-        Assert.Empty(culpables);
+        Assert.Equal([("MainWindow.xaml.cs", 1)], asignaciones);
     }
 
     [Fact]

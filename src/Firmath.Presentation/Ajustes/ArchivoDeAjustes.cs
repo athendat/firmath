@@ -76,8 +76,9 @@ public sealed class ArchivoDeAjustes(string ruta, IReadOnlyList<string>? carpeta
 }
 
 /// <summary>
-/// La forma del JSON. Los campos que faltan usan el valor predeterminado al leer. Una clave «Tema» de versiones anteriores
-/// no tiene campo: se ignora al leer y no se vuelve a escribir (ADR 0007).
+/// La forma del JSON. Los campos que faltan usan el valor predeterminado al leer. El tema se guarda por su nombre; se lee
+/// como <see cref="object"/> para que un valor que no es texto (o de una versión anterior) no tire el resto del archivo: cualquier
+/// cosa que no sea «Claro» ni «Oscuro» se lee como Sistema.
 /// </summary>
 internal sealed record DatosDeAjustes(
     string? CarpetaDeFirmados,
@@ -85,10 +86,11 @@ internal sealed record DatosDeAjustes(
     bool? RecordarColocacion,
     bool? AnadirSelloDeTiempo,
     string? DireccionDelSello,
-    EstadoDeVentana? Ventana = null)
+    EstadoDeVentana? Ventana = null,
+    [property: JsonPropertyName("Tema")] object? TemaGuardado = null)
 {
     public static DatosDeAjustes De(AjustesDeUsuario a) => new(
-        a.CarpetaDeFirmados, a.SufijoDelFirmado, a.RecordarColocacion, a.AnadirSelloDeTiempo, a.DireccionDelSello, a.Ventana);
+        a.CarpetaDeFirmados, a.SufijoDelFirmado, a.RecordarColocacion, a.AnadirSelloDeTiempo, a.DireccionDelSello, a.Ventana, a.Tema.ToString());
 
     public AjustesDeUsuario A(AjustesDeUsuario p) => new(
         CarpetaDeFirmados ?? p.CarpetaDeFirmados,
@@ -96,7 +98,17 @@ internal sealed record DatosDeAjustes(
         RecordarColocacion ?? p.RecordarColocacion,
         AnadirSelloDeTiempo ?? p.AnadirSelloDeTiempo,
         DireccionDelSello ?? p.DireccionDelSello,
-        Ventana);
+        Ventana,
+        LeerTema(TemaGuardado));
+
+    private static Tema LeerTema(object? guardado) => guardado is JsonElement { ValueKind: JsonValueKind.String } texto
+        ? texto.GetString() switch
+        {
+            nameof(Tema.Claro) => Tema.Claro,
+            nameof(Tema.Oscuro) => Tema.Oscuro,
+            _ => Tema.Sistema,
+        }
+        : Tema.Sistema;
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true)]

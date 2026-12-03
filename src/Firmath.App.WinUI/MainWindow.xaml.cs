@@ -3,6 +3,7 @@
 
 using Firmath.App.WinUI.Servicios;
 using Firmath.App.WinUI.Vistas;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Navegacion;
 
@@ -25,7 +26,8 @@ namespace Firmath.App.WinUI;
 /// <summary>
 /// Ventana principal: el splash como capa mientras la app se inicializa, barra de título propia, el material de Papel (Mica teñido
 /// con papel; en Windows 10, el fondo sólido), la barra lateral con los destinos de primer nivel y el Frame donde se navega entre
-/// pantallas. Todo es claro, también con Windows en modo oscuro (ADR 0007).
+/// pantallas. El tema lo decide el interruptor de la raíz (<see cref="AplicarTema"/>); lo que no es XAML sigue a
+/// <c>ActualThemeChanged</c> de la raíz (#53).
 /// </summary>
 public sealed partial class MainWindow : Window
 {
@@ -57,16 +59,33 @@ public sealed partial class MainWindow : Window
         SetTitleBar(BarraDeTitulo);
         AppWindow.SetIcon("Assets/AppIcon.ico");
 
-        // El material es el Mica de Papel, puesto una vez: la app no cambia de tema con la ventana abierta (#2).
+        // El material es el Mica de Papel; su tinte sigue al esquema actual (PapelMicaBackdrop).
         if (PapelMicaBackdrop.Disponible)
         {
             Raiz.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
             SystemBackdrop = new PapelMicaBackdrop();
         }
 
-        // La barra de título es clara siempre: la app no tiene modo oscuro en la 1.0 (ADR 0007).
-        AppWindow.TitleBar.PreferredTheme = TitleBarTheme.Light;
+        // La barra de título sigue al esquema actual, también cuando cambia con la ventana abierta.
+        Raiz.ActualThemeChanged += (_, _) => AplicarEsquemaALaBarra();
+        Raiz.Loaded += (_, _) => AplicarEsquemaALaBarra();
+        AplicarEsquemaALaBarra();
     }
+
+    /// <summary>
+    /// Aplica el tema a la ventana. Es el único interruptor: <c>RequestedTheme</c> de la raíz (Claro → Light, Oscuro → Dark,
+    /// Sistema → Default). Nada más se reasigna al cambiar de tema; el resto reacciona a <c>ActualThemeChanged</c> (#53).
+    /// </summary>
+    internal void AplicarTema(Tema tema) => Raiz.RequestedTheme = tema switch
+    {
+        Tema.Claro => ElementTheme.Light,
+        Tema.Oscuro => ElementTheme.Dark,
+        _ => ElementTheme.Default,
+    };
+
+    /// <summary>La barra de título toma el esquema que la raíz muestra en este momento.</summary>
+    private void AplicarEsquemaALaBarra() =>
+        AppWindow.TitleBar.PreferredTheme = Raiz.ActualTheme == ElementTheme.Dark ? TitleBarTheme.Dark : TitleBarTheme.Light;
 
     /// <summary>
     /// Esc, Alt+Izquierda y la tecla Atrás son «atrás»: primero lo que la pantalla visible consume (una confirmación abierta, como en

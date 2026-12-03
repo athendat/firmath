@@ -2,22 +2,21 @@
 <Application
     x:Class="Firmath.App.WinUI.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    RequestedTheme="Light">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         <!-- Las claves de FIRMATH van en este mismo diccionario, que fusiona XamlControlsResources, para que ganen a las de Fluent.
-             La 1.0 tiene un solo tema, Papel (ADR 0007), en los dos diccionarios: la app no cambia de tema con la ventana abierta
-             (#2). -->
+             El tema no se fija aquí: lo decide el interruptor de la ventana (RequestedTheme de su raíz), y sin él la app sigue al
+             sistema. Los dos diccionarios tienen las mismas claves (#53). -->
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <ResourceDictionary Source="ms-appx:///Temas/Tokens.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Los colores de FIRMATH son Papel. «Dark» apunta al mismo diccionario, claro: la 1.0 no tiene modo oscuro. -->
+            <!-- Los colores de FIRMATH: Papel para Claro y Papel nocturno para Oscuro. Cada token se define una vez por esquema. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light" Source="ms-appx:///Temas/Papel.xaml" />
-                <ResourceDictionary x:Key="Dark" Source="ms-appx:///Temas/Papel.xaml" />
+                <ResourceDictionary x:Key="Dark" Source="ms-appx:///Temas/PapelNocturno.xaml" />
             </ResourceDictionary.ThemeDictionaries>
 
             <!-- El acento de Fluent es la tinta, y no el del usuario en Windows. Estos colores van aquí, en la propia app,

@@ -12,8 +12,12 @@ internal sealed class AlmacenDeAjustesSimulado : AlmacenDeAjustesEnMemoria
     /// <summary>Si true, guardar lanza el error que daría Windows al no poder escribir.</summary>
     public bool FallaAlGuardar { get; set; }
 
+    /// <summary>Cuántas veces se ha intentado guardar, con éxito o no.</summary>
+    public int Intentos { get; private set; }
+
     public override void Guardar(AjustesDeUsuario ajustes)
     {
+        Intentos++;
         if (FallaAlGuardar)
         {
             throw new UnauthorizedAccessException("Sin permiso para escribir ajustes.");
@@ -21,6 +25,15 @@ internal sealed class AlmacenDeAjustesSimulado : AlmacenDeAjustesEnMemoria
 
         base.Guardar(ajustes);
     }
+}
+
+/// <summary>El servicio de tema simulado: anota cada tema que se le pide aplicar, en orden.</summary>
+internal sealed class ServicioDeTemaSimulado : IServicioDeTema
+{
+    /// <summary>Los temas aplicados, en el orden en que se aplicaron.</summary>
+    public List<Tema> Aplicados { get; } = [];
+
+    public void Aplicar(Tema tema) => Aplicados.Add(tema);
 }
 
 /// <summary>Una versión fija, distinta de la del ensamblado, para comprobar que el pie la toma de la costura.</summary>

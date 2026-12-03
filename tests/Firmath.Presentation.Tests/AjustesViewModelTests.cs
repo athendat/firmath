@@ -41,13 +41,91 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Ajustes_no_ofrece_ninguna_opcion_de_tema_en_la_1_0()
+    public void El_tema_predeterminado_es_Sistema()
     {
-        // Papel es el único tema (ADR 0007, #2): ni la sección Tema, ni «Como Windows», ni «Del sistema», ni «Oscuro».
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        Assert.Equal(Tema.Sistema, ajustes.Tema);
+    }
+
+    [Theory]
+    [InlineData(Tema.Claro)]
+    [InlineData(Tema.Oscuro)]
+    [InlineData(Tema.Sistema)]
+    public void Elegir_un_tema_lo_guarda_y_lo_aplica_una_vez(Tema elegido)
+    {
+        // Se parte de otro tema: elegir el que ya está guardado no es un cambio (ver Volver_a_elegir_el_tema_ya_guardado...).
+        var ajustes = _e.Crear<AjustesViewModel>();
+        var previo = elegido == Tema.Claro ? Tema.Oscuro : Tema.Claro;
+        ajustes.Tema = previo;
+
+        ajustes.Tema = elegido;
+
+        Assert.Equal(elegido, _e.Crear<AjustesViewModel>().Tema);
+        Assert.Equal([previo, elegido], _e.ServicioDeTema.Aplicados);
+    }
+
+    [Fact]
+    public void Si_no_se_puede_guardar_el_tema_se_ve_el_error_y_queda_aplicado_el_guardado()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+        ajustes.Tema = Tema.Claro;
+        _e.AlmacenAjustes.FallaAlGuardar = true;
+
+        ajustes.Tema = Tema.Oscuro;
+
+        Assert.True(ajustes.HayError);
+        Assert.Equal("Sin permiso para guardar", ajustes.ErrorPalabra);
+        Assert.Equal(Tema.Claro, ajustes.Tema);
+        Assert.True(ajustes.EsClaro);
+        Assert.False(ajustes.EsOscuro);
+        Assert.Equal(Tema.Claro, _e.Crear<AjustesViewModel>().Tema);
+        Assert.Equal([Tema.Claro], _e.ServicioDeTema.Aplicados);
+    }
+
+    [Fact]
+    public void Volver_a_elegir_el_tema_ya_guardado_no_guarda_ni_aplica_nada()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+        ajustes.Tema = Tema.Claro;
+
+        ajustes.Tema = Tema.Claro;
+        ajustes.EsClaro = true;
+
+        Assert.Equal(1, _e.AlmacenAjustes.Intentos);
+        Assert.Equal([Tema.Claro], _e.ServicioDeTema.Aplicados);
+    }
+
+    [Fact]
+    public void Tras_un_error_al_guardar_volver_a_marcar_el_tema_guardado_no_guarda_otra_vez_ni_quita_el_error()
+    {
+        // Así lo escribe el enlace de las opciones al revertir la pantalla: EsClaro = true con Claro guardado.
+        var ajustes = _e.Crear<AjustesViewModel>();
+        ajustes.Tema = Tema.Claro;
+        _e.AlmacenAjustes.FallaAlGuardar = true;
+        ajustes.Tema = Tema.Oscuro;
+        _e.AlmacenAjustes.FallaAlGuardar = false;
+
+        ajustes.EsClaro = true;
+
+        Assert.True(ajustes.HayError);
+        Assert.Equal(2, _e.AlmacenAjustes.Intentos);
+        Assert.Equal([Tema.Claro], _e.ServicioDeTema.Aplicados);
+        Assert.Equal(Tema.Claro, _e.Crear<AjustesViewModel>().Tema);
+    }
+
+    [Fact]
+    public void Las_opciones_de_tema_son_Claro_Oscuro_y_Sistema_y_no_hay_Como_Windows_ni_Del_sistema()
+    {
+        // La 1.0 de Windows ofrece tres temas (#53): ni «Como Windows» ni «Del sistema», que eran de la versión anterior.
+        var ajustes = _e.Crear<AjustesViewModel>();
         var miembros = typeof(AjustesViewModel).GetMembers().Select(m => m.Name).ToList();
 
-        Assert.DoesNotContain(miembros, n => n.Contains("Tema") || n.Contains("Claro") || n.Contains("ComoWindows")
-            || n.Contains("DelSistema") || n.Contains("Oscuro"));
+        Assert.DoesNotContain(miembros, n => n.Contains("ComoWindows") || n.Contains("DelSistema"));
+        Assert.Equal("Tema", ajustes.TemaEtiqueta);
+        Assert.Equal("Claro", ajustes.ClaroTexto);
+        Assert.Equal("Oscuro", ajustes.OscuroTexto);
+        Assert.Equal("Sistema", ajustes.SistemaTexto);
     }
 
     [Fact]

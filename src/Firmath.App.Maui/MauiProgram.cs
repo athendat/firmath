@@ -85,6 +85,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IRutasDeUsuario, RutasEnAndroid>();
         builder.Services.AddSingleton<IVersionDelProducto, VersionEnAndroid>();
         builder.Services.AddSingleton<IAbridorDeEnlaces, AbridorDeEnlaces>();
+        builder.Services.AddSingleton<IServicioDeTema, ServicioDeTemaSinEfecto>();
         builder.Services.AddSingleton<IGuardadoDeFirmados, GuardadoEnMediaStore>();
         builder.Services.AddSingleton<ArchivosEnAndroid>();
         builder.Services.AddSingleton<IShareService>(s => s.GetRequiredService<ArchivosEnAndroid>());
