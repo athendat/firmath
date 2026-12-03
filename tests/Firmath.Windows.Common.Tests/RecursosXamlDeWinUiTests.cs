@@ -132,15 +132,16 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     [Fact]
-    public void Ningun_codigo_de_la_app_cambia_RequestedTheme_en_tiempo_de_ejecucion()
+    public void Solo_la_ventana_principal_asigna_RequestedTheme_y_una_sola_vez()
     {
-        // Cambiar el modo con la ventana abierta hace que todo el contenido vuelva a resolver sus recursos: en la 1.0 el
-        // tema se fija en App.xaml y no cambia (#2).
-        var culpables = CodigoDeLaApp()
-            .Where(f => Regex.IsMatch(File.ReadAllText(f), @"\bRequestedTheme\s*="))
-            .Select(Path.GetFileName);
+        // El tema es un solo interruptor (#53): RequestedTheme de la raíz de MainWindow, una asignación por cambio. Asignarlo
+        // en otro sitio, o repetirlo, es el cambio de tema con la ventana abierta que cerró la app (#2).
+        var asignaciones = CodigoDeLaApp()
+            .Select(f => (Archivo: Path.GetFileName(f), Veces: Regex.Matches(File.ReadAllText(f), @"\bRequestedTheme\s*=").Count))
+            .Where(a => a.Veces > 0)
+            .ToList();
 
-        Assert.Empty(culpables);
+        Assert.Equal([("MainWindow.xaml.cs", 1)], asignaciones);
     }
 
     [Fact]

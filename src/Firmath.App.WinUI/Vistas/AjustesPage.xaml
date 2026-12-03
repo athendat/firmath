@@ -97,6 +97,42 @@
 
                     <Rectangle Height="1" Fill="{ThemeResource pliegue}" />
 
+                    <StackPanel Spacing="{StaticResource esp-2}">
+                        <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.TemaEtiqueta}" />
+                        <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.TemaAyuda}" />
+                        <!-- Selector de tema: se aplica al momento a toda la ventana. Con las flechas se cambia de opción. -->
+                        <Border
+                            HorizontalAlignment="Left"
+                            Background="{ThemeResource papel}"
+                            BorderBrush="{ThemeResource pliegue}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="2">
+                            <StackPanel
+                                AutomationProperties.Name="{x:Bind ViewModel.TemaEtiqueta}"
+                                Orientation="Horizontal"
+                                Spacing="2">
+                                <RadioButton
+                                    Content="{x:Bind ViewModel.ClaroTexto}"
+                                    GroupName="Tema"
+                                    IsChecked="{x:Bind ViewModel.EsClaro, Mode=TwoWay}"
+                                    Style="{StaticResource segmento}" />
+                                <RadioButton
+                                    Content="{x:Bind ViewModel.OscuroTexto}"
+                                    GroupName="Tema"
+                                    IsChecked="{x:Bind ViewModel.EsOscuro, Mode=TwoWay}"
+                                    Style="{StaticResource segmento}" />
+                                <RadioButton
+                                    Content="{x:Bind ViewModel.SistemaTexto}"
+                                    GroupName="Tema"
+                                    IsChecked="{x:Bind ViewModel.EsSistema, Mode=TwoWay}"
+                                    Style="{StaticResource segmento}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <Rectangle Height="1" Fill="{ThemeResource pliegue}" />
+
                     <Grid ColumnSpacing="{StaticResource esp-4}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

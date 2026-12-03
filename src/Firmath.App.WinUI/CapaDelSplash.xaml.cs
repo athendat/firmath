@@ -173,11 +173,12 @@ public sealed partial class CapaDelSplash : UserControl
         }
     }
 
-    /// <summary>El color de texto secundario (grafito-suave) del tema claro de la app, que es el único (ADR 0007).</summary>
-    private static Color ColorDelTexto()
+    /// <summary>El color de texto secundario (grafito-suave) del esquema que la capa muestra ahora (Papel o Papel nocturno).</summary>
+    private Color ColorDelTexto()
     {
+        var clave = ActualTheme == ElementTheme.Dark ? "Dark" : "Light";
         var recursos = Application.Current.Resources;
-        if (recursos.ThemeDictionaries.TryGetValue("Light", out var tema)
+        if (recursos.ThemeDictionaries.TryGetValue(clave, out var tema)
             && tema is ResourceDictionary diccionario
             && diccionario.TryGetValue("grafito-suave", out var pincel)
             && pincel is SolidColorBrush solido)
