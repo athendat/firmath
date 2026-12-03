@@ -14,7 +14,7 @@ namespace Firmath.Windows.Common.Tests;
 /// </summary>
 public sealed partial class RecursosXamlDeWinUiTests
 {
-    private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
+    private static readonly XNamespace EspacioXaml = "http://schemas.microsoft.com/winfx/2006/xaml";
 
     private static string CarpetaWinUi()
     {
@@ -30,8 +30,8 @@ public sealed partial class RecursosXamlDeWinUiTests
 
     private static Dictionary<string, string> Claves(string archivo) =>
         XDocument.Load(Path.Combine(CarpetaWinUi(), archivo)).Root!.Elements()
-            .Where(e => e.Attribute(X + "Key") is not null)
-            .ToDictionary(e => (string)e.Attribute(X + "Key")!, e => e.Name.LocalName);
+            .Where(e => e.Attribute(EspacioXaml + "Key") is not null)
+            .ToDictionary(e => (string)e.Attribute(EspacioXaml + "Key")!, e => e.Name.LocalName);
 
     [Fact]
     public void La_app_tiene_los_temas_Papel_y_Papel_nocturno_y_sigue_al_sistema()
@@ -40,8 +40,8 @@ public sealed partial class RecursosXamlDeWinUiTests
         // el tema lo decide la ventana (#53), y sin RequestedTheme la app sigue al sistema por defecto.
         var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Root!;
         var temas = app.Descendants()
-            .Where(e => e.Name.LocalName == "ResourceDictionary" && e.Attribute(X + "Key") is not null)
-            .ToDictionary(e => (string)e.Attribute(X + "Key")!, e => (string?)e.Attribute("Source"));
+            .Where(e => e.Name.LocalName == "ResourceDictionary" && e.Attribute(EspacioXaml + "Key") is not null)
+            .ToDictionary(e => (string)e.Attribute(EspacioXaml + "Key")!, e => (string?)e.Attribute("Source"));
 
         Assert.Equal("ms-appx:///Temas/Papel.xaml", temas["Light"]);
         Assert.Equal("ms-appx:///Temas/PapelNocturno.xaml", temas["Dark"]);
@@ -69,7 +69,7 @@ public sealed partial class RecursosXamlDeWinUiTests
         var recursosDeLaApp = app.Element(XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml/presentation") + "Application.Resources")!
             .Element(XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml/presentation") + "ResourceDictionary")!
             .Elements(XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml/presentation") + "Color")
-            .Select(e => (string?)e.Attribute(X + "Key"))
+            .Select(e => (string?)e.Attribute(EspacioXaml + "Key"))
             .ToHashSet();
 
         Assert.Contains("SystemAccentColor", recursosDeLaApp);
@@ -81,8 +81,8 @@ public sealed partial class RecursosXamlDeWinUiTests
     public void La_tinta_de_marca_es_el_azul_de_FIRMATH_y_no_depende_del_acento()
     {
         var raiz = XDocument.Load(Path.Combine(CarpetaWinUi(), "Temas", "Papel.xaml")).Root!;
-        var color = raiz.Elements().Single(e => (string?)e.Attribute(X + "Key") == "tinta-marca-color");
-        var pincel = raiz.Elements().Single(e => (string?)e.Attribute(X + "Key") == "tinta-marca");
+        var color = raiz.Elements().Single(e => (string?)e.Attribute(EspacioXaml + "Key") == "tinta-marca-color");
+        var pincel = raiz.Elements().Single(e => (string?)e.Attribute(EspacioXaml + "Key") == "tinta-marca");
 
         Assert.Equal("Color", color.Name.LocalName);
         Assert.Equal("#1E2C6E", color.Value.Trim(), ignoreCase: true);
@@ -99,7 +99,7 @@ public sealed partial class RecursosXamlDeWinUiTests
         var definidos = ArchivosXaml()
             .Where(f => !f.EndsWith($"{Path.DirectorySeparatorChar}Temas{Path.DirectorySeparatorChar}Papel.xaml", StringComparison.Ordinal))
             .SelectMany(f => XDocument.Load(f).Descendants())
-            .Select(e => (string?)e.Attribute(X + "Key"))
+            .Select(e => (string?)e.Attribute(EspacioXaml + "Key"))
             .OfType<string>()
             .ToHashSet();
 
@@ -149,8 +149,8 @@ public sealed partial class RecursosXamlDeWinUiTests
     public void La_Mesa_define_las_medidas_de_la_fila_y_de_la_zona_como_recursos_Double()
     {
         var recursos = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "MesaPage.xaml")).Descendants()
-            .Where(e => e.Attribute(X + "Key") is not null)
-            .ToDictionary(e => (string)e.Attribute(X + "Key")!, e => (e.Name.LocalName, e.Value.Trim()));
+            .Where(e => e.Attribute(EspacioXaml + "Key") is not null)
+            .ToDictionary(e => (string)e.Attribute(EspacioXaml + "Key")!, e => (e.Name.LocalName, e.Value.Trim()));
 
         Assert.Equal(("Double", "56"), recursos["alto-fila-reciente"]);
         Assert.Equal(("Double", "280"), recursos["alto-zona-con-recientes"]);
@@ -478,7 +478,7 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     private static XElement ElementoConNombre(XDocument xaml, string nombre) =>
-        xaml.Descendants().Single(e => (string?)e.Attribute(X + "Name") == nombre);
+        xaml.Descendants().Single(e => (string?)e.Attribute(EspacioXaml + "Name") == nombre);
 
     private static void AfirmarEnPapelClaro(XElement elemento)
     {
