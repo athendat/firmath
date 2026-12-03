@@ -30,6 +30,14 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     }
 
     [Fact]
+    public void Sin_ajustes_guardados_el_tema_es_Sistema()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+
+        Assert.Equal(Tema.Sistema, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
+    }
+
+    [Fact]
     public void Un_archivo_antiguo_con_comprobar_en_linea_activado_no_lo_reactiva_y_al_guardarse_la_clave_desaparece()
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
