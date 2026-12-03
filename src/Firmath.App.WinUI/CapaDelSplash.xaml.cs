@@ -19,7 +19,7 @@ namespace Firmath.App.WinUI;
 
 /// <summary>
 /// El splash como capa de la ventana principal: el símbolo y la palabra FIRMATH en el centro y, abajo, «Desarrollado por
-/// ATHENDAT» teñido con el color de texto del tema efectivo (oscuro en tema claro y claro en tema oscuro). Los tiempos
+/// ATHENDAT» teñido con el grafito-suave de Papel, el único tema de colores de la app (ADR 0007). Los tiempos
 /// (mínimo, indicador y límite) los decide <see cref="SplashDeArranque"/>; aquí solo se pinta.
 /// </summary>
 public sealed partial class CapaDelSplash : UserControl
@@ -173,12 +173,11 @@ public sealed partial class CapaDelSplash : UserControl
         }
     }
 
-    /// <summary>El color de texto secundario (grafito-suave) del tema efectivo de la capa.</summary>
-    private Color ColorDelTexto()
+    /// <summary>El color de texto secundario (grafito-suave) del tema claro de la app, que es el único (ADR 0007).</summary>
+    private static Color ColorDelTexto()
     {
-        var clave = ActualTheme == ElementTheme.Dark ? "Dark" : "Light";
         var recursos = Application.Current.Resources;
-        if (recursos.ThemeDictionaries.TryGetValue(clave, out var tema)
+        if (recursos.ThemeDictionaries.TryGetValue("Light", out var tema)
             && tema is ResourceDictionary diccionario
             && diccionario.TryGetValue("grafito-suave", out var pincel)
             && pincel is SolidColorBrush solido)
@@ -186,6 +185,6 @@ public sealed partial class CapaDelSplash : UserControl
             return solido.Color;
         }
 
-        return ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+        return Microsoft.UI.Colors.Black;
     }
 }

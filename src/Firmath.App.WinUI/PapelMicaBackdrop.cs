@@ -20,7 +20,7 @@ public sealed partial class PapelMicaBackdrop : SystemBackdrop
 {
     private const float OpacidadDelTinte = 0.85f;
 
-    // Papel de Papel (tokens.json).
+    // Color papel de la paleta Papel (tokens.json).
     private static readonly Color PapelClaro = Color.FromArgb(0xFF, 0xF8, 0xF5, 0xEE);
 
     private MicaController? _mica;
@@ -48,14 +48,13 @@ public sealed partial class PapelMicaBackdrop : SystemBackdrop
 
     private void Conectar(ICompositionSupportsSystemBackdrop destino)
     {
-        var papel = PapelClaro;
         _mica = new MicaController
         {
             Kind = MicaKind.Base,
-            TintColor = papel,
+            TintColor = PapelClaro,
             TintOpacity = OpacidadDelTinte,
             LuminosityOpacity = 1f,
-            FallbackColor = papel,
+            FallbackColor = PapelClaro,
         };
         _mica.SetSystemBackdropConfiguration(_configuracion);
         _mica.AddSystemBackdropTarget(destino);
