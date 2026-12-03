@@ -23,7 +23,8 @@ public sealed class AvisoDeVencimientoEnLaMesaTests : IDisposable
     private async Task ImportarAsync(string nombre, string sujeto, DateTimeOffset hasta, bool recordar = true)
     {
         var importar = _e.Crear<ImportarCertificadoViewModel>();
-        await importar.AbrirArchivoAsync(_e.Certificado(nombre, sujeto, hasta));
+        // El reloj fijo va en el pasado: «desde» debe ser relativo a él, no al día real, o el certificado aún no valdría.
+        await importar.AbrirArchivoAsync(_e.Certificado(nombre, sujeto, hasta, desde: Ahora.AddYears(-1)));
         importar.Contrasena = CertificadosDePrueba.Contrasena;
         await importar.AbrirCertificadoCommand.ExecuteAsync(null);
         importar.Recordar = recordar;
