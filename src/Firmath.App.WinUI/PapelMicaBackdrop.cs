@@ -12,8 +12,8 @@ namespace Firmath.App.WinUI;
 
 /// <summary>
 /// Mica teñido con papel (opacidad 0,85). MicaBackdrop no deja cambiar el tinte, así que se usa
-/// un MicaController propio. El tinte sigue al esquema actual de la raíz (Papel o Papel nocturno, #53): el único
-/// cambio que hace falta al cambiar de tema, junto con el <c>Theme</c> de la configuración.
+/// un MicaController propio. El tinte sigue al esquema actual de la raíz (Papel o Papel nocturno, #53): el color sale del
+/// diccionario de tema (<c>papel-color</c>) y el <c>Theme</c> de la configuración cambia con él.
 /// En Windows 10 no hay Mica: la ventana pone papel liso.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "El MicaController se libera en OnTargetDisconnected, que es su ciclo de vida.")]
@@ -21,9 +21,9 @@ public sealed partial class PapelMicaBackdrop : SystemBackdrop
 {
     private const float OpacidadDelTinte = 0.85f;
 
-    // Color papel de la paleta Papel (tokens.json) y de Papel nocturno (PapelNocturno.xaml, papel-color).
-    private static readonly Color PapelClaro = Color.FromArgb(0xFF, 0xF8, 0xF5, 0xEE);
-    private static readonly Color PapelOscuro = Color.FromArgb(0xFF, 0x14, 0x16, 0x1F);
+    // Respaldo si el diccionario no tiene el color: los mismos valores que papel-color de Papel y Papel nocturno.
+    private static readonly Color PapelClaroRespaldo = Color.FromArgb(0xFF, 0xF8, 0xF5, 0xEE);
+    private static readonly Color PapelOscuroRespaldo = Color.FromArgb(0xFF, 0x14, 0x16, 0x1F);
 
     private MicaController? _mica;
     private SystemBackdropConfiguration? _configuracion;
@@ -42,6 +42,7 @@ public sealed partial class PapelMicaBackdrop : SystemBackdrop
         if (_raiz is not null)
         {
             _raiz.ActualThemeChanged += AlCambiarElTema;
+            _raiz.Loaded += AlCargarLaRaiz;
         }
 
         Conectar(connectedTarget);
@@ -53,6 +54,7 @@ public sealed partial class PapelMicaBackdrop : SystemBackdrop
         if (_raiz is not null)
         {
             _raiz.ActualThemeChanged -= AlCambiarElTema;
+            _raiz.Loaded -= AlCargarLaRaiz;
             _raiz = null;
         }
 
@@ -62,45 +64,40 @@ public sealed partial class PapelMicaBackdrop : SystemBackdrop
 
     private void Conectar(ICompositionSupportsSystemBackdrop destino)
     {
-        var oscuro = EsOscuro();
         _mica = new MicaController
         {
             Kind = MicaKind.Base,
-            TintColor = Papel(oscuro),
             TintOpacity = OpacidadDelTinte,
             LuminosityOpacity = 1f,
-            FallbackColor = Papel(oscuro),
         };
-        AplicarEsquema(oscuro);
+        Sincronizar();
         _mica.SetSystemBackdropConfiguration(_configuracion);
         _mica.AddSystemBackdropTarget(destino);
     }
 
     /// <summary>La raíz cambió de esquema: el mismo controlador toma el tinte y el tema del nuevo esquema.</summary>
-    private void AlCambiarElTema(FrameworkElement sender, object args)
+    private void AlCambiarElTema(FrameworkElement sender, object args) => Sincronizar();
+
+    /// <summary>Al cargarse la raíz se vuelve a sincronizar, por si el tema se aplicó antes de que existiera la ventana.</summary>
+    private void AlCargarLaRaiz(object sender, RoutedEventArgs e) => Sincronizar();
+
+    /// <summary>Pone al controlador el tinte, el color de respaldo y el tema del esquema que la raíz muestra ahora.</summary>
+    private void Sincronizar()
     {
-        if (_mica is null)
+        if (_mica is null || _raiz is null)
         {
             return;
         }
 
-        var oscuro = EsOscuro();
-        _mica.TintColor = Papel(oscuro);
-        _mica.FallbackColor = Papel(oscuro);
-        AplicarEsquema(oscuro);
-    }
-
-    private void AplicarEsquema(bool oscuro)
-    {
+        var oscuro = ColoresDelEsquema.EsOscuro(_raiz);
+        var papel = ColoresDelEsquema.Leer(oscuro, "papel-color", oscuro ? PapelOscuroRespaldo : PapelClaroRespaldo);
+        _mica.TintColor = papel;
+        _mica.FallbackColor = papel;
         if (_configuracion is not null)
         {
             _configuracion.Theme = oscuro ? SystemBackdropTheme.Dark : SystemBackdropTheme.Light;
         }
     }
-
-    private bool EsOscuro() => _raiz?.ActualTheme == ElementTheme.Dark;
-
-    private static Color Papel(bool oscuro) => oscuro ? PapelOscuro : PapelClaro;
 
     private void Desconectar(ICompositionSupportsSystemBackdrop destino)
     {

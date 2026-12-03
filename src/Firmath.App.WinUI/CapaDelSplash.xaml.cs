@@ -174,18 +174,5 @@ public sealed partial class CapaDelSplash : UserControl
     }
 
     /// <summary>El color de texto secundario (grafito-suave) del esquema que la capa muestra ahora (Papel o Papel nocturno).</summary>
-    private Color ColorDelTexto()
-    {
-        var clave = ActualTheme == ElementTheme.Dark ? "Dark" : "Light";
-        var recursos = Application.Current.Resources;
-        if (recursos.ThemeDictionaries.TryGetValue(clave, out var tema)
-            && tema is ResourceDictionary diccionario
-            && diccionario.TryGetValue("grafito-suave", out var pincel)
-            && pincel is SolidColorBrush solido)
-        {
-            return solido.Color;
-        }
-
-        return Microsoft.UI.Colors.Black;
-    }
+    private Color ColorDelTexto() => ColoresDelEsquema.Leer(ColoresDelEsquema.EsOscuro(this), "grafito-suave", Microsoft.UI.Colors.Black);
 }
