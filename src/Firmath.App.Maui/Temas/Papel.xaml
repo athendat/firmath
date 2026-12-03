@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Tema «Papel»: tokens de color de FIRMATH (tokens.json del sistema de diseño) con sus mismos
-     nombres. Papel.xaml y PapelNocturno.xaml tienen las mismas claves: IThemeService cambia uno
-     por otro y las vistas los usan con DynamicResource. Si cambia un valor, cámbialo en los dos. -->
+     nombres. Es el único diccionario de colores de Android (ADR 0007) y las vistas lo usan con DynamicResource. -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -21,8 +20,7 @@
     <Color x:Key="ambar">#A86A12</Color>
     <Color x:Key="lacre">#A3322B</Color>
     <Color x:Key="athendat-marca">#3A0CA3</Color>
-    <!-- Barra inferior: el icono de la sección elegida va relleno (tinta en el tema claro, papel en el
-         oscuro) y sus detalles en el color contrario. -->
+    <!-- Barra inferior: el icono de la sección elegida va relleno en tinta y sus detalles en papel. -->
     <Color x:Key="icono-relleno">#1E2C6E</Color>
     <Color x:Key="icono-detalle">#F8F5EE</Color>
 

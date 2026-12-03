@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Tokens de FIRMATH que no dependen del tema: espaciado, sombra, duraciones, letra y estilos de
-     texto. Los colores están en Papel.xaml y PapelNocturno.xaml. -->
+     texto. Los colores están en Papel.xaml y ComoWindowsClaro.xaml. -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">

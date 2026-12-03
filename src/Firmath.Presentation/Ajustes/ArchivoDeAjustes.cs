@@ -98,11 +98,15 @@ internal sealed record DatosDeAjustes(
         DireccionDelSello ?? p.DireccionDelSello,
         Ventana);
 
-    /// <summary>"ComoWindows" es el nombre que tenía el tercer tema en versiones anteriores y se sigue leyendo como tal.</summary>
+    /// <summary>
+    /// "ComoWindows" es el nombre que tenía la opción Como Windows en versiones anteriores y se sigue leyendo como tal. "Oscuro" (Papel
+    /// nocturno) se retiró en la 1.0 (ADR 0007): se lee como Claro.
+    /// </summary>
     private static Tema? LeerTema(string? texto) => texto switch
     {
         null => null,
         "ComoWindows" => Temas.Tema.DelSistema,
+        "Oscuro" => Temas.Tema.Claro,
         _ when Enum.TryParse<Tema>(texto, out var tema) && Enum.IsDefined(tema) => tema,
         _ => null,
     };

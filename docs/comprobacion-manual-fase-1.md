@@ -18,7 +18,7 @@ Para Android, despliega la app MAUI (`net11.0-android`) en un teléfono o emulad
 Sin tocar el ratón, en cada pantalla (Bienvenida, Importar, Crear firma, Mesa, Colocar, Confirmar, Firmado, Verificar, Mis certificados, Ajustes):
 
 - [ ] Tab y Mayús+Tab recorren todos los controles en un orden lógico, sin trampas de foco.
-- [ ] El anillo de foco se ve siempre, en tema claro y en oscuro.
+- [ ] El anillo de foco se ve siempre en el tema claro, también con Windows en modo oscuro.
 - [ ] Enter y Espacio activan botones, pestañas y casillas.
 - [ ] Colocar: la firma se mueve con las flechas y se cambia de tamaño con el teclado; Esc y Atrás funcionan.
 - [ ] Mesa: se elige un archivo y se abre un reciente solo con teclado.
@@ -43,9 +43,11 @@ En cada una: nada se corta, no hay barras de desplazamiento horizontales, los bo
 
 ## 4. Temas y movimiento
 
-- [ ] Tema claro, oscuro y «Del sistema» en la app de Windows; el cambio se aplica al instante y se conserva al reabrir.
-- [ ] Lo mismo en la app de Android.
-- [ ] El PDF siempre se ve con su color real, también en tema oscuro.
+- [ ] Solo «Claro» y «Como Windows» en Ajustes de la app de Windows; el cambio se aplica al instante y se conserva al reabrir.
+- [ ] Con Windows en modo oscuro, «Como Windows» se ve claro: también la barra de título, los menús y los diálogos. Cambiar el modo de Windows con la app abierta no la oscurece.
+- [ ] Solo «Claro» y «Del sistema» en la app de Android; las dos se ven en papel aunque el teléfono esté en modo noche.
+- [ ] Un ajustes.json antiguo con «Oscuro» se abre como «Claro», sin error.
+- [ ] El PDF siempre se ve con su color real.
 - [ ] Con la reducción de movimiento activada en el sistema (Windows: Accesibilidad > Efectos visuales > Efectos de animación; Android: Quitar animaciones) no hay animaciones en ninguna de las dos apps.
 
 ## 5. Firma a mano y letra manuscrita

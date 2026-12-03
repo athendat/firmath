@@ -49,9 +49,9 @@ public sealed class AjustesEnElTelefonoTests : IDisposable
     {
         var vm = _telefono.Crear<AjustesViewModel>();
 
-        vm.ElegirOscuroCommand.Execute(null);
+        vm.ElegirDelSistemaCommand.Execute(null);
 
-        Assert.Equal(Temas.Tema.Oscuro, _telefono.Temas.Actual);
-        Assert.Equal(Temas.Tema.Oscuro, _telefono.AlmacenAjustes.Cargar(_telefono.Carpeta).Tema);
+        Assert.Equal(Temas.Tema.DelSistema, _telefono.Temas.Actual);
+        Assert.Equal(Temas.Tema.DelSistema, _telefono.AlmacenAjustes.Cargar(_telefono.Carpeta).Tema);
     }
 }

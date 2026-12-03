@@ -354,7 +354,7 @@
                         Translation="0,0,16">
                         <StackPanel Spacing="{StaticResource esp-2}">
                             <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.VistaPreviaTitulo}" />
-                            <!-- La firma va sobre una página blanca: la vista previa usa siempre el papel claro, también en el tema nocturno. -->
+                            <!-- La firma va sobre una página blanca: la vista previa usa siempre el papel claro. -->
                             <Grid
                                 MinHeight="92"
                                 Padding="12"

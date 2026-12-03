@@ -31,21 +31,9 @@ public sealed partial class RecursosXamlDeWinUiTests
             .Where(e => e.Attribute(X + "Key") is not null)
             .ToDictionary(e => (string)e.Attribute(X + "Key")!, e => e.Name.LocalName);
 
-    [Fact]
-    public void El_tema_claro_y_el_oscuro_definen_las_mismas_claves_con_los_mismos_tipos()
-    {
-        var claro = Claves("Temas/Papel.xaml");
-        var oscuro = Claves("Temas/PapelNocturno.xaml");
-
-        Assert.Empty(claro.Keys.Except(oscuro.Keys));
-        Assert.Empty(oscuro.Keys.Except(claro.Keys));
-        Assert.All(claro, par => Assert.Equal(par.Value, oscuro[par.Key]));
-    }
-
     [Theory]
     [InlineData("Temas/ComoWindowsClaro.xaml")]
-    [InlineData("Temas/ComoWindowsOscuro.xaml")]
-    public void Como_Windows_define_las_mismas_claves_propias_con_los_mismos_tipos_que_Papel_y_Papel_nocturno(string archivo)
+    public void Como_Windows_define_las_mismas_claves_propias_con_los_mismos_tipos_que_Papel(string archivo)
     {
         var papel = TiposPropios("Temas/Papel.xaml");
         var comoWindows = TiposPropios(archivo);
@@ -57,7 +45,6 @@ public sealed partial class RecursosXamlDeWinUiTests
 
     [Theory]
     [InlineData("Temas/ComoWindowsClaro.xaml")]
-    [InlineData("Temas/ComoWindowsOscuro.xaml")]
     public void Como_Windows_no_redefine_ningun_recurso_de_Windows(string archivo)
     {
         // Sin claves de Fluent (PascalCase): los colores, el acento y los materiales son los de Windows.
@@ -67,10 +54,10 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     [Fact]
-    public void El_acento_de_tinta_solo_se_redefine_en_Papel_y_Papel_nocturno()
+    public void El_acento_de_tinta_solo_se_redefine_en_Papel()
     {
         // En App.xaml mandaría también en Como Windows; el acento de tinta va en su propio diccionario, que solo se
-        // fusiona con Papel y Papel nocturno.
+        // fusiona con Papel.
         var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Descendants()
             .Select(e => (string?)e.Attribute(X + "Key"))
             .OfType<string>();
@@ -83,9 +70,7 @@ public sealed partial class RecursosXamlDeWinUiTests
 
     [Theory]
     [InlineData("Temas/Papel.xaml", "#1E2C6E")]
-    [InlineData("Temas/PapelNocturno.xaml", "#9FB0F0")]
     [InlineData("Temas/ComoWindowsClaro.xaml", "#1E2C6E")]
-    [InlineData("Temas/ComoWindowsOscuro.xaml", "#9FB0F0")]
     public void La_tinta_de_marca_es_el_azul_de_FIRMATH_y_no_depende_del_acento(string archivo, string azul)
     {
         var raiz = XDocument.Load(Path.Combine(CarpetaWinUi(), archivo)).Root!;
@@ -96,6 +81,25 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Equal(azul, color.Value.Trim(), ignoreCase: true);
         Assert.Equal("SolidColorBrush", pincel.Name.LocalName);
         Assert.Equal("{StaticResource tinta-marca-color}", (string?)pincel.Attribute("Color"));
+    }
+
+    [Fact]
+    public void La_app_fija_el_tema_claro_para_que_Fluent_y_los_controles_del_sistema_no_pasen_a_oscuro()
+    {
+        // Sin modo oscuro en la 1.0 (ADR 0007): Como Windows se ve siempre en Fluent claro, aunque Windows esté en oscuro.
+        var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Root!;
+
+        Assert.Equal("Light", (string?)app.Attribute("RequestedTheme"));
+    }
+
+    [Fact]
+    public void El_diccionario_Dark_de_la_app_apunta_al_claro_y_no_hay_ningun_tema_oscuro()
+    {
+        // Refrescar pasa un instante por Dark para volver a resolver los recursos: ese instante tiene que ver el papel claro.
+        var app = XDocument.Load(Path.Combine(CarpetaWinUi(), "App.xaml")).Descendants()
+            .Single(e => (string?)e.Attribute(X + "Key") == "Dark");
+
+        Assert.Equal("ms-appx:///Temas/ComoWindowsClaro.xaml", (string?)app.Attribute("Source"));
     }
 
     [Fact]
@@ -144,8 +148,7 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Equal(("Double", "420"), recursos["alto-zona-sin-recientes"]);
     }
 
-    private static readonly string[] DiccionariosDeTema =
-        ["Temas/Papel.xaml", "Temas/PapelNocturno.xaml", "Temas/ComoWindowsClaro.xaml", "Temas/ComoWindowsOscuro.xaml"];
+    private static readonly string[] DiccionariosDeTema = ["Temas/Papel.xaml", "Temas/ComoWindowsClaro.xaml"];
 
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
 

@@ -6,14 +6,14 @@ namespace Firmath.Presentation.Temas;
 /// <summary>El tema de la app que elige el usuario en Ajustes.</summary>
 public enum Tema
 {
-    /// <summary>Del sistema (Como Windows en Windows): adopta el aspecto del sistema, claro u oscuro.</summary>
+    /// <summary>
+    /// Del sistema: Como Windows en Windows, o la opción equivalente en Android. Siempre en su variante clara, aunque el
+    /// sistema esté en modo oscuro (la 1.0 no tiene modo oscuro, ADR 0007).
+    /// </summary>
     DelSistema,
 
     /// <summary>Papel (por defecto).</summary>
     Claro,
-
-    /// <summary>Papel nocturno.</summary>
-    Oscuro,
 }
 
 /// <summary>Aplica el tema a la app. El PDF siempre se ve con su color real.</summary>

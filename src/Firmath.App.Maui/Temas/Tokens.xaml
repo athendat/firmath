@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Tokens de FIRMATH que no dependen del tema: espaciado, radios, duraciones y letra.
-     Los colores y la sombra están en Papel.xaml y PapelNocturno.xaml. -->
+     Los colores y la sombra están en Papel.xaml. -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">

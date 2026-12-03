@@ -89,16 +89,12 @@ _Avoid_: apariencia (es la de la firma), modo, skin
 El tema claro propio de FIRMATH, con la paleta de papel y tinta. En el selector de tema se muestra como «Claro».
 _Avoid_: tema claro, modo claro
 
-**Papel nocturno**:
-El tema oscuro propio de FIRMATH, con la paleta de papel y tinta para trabajar de noche. En el selector de tema se muestra como «Oscuro».
-_Avoid_: tema oscuro, modo oscuro
-
 **Como Windows**:
-El tercer tema en Windows: adopta el aspecto nativo de Windows (sus colores, su color de acento y sus materiales), claro u oscuro según el sistema. Conserva la tipografía de FIRMATH.
+La opción de Ajustes en Windows que adopta el aspecto nativo de Windows (sus colores, su color de acento y sus materiales), siempre en su variante clara, aunque Windows esté en modo oscuro (ADR 0007). Conserva la tipografía de FIRMATH.
 _Avoid_: modo del sistema, automático
 
 **Del sistema**:
-El tercer tema en Android: usa Papel o Papel nocturno según el modo noche del teléfono. No adopta el aspecto nativo de Android.
+La opción de Ajustes en Android que muestra Papel, también con el teléfono en modo noche (ADR 0007). No adopta el aspecto nativo de Android.
 _Avoid_: automático, Material You
 
 **Sección**:

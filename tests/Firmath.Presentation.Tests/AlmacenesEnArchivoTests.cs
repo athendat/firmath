@@ -22,7 +22,7 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     public void Los_ajustes_guardados_se_leen_al_reabrir_la_app()
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
-        var elegidos = new AjustesDeUsuario("Archivos › FIRMATH › Firmados", "_v2", Tema.Oscuro, RecordarColocacion: false, AnadirSelloDeTiempo: false, "https://tsa.ejemplo.test");
+        var elegidos = new AjustesDeUsuario("Archivos › FIRMATH › Firmados", "_v2", Tema.DelSistema, RecordarColocacion: false, AnadirSelloDeTiempo: false, "https://tsa.ejemplo.test");
         new ArchivoDeAjustes(ruta).Guardar(elegidos);
 
         var despues = new ArchivoDeAjustes(ruta).Cargar("otra");
@@ -48,7 +48,7 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     [InlineData("ComoWindows", Tema.DelSistema)]
     [InlineData("DelSistema", Tema.DelSistema)]
     [InlineData("Claro", Tema.Claro)]
-    [InlineData("Oscuro", Tema.Oscuro)]
+    [InlineData("Oscuro", Tema.Claro)]
     public void Cada_tema_guardado_se_lee_como_su_valor(string guardado, Tema esperado)
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");

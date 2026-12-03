@@ -445,20 +445,17 @@
     <value>Tema</value>
   </data>
   <data name="Ajustes_TemaAyuda" xml:space="preserve">
-    <value>Papel nocturno para trabajar de noche. El PDF siempre se ve con su color real.</value>
+    <value>El PDF siempre se ve con su color real.</value>
   </data>
   <data name="Ajustes_Claro" xml:space="preserve">
     <value>Claro</value>
-  </data>
-  <data name="Ajustes_Oscuro" xml:space="preserve">
-    <value>Oscuro</value>
   </data>
   <data name="Ajustes_ComoWindows" xml:space="preserve">
     <value>Como Windows</value>
   </data>
   <data name="Ajustes_TemaDelSistemaAndroid" xml:space="preserve">
     <value>Del sistema</value>
-    <comment>Solo Android: el tercer tema en MAUI hasta la etapa 2 del rediseño. En Windows es Como Windows.</comment>
+    <comment>Solo Android: la opción de Ajustes que muestra Papel. En Windows la opción es Como Windows.</comment>
   </data>
   <data name="Ajustes_RecordarEtiqueta" xml:space="preserve">
     <value>Recordar dónde coloco la firma</value>

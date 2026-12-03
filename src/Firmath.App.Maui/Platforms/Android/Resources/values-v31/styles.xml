@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12 o posterior: el splash lleva abajo «Desarrollado por ATHENDAT». values-night-v31 no hace falta:
-         el drawable y su color ya cambian solos con el modo noche. -->
+    <!-- Android 12 o posterior: el splash lleva abajo «Desarrollado por ATHENDAT». Sin variante nocturna (ADR 0007): el
+         drawable y su color son los de Papel, también con el teléfono en modo noche. -->
     <style name="Firmath.SplashTheme" parent="Maui.SplashTheme">
         <item name="postSplashScreenTheme">@style/Firmath.MainTheme</item>
         <item name="windowSplashScreenBackground">@color/maui_splash_color</item>

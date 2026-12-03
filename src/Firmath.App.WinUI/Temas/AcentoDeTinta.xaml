@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Acento Fluent = tinta, solo en Papel y Papel nocturno: la app copia estas claves en los recursos de la aplicación
-     al elegir uno de los dos y las quita en Como Windows, donde el acento es el que el usuario eligió en Windows.
-     No dependen del tema: Fluent toma Dark1 en el tema claro y Light2 en el oscuro para el relleno de acento, y
-     Dark2/Light3 para los enlaces. -->
+<!-- Acento Fluent = tinta, solo en Papel: la app copia estas claves en los recursos de la aplicación al elegir Papel
+     y las quita en Como Windows, donde el acento es el que el usuario eligió en Windows.
+     No dependen del tema: Fluent toma Dark1 para el relleno de acento, y Dark2/Light3 para los enlaces. -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">

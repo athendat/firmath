@@ -143,7 +143,7 @@ public sealed class HojaDeColocar : IDrawable, IDisposable
 
     private static Color Translucido(Color color, float opacidad) => color.WithAlpha(opacidad);
 
-    // El color del tema (cambia en modo noche).
+    // El color del tema (Papel).
     private static Color Recurso(string clave, Color porDefecto) =>
         Application.Current?.Resources.TryGetValue(clave, out var valor) == true && valor is Color color ? color : porDefecto;
 }

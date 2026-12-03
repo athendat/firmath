@@ -36,7 +36,6 @@ public sealed partial class AjustesPage : Page
         switch (((RadioButton)sender).Tag)
         {
             case "Claro": ViewModel.ElegirClaroCommand.Execute(null); break;
-            case "Oscuro": ViewModel.ElegirOscuroCommand.Execute(null); break;
             default: ViewModel.ElegirDelSistemaCommand.Execute(null); break;
         }
     }

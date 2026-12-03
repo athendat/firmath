@@ -43,6 +43,18 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Ajustes_no_ofrece_el_tema_oscuro_y_solo_hay_Claro_y_Del_sistema()
+    {
+        var propiedades = typeof(AjustesViewModel).GetProperties().Select(p => p.Name).ToList();
+        var comandos = typeof(AjustesViewModel).GetMethods().Select(m => m.Name).ToList();
+
+        Assert.DoesNotContain("EsOscuro", propiedades);
+        Assert.DoesNotContain("OscuroTexto", propiedades);
+        Assert.DoesNotContain("ElegirOscuro", comandos);
+        Assert.Equal(["DelSistema", "Claro"], Enum.GetNames<Tema>());
+    }
+
+    [Fact]
     public void Los_cambios_se_mantienen_al_abrir_de_nuevo_la_pantalla()
     {
         var antes = _e.Crear<AjustesViewModel>();
@@ -50,7 +62,7 @@ public sealed class AjustesViewModelTests : IDisposable
         antes.RecordarColocacion = false;
         antes.AnadirSelloDeTiempo = false;
         antes.DireccionDelSello = "https://tsa.ejemplo.cu";
-        antes.ElegirOscuroCommand.Execute(null);
+        antes.ElegirDelSistemaCommand.Execute(null);
 
         var despues = _e.Crear<AjustesViewModel>();
 
@@ -58,7 +70,7 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.False(despues.RecordarColocacion);
         Assert.False(despues.AnadirSelloDeTiempo);
         Assert.Equal("https://tsa.ejemplo.cu", despues.DireccionDelSello);
-        Assert.Equal(Tema.Oscuro, despues.TemaElegido);
+        Assert.Equal(Tema.DelSistema, despues.TemaElegido);
     }
 
     [Fact]
@@ -85,7 +97,7 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void El_tercer_tema_se_puede_elegir_desde_Ajustes()
+    public void La_opcion_Del_sistema_se_puede_elegir_desde_Ajustes()
     {
         var ajustes = _e.Crear<AjustesViewModel>();
 
@@ -141,7 +153,7 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void El_tercer_tema_de_Android_se_llama_Del_sistema_y_Windows_sigue_como_Como_Windows()
+    public void La_opcion_de_Android_se_llama_Del_sistema_y_la_de_Windows_Como_Windows()
     {
         var ajustes = _e.Crear<AjustesViewModel>();
 
@@ -161,7 +173,6 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal("Añadir al nombre del archivo", ajustes.SufijoEtiqueta);
         Assert.Equal("Tema", ajustes.TemaEtiqueta);
         Assert.Equal("Claro", ajustes.ClaroTexto);
-        Assert.Equal("Oscuro", ajustes.OscuroTexto);
         Assert.Equal("Como Windows", ajustes.ComoWindowsTexto);
         Assert.Equal("Recordar dónde coloco la firma", ajustes.RecordarEtiqueta);
         Assert.Equal("Añadir sello de tiempo", ajustes.SelloEtiqueta);
