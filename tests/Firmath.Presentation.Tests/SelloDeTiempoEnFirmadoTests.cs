@@ -36,6 +36,11 @@ public sealed class SelloDeTiempoEnFirmadoTests : IDisposable
     private async Task<Confirmar.ConfirmarViewModel> LlegarAConfirmarAsync(bool sello, string direccion)
     {
         _e.AlmacenAjustes.Guardar(_e.AlmacenAjustes.Cargar(_e.Carpeta) with { AnadirSelloDeTiempo = sello, DireccionDelSello = direccion });
+        return await LlegarAConfirmarSinGuardarAjustesAsync();
+    }
+
+    private async Task<Confirmar.ConfirmarViewModel> LlegarAConfirmarSinGuardarAjustesAsync()
+    {
         await _e.Navegacion.IniciarAsync();
         await _e.ElegirCertificadoAsync();
         _e.Picker.Pdf = _e.Entorno.Pdf("Contrato.pdf");
@@ -82,6 +87,35 @@ public sealed class SelloDeTiempoEnFirmadoTests : IDisposable
 
         var firmado = await FirmarAsync(sello: false, Direccion);
 
+        Assert.Equal(0, _tsa.Llamadas);
+        Assert.False(firmado.HayAvisoDeSello);
+    }
+
+    /// <summary>Sin ajustes guardados, la primera firma no pide sello: el valor de la primera vez es apagado.</summary>
+    [Fact]
+    public async Task Sin_ajustes_guardados_la_firma_no_contacta_con_la_TSA()
+    {
+        _tsa.Falla = true;
+        var confirmar = await LlegarAConfirmarSinGuardarAjustesAsync();
+
+        await confirmar.FirmarCommand.ExecuteAsync(null);
+
+        var firmado = Assert.IsType<FirmadoViewModel>(_e.Navegacion.Visible);
+        Assert.Equal(0, _tsa.Llamadas);
+        Assert.False(firmado.HayAvisoDeSello);
+    }
+
+    /// <summary>Con el archivo de ajustes ilegible al firmar, se usan los predeterminados y no se pide sello (#74).</summary>
+    [Fact]
+    public async Task Con_el_archivo_de_ajustes_ilegible_al_firmar_no_se_anade_sello_de_tiempo()
+    {
+        _tsa.Falla = true;
+        var confirmar = await LlegarAConfirmarSinGuardarAjustesAsync();
+        _e.AlmacenAjustes.ErrorAlCargar = new UnauthorizedAccessException("No se puede leer ajustes.");
+
+        await confirmar.FirmarCommand.ExecuteAsync(null);
+
+        var firmado = Assert.IsType<FirmadoViewModel>(_e.Navegacion.Visible);
         Assert.Equal(0, _tsa.Llamadas);
         Assert.False(firmado.HayAvisoDeSello);
     }
