@@ -43,23 +43,7 @@ public sealed partial class AjustesViewModel : ObservableObject
         _enlaces = enlaces;
         _tema = tema;
         _version = producto.Version;
-        _ajustes = CargarOPredeterminados(almacen, rutas.CarpetaDeFirmados);
-    }
-
-    /// <summary>
-    /// Si el archivo de ajustes no se puede leer (permisos o E/S), se usan los predeterminados para que la pantalla
-    /// abra igual; al guardar, el error aparece en <see cref="Cambiar"/>.
-    /// </summary>
-    private static AjustesDeUsuario CargarOPredeterminados(ISettingsStore almacen, string carpetaPorDefecto)
-    {
-        try
-        {
-            return almacen.Cargar(carpetaPorDefecto);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return AjustesDeUsuario.Predeterminados(carpetaPorDefecto);
-        }
+        _ajustes = almacen.CargarOPredeterminados(rutas.CarpetaDeFirmados);
     }
 
     public string Titulo { get; } = Textos.Ajustes_Titulo;
