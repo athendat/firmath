@@ -2,14 +2,12 @@
 <Application
     x:Class="Firmath.App.Maui.App"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:temas="clr-namespace:Firmath.App.Maui.Temas">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
     <Application.Resources>
         <ResourceDictionary>
-            <!-- Papel se fusiona aquí para las vistas que usan DynamicResource; Papel nocturno no se fusiona (lo lee {t:Token}). App.xaml.cs fija la app en claro (ADR 0007). -->
+            <!-- Papel no se fusiona aquí: lo leen {t:Token} y Tokens (Temas/Tokens.cs). App.xaml.cs fija la app en claro (ADR 0007). -->
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Temas/Estilos.xaml" />
-                <temas:Papel />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using Microsoft.Maui.Graphics;
+
 namespace Firmath.App.Maui.Temas;
 
 /// <summary>
@@ -23,6 +25,22 @@ public static class Tokens
         }
 
         return (claro, oscuro);
+    }
+
+    /// <summary>
+    /// Devuelve el color claro (Papel) de una clave, para lo que pinta el código siempre con Papel y sin seguir el tema:
+    /// la hoja de Colocar, el lienzo de firma y las barras del sistema.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">La clave no existe en Papel.</exception>
+    /// <exception cref="InvalidOperationException">La clave existe en Papel, pero no es un color (p. ej. una sombra).</exception>
+    public static Color ColorClaro(string clave)
+    {
+        if (!PaletaClara.Value.TryGetValue(clave, out var valor))
+        {
+            throw new KeyNotFoundException($"El token «{clave}» no existe en Papel.");
+        }
+
+        return valor as Color ?? throw new InvalidOperationException($"El token «{clave}» no es un color.");
     }
 
     /// <summary>

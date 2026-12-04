@@ -19,9 +19,13 @@ public sealed partial class TemasDeAndroidTests
     [GeneratedRegex(@"\{t:Token\s+(?<clave>[^}\s]+)\s*\}", RegexOptions.CultureInvariant)]
     private static partial Regex TokenEnXaml();
 
-    // Llamadas que reciben claves de token en C#: Tokens.Enlazar(...) y el Trazo de la barra, que pasa la clave por otro método.
-    [GeneratedRegex(@"\b(?:Enlazar|Trazo)\((?<argumentos>[^;\r\n]*)\)", RegexOptions.CultureInvariant)]
+    // Llamadas que reciben claves de token en C#: Tokens.Enlazar(...), Tokens.ColorClaro(...) y el Trazo de la barra, que pasa la clave por otro método.
+    [GeneratedRegex(@"\b(?:Enlazar|ColorClaro|Trazo)\((?<argumentos>[^;\r\n]*)\)", RegexOptions.CultureInvariant)]
     private static partial Regex LlamadaConToken();
+
+    // Lecturas de color de los recursos de la app: Resources.TryGetValue, MergedDictionaries o el diccionario de Papel fusionado.
+    [GeneratedRegex(@"Resources\??\.\s*(?:TryGetValue|MergedDictionaries)|OfType<Papel>", RegexOptions.CultureInvariant)]
+    private static partial Regex LecturaDeRecursos();
 
     [GeneratedRegex(@"""(?<clave>[^""]+)""", RegexOptions.CultureInvariant)]
     private static partial Regex LiteralDeCadena();
@@ -146,6 +150,49 @@ public sealed partial class TemasDeAndroidTests
             .ToList();
 
         Assert.True(ofensores.Count == 0, $"Quedan referencias dinámicas en: {string.Join(", ", ofensores)}");
+    }
+
+    [Fact]
+    public void Ningun_codigo_de_Android_lee_colores_de_los_recursos_de_la_app()
+    {
+        // Papel sale de los recursos: lo que pintan las barras, la hoja y el lienzo lo lee de la paleta con Tokens.ColorClaro.
+        var ofensores = ArchivosDeCodigo()
+            .Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+            .Where(f => LecturaDeRecursos().IsMatch(File.ReadAllText(f)))
+            .Select(f => Path.GetRelativePath(CarpetaMaui(), f))
+            .ToList();
+
+        Assert.True(ofensores.Count == 0, $"Leen colores de los recursos de la app: {string.Join(", ", ofensores)}");
+    }
+
+    [Theory]
+    [InlineData("Servicios", "HojaDeColocar.cs")]
+    [InlineData("Servicios", "LienzoDeFirma.cs")]
+    [InlineData("Servicios", "BarrasDelSistema.cs")]
+    public void Los_colores_del_papel_y_la_tinta_que_pinta_el_codigo_salen_de_Tokens_ColorClaro(string carpeta, string archivo)
+    {
+        // La hoja, el lienzo y las barras pintan siempre con Papel (claro), no con el tema: por eso leen el valor claro de la paleta.
+        var codigo = File.ReadAllText(Path.Combine(CarpetaMaui(), carpeta, archivo));
+
+        Assert.Contains("Tokens.ColorClaro(", codigo);
+    }
+
+    [Fact]
+    public void Tokens_declara_ColorClaro_que_devuelve_el_color_claro_de_una_clave()
+    {
+        var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
+
+        Assert.Matches(@"public static Color ColorClaro\(string clave\)", tokens);
+    }
+
+    [Fact]
+    public void App_xaml_no_fusiona_Papel_en_los_recursos_de_la_app()
+    {
+        // Papel lo leen Tokens y {t:Token}; fusionado en la app, volvería a ser un diccionario de recursos del que dependen las vistas.
+        var app = File.ReadAllText(Path.Combine(CarpetaMaui(), "App.xaml"));
+
+        Assert.DoesNotContain("<temas:Papel", app);
+        Assert.DoesNotContain("Papel.xaml", app);
     }
 
     [Fact]

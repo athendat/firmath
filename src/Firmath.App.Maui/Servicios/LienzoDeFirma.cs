@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using Firmath.App.Maui.Temas;
 using Firmath.Presentation.CrearFirma;
 
 namespace Firmath.App.Maui.Servicios;
@@ -62,7 +63,6 @@ public sealed class LienzoDeFirma : IDrawable
         }
     }
 
-    // El color de tinta del tema (Papel).
-    private static Color Tinta() =>
-        Application.Current?.Resources.TryGetValue("tinta", out var valor) == true && valor is Color color ? color : Colors.Black;
+    // El color de tinta de Papel.
+    private static Color Tinta() => Tokens.ColorClaro("tinta");
 }

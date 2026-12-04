@@ -10,7 +10,7 @@ namespace Firmath.App.Maui.Servicios;
 
 /// <summary>
 /// Pinta las barras del sistema de Android con Papel. La app es siempre clara (ADR 0007): el modo noche del teléfono no la
-/// cambia. Papel está fusionado en App.xaml y las vistas lo usan con DynamicResource.
+/// cambia. Papel se lee de la paleta con Tokens.ColorClaro (Temas/Tokens.cs).
 /// </summary>
 public static class BarrasDelSistema
 {
@@ -18,27 +18,23 @@ public static class BarrasDelSistema
     /// MauiProgram lo llama cuando la actividad vuelve al frente, porque al crear la ventana todavía no existe la actividad
     /// de Android.
     /// </summary>
-    public static void Pintar() => PintarBarras(PapelDeLaApp());
-
-    // El diccionario de Papel fusionado en la app, o nulo si la app aún no existe.
-    private static Papel? PapelDeLaApp() =>
-        Application.Current?.Resources.MergedDictionaries.OfType<Papel>().FirstOrDefault();
+    public static void Pintar() => PintarBarras();
 
     // Barra de estado (y de navegación, si la hay) del color papel, con iconos oscuros sobre él. Sin esto Android usa
     // colorPrimaryDark, que no cambia con el tema de FIRMATH.
     // El fondo de la ventana, también papel: Shell cambia de página con un fundido cruzado y, a mitad, asoma el fondo de
     // la ventana. El de Maui.MainTheme sigue el modo noche del teléfono, no el tema de FIRMATH, así que con el teléfono en
     // modo noche toda la pantalla, barra inferior incluida, se oscurecía un instante.
-    private static void PintarBarras(Papel? papel)
+    private static void PintarBarras()
     {
 #if ANDROID
         var ventana = Platform.CurrentActivity?.Window;
-        if (ventana is null || papel is null || !papel.TryGetValue("papel", out var valor) || valor is not Color color)
+        if (ventana is null)
         {
             return;
         }
 
-        var nativo = color.ToPlatform();
+        var nativo = Tokens.ColorClaro("papel").ToPlatform();
         var iconos = AndroidX.Core.View.WindowCompat.GetInsetsController(ventana, ventana.DecorView);
         ventana.SetBackgroundDrawable(new Android.Graphics.Drawables.ColorDrawable(nativo));
 
