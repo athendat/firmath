@@ -19,8 +19,12 @@ public sealed partial class TemasDeAndroidTests
     [GeneratedRegex(@"\{t:Token\s+(?<clave>[^}\s]+)\s*\}", RegexOptions.CultureInvariant)]
     private static partial Regex TokenEnXaml();
 
-    [GeneratedRegex(@"Enlazar\([^;]*?""(?<clave>[^""]+)""\s*\);", RegexOptions.CultureInvariant)]
-    private static partial Regex TokenEnCodigo();
+    // Llamadas que reciben claves de token en C#: Tokens.Enlazar(...) y el Trazo de la barra, que pasa la clave por otro método.
+    [GeneratedRegex(@"\b(?:Enlazar|Trazo)\((?<argumentos>[^;\r\n]*)\)", RegexOptions.CultureInvariant)]
+    private static partial Regex LlamadaConToken();
+
+    [GeneratedRegex(@"""(?<clave>[^""]+)""", RegexOptions.CultureInvariant)]
+    private static partial Regex LiteralDeCadena();
 
     private static string RaizDelRepositorio()
     {
@@ -33,7 +37,9 @@ public sealed partial class TemasDeAndroidTests
         return carpeta?.FullName ?? throw new InvalidOperationException("No se encontró Firmath.slnx.");
     }
 
-    private static string CarpetaTemas() => Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui", "Temas");
+    private static string CarpetaMaui() => Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui");
+
+    private static string CarpetaTemas() => Path.Combine(CarpetaMaui(), "Temas");
 
     private static HashSet<string> Claves(string archivo) =>
         XDocument.Load(Path.Combine(CarpetaTemas(), archivo)).Root!.Elements()
@@ -57,7 +63,7 @@ public sealed partial class TemasDeAndroidTests
     public void La_pantalla_Ajustes_usa_la_extension_de_marcado_y_ninguna_referencia_dinamica()
     {
         // Ajustes es la prueba de la extensión: sus colores van con {t:Token} y no quedan DynamicResource.
-        var xaml = File.ReadAllText(Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui", "Vistas", "AjustesPage.xaml"));
+        var xaml = File.ReadAllText(Path.Combine(CarpetaMaui(), "Vistas", "AjustesPage.xaml"));
 
         Assert.DoesNotContain("DynamicResource", xaml);
         Assert.Contains("{t:Token ", xaml);
@@ -66,19 +72,26 @@ public sealed partial class TemasDeAndroidTests
     [Fact]
     public void Cada_token_usado_en_la_app_existe_en_las_dos_paletas()
     {
-        // Una clave mal escrita en {t:Token} o en Tokens.Enlazar falla al cargar la vista: se busca aquí, en XAML y en C#.
-        var raiz = Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui");
+        // Una clave mal escrita en {t:Token}, en Tokens.Enlazar o en un Trazo de la barra falla al cargar la vista: se busca aquí.
         var claro = Claves("Papel.xaml");
         var oscuro = Claves("PapelNocturno.xaml");
         var usados = new List<string>();
-        foreach (var archivo in Directory.EnumerateFiles(raiz, "*", SearchOption.AllDirectories)
+        foreach (var archivo in Directory.EnumerateFiles(CarpetaMaui(), "*", SearchOption.AllDirectories)
                      .Where(f => f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
                      .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                               && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
         {
             var texto = File.ReadAllText(archivo);
-            var regex = archivo.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase) ? TokenEnXaml() : TokenEnCodigo();
-            usados.AddRange(regex.Matches(texto).Select(m => m.Groups["clave"].Value));
+            if (archivo.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
+            {
+                usados.AddRange(TokenEnXaml().Matches(texto).Select(m => m.Groups["clave"].Value));
+                continue;
+            }
+
+            foreach (Match llamada in LlamadaConToken().Matches(texto))
+            {
+                usados.AddRange(LiteralDeCadena().Matches(llamada.Groups["argumentos"].Value).Select(m => m.Groups["clave"].Value));
+            }
         }
 
         Assert.NotEmpty(usados);
@@ -91,9 +104,9 @@ public sealed partial class TemasDeAndroidTests
     [Fact]
     public void Los_estilos_que_usa_Ajustes_no_tienen_referencias_dinamicas_de_color()
     {
-        // Ajustes usa sus estilos explícitos (tarjeta, campo, enlace, aviso-de-error) y los implícitos de Page, Label y Entry.
+        // Ajustes usa sus estilos explícitos (tarjeta, campo, enlace, aviso-de-error, secundario) y los implícitos de Page, Label y Entry.
         var estilos = XDocument.Load(Path.Combine(CarpetaTemas(), "Estilos.xaml")).Root!;
-        var explicitos = new HashSet<string> { "tarjeta", "campo", "enlace", "aviso-de-error" };
+        var explicitos = new HashSet<string> { "tarjeta", "campo", "enlace", "aviso-de-error", "secundario" };
         var implicitos = new HashSet<string> { "Page", "Label", "Entry" };
 
         var conDinamicos = estilos.Elements().Where(e => e.Name.LocalName == "Style")
@@ -104,27 +117,29 @@ public sealed partial class TemasDeAndroidTests
             .ToList();
 
         Assert.Empty(conDinamicos);
-        Assert.DoesNotContain("DynamicResource", File.ReadAllText(Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui", "Controles", "FranjaDeError.xaml")));
+        Assert.DoesNotContain("DynamicResource", File.ReadAllText(Path.Combine(CarpetaMaui(), "Controles", "FranjaDeError.xaml")));
     }
-    [Fact]
-    public void La_barra_de_secciones_usa_Tokens_Enlazar_y_ninguna_referencia_dinamica()
+
+    [Theory]
+    [InlineData("Vistas", "BarraDeSecciones.cs")]
+    [InlineData("Controles", "FranjaDeError.xaml.cs")]
+    public void El_codigo_de_la_barra_y_la_franja_usa_Tokens_Enlazar_y_ninguna_referencia_dinamica(string carpeta, string archivo)
     {
-        // La barra sale también en Ajustes: su fondo, sus iconos y sus textos cambian con el tema forzado (Tokens.Enlazar).
-        var codigo = File.ReadAllText(Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui", "Vistas", "BarraDeSecciones.cs"));
+        // Las dos salen en Ajustes: su color lo fija el código, así que tiene que cambiar con el tema forzado (Tokens.Enlazar).
+        var codigo = File.ReadAllText(Path.Combine(CarpetaMaui(), carpeta, archivo));
 
         Assert.DoesNotContain("DynamicResource", codigo);
         Assert.Contains("Tokens.Enlazar(", codigo);
     }
 
     [Fact]
-    public void Forzar_el_tema_oscuro_es_un_interruptor_de_compilacion_y_sin_el_la_app_es_clara()
+    public void Forzar_el_tema_oscuro_es_un_interruptor_de_compilacion_solo_en_Debug_y_sin_el_la_app_es_clara()
     {
-        // Solo para probar Ajustes en Papel nocturno: con -p:FirmathTemaOscuro=true se define FORZAR_TEMA_OSCURO. Sin él, la app es clara.
-        var raiz = Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui");
-        var proyecto = File.ReadAllText(Path.Combine(raiz, "Firmath.App.Maui.csproj"));
-        var app = File.ReadAllText(Path.Combine(raiz, "App.xaml.cs"));
+        // Solo para probar Ajustes en Papel nocturno: con -p:FirmathTemaOscuro=true y Debug se define FORZAR_TEMA_OSCURO. Sin él, la app es clara.
+        var proyecto = File.ReadAllText(Path.Combine(CarpetaMaui(), "Firmath.App.Maui.csproj"));
+        var app = File.ReadAllText(Path.Combine(CarpetaMaui(), "App.xaml.cs"));
 
-        Assert.Contains("FirmathTemaOscuro", proyecto);
+        Assert.Matches(@"FirmathTemaOscuro\)' == 'true'\s+And\s+'\$\(Configuration\)' == 'Debug'", proyecto);
         Assert.Contains("FORZAR_TEMA_OSCURO", proyecto);
         Assert.Contains("#if FORZAR_TEMA_OSCURO", app);
         Assert.Contains("UserAppTheme = AppTheme.Dark;", app);
