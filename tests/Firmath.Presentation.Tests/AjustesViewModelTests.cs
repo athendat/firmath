@@ -26,7 +26,7 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal(_e.Carpeta, ajustes.Carpeta);
         Assert.Equal("_firmado", ajustes.Sufijo);
         Assert.True(ajustes.RecordarColocacion);
-        Assert.True(ajustes.AnadirSelloDeTiempo);
+        Assert.False(ajustes.AnadirSelloDeTiempo);
         Assert.Equal(string.Empty, ajustes.DireccionDelSello);
     }
 
@@ -43,7 +43,7 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal("_firmado", ajustes.Sufijo);
         Assert.Equal(Tema.Sistema, ajustes.Tema);
         Assert.True(ajustes.RecordarColocacion);
-        Assert.True(ajustes.AnadirSelloDeTiempo);
+        Assert.False(ajustes.AnadirSelloDeTiempo);
         Assert.Equal(string.Empty, ajustes.DireccionDelSello);
     }
 
