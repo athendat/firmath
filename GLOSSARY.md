@@ -90,7 +90,7 @@ El tema claro propio de FIRMATH, con la paleta de papel y tinta. En el selector 
 _Avoid_: tema claro, modo claro
 
 **Papel nocturno**:
-La paleta oscura de FIRMATH, con las mismas claves de color que Papel. Se ve con la opción «Oscuro» y, con «Sistema», cuando el sistema está en modo oscuro (ADR 0008). La hoja del PDF y la vista previa de la firma no cambian: son papel real y se ven siempre claros.
+La paleta oscura de FIRMATH, con las mismas claves de color que Papel. Se ve con la opción «Oscuro» y, con «Sistema», cuando el sistema está en modo oscuro (ADR 0008). La hoja del PDF, la vista previa de la firma y el lienzo donde se dibuja la firma no cambian: son papel real y se ven siempre claros.
 _Avoid_: modo oscuro, tema oscuro
 
 **Sistema**:
