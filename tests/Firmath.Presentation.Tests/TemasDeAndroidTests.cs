@@ -167,7 +167,7 @@ public sealed partial class TemasDeAndroidTests
     [Fact]
     public void Ningun_codigo_de_Android_lee_colores_de_los_recursos_de_la_app()
     {
-        // Papel sale de los recursos: lo que pintan las barras, la hoja y el lienzo lo lee de la paleta con Tokens.ColorClaro.
+        // Papel sale de los recursos: la hoja y el lienzo lo leen de la paleta con Tokens.ColorClaro, y las barras con Tokens.Color.
         var ofensores = ArchivosDeCodigo()
             .Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
             .Where(f => LecturaDeRecursos().IsMatch(File.ReadAllText(f)))
@@ -182,7 +182,7 @@ public sealed partial class TemasDeAndroidTests
     [InlineData("Servicios", "LienzoDeFirma.cs")]
     public void Los_colores_del_papel_y_la_tinta_que_pinta_el_codigo_salen_de_Tokens_ColorClaro(string carpeta, string archivo)
     {
-        // La hoja, el lienzo y las barras pintan siempre con Papel (claro), no con el tema: por eso leen el valor claro de la paleta.
+        // La hoja y el lienzo pintan siempre con Papel (claro), no con el tema: por eso leen el valor claro de la paleta.
         var codigo = File.ReadAllText(Path.Combine(CarpetaMaui(), carpeta, archivo));
 
         Assert.Contains("Tokens.ColorClaro(", codigo);
@@ -196,7 +196,9 @@ public sealed partial class TemasDeAndroidTests
         var barras = File.ReadAllText(Path.Combine(CarpetaMaui(), "Servicios", "BarrasDelSistema.cs"));
         var app = File.ReadAllText(Path.Combine(CarpetaMaui(), "App.xaml.cs"));
 
-        Assert.Contains("Tokens.ValoresDe(\"papel\")", barras);
+        Assert.Contains("Tokens.Color(\"papel\", oscuro)", barras);
+        Assert.DoesNotContain("ValoresDe", barras);
+        Assert.DoesNotContain("(object)", barras);
         Assert.Contains("Application.Current?.RequestedTheme", barras);
         Assert.Contains("AppearanceLightStatusBars = !oscuro", barras);
         Assert.Contains("AppearanceLightNavigationBars = !oscuro", barras);
@@ -229,6 +231,15 @@ public sealed partial class TemasDeAndroidTests
         var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
 
         Assert.Matches(@"public static Color ColorClaro\(string clave\)", tokens);
+    }
+
+    [Fact]
+    public void Tokens_declara_Color_que_devuelve_el_color_de_una_clave_en_el_esquema_elegido()
+    {
+        // Las barras del sistema piden su color por esquema sin desempaquetar un object fuera de Tokens.
+        var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
+
+        Assert.Matches(@"public static Color Color\(string clave, bool oscuro\)", tokens);
     }
 
     [Fact]

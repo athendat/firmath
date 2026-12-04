@@ -40,8 +40,7 @@ public static class BarrasDelSistema
         }
 
         var oscuro = Application.Current?.RequestedTheme == AppTheme.Dark;
-        var (claro, nocturno) = Tokens.ValoresDe("papel");
-        var nativo = ((Color)(oscuro ? nocturno : claro)).ToPlatform();
+        var nativo = Tokens.Color("papel", oscuro).ToPlatform();
         var iconos = AndroidX.Core.View.WindowCompat.GetInsetsController(ventana, ventana.DecorView);
         ventana.SetBackgroundDrawable(new Android.Graphics.Drawables.ColorDrawable(nativo));
 
