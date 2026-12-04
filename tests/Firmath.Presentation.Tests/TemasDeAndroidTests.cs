@@ -106,4 +106,13 @@ public sealed partial class TemasDeAndroidTests
         Assert.Empty(conDinamicos);
         Assert.DoesNotContain("DynamicResource", File.ReadAllText(Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui", "Controles", "FranjaDeError.xaml")));
     }
+    [Fact]
+    public void La_barra_de_secciones_usa_Tokens_Enlazar_y_ninguna_referencia_dinamica()
+    {
+        // La barra sale también en Ajustes: su fondo, sus iconos y sus textos cambian con el tema forzado (Tokens.Enlazar).
+        var codigo = File.ReadAllText(Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui", "Vistas", "BarraDeSecciones.cs"));
+
+        Assert.DoesNotContain("DynamicResource", codigo);
+        Assert.Contains("Tokens.Enlazar(", codigo);
+    }
 }
