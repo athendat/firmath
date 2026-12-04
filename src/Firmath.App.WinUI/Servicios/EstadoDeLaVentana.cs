@@ -85,6 +85,8 @@ internal static partial class EstadoDeLaVentana
             return;
         }
 
+        // Aquí se usa Cargar y no CargarOPredeterminados: si la lectura falla, los predeterminados se guardarían encima de los
+        // ajustes reales. Por eso el catch de abajo no guarda nada en ese caso.
         try
         {
             almacen.Guardar(almacen.Cargar(carpetaPorDefecto) with { Ventana = estado });
