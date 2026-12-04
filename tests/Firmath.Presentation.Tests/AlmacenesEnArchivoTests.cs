@@ -40,6 +40,26 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     }
 
     [Fact]
+    public void Un_archivo_sin_el_campo_del_sello_de_tiempo_carga_el_sello_apagado()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+        File.WriteAllText(ruta, """{ "CarpetaDeFirmados": "carpeta", "RecordarColocacion": true }""");
+
+        Assert.False(new ArchivoDeAjustes(ruta).Cargar("otra").AnadirSelloDeTiempo);
+    }
+
+    [Fact]
+    public void Un_archivo_con_el_sello_de_tiempo_encendido_lo_conserva_sin_migrarlo()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+        File.WriteAllText(ruta, """{ "CarpetaDeFirmados": "carpeta", "AnadirSelloDeTiempo": true }""");
+
+        Assert.True(new ArchivoDeAjustes(ruta).Cargar("otra").AnadirSelloDeTiempo);
+    }
+
+    [Fact]
     public void Un_archivo_antiguo_con_comprobar_en_linea_activado_no_lo_reactiva_y_al_guardarse_la_clave_desaparece()
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
