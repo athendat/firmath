@@ -6,6 +6,7 @@
     x:Class="Firmath.App.Maui.Vistas.ColocarPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:colocar="clr-namespace:Firmath.Presentation.Colocar;assembly=Firmath.Presentation"
     xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
@@ -37,7 +38,7 @@
                 <Label
                     FontSize="12"
                     Text="{Binding Etapa}"
-                    TextColor="{DynamicResource grafito-suave}" />
+                    TextColor="{t:Token grafito-suave}" />
             </VerticalStackLayout>
         </Grid>
 
@@ -47,9 +48,9 @@
             Padding="16,0,16,8"
             ColumnDefinitions="*,*,*"
             ColumnSpacing="4">
-            <BoxView CornerRadius="2" HeightRequest="3" Color="{DynamicResource tinta}" />
-            <BoxView Grid.Column="1" CornerRadius="2" HeightRequest="3" Color="{DynamicResource tinta}" />
-            <BoxView Grid.Column="2" CornerRadius="2" HeightRequest="3" Color="{DynamicResource pliegue}" />
+            <BoxView CornerRadius="2" HeightRequest="3" Color="{t:Token tinta}" />
+            <BoxView Grid.Column="1" CornerRadius="2" HeightRequest="3" Color="{t:Token tinta}" />
+            <BoxView Grid.Column="2" CornerRadius="2" HeightRequest="3" Color="{t:Token pliegue}" />
         </Grid>
 
         <!-- Este PDF ya tiene firmas: el aviso con su estado y "Ver". Con DocMDP P=1 va el error de abajo. -->
@@ -58,10 +59,10 @@
             Grid.Row="2"
             Margin="16,0,16,8"
             Padding="12,0"
-            BackgroundColor="{DynamicResource papel-hoja}"
+            BackgroundColor="{t:Token papel-hoja}"
             IsVisible="False"
             MinimumHeightRequest="44"
-            Stroke="{DynamicResource sello-valido}"
+            Stroke="{t:Token sello-valido}"
             StrokeShape="RoundRectangle 8"
             StrokeThickness="1">
             <Border.GestureRecognizers>
@@ -81,7 +82,7 @@
                     Grid.Column="1"
                     FontSize="13"
                     Text="{Binding VerFirmasTexto}"
-                    TextColor="{DynamicResource tinta}"
+                    TextColor="{t:Token tinta}"
                     TextDecorations="Underline"
                     VerticalOptions="Center" />
             </Grid>
@@ -117,7 +118,7 @@
             HorizontalTextAlignment="Center"
             IsVisible="{Binding EncimaDeOtraFirma}"
             Text="{Binding AyudaEncima}"
-            TextColor="{DynamicResource lacre}" />
+            TextColor="{t:Token lacre}" />
 
         <!-- La hoja, a todo el espacio que quede. -->
         <Grid Grid.Row="5" Margin="16,0">
@@ -153,7 +154,7 @@
                     HeightRequest="20"
                     HorizontalOptions="Center"
                     InputTransparent="True"
-                    Stroke="{DynamicResource grafito}"
+                    Stroke="{t:Token grafito}"
                     StrokeLineCap="Round"
                     StrokeLineJoin="Round"
                     StrokeThickness="1.8"
@@ -164,7 +165,7 @@
                             Binding="{Binding Source={x:Reference Primera}, Path=IsEnabled}"
                             TargetType="formas:Path"
                             Value="False">
-                            <Setter Property="Stroke" Value="{DynamicResource grafito-suave}" />
+                            <Setter Property="Stroke" Value="{t:Token grafito-suave}" />
                         </DataTrigger>
                     </formas:Path.Triggers>
                 </formas:Path>
@@ -197,7 +198,7 @@
                     HeightRequest="20"
                     HorizontalOptions="Center"
                     InputTransparent="True"
-                    Stroke="{DynamicResource grafito}"
+                    Stroke="{t:Token grafito}"
                     StrokeLineCap="Round"
                     StrokeLineJoin="Round"
                     StrokeThickness="1.8"
@@ -208,7 +209,7 @@
                             Binding="{Binding Source={x:Reference Ultima}, Path=IsEnabled}"
                             TargetType="formas:Path"
                             Value="False">
-                            <Setter Property="Stroke" Value="{DynamicResource grafito-suave}" />
+                            <Setter Property="Stroke" Value="{t:Token grafito-suave}" />
                         </DataTrigger>
                     </formas:Path.Triggers>
                 </formas:Path>
@@ -219,8 +220,8 @@
         <Border
             Grid.Row="7"
             Padding="20,14,20,30"
-            BackgroundColor="{DynamicResource papel-hoja}"
-            Stroke="{DynamicResource pliegue}"
+            BackgroundColor="{t:Token papel-hoja}"
+            Stroke="{t:Token pliegue}"
             StrokeShape="RoundRectangle 16,16,0,0"
             StrokeThickness="1">
             <VerticalStackLayout Spacing="12">
@@ -228,7 +229,7 @@
                     <Border
                         BackgroundColor="#FFFFFF"
                         HeightRequest="44"
-                        Stroke="{DynamicResource pliegue}"
+                        Stroke="{t:Token pliegue}"
                         StrokeShape="RoundRectangle 6"
                         StrokeThickness="1"
                         WidthRequest="92">
@@ -258,7 +259,7 @@
                     <Switch
                         Grid.Column="1"
                         IsToggled="{Binding FirmarInvisible, Mode=TwoWay}"
-                        OnColor="{DynamicResource tinta}"
+                        OnColor="{t:Token tinta}"
                         SemanticProperties.Description="{Binding InvisibleTexto}"
                         VerticalOptions="Center">
                         <Switch.Triggers>
