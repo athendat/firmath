@@ -94,8 +94,8 @@ La paleta oscura de FIRMATH, con las mismas claves de color que Papel. Se ve con
 _Avoid_: modo oscuro, tema oscuro
 
 **Sistema**:
-La opción de Ajustes que muestra Papel o Papel nocturno según el esquema claro u oscuro del sistema, y cambia sola cuando el sistema cambia, también con la app abierta. Es el valor por defecto. No adopta el aspecto nativo de la plataforma: sus colores son los de FIRMATH (ADR 0008).
-_Avoid_: automático, modo del sistema, aspecto nativo
+La opción de Ajustes que muestra Papel o Papel nocturno según el esquema claro u oscuro que use el sistema, y cambia sola cuando el sistema cambia, también con la app abierta. Es el valor por defecto. No adopta el aspecto nativo de la plataforma: sus colores son los de FIRMATH (ADR 0008).
+_Avoid_: automático, aspecto nativo
 
 **Sección**:
 Cada uno de los cuatro destinos de la navegación principal: Firmar, Verificar, Mis certificados y Ajustes.
