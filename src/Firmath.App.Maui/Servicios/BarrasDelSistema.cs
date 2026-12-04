@@ -18,15 +18,13 @@ public static class BarrasDelSistema
     /// MauiProgram lo llama cuando la actividad vuelve al frente, porque al crear la ventana todavía no existe la actividad
     /// de Android.
     /// </summary>
-    public static void Pintar() => PintarBarras();
-
-    // Barra de estado (y de navegación, si la hay) del color papel, con iconos oscuros sobre él. Sin esto Android usa
-    // colorPrimaryDark, que no cambia con el tema de FIRMATH.
-    // El fondo de la ventana, también papel: Shell cambia de página con un fundido cruzado y, a mitad, asoma el fondo de
-    // la ventana. El de Maui.MainTheme sigue el modo noche del teléfono, no el tema de FIRMATH, así que con el teléfono en
-    // modo noche toda la pantalla, barra inferior incluida, se oscurecía un instante.
-    private static void PintarBarras()
+    public static void Pintar()
     {
+        // Barra de estado (y de navegación, si la hay) del color papel, con iconos oscuros sobre él. Sin esto Android usa
+        // colorPrimaryDark, que no cambia con el tema de FIRMATH.
+        // El fondo de la ventana, también papel: Shell cambia de página con un fundido cruzado y, a mitad, asoma el fondo de
+        // la ventana. El de Maui.MainTheme sigue el modo noche del teléfono, no el tema de FIRMATH, así que con el teléfono en
+        // modo noche toda la pantalla, barra inferior incluida, se oscurecía un instante.
 #if ANDROID
         var ventana = Platform.CurrentActivity?.Window;
         if (ventana is null)

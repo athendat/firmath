@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
-using Microsoft.Maui.Graphics;
-
 namespace Firmath.App.Maui.Temas;
 
 /// <summary>
