@@ -5,6 +5,7 @@
     <style name="Firmath.SplashTheme" parent="Maui.SplashTheme">
         <item name="postSplashScreenTheme">@style/Firmath.MainTheme</item>
         <item name="windowSplashScreenBackground">@color/maui_splash_color</item>
+        <item name="android:windowBackground">@drawable/firmath_fondo_de_arranque</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/firmath_simbolo_de_arranque</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
         <!-- La barra de estado, del color del splash (papel). -->

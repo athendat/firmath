@@ -304,6 +304,29 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
+    public void Antes_de_Android_12_el_fondo_de_la_ventana_del_splash_lleva_el_simbolo_de_arranque()
+    {
+        // Antes del splash compat la ventana ya pinta el fondo: lleva el color del splash y, encima y centrado, el símbolo
+        // de arranque, como la capa que genera MAUI (maui_splash) pero con el símbolo que se tiñe de noche.
+        XNamespace android = "http://schemas.android.com/apk/res/android";
+        var recursos = Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources");
+        var tema = XDocument.Load(Path.Combine(recursos, "values", "styles.xml"))
+            .Root!.Elements("style").Single(e => (string?)e.Attribute("name") == "Firmath.SplashTheme");
+        var fondo = tema.Elements("item").Single(e => (string?)e.Attribute("name") == "android:windowBackground");
+        Assert.Equal("@drawable/firmath_fondo_de_arranque", fondo.Value.Trim());
+
+        var capas = XDocument.Load(Path.Combine(recursos, "drawable", "firmath_fondo_de_arranque.xml")).Root!;
+        var items = capas.Elements("item").ToList();
+
+        Assert.Equal("layer-list", capas.Name.LocalName);
+        Assert.Equal("opaque", (string?)capas.Attribute(android + "opacity"));
+        Assert.Equal(2, items.Count);
+        Assert.Equal("@color/maui_splash_color", (string?)items[0].Attribute(android + "drawable"));
+        Assert.Equal("@drawable/firmath_simbolo_de_arranque", (string?)items[1].Attribute(android + "drawable"));
+        Assert.Equal("center", (string?)items[1].Attribute(android + "gravity"));
+    }
+
+    [Fact]
     public void Tokens_declara_ColorClaro_que_devuelve_el_color_claro_de_una_clave()
     {
         var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
