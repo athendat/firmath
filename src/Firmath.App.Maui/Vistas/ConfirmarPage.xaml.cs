@@ -3,6 +3,7 @@
 
 using System.ComponentModel;
 
+using Firmath.App.Maui.Temas;
 using Firmath.Presentation.Confirmar;
 
 namespace Firmath.App.Maui.Vistas;
@@ -42,7 +43,7 @@ public partial class ConfirmarPage : ContentPage
                 break;
             case nameof(ConfirmarViewModel.HayErrorDeContrasena):
                 // Borde lacre en el campo mientras se muestra el error.
-                MarcoContrasena.SetDynamicResource(Border.StrokeProperty, _vm!.HayErrorDeContrasena ? "lacre" : "grafito-suave");
+                Tokens.Enlazar(MarcoContrasena, Border.StrokeProperty, _vm!.HayErrorDeContrasena ? "lacre" : "grafito-suave");
                 break;
             default:
                 break;

@@ -4,6 +4,7 @@
 using System.ComponentModel;
 
 using Firmath.App.Maui.Servicios;
+using Firmath.App.Maui.Temas;
 using Firmath.Presentation.Colocar;
 
 using Microsoft.Maui.Graphics;
@@ -102,8 +103,8 @@ public partial class ColocarPage : ContentPage
             Firmath.Core.Verificacion.EstadoDeFirma.NoComprobada => "ambar",
             _ => "lacre",
         };
-        AvisoDestacado.SetDynamicResource(Span.TextColorProperty, clave);
-        Aviso.SetDynamicResource(Border.StrokeProperty, clave);
+        Tokens.Enlazar(AvisoDestacado, Span.TextColorProperty, clave);
+        Tokens.Enlazar(Aviso, Border.StrokeProperty, clave);
     }
 
     private void ConectarGestos()

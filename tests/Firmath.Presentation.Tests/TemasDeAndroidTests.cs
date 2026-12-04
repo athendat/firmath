@@ -41,6 +41,13 @@ public sealed partial class TemasDeAndroidTests
 
     private static string CarpetaTemas() => Path.Combine(CarpetaMaui(), "Temas");
 
+    // Los .xaml y .cs de la app, sin obj ni bin.
+    private static IEnumerable<string> ArchivosDeCodigo() =>
+        Directory.EnumerateFiles(CarpetaMaui(), "*", SearchOption.AllDirectories)
+            .Where(f => f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+                     && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
+
     private static HashSet<string> Claves(string archivo) =>
         XDocument.Load(Path.Combine(CarpetaTemas(), archivo)).Root!.Elements()
             .Where(e => e.Attribute(EspacioXaml + "Key") is not null)
@@ -76,10 +83,7 @@ public sealed partial class TemasDeAndroidTests
         var claro = Claves("Papel.xaml");
         var oscuro = Claves("PapelNocturno.xaml");
         var usados = new List<string>();
-        foreach (var archivo in Directory.EnumerateFiles(CarpetaMaui(), "*", SearchOption.AllDirectories)
-                     .Where(f => f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
-                     .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                              && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
+        foreach (var archivo in ArchivosDeCodigo())
         {
             var texto = File.ReadAllText(archivo);
             if (archivo.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
@@ -130,6 +134,18 @@ public sealed partial class TemasDeAndroidTests
 
         Assert.DoesNotContain("DynamicResource", codigo);
         Assert.Contains("Tokens.Enlazar(", codigo);
+    }
+
+    [Fact]
+    public void Ninguna_vista_ni_codigo_de_Android_usa_referencias_dinamicas()
+    {
+        // Con Papel fuera de los recursos de la app, una DynamicResource no encontraría su color: todas pasan a {t:Token} o a Tokens.Enlazar.
+        var ofensores = ArchivosDeCodigo()
+            .Where(f => File.ReadAllText(f).Contains("DynamicResource", StringComparison.Ordinal))
+            .Select(f => Path.GetRelativePath(CarpetaMaui(), f))
+            .ToList();
+
+        Assert.True(ofensores.Count == 0, $"Quedan referencias dinámicas en: {string.Join(", ", ofensores)}");
     }
 
     [Fact]
