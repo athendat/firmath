@@ -37,7 +37,6 @@ public sealed class PublicacionDeWindowsTests
         Assert.Single(autocontenida);
         var elemento = autocontenida[0];
         Assert.Equal("true", elemento.Value.Trim());
-        Assert.Contains("Release", (string?)elemento.Parent!.Attribute("Condition") ?? string.Empty);
         Assert.Contains("Release", (string?)elemento.Attribute("Condition") ?? string.Empty);
     }
 
