@@ -115,4 +115,19 @@ public sealed partial class TemasDeAndroidTests
         Assert.DoesNotContain("DynamicResource", codigo);
         Assert.Contains("Tokens.Enlazar(", codigo);
     }
+
+    [Fact]
+    public void Forzar_el_tema_oscuro_es_un_interruptor_de_compilacion_y_sin_el_la_app_es_clara()
+    {
+        // Solo para probar Ajustes en Papel nocturno: con -p:FirmathTemaOscuro=true se define FORZAR_TEMA_OSCURO. Sin él, la app es clara.
+        var raiz = Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui");
+        var proyecto = File.ReadAllText(Path.Combine(raiz, "Firmath.App.Maui.csproj"));
+        var app = File.ReadAllText(Path.Combine(raiz, "App.xaml.cs"));
+
+        Assert.Contains("FirmathTemaOscuro", proyecto);
+        Assert.Contains("FORZAR_TEMA_OSCURO", proyecto);
+        Assert.Contains("#if FORZAR_TEMA_OSCURO", app);
+        Assert.Contains("UserAppTheme = AppTheme.Dark;", app);
+        Assert.Contains("UserAppTheme = AppTheme.Light;", app);
+    }
 }

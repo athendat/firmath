@@ -21,7 +21,12 @@ public partial class App : Application
     protected override Window CreateWindow(IActivationState? activationState)
     {
         // La app es siempre clara, con Papel (ADR 0007): el modo noche del teléfono no cambia FIRMATH.
+#if FORZAR_TEMA_OSCURO
+        // Solo con -p:FirmathTemaOscuro=true: Ajustes en Papel nocturno, para probarlo en el teléfono.
+        UserAppTheme = AppTheme.Dark;
+#else
         UserAppTheme = AppTheme.Light;
+#endif
         var ventana = new Window(_servicios.GetRequiredService<AppShell>());
         ventana.Created += async (_, _) =>
         {
