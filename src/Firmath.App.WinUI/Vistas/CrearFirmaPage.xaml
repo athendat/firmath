@@ -53,7 +53,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Grid>
+                        <Grid Height="112">
                             <VisualStateManager.VisualStateGroups>
                                 <VisualStateGroup x:Name="CheckStates">
                                     <VisualState x:Name="Unchecked" />
@@ -77,7 +77,6 @@
                             </VisualStateManager.VisualStateGroups>
                             <Border
                                 x:Name="Tarjeta"
-                                Height="112"
                                 Background="{ThemeResource papel-hoja}"
                                 BorderBrush="{ThemeResource pliegue}"
                                 BorderThickness="1"
@@ -86,7 +85,6 @@
                             </Border>
                             <Border
                                 x:Name="Marca"
-                                Height="112"
                                 BorderBrush="{ThemeResource tinta}"
                                 BorderThickness="2"
                                 CornerRadius="8"
