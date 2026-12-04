@@ -18,6 +18,7 @@
         <Style x:Key="esquina" TargetType="Border">
             <Setter Property="Width" Value="8" />
             <Setter Property="Height" Value="8" />
+            <!-- Papel real: el asa de la esquina se dibuja sobre la hoja blanca; es papel con cualquier tema (#55). -->
             <Setter Property="Background" Value="White" />
             <Setter Property="BorderBrush" Value="{ThemeResource tinta}" />
             <Setter Property="BorderThickness" Value="1.5" />
@@ -173,6 +174,7 @@
                                     Tag="{x:Bind Numero}">
                                     <StackPanel Spacing="{StaticResource esp-1}">
                                         <Grid Width="84" Height="{x:Bind local:Vista.AltoProporcional(84, Ancho, Alto)}">
+                                            <!-- Papel real: el blanco de la miniatura es el color del papel, igual que el de la hoja, con cualquier tema (#55). -->
                                             <Border
                                                 Background="White"
                                                 BorderBrush="{ThemeResource pliegue}"
@@ -231,10 +233,12 @@
                     KeyDown="Superficie_KeyDown"
                     UseSystemFocusVisuals="True">
                     <Viewbox Stretch="Uniform" StretchDirection="Both">
+                        <!-- Papel real: la hoja se ve siempre clara, con cualquier tema. Va con su blanco, sus firmas y el recuadro (#55). -->
                         <Grid
                             x:Name="Hoja"
                             Width="{x:Bind ViewModel.AnchoDePagina, Mode=OneWay}"
                             Height="{x:Bind ViewModel.AltoDePagina, Mode=OneWay}"
+                            RequestedTheme="Light"
                             Background="White"
                             Shadow="{StaticResource sombra-hoja}"
                             Tapped="Hoja_Tapped"
@@ -479,8 +483,10 @@
                             FontSize="15"
                             Style="{StaticResource cuerpo-fuerte}"
                             Text="{x:Bind ViewModel.TuFirmaTitulo}" />
+                        <!-- Papel real: la tarjeta «Tu firma» enseña la apariencia sobre papel claro, con cualquier tema (#55). -->
                         <Border
                             Height="76"
+                            RequestedTheme="Light"
                             Padding="{StaticResource esp-2-margen}"
                             Background="{ThemeResource papel-hoja}"
                             BorderBrush="{ThemeResource pliegue}"

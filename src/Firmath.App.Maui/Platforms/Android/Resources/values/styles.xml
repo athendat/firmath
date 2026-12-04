@@ -14,7 +14,7 @@
 
     <!-- Tema de la app tras el splash. forceDarkAllowed="false": FIRMATH pinta sus propios colores (Papel); sin esto, el
          oscurecido forzado de Android 10+ y de MIUI invierte Papel cuando el teléfono está en modo noche (fondo marrón,
-         tinta casi invisible). Las barras del sistema las pinta ServicioDeTema. -->
+         tinta casi invisible). Las barras del sistema las pinta BarrasDelSistema. -->
     <style name="Firmath.MainTheme" parent="Maui.MainTheme.NoActionBar">
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>

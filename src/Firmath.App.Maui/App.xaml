@@ -2,14 +2,12 @@
 <Application
     x:Class="Firmath.App.Maui.App"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:temas="clr-namespace:Firmath.App.Maui.Temas">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
     <Application.Resources>
         <ResourceDictionary>
-            <!-- Papel es el único tema de colores de Android (ADR 0007); ServicioDeTema fija la app en claro. -->
+            <!-- Papel no se fusiona aquí: lo leen {t:Token} y Tokens (Temas/Tokens.cs). App.xaml.cs aplica el tema guardado (ServicioDeTemaEnLaApp). -->
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Temas/Estilos.xaml" />
-                <temas:Papel />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

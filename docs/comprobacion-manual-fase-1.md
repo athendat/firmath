@@ -18,7 +18,7 @@ Para Android, despliega la app MAUI (`net11.0-android`) en un teléfono o emulad
 Sin tocar el ratón, en cada pantalla (Bienvenida, Importar, Crear firma, Mesa, Colocar, Confirmar, Firmado, Verificar, Mis certificados, Ajustes):
 
 - [ ] Tab y Mayús+Tab recorren todos los controles en un orden lógico, sin trampas de foco.
-- [ ] El anillo de foco se ve siempre en el tema claro, también con Windows en modo oscuro.
+- [ ] El anillo de foco se ve en Claro y en Oscuro.
 - [ ] Enter y Espacio activan botones, pestañas y casillas.
 - [ ] Colocar: la firma se mueve con las flechas y se cambia de tamaño con el teclado; Esc y Atrás funcionan.
 - [ ] Mesa: se elige un archivo y se abre un reciente solo con teclado.
@@ -43,10 +43,9 @@ En cada una: nada se corta, no hay barras de desplazamiento horizontales, los bo
 
 ## 4. Temas y movimiento
 
-- [ ] Solo «Claro» y «Como Windows» en Ajustes de la app de Windows; el cambio se aplica al instante y se conserva al reabrir.
-- [ ] Con Windows en modo oscuro, «Como Windows» se ve claro: también la barra de título, los menús y los diálogos. Cambiar el modo de Windows con la app abierta no la oscurece.
-- [ ] Solo «Claro» y «Del sistema» en la app de Android; las dos se ven en papel aunque el teléfono esté en modo noche.
-- [ ] Un ajustes.json antiguo con «Oscuro» se abre como «Claro», sin error.
+- [ ] La app de Windows ofrece «Claro», «Oscuro» y «Sistema» en Ajustes; el cambio se aplica al instante y se conserva al reabrir. Los pasos detallados de cada tema están en el punto 13.
+- [ ] La app de Android ofrece «Claro», «Oscuro» y «Sistema» en Ajustes, con los pasos de cada tema en el punto 10 («Temas»).
+- [ ] Un ajustes.json antiguo con «Claro» u «Oscuro» conserva ese tema; uno con «ComoWindows», «DelSistema» o un valor desconocido se abre como «Sistema», sin error.
 - [ ] El PDF siempre se ve con su color real.
 - [ ] Con la reducción de movimiento activada en el sistema (Windows: Accesibilidad > Efectos visuales > Efectos de animación; Android: Quitar animaciones) no hay animaciones en ninguna de las dos apps.
 
@@ -114,6 +113,20 @@ Solo a mano. El certificado `.p12` personal nunca se copia al repositorio ni se 
 - [ ] El firmado queda en Archivos > FIRMATH > Firmados y Compartir lo envía.
 - [ ] Verificar y Ajustes funcionan sin conexión.
 
+**Temas (Android)**
+
+- [ ] **Los tres temas.** En Ajustes, la sección «Tema» tiene «Claro», «Oscuro» y «Sistema». Cada uno se ve al momento en todas las pantallas y en la barra de secciones.
+- [ ] **Barras del sistema.** Con Claro, la barra de estado y la de navegación son del color de Papel con iconos oscuros; con Oscuro, del color de Papel nocturno con iconos claros. Los iconos se leen en los dos.
+- [ ] **El tema se guarda.** Elige Oscuro, cierra la app del todo (desde recientes) y ábrela: arranca en Oscuro, sin un fotograma claro.
+- [ ] **«Sistema» en vivo.** Con «Sistema» elegido y la app abierta, activa el modo noche del teléfono: la app pasa a Oscuro sola, con sus barras. Desactívalo: vuelve a Claro.
+- [ ] **Claro y Oscuro no siguen al teléfono.** Con Claro elegido, activa el modo noche: la app sigue en Claro. Con Oscuro elegido, desactívalo: la app sigue en Oscuro.
+- [ ] **Pantalla de inicio.** Con el teléfono en modo noche, la pantalla de inicio sale oscura al abrir la app, aunque el tema elegido sea Claro. Con el teléfono en modo claro sale en Papel.
+- [ ] **Papel real en Oscuro.** Con Oscuro elegido: la hoja de Colocar se ve clara, con su recuadro de colocación distinguible sobre ella; la vista previa de «Tu firma» y el lienzo de Crear mi firma se ven claros, con la tinta oscura; la hoja de Firmado se ve clara, con su firma y su sello. En Crear mi firma, en la opción Escribir, las tres tarjetas de letra se ven claras con su letra oscura; en Bienvenida, la hoja del dibujo se ve clara, con su firma y su sello.
+- [ ] **Radios del tema legibles.** En Ajustes, en Claro y en Oscuro, cada opción de «Tema» tiene su círculo visible y el punto de la opción elegida se ve, con el texto legible. Al cambiar de tema no desaparece ningún círculo.
+- [ ] **Lectores de pantalla.** Con TalkBack, la sección se anuncia como «Tema» y cada opción por su nombre: «Claro», «Oscuro», «Sistema».
+- [ ] Con TalkBack, cada opción de Tema se anuncia como botón de opción con su nombre y si está marcada, y se elige con doble toque.
+- [ ] **Al terminar.** Deja el tema y el modo del teléfono como estaban.
+
 ## 11. Textos
 
 - [ ] Recorrer cada pantalla comparando con los diseños (ver la lista de textos pendientes de aprobación en el informe del ticket 22).
@@ -130,6 +143,28 @@ Solo a mano. El certificado `.p12` personal nunca se copia al repositorio ni se 
 - [ ] Con los textos legales sin aceptar, el certificado espera en «Antes de empezar»; al aceptar, se abre Importar con ese archivo.
 - [ ] «Firmar con FIRMATH» en el menú del Explorador sale solo sobre un PDF, no sobre un `.p12` ni un `.pfx`.
 - [ ] «Abrir con» de un PDF se comporta como antes: abre Colocar, o Importar si falta el certificado.
+
+## 13. Windows: temas (Claro, Oscuro y Sistema)
+
+**Aviso:** `winapp ui` mueve el ratón y el teclado. Avisa antes y no uses el equipo durante las tandas.
+
+- [ ] **Cambios con clics reales.** Con la barra lateral visible, haz 120 cambios de tema en 6 tandas de 20, relanzando la app entre tandas. Dentro de cada tanda, repite cinco veces la secuencia Oscuro → Claro → Sistema → Claro, con un clic en cada opción:
+
+   ```powershell
+   winapp ui invoke DestinoAjustes -a Firmath.App.WinUI
+   winapp ui click "Oscuro" --type RadioButton -a Firmath.App.WinUI
+   ```
+
+   Tras cada clic, la app sigue abierta y `ajustes.json` (en `%LOCALAPPDATA%\Packages\<paquete>\LocalState\` si la app va empaquetada, o en `%LOCALAPPDATA%\FIRMATH\` si no) guarda el tema del clic. Esperado: 0 cierres.
+- [ ] **«Sistema» en vivo.** Con «Sistema» elegido y la app abierta, cambia el modo de Windows de claro a oscuro y de oscuro a claro: en Configuración → Personalización → Colores, «Elige tu modo»; o con el valor `AppsUseLightTheme` de `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`. La ventana, el Mica, la barra de título y la barra lateral cambian solos en unos segundos, en los dos sentidos.
+- [ ] **Claro y Oscuro no siguen a Windows.** Con cada uno elegido, cambia el modo de Windows. La app no cambia.
+- [ ] **Arranque sin destello.** Con Oscuro guardado, cierra y abre la app con Windows en oscuro y con Windows en claro. La ventana aparece ya oscura, sin ningún fotograma claro.
+- [ ] **La opción elegida se lee.** Tras hacer clic en cada opción y apartar el ratón, la opción elegida conserva su relleno y su texto se lee, en Claro y en Oscuro.
+- [ ] **Papel real en Oscuro.** Con Oscuro elegido, la hoja de Colocar y la de Firmado se ven claras, con su recuadro de colocación y su firma distinguibles; la vista previa de «Tu firma» y el lienzo de Crear mi firma se ven claros, con la tinta oscura.
+- [ ] **Ventana en Oscuro.** Con Oscuro elegido, la barra de título, el Mica (en Windows 10, el fondo liso) y la barra lateral son oscuros; los menús y los diálogos del sistema también.
+- [ ] **Teclado y lector de pantalla.** Con Tab o las flechas se llega a cada opción de «Tema»; el Narrador la anuncia por su nombre («Claro», «Oscuro», «Sistema») y dice cuál está elegida. Espacio la elige.
+- [ ] **Los tooltips siguen al tema elegido.** Por ejemplo, el del enlace de ATHENDAT al pie de Ajustes, con Claro elegido y Windows en oscuro.
+- [ ] **Al terminar.** Deja el modo de Windows y el tema de la app como estaban.
 
 ## Pendientes externos (fuera de esta fase)
 

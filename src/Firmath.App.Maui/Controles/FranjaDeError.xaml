@@ -7,6 +7,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     Style="{StaticResource aviso-de-error}">
     <!-- Contenido explícito: la clase usa Content-property para el hueco de contenido extra. -->
     <Border.Content>
@@ -22,7 +23,7 @@
                 x:Name="IconoDeError"
                 Aspect="None"
                 Data="M11,2.75 A8.25,8.25 0 1 0 11,19.25 A8.25,8.25 0 1 0 11,2.75 Z M8.25,8.25 L13.75,13.75 M13.75,8.25 L8.25,13.75"
-                Stroke="{DynamicResource lacre}"
+                Stroke="{t:Token lacre}"
                 StrokeLineCap="Round"
                 StrokeLineJoin="Round"
                 StrokeThickness="1.65" />
@@ -31,7 +32,7 @@
                 Aspect="None"
                 Data="M11,2.75 L19.708,18.333 H2.292 Z M11,9.167 V12.833 M11,15.583 V16.042"
                 IsVisible="False"
-                Stroke="{DynamicResource ambar}"
+                Stroke="{t:Token ambar}"
                 StrokeLineCap="Round"
                 StrokeLineJoin="Round"
                 StrokeThickness="1.65" />

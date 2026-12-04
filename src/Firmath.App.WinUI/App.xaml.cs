@@ -15,7 +15,6 @@ using Firmath.Presentation.Legal;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Recientes;
 using Firmath.Presentation.Servicios;
-using Firmath.Presentation.Temas;
 using Firmath.Windows.Common;
 using Firmath.Windows.Common.Certificados;
 
@@ -55,7 +54,6 @@ public partial class App : Application
         builder.Services.AddSingleton<MainWindow>();
         builder.Services.AddSingleton<Movimiento>();
         builder.Services.AddSingleton<INavigationService, NavegacionConFrame>();
-        builder.Services.AddSingleton<IThemeService, ServicioDeTema>();
         builder.Services.AddSingleton<IFilePicker, WinUiFilePicker>();
         builder.Services.AddSingleton<IDispatcher>(_ => new WinUiDispatcher(DispatcherQueue));
         builder.Services.AddSingleton<ILanzadorDeArchivos, LanzadorDeArchivos>();
@@ -64,6 +62,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IVersionDelProducto, VersionDelPaquete>();
         builder.Services.AddSingleton<ISelectorDeImagenes, WinUiSelectorDeImagenes>();
         builder.Services.AddSingleton<IAppearanceRenderer, RenderizadorDeApariencia>();
+        builder.Services.AddSingleton<IServicioDeTema>(_ => new ServicioDeTemaEnLaVentana(() => (MainWindow)Window));
 
         // «Firmar con FIRMATH» en el Explorador: la activación ya se leyó en Program.Main.
         builder.Services.AddSingleton<IShellIntegration>(Program.Explorador);
@@ -151,8 +150,8 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// El tema que el usuario guardó en Ajustes (Papel si nunca lo cambió) y el estado de la ventana: abre como el
-    /// usuario la dejó (maximizada la primera vez) y lo recuerda al cerrar.
+    /// El tema que el usuario guardó en Ajustes (Sistema si nunca lo cambió) y el estado de la ventana: abre como el
+    /// usuario la dejó (maximizada la primera vez) y lo recuerda al cerrar. El tema va antes de mostrar la ventana.
     /// </summary>
     private void AplicarAjustesDeLaVentana()
     {
@@ -160,10 +159,10 @@ public partial class App : Application
         var almacen = _host.Services.GetRequiredService<ISettingsStore>();
         var ajustes = almacen.Cargar(carpetaPorDefecto);
 
+        _host.Services.GetRequiredService<IServicioDeTema>().Aplicar(ajustes.Tema);
         EstadoDeLaVentana.Aplicar(Window.AppWindow, ajustes.Ventana);
         Window.AppWindow.Closing += (_, _) =>
             EstadoDeLaVentana.Guardar(almacen, carpetaPorDefecto, EstadoDeLaVentana.Leer(Window.AppWindow));
-        _host.Services.GetRequiredService<IThemeService>().Aplicar(ajustes.Tema);
     }
 
     /// <summary>«Cerrar FIRMATH» en el error del splash.</summary>

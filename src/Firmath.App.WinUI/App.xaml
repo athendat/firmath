@@ -2,24 +2,40 @@
 <Application
     x:Class="Firmath.App.WinUI.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    RequestedTheme="Light">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
-        <!-- Las claves de FIRMATH van en este mismo diccionario, que fusiona XamlControlsResources,
-             para que ganen a las de Fluent. -->
+        <!-- Las claves de FIRMATH van en este mismo diccionario, que fusiona XamlControlsResources, para que ganen a las de Fluent.
+             El tema no se fija aquí: lo decide el interruptor de la ventana (RequestedTheme de su raíz), y sin él la app sigue al
+             sistema. Los dos diccionarios tienen las mismas claves (#53). -->
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <ResourceDictionary Source="ms-appx:///Temas/Tokens.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- Los colores dependen del tema de FIRMATH: Como Windows (ComoWindowsClaro) o Papel, que además redefinen el
-                 acento con la tinta (AcentoDeTinta.xaml). Los pone PaletaDelTema al arrancar y al cambiar de tema; estos son
-                 los del tema por defecto. La app es siempre clara (RequestedTheme, ADR 0007): «Dark» apunta al mismo
-                 diccionario claro, por si un cambio momentáneo a Dark lo resuelve. -->
+
+            <!-- Los colores de FIRMATH: Papel para Claro y Papel nocturno para Oscuro. Cada token se define una vez por esquema. -->
             <ResourceDictionary.ThemeDictionaries>
-                <ResourceDictionary x:Key="Light" Source="ms-appx:///Temas/ComoWindowsClaro.xaml" />
-                <ResourceDictionary x:Key="Dark" Source="ms-appx:///Temas/ComoWindowsClaro.xaml" />
+                <ResourceDictionary x:Key="Light" Source="ms-appx:///Temas/Papel.xaml" />
+                <ResourceDictionary x:Key="Dark" Source="ms-appx:///Temas/PapelNocturno.xaml" />
             </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Color fijo: el acento de Fluent es la tinta, y no el del usuario en Windows. Estos colores van aquí, en la propia app,
+                 y no en un diccionario de tema: Fluent lee el acento la primera vez que un control usa sus pinceles, así que
+                 tienen que estar antes de que se cree ninguna ventana. Sin ellos, los interruptores, las casillas y los
+                 botones de acento saldrían en azul de Windows. -->
+            <Color x:Key="SystemAccentColor">#3D4C9B</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
+            <Color x:Key="SystemAccentColorDark1">#1E2C6E</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
+            <Color x:Key="SystemAccentColorDark2">#121A45</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
+            <Color x:Key="SystemAccentColorDark3">#121A45</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
+            <Color x:Key="SystemAccentColorLight1">#7F92E0</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
+            <Color x:Key="SystemAccentColorLight2">#9FB0F0</Color>
+            <!-- Color fijo: acento de Fluent, por el mismo motivo que el bloque de arriba. -->
+            <Color x:Key="SystemAccentColorLight3">#C3CEF6</Color>
 
             <!-- Radios Fluent: 4 px en controles y 8 px en superficies. -->
             <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>

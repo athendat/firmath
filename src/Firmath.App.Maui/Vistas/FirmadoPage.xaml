@@ -5,36 +5,46 @@
     x:Class="Firmath.App.Maui.Vistas.FirmadoPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     xmlns:firmado="clr-namespace:Firmath.Presentation.Firmado;assembly=Firmath.Presentation"
     xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
     x:DataType="firmado:FirmadoViewModel">
 
+    <ContentPage.Resources>
+        <!-- Papel real: los pinceles de la firma y del sello sobre la hoja, con el valor fijo de Papel (no siguen el tema). -->
+        <SolidColorBrush x:Key="tinta-papel" Color="{t:TokenClaro tinta}" />
+        <SolidColorBrush x:Key="sello-papel" Color="{t:TokenClaro sello-valido}" />
+    </ContentPage.Resources>
+
     <Grid Padding="24,72,24,32" RowDefinitions="Auto,*,Auto">
 
-        <!-- La hoja: la firma y el sello. -->
+        <!-- Papel real: la hoja firmada es papel claro en los dos temas, con la tinta y el sello de Papel. -->
         <Border
             Padding="24"
-            BackgroundColor="White"
+            BackgroundColor="{t:TokenClaro papel-hoja}"
             HeightRequest="210"
             HorizontalOptions="Center"
-            Shadow="{DynamicResource sombra-hoja}"
+            Shadow="{t:Token sombra-hoja}"
             StrokeShape="RoundRectangle 4"
             StrokeThickness="0"
             WidthRequest="300">
             <Grid>
                 <VerticalStackLayout Spacing="4" VerticalOptions="End">
+                    <!-- Papel real: la firma dibujada sobre el papel de la hoja, en la tinta de Papel. -->
                     <Path
                         Data="M 0,40 C 14,0 28,60 46,22 S 78,4 92,30 S 120,40 140,14"
                         HorizontalOptions="Start"
-                        Stroke="#1E2C6E"
+                        Stroke="{StaticResource tinta-papel}"
                         StrokeLineCap="Round"
                         StrokeThickness="2.6" />
+                    <!-- Papel real: la línea de firma sobre el papel de la hoja, en el grafito de Papel. -->
                     <BoxView
                         HeightRequest="1"
                         HorizontalOptions="Start"
                         WidthRequest="200"
-                        Color="#2A2A2E" />
+                        Color="{t:TokenClaro grafito}" />
                 </VerticalStackLayout>
+                <!-- Papel real: el sello va sobre el papel de la hoja, con un blanco translúcido de fondo y el verde de Papel. -->
                 <Border
                     x:Name="Sello"
                     BackgroundColor="#D9FFFFFF"
@@ -42,24 +52,26 @@
                     HorizontalOptions="End"
                     Rotation="-8"
                     SemanticProperties.Description="{Binding SelloPalabra}"
-                    Stroke="#2E6B4F"
+                    Stroke="{StaticResource sello-papel}"
                     StrokeShape="Ellipse"
                     StrokeThickness="2"
                     VerticalOptions="Start"
                     WidthRequest="84">
                     <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
+                        <!-- Papel real: la palabra del sello, en el verde de Papel sobre el papel de la hoja. -->
                         <Label
                             CharacterSpacing="0.7"
                             FontAttributes="Bold"
                             FontSize="9"
                             HorizontalTextAlignment="Center"
                             Text="{Binding SelloPalabra}"
-                            TextColor="#2E6B4F" />
+                            TextColor="{t:TokenClaro sello-valido}" />
+                        <!-- Papel real: el complemento del sello, en el verde de Papel sobre el papel de la hoja. -->
                         <Label
                             FontSize="9"
                             HorizontalTextAlignment="Center"
                             Text="{Binding SelloComplemento}"
-                            TextColor="#2E6B4F" />
+                            TextColor="{t:TokenClaro sello-valido}" />
                     </VerticalStackLayout>
                 </Border>
             </Grid>
@@ -93,18 +105,18 @@
                     FontAttributes="Bold"
                     FontSize="16"
                     Text="!"
-                    TextColor="{DynamicResource ambar}"
+                    TextColor="{t:Token ambar}"
                     VerticalOptions="Start" />
                 <Label
                     FontSize="14"
                     LineBreakMode="WordWrap"
                     Text="{Binding AvisoDeSello}"
-                    TextColor="{DynamicResource ambar}" />
+                    TextColor="{t:Token ambar}" />
             </HorizontalStackLayout>
             <Label
                 FontSize="13"
                 Text="{Binding Nota}"
-                TextColor="{DynamicResource grafito-suave}" />
+                TextColor="{t:Token grafito-suave}" />
         </VerticalStackLayout>
 
         <!-- Al pie: Compartir (principal), Abrir PDF y Firmar otro. -->

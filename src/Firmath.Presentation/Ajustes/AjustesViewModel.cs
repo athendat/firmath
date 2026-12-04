@@ -7,7 +7,6 @@ using CommunityToolkit.Mvvm.Input;
 using Firmath.Presentation.Legal;
 using Firmath.Presentation.Navegacion;
 using Firmath.Presentation.Servicios;
-using Firmath.Presentation.Temas;
 
 namespace Firmath.Presentation.Ajustes;
 
@@ -19,10 +18,10 @@ public sealed partial class AjustesViewModel : ObservableObject
 {
     private readonly ISettingsStore _almacen;
     private readonly IFilePicker _selector;
-    private readonly IThemeService _temas;
     private readonly INavigationService _navegacion;
     private readonly ITextosDeAjustes _textos;
     private readonly IAbridorDeEnlaces _enlaces;
+    private readonly IServicioDeTema _tema;
     private readonly string _version;
     private AjustesDeUsuario _ajustes;
 
@@ -31,18 +30,18 @@ public sealed partial class AjustesViewModel : ObservableObject
         ISettingsStore almacen,
         IRutasDeUsuario rutas,
         IFilePicker selector,
-        IThemeService temas,
         INavigationService navegacion,
         ITextosDeAjustes textos,
         IVersionDelProducto producto,
-        IAbridorDeEnlaces enlaces)
+        IAbridorDeEnlaces enlaces,
+        IServicioDeTema tema)
     {
         _almacen = almacen;
         _selector = selector;
-        _temas = temas;
         _navegacion = navegacion;
         _textos = textos;
         _enlaces = enlaces;
+        _tema = tema;
         _version = producto.Version;
         _ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
     }
@@ -59,14 +58,13 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     public string TemaEtiqueta { get; } = Textos.Ajustes_TemaEtiqueta;
 
-    public string TemaAyuda => _textos.TemaAyuda;
+    public string TemaAyuda { get; } = Textos.Ajustes_TemaAyuda;
 
-    public string ClaroTexto { get; } = Textos.Ajustes_Claro;
+    public string ClaroTexto { get; } = Textos.Ajustes_TemaClaro;
 
-    public string ComoWindowsTexto { get; } = Textos.Ajustes_ComoWindows;
+    public string OscuroTexto { get; } = Textos.Ajustes_TemaOscuro;
 
-    /// <summary>Texto de la opción «Del sistema» en Android (MAUI). Solo lo usa Android.</summary>
-    public string TemaDelSistemaAndroidTexto { get; } = Textos.Ajustes_TemaDelSistemaAndroid;
+    public string SistemaTexto { get; } = Textos.Ajustes_TemaSistema;
 
     public string RecordarEtiqueta { get; } = Textos.Ajustes_RecordarEtiqueta;
 
@@ -144,12 +142,66 @@ public sealed partial class AjustesViewModel : ObservableObject
     /// <summary>El ejemplo de "Añadir al nombre del archivo".</summary>
     public string Ejemplo => Formato.Aplicar(Textos.Ajustes_Ejemplo, Sufijo);
 
-    public Tema TemaElegido => _ajustes.Tema;
+    /// <summary>
+    /// El tema elegido (Claro, Oscuro o Sistema). Al cambiarlo se guarda y se aplica a toda la ventana, una sola vez. Si no se
+    /// puede guardar, no se aplica: queda el tema guardado.
+    /// </summary>
+    public Tema Tema
+    {
+        get => _ajustes.Tema;
+        set
+        {
+            // Volver a elegir el tema guardado no es un cambio: no se guarda ni se aplica otra vez, ni se borra un error.
+            if (value == _ajustes.Tema)
+            {
+                return;
+            }
 
-    /// <summary>Para los botones del selector de tema (la vista enlaza un bool por opción).</summary>
-    public bool EsClaro => _ajustes.Tema == Tema.Claro;
+            if (Cambiar(a => a with { Tema = value }, nameof(Tema), nameof(EsClaro), nameof(EsOscuro), nameof(EsSistema)))
+            {
+                _tema.Aplicar(value);
+            }
+        }
+    }
 
-    public bool EsDelSistema => _ajustes.Tema == Tema.DelSistema;
+    /// <summary>La opción «Claro» del selector de tema (Papel).</summary>
+    public bool EsClaro
+    {
+        get => Tema == Tema.Claro;
+        set
+        {
+            if (value)
+            {
+                Tema = Tema.Claro;
+            }
+        }
+    }
+
+    /// <summary>La opción «Oscuro» del selector de tema (Papel nocturno).</summary>
+    public bool EsOscuro
+    {
+        get => Tema == Tema.Oscuro;
+        set
+        {
+            if (value)
+            {
+                Tema = Tema.Oscuro;
+            }
+        }
+    }
+
+    /// <summary>La opción «Sistema» del selector de tema: sigue al esquema claro u oscuro del sistema.</summary>
+    public bool EsSistema
+    {
+        get => Tema == Tema.Sistema;
+        set
+        {
+            if (value)
+            {
+                Tema = Tema.Sistema;
+            }
+        }
+    }
 
     public bool RecordarColocacion
     {
@@ -170,12 +222,6 @@ public sealed partial class AjustesViewModel : ObservableObject
     }
 
     public bool HayError => !string.IsNullOrEmpty(ErrorPalabra);
-
-    [RelayCommand]
-    private void ElegirClaro() => ElegirTema(Tema.Claro);
-
-    [RelayCommand]
-    private void ElegirDelSistema() => ElegirTema(Tema.DelSistema);
 
     [RelayCommand]
     private async Task ElegirCarpetaAsync()
@@ -207,14 +253,6 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     [RelayCommand]
     private Task AbrirAthendatAsync() => _enlaces.AbrirAsync(PieAthendatSitio);
-
-    private void ElegirTema(Tema tema)
-    {
-        if (Cambiar(a => a with { Tema = tema }, nameof(TemaElegido), nameof(EsClaro), nameof(EsDelSistema)))
-        {
-            _temas.Aplicar(tema);
-        }
-    }
 
     /// <summary>Guarda el cambio. Devuelve false si no se pudo, y en ese caso muestra el error y revierte la pantalla.</summary>
     private bool Cambiar(Func<AjustesDeUsuario, AjustesDeUsuario> cambio, params string[] propiedades)

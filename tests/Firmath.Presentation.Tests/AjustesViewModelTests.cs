@@ -4,7 +4,6 @@
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Mesa;
-using Firmath.Presentation.Temas;
 using Firmath.Presentation.Tests.Dobles;
 
 namespace Firmath.Presentation.Tests;
@@ -26,7 +25,6 @@ public sealed class AjustesViewModelTests : IDisposable
 
         Assert.Equal(_e.Carpeta, ajustes.Carpeta);
         Assert.Equal("_firmado", ajustes.Sufijo);
-        Assert.Equal(Tema.Claro, ajustes.TemaElegido);
         Assert.True(ajustes.RecordarColocacion);
         Assert.True(ajustes.AnadirSelloDeTiempo);
         Assert.Equal(string.Empty, ajustes.DireccionDelSello);
@@ -43,15 +41,91 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Ajustes_no_ofrece_el_tema_oscuro_y_solo_hay_Claro_y_Del_sistema()
+    public void El_tema_predeterminado_es_Sistema()
     {
-        var propiedades = typeof(AjustesViewModel).GetProperties().Select(p => p.Name).ToList();
-        var comandos = typeof(AjustesViewModel).GetMethods().Select(m => m.Name).ToList();
+        var ajustes = _e.Crear<AjustesViewModel>();
 
-        Assert.DoesNotContain("EsOscuro", propiedades);
-        Assert.DoesNotContain("OscuroTexto", propiedades);
-        Assert.DoesNotContain("ElegirOscuro", comandos);
-        Assert.Equal(["DelSistema", "Claro"], Enum.GetNames<Tema>());
+        Assert.Equal(Tema.Sistema, ajustes.Tema);
+    }
+
+    [Theory]
+    [InlineData(Tema.Claro)]
+    [InlineData(Tema.Oscuro)]
+    [InlineData(Tema.Sistema)]
+    public void Elegir_un_tema_lo_guarda_y_lo_aplica_una_vez(Tema elegido)
+    {
+        // Se parte de otro tema: elegir el que ya está guardado no es un cambio (ver Volver_a_elegir_el_tema_ya_guardado...).
+        var ajustes = _e.Crear<AjustesViewModel>();
+        var previo = elegido == Tema.Claro ? Tema.Oscuro : Tema.Claro;
+        ajustes.Tema = previo;
+
+        ajustes.Tema = elegido;
+
+        Assert.Equal(elegido, _e.Crear<AjustesViewModel>().Tema);
+        Assert.Equal([previo, elegido], _e.ServicioDeTema.Aplicados);
+    }
+
+    [Fact]
+    public void Si_no_se_puede_guardar_el_tema_se_ve_el_error_y_queda_aplicado_el_guardado()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+        ajustes.Tema = Tema.Claro;
+        _e.AlmacenAjustes.FallaAlGuardar = true;
+
+        ajustes.Tema = Tema.Oscuro;
+
+        Assert.True(ajustes.HayError);
+        Assert.Equal("Sin permiso para guardar", ajustes.ErrorPalabra);
+        Assert.Equal(Tema.Claro, ajustes.Tema);
+        Assert.True(ajustes.EsClaro);
+        Assert.False(ajustes.EsOscuro);
+        Assert.Equal(Tema.Claro, _e.Crear<AjustesViewModel>().Tema);
+        Assert.Equal([Tema.Claro], _e.ServicioDeTema.Aplicados);
+    }
+
+    [Fact]
+    public void Volver_a_elegir_el_tema_ya_guardado_no_guarda_ni_aplica_nada()
+    {
+        var ajustes = _e.Crear<AjustesViewModel>();
+        ajustes.Tema = Tema.Claro;
+
+        ajustes.Tema = Tema.Claro;
+        ajustes.EsClaro = true;
+
+        Assert.Equal(1, _e.AlmacenAjustes.Intentos);
+        Assert.Equal([Tema.Claro], _e.ServicioDeTema.Aplicados);
+    }
+
+    [Fact]
+    public void Tras_un_error_al_guardar_volver_a_marcar_el_tema_guardado_no_guarda_otra_vez_ni_quita_el_error()
+    {
+        // Así lo escribe el enlace de las opciones al revertir la pantalla: EsClaro = true con Claro guardado.
+        var ajustes = _e.Crear<AjustesViewModel>();
+        ajustes.Tema = Tema.Claro;
+        _e.AlmacenAjustes.FallaAlGuardar = true;
+        ajustes.Tema = Tema.Oscuro;
+        _e.AlmacenAjustes.FallaAlGuardar = false;
+
+        ajustes.EsClaro = true;
+
+        Assert.True(ajustes.HayError);
+        Assert.Equal(2, _e.AlmacenAjustes.Intentos);
+        Assert.Equal([Tema.Claro], _e.ServicioDeTema.Aplicados);
+        Assert.Equal(Tema.Claro, _e.Crear<AjustesViewModel>().Tema);
+    }
+
+    [Fact]
+    public void Las_opciones_de_tema_son_Claro_Oscuro_y_Sistema_y_no_hay_Como_Windows_ni_Del_sistema()
+    {
+        // La 1.0 de Windows ofrece tres temas (#53): ni «Como Windows» ni «Del sistema», que eran de la versión anterior.
+        var ajustes = _e.Crear<AjustesViewModel>();
+        var miembros = typeof(AjustesViewModel).GetMembers().Select(m => m.Name).ToList();
+
+        Assert.DoesNotContain(miembros, n => n.Contains("ComoWindows") || n.Contains("DelSistema"));
+        Assert.Equal("Tema", ajustes.TemaEtiqueta);
+        Assert.Equal("Claro", ajustes.ClaroTexto);
+        Assert.Equal("Oscuro", ajustes.OscuroTexto);
+        Assert.Equal("Sistema", ajustes.SistemaTexto);
     }
 
     [Fact]
@@ -62,7 +136,6 @@ public sealed class AjustesViewModelTests : IDisposable
         antes.RecordarColocacion = false;
         antes.AnadirSelloDeTiempo = false;
         antes.DireccionDelSello = "https://tsa.ejemplo.cu";
-        antes.ElegirDelSistemaCommand.Execute(null);
 
         var despues = _e.Crear<AjustesViewModel>();
 
@@ -70,7 +143,6 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.False(despues.RecordarColocacion);
         Assert.False(despues.AnadirSelloDeTiempo);
         Assert.Equal("https://tsa.ejemplo.cu", despues.DireccionDelSello);
-        Assert.Equal(Tema.DelSistema, despues.TemaElegido);
     }
 
     [Fact]
@@ -83,29 +155,6 @@ public sealed class AjustesViewModelTests : IDisposable
         ajustes.Sufijo = "_v2";
 
         Assert.Equal("Contrato.pdf → Contrato_v2.pdf", ajustes.Ejemplo);
-    }
-
-    [Fact]
-    public void El_tema_se_aplica_al_momento()
-    {
-        var ajustes = _e.Crear<AjustesViewModel>();
-
-        ajustes.ElegirClaroCommand.Execute(null);
-
-        Assert.Equal(Tema.Claro, _e.Temas.Actual);
-        Assert.Equal(Tema.Claro, ajustes.TemaElegido);
-    }
-
-    [Fact]
-    public void La_opcion_Del_sistema_se_puede_elegir_desde_Ajustes()
-    {
-        var ajustes = _e.Crear<AjustesViewModel>();
-
-        ajustes.ElegirDelSistemaCommand.Execute(null);
-
-        Assert.Equal(Tema.DelSistema, _e.Temas.Actual);
-        Assert.Equal(Tema.DelSistema, ajustes.TemaElegido);
-        Assert.True(ajustes.EsDelSistema);
     }
 
     [Fact]
@@ -153,15 +202,6 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void La_opcion_de_Android_se_llama_Del_sistema_y_la_de_Windows_Como_Windows()
-    {
-        var ajustes = _e.Crear<AjustesViewModel>();
-
-        Assert.Equal("Del sistema", ajustes.TemaDelSistemaAndroidTexto);
-        Assert.Equal("Como Windows", ajustes.ComoWindowsTexto);
-    }
-
-    [Fact]
     public void Los_textos_son_los_del_diseno_mas_los_aprobados()
     {
         var ajustes = _e.Crear<AjustesViewModel>();
@@ -171,9 +211,6 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal("Carpeta de los documentos firmados", ajustes.CarpetaEtiqueta);
         Assert.Equal("Cambiar", ajustes.CambiarTexto);
         Assert.Equal("Añadir al nombre del archivo", ajustes.SufijoEtiqueta);
-        Assert.Equal("Tema", ajustes.TemaEtiqueta);
-        Assert.Equal("Claro", ajustes.ClaroTexto);
-        Assert.Equal("Como Windows", ajustes.ComoWindowsTexto);
         Assert.Equal("Recordar dónde coloco la firma", ajustes.RecordarEtiqueta);
         Assert.Equal("Añadir sello de tiempo", ajustes.SelloEtiqueta);
         Assert.Equal("Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu PC.", ajustes.SelloAyuda);

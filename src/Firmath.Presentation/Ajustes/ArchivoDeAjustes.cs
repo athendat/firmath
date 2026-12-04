@@ -4,7 +4,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-using Firmath.Presentation.Temas;
 using Firmath.Presentation.Ventana;
 
 namespace Firmath.Presentation.Ajustes;
@@ -76,42 +75,42 @@ public sealed class ArchivoDeAjustes(string ruta, IReadOnlyList<string>? carpeta
     }
 }
 
-/// <summary>La forma del JSON. Los campos que faltan usan el valor predeterminado al leer.</summary>
+/// <summary>
+/// La forma del JSON. Los campos que faltan usan el valor predeterminado al leer. El tema se guarda por su nombre; se lee
+/// como <see cref="object"/> para que un valor que no es texto (o de una versión anterior) no tire el resto del archivo: cualquier
+/// cosa que no sea «Claro» ni «Oscuro» se lee como Sistema.
+/// </summary>
 internal sealed record DatosDeAjustes(
     string? CarpetaDeFirmados,
     string? SufijoDelFirmado,
-    string? Tema,
     bool? RecordarColocacion,
     bool? AnadirSelloDeTiempo,
     string? DireccionDelSello,
-    EstadoDeVentana? Ventana = null)
+    EstadoDeVentana? Ventana = null,
+    [property: JsonPropertyName("Tema")] object? TemaGuardado = null)
 {
     public static DatosDeAjustes De(AjustesDeUsuario a) => new(
-        a.CarpetaDeFirmados, a.SufijoDelFirmado, a.Tema.ToString(), a.RecordarColocacion, a.AnadirSelloDeTiempo, a.DireccionDelSello, a.Ventana);
+        a.CarpetaDeFirmados, a.SufijoDelFirmado, a.RecordarColocacion, a.AnadirSelloDeTiempo, a.DireccionDelSello, a.Ventana, a.Tema.ToString());
 
     public AjustesDeUsuario A(AjustesDeUsuario p) => new(
         CarpetaDeFirmados ?? p.CarpetaDeFirmados,
         SufijoDelFirmado ?? p.SufijoDelFirmado,
-        LeerTema(Tema) ?? p.Tema,
         RecordarColocacion ?? p.RecordarColocacion,
         AnadirSelloDeTiempo ?? p.AnadirSelloDeTiempo,
         DireccionDelSello ?? p.DireccionDelSello,
-        Ventana);
+        Ventana,
+        LeerTema(TemaGuardado));
 
-    /// <summary>
-    /// "ComoWindows" es el nombre que tenía la opción Como Windows en versiones anteriores y se sigue leyendo como tal. "Oscuro" (Papel
-    /// nocturno) se retiró en la 1.0 (ADR 0007): se lee como Claro.
-    /// </summary>
-    private static Tema? LeerTema(string? texto) => texto switch
-    {
-        null => null,
-        "ComoWindows" => Temas.Tema.DelSistema,
-        "Oscuro" => Temas.Tema.Claro,
-        _ when Enum.TryParse<Tema>(texto, out var tema) && Enum.IsDefined(tema) => tema,
-        _ => null,
-    };
+    private static Tema LeerTema(object? guardado) => guardado is JsonElement { ValueKind: JsonValueKind.String } texto
+        ? texto.GetString() switch
+        {
+            nameof(Tema.Claro) => Tema.Claro,
+            nameof(Tema.Oscuro) => Tema.Oscuro,
+            _ => Tema.Sistema,
+        }
+        : Tema.Sistema;
 }
 
-[JsonSourceGenerationOptions(WriteIndented = true, Converters = [typeof(JsonStringEnumConverter<Tema>)])]
+[JsonSourceGenerationOptions(WriteIndented = true)]
 [JsonSerializable(typeof(DatosDeAjustes))]
 internal sealed partial class ContextoDeAjustes : JsonSerializerContext;

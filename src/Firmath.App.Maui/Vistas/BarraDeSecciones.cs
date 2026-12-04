@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using Firmath.App.Maui.Temas;
 using Firmath.Presentation.Movil;
 using Firmath.Presentation.Navegacion;
 
@@ -80,8 +81,8 @@ public sealed class BarraDeSecciones : ContentView
 
     public BarraDeSecciones()
     {
-        _contenido.SetDynamicResource(BackgroundColorProperty, "papel-hoja");
-        _linea.SetDynamicResource(BoxView.ColorProperty, "pliegue");
+        Tokens.Enlazar(_contenido, BackgroundColorProperty, "papel-hoja");
+        Tokens.Enlazar(_linea, BoxView.ColorProperty, "pliegue");
         _contenido.Add(_linea);
         _contenido.Add(_elementos);
         Content = _contenido;
@@ -414,7 +415,7 @@ public sealed class BarraDeSecciones : ContentView
         };
 
         var texto = new Label { FontSize = 12, HorizontalTextAlignment = TextAlignment.Center, HorizontalOptions = LayoutOptions.Center };
-        texto.SetDynamicResource(Label.TextColorProperty, "grafito");
+        Tokens.Enlazar(texto, Label.TextColorProperty, "grafito");
 
         var celda = new Grid { MinimumHeightRequest = 48 };
         celda.Add(new VerticalStackLayout { Spacing = 4, VerticalOptions = LayoutOptions.Center, Children = { pildora, texto } });
@@ -442,10 +443,10 @@ public sealed class BarraDeSecciones : ContentView
             StrokeLineJoin = PenLineJoin.Round,
             Aspect = Stretch.None,
         };
-        trazo.SetDynamicResource(Shape.StrokeProperty, colorDeTrazo);
+        Tokens.Enlazar(trazo, Shape.StrokeProperty, colorDeTrazo);
         if (colorDeRelleno is not null)
         {
-            trazo.SetDynamicResource(Shape.FillProperty, colorDeRelleno);
+            Tokens.Enlazar(trazo, Shape.FillProperty, colorDeRelleno);
         }
 
         return trazo;
@@ -474,14 +475,14 @@ public sealed class BarraDeSecciones : ContentView
             Relleno.IsVisible = elegido;
             if (elegido)
             {
-                Pildora.SetDynamicResource(VisualElement.BackgroundColorProperty, "tinta-lavada");
-                Texto.SetDynamicResource(Label.TextColorProperty, "tinta");
+                Tokens.Enlazar(Pildora, VisualElement.BackgroundColorProperty, "tinta-lavada");
+                Tokens.Enlazar(Texto, Label.TextColorProperty, "tinta");
             }
             else
             {
-                Pildora.RemoveDynamicResource(VisualElement.BackgroundColorProperty);
+                Pildora.RemoveBinding(VisualElement.BackgroundColorProperty);
                 Pildora.ClearValue(VisualElement.BackgroundColorProperty);
-                Texto.SetDynamicResource(Label.TextColorProperty, "grafito");
+                Tokens.Enlazar(Texto, Label.TextColorProperty, "grafito");
             }
 
             Texto.FontAttributes = elegido ? FontAttributes.Bold : FontAttributes.None;

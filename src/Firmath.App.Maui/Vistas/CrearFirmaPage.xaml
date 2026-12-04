@@ -6,6 +6,7 @@
     x:Class="Firmath.App.Maui.Vistas.CrearFirmaPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:crear="clr-namespace:Firmath.Presentation.CrearFirma;assembly=Firmath.Presentation"
     xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
@@ -15,10 +16,19 @@
     <ContentPage.Resources>
         <servicios:PngAImagen x:Key="PngAImagen" />
 
+        <!-- Papel real: el borde del lienzo es del papel, con el gris de Papel en los dos temas. -->
+        <SolidColorBrush x:Key="borde-del-papel" Color="{t:TokenClaro grafito-suave}" />
+        <!-- Papel real: el borde punteado de la vista previa es del papel, con el azul claro de Papel en los dos temas. -->
+        <SolidColorBrush x:Key="borde-de-la-vista-previa" Color="{t:TokenClaro tinta-lavada}" />
+        <!-- Papel real: el borde de la tarjeta de letra es papel, con el pliegue de Papel en los dos temas. -->
+        <SolidColorBrush x:Key="pliegue-papel" Color="{t:TokenClaro pliegue}" />
+        <!-- Papel real: el trazo de la tarjeta elegida es la tinta de Papel sobre el papel, en los dos temas. -->
+        <SolidColorBrush x:Key="tinta-papel" Color="{t:TokenClaro tinta}" />
+
         <!-- Una pestaña del control segmentado; la activa va en tinta. -->
         <Style x:Key="segmento" TargetType="Button">
             <Setter Property="BackgroundColor" Value="Transparent" />
-            <Setter Property="TextColor" Value="{DynamicResource grafito}" />
+            <Setter Property="TextColor" Value="{t:Token grafito}" />
             <Setter Property="FontSize" Value="15" />
             <Setter Property="FontAttributes" Value="None" />
             <Setter Property="CornerRadius" Value="5" />
@@ -31,7 +41,7 @@
                         <VisualState x:Name="Normal" />
                         <VisualState x:Name="Pressed">
                             <VisualState.Setters>
-                                <Setter Property="BackgroundColor" Value="{DynamicResource tinta-lavada}" />
+                                <Setter Property="BackgroundColor" Value="{t:Token tinta-lavada}" />
                             </VisualState.Setters>
                         </VisualState>
                     </VisualStateGroup>
@@ -41,8 +51,8 @@
 
         <!-- Un chip de "Acompaña tu firma con": solo el texto; marcado, lavado y con borde de tinta. -->
         <Style x:Key="chip" TargetType="Border">
-            <Setter Property="BackgroundColor" Value="{DynamicResource papel-hoja}" />
-            <Setter Property="Stroke" Value="{DynamicResource grafito-suave}" />
+            <Setter Property="BackgroundColor" Value="{t:Token papel-hoja}" />
+            <Setter Property="Stroke" Value="{t:Token grafito-suave}" />
             <Setter Property="StrokeThickness" Value="1" />
             <Setter Property="StrokeShape" Value="RoundRectangle 22" />
             <Setter Property="Padding" Value="16,0" />
@@ -67,7 +77,7 @@
                 FontSize="13"
                 IsVisible="{Binding MuestraEtapa}"
                 Text="{Binding Etapa}"
-                TextColor="{DynamicResource grafito-suave}"
+                TextColor="{t:Token grafito-suave}"
                 VerticalOptions="Center" />
         </Grid>
 
@@ -82,7 +92,7 @@
                 <Border
                     Padding="2"
                     SemanticProperties.Description="{Binding PestanasAccesible}"
-                    Stroke="{DynamicResource grafito-suave}"
+                    Stroke="{t:Token grafito-suave}"
                     StrokeShape="RoundRectangle 7"
                     StrokeThickness="1">
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="2">
@@ -95,8 +105,8 @@
                                     Binding="{Binding EsDibujar}"
                                     TargetType="Button"
                                     Value="True">
-                                    <Setter Property="BackgroundColor" Value="{DynamicResource tinta}" />
-                                    <Setter Property="TextColor" Value="{DynamicResource sobre-tinta}" />
+                                    <Setter Property="BackgroundColor" Value="{t:Token tinta}" />
+                                    <Setter Property="TextColor" Value="{t:Token sobre-tinta}" />
                                     <Setter Property="FontAttributes" Value="Bold" />
                                 </DataTrigger>
                             </Button.Triggers>
@@ -111,8 +121,8 @@
                                     Binding="{Binding EsEscribir}"
                                     TargetType="Button"
                                     Value="True">
-                                    <Setter Property="BackgroundColor" Value="{DynamicResource tinta}" />
-                                    <Setter Property="TextColor" Value="{DynamicResource sobre-tinta}" />
+                                    <Setter Property="BackgroundColor" Value="{t:Token tinta}" />
+                                    <Setter Property="TextColor" Value="{t:Token sobre-tinta}" />
                                     <Setter Property="FontAttributes" Value="Bold" />
                                 </DataTrigger>
                             </Button.Triggers>
@@ -127,8 +137,8 @@
                                     Binding="{Binding EsImagen}"
                                     TargetType="Button"
                                     Value="True">
-                                    <Setter Property="BackgroundColor" Value="{DynamicResource tinta}" />
-                                    <Setter Property="TextColor" Value="{DynamicResource sobre-tinta}" />
+                                    <Setter Property="BackgroundColor" Value="{t:Token tinta}" />
+                                    <Setter Property="TextColor" Value="{t:Token sobre-tinta}" />
                                     <Setter Property="FontAttributes" Value="Bold" />
                                 </DataTrigger>
                             </Button.Triggers>
@@ -138,30 +148,32 @@
 
                 <!-- Dibujar: el lienzo (2 : 1, como el que guarda el ViewModel) y Borrar. -->
                 <VerticalStackLayout IsVisible="{Binding EsDibujar}" Spacing="6">
+                    <!-- Papel real: el lienzo es papel blanco con la tinta fija, igual en Oscuro. -->
                     <Border
                         x:Name="MarcoDelLienzo"
-                        BackgroundColor="{DynamicResource papel-hoja}"
+                        BackgroundColor="{t:TokenClaro papel-hoja}"
                         SizeChanged="AlCambiarElMarcoDelLienzo"
-                        Stroke="{DynamicResource grafito-suave}"
+                        Stroke="{StaticResource borde-del-papel}"
                         StrokeShape="RoundRectangle 8"
                         StrokeThickness="1">
                         <Grid>
-                            <!-- La línea de la firma, como en el diseño. -->
+                            <!-- Papel real: la línea de la firma, en el pliegue de Papel sobre el papel. -->
                             <BoxView
                                 Margin="24,0,24,40"
                                 HeightRequest="1"
                                 InputTransparent="True"
                                 VerticalOptions="End"
-                                Color="{DynamicResource pliegue}" />
+                                Color="{t:TokenClaro pliegue}" />
                             <GraphicsView
                                 x:Name="Lienzo"
                                 SemanticProperties.Description="{Binding LienzoAccesible}" />
+                            <!-- Papel real: el aviso del lienzo vacío se escribe sobre el papel, en el grafito de Papel. -->
                             <Label
                                 FontSize="15"
                                 HorizontalOptions="Center"
                                 InputTransparent="True"
                                 Text="{Binding LienzoVacio}"
-                                TextColor="{DynamicResource grafito-suave}"
+                                TextColor="{t:TokenClaro grafito-suave}"
                                 VerticalOptions="Center">
                                 <Label.Triggers>
                                     <DataTrigger
@@ -178,7 +190,7 @@
                         <Label
                             FontSize="13"
                             Text="{Binding LienzoAyuda}"
-                            TextColor="{DynamicResource grafito-suave}"
+                            TextColor="{t:Token grafito-suave}"
                             VerticalOptions="Center" />
                         <Button
                             Grid.Column="1"
@@ -205,9 +217,12 @@
                         ColumnDefinitions="*,*,*"
                         ColumnSpacing="8"
                         SemanticProperties.Description="{Binding EstiloDeLetraAccesible}">
+                        <!-- Papel real: la tarjeta de la letra es papel claro, como en Windows; el trazo y el texto son los de Papel. -->
                         <Border
                             HeightRequest="84"
                             SemanticProperties.Description="{Binding NombreCaveat}"
+                            BackgroundColor="{t:TokenClaro papel-hoja}"
+                            Stroke="{StaticResource pliegue-papel}"
                             Style="{StaticResource tarjeta}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="AlElegirCaveat" />
@@ -217,28 +232,33 @@
                                     Binding="{Binding EsCaveat}"
                                     TargetType="Border"
                                     Value="True">
-                                    <Setter Property="Stroke" Value="{DynamicResource tinta}" />
+                                    <Setter Property="Stroke" Value="{StaticResource tinta-papel}" />
                                     <Setter Property="StrokeThickness" Value="2" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontFamily="{StaticResource fuente-caveat}"
                                     FontSize="30"
                                     HorizontalTextAlignment="Center"
                                     Text="{Binding Nombre}"
-                                    TextColor="{DynamicResource tinta}" />
+                                    TextColor="{t:TokenClaro tinta}" />
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontSize="11"
                                     HorizontalTextAlignment="Center"
                                     Text="{Binding NombreCaveat}"
-                                    TextColor="{DynamicResource grafito-suave}" />
+                                    TextColor="{t:TokenClaro grafito-suave}" />
                             </VerticalStackLayout>
                         </Border>
+                        <!-- Papel real: la tarjeta de la letra es papel claro, como en Windows; el trazo y el texto son los de Papel. -->
                         <Border
                             Grid.Column="1"
                             HeightRequest="84"
                             SemanticProperties.Description="{Binding NombreNothingYouCouldDo}"
+                            BackgroundColor="{t:TokenClaro papel-hoja}"
+                            Stroke="{StaticResource pliegue-papel}"
                             Style="{StaticResource tarjeta}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="AlElegirNothingYouCouldDo" />
@@ -248,29 +268,34 @@
                                     Binding="{Binding EsNothingYouCouldDo}"
                                     TargetType="Border"
                                     Value="True">
-                                    <Setter Property="Stroke" Value="{DynamicResource tinta}" />
+                                    <Setter Property="Stroke" Value="{StaticResource tinta-papel}" />
                                     <Setter Property="StrokeThickness" Value="2" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontFamily="{StaticResource fuente-nothing-you-could-do}"
                                     FontSize="20"
                                     HorizontalTextAlignment="Center"
                                     Text="{Binding Nombre}"
-                                    TextColor="{DynamicResource tinta}" />
+                                    TextColor="{t:TokenClaro tinta}" />
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontSize="11"
                                     HorizontalTextAlignment="Center"
                                     LineBreakMode="TailTruncation"
                                     Text="{Binding NombreNothingYouCouldDo}"
-                                    TextColor="{DynamicResource grafito-suave}" />
+                                    TextColor="{t:TokenClaro grafito-suave}" />
                             </VerticalStackLayout>
                         </Border>
+                        <!-- Papel real: la tarjeta de la letra es papel claro, como en Windows; el trazo y el texto son los de Papel. -->
                         <Border
                             Grid.Column="2"
                             HeightRequest="84"
                             SemanticProperties.Description="{Binding NombreReenieBeanie}"
+                            BackgroundColor="{t:TokenClaro papel-hoja}"
+                            Stroke="{StaticResource pliegue-papel}"
                             Style="{StaticResource tarjeta}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="AlElegirReenieBeanie" />
@@ -280,22 +305,24 @@
                                     Binding="{Binding EsReenieBeanie}"
                                     TargetType="Border"
                                     Value="True">
-                                    <Setter Property="Stroke" Value="{DynamicResource tinta}" />
+                                    <Setter Property="Stroke" Value="{StaticResource tinta-papel}" />
                                     <Setter Property="StrokeThickness" Value="2" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontFamily="{StaticResource fuente-reenie-beanie}"
                                     FontSize="34"
                                     HorizontalTextAlignment="Center"
                                     Text="{Binding Nombre}"
-                                    TextColor="{DynamicResource tinta}" />
+                                    TextColor="{t:TokenClaro tinta}" />
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontSize="11"
                                     HorizontalTextAlignment="Center"
                                     Text="{Binding NombreReenieBeanie}"
-                                    TextColor="{DynamicResource grafito-suave}" />
+                                    TextColor="{t:TokenClaro grafito-suave}" />
                             </VerticalStackLayout>
                         </Border>
                     </Grid>
@@ -306,10 +333,10 @@
                     <!-- Tarjeta con acción, la misma de «Abrir PDF» en la Mesa (decisión del usuario del 2026-11-27). -->
                     <Border
                         Padding="16,16"
-                        BackgroundColor="{DynamicResource papel-hoja}"
+                        BackgroundColor="{t:Token papel-hoja}"
                         SemanticProperties.Description="{Binding ImagenZona}"
                         SemanticProperties.Hint="{Binding ImagenFormatos}"
-                        Stroke="{DynamicResource tinta}"
+                        Stroke="{t:Token tinta}"
                         StrokeShape="RoundRectangle 12"
                         StrokeThickness="1.5">
                         <Border.GestureRecognizers>
@@ -317,7 +344,7 @@
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                             <Border
-                                BackgroundColor="{DynamicResource tinta}"
+                                BackgroundColor="{t:Token tinta}"
                                 HeightRequest="52"
                                 StrokeShape="RoundRectangle 12"
                                 StrokeThickness="0"
@@ -326,7 +353,7 @@
                                 <formas:Path
                                     Aspect="None"
                                     Data="M14,20 h4.5 l3,-4.5 h9 l3,4.5 h4.5 v16.5 H14 z M31.25,27.5 a5.25,5.25 0 1 1 -10.5,0 a5.25,5.25 0 1 1 10.5,0 z"
-                                    Stroke="{DynamicResource sobre-tinta}"
+                                    Stroke="{t:Token sobre-tinta}"
                                     StrokeLineCap="Round"
                                     StrokeLineJoin="Round"
                                     StrokeThickness="2" />
@@ -339,12 +366,12 @@
                                     FontAttributes="Bold"
                                     FontSize="16"
                                     Text="{Binding ImagenZona}"
-                                    TextColor="{DynamicResource tinta}" />
+                                    TextColor="{t:Token tinta}" />
                                 <Label
                                     FontSize="13"
                                     LineHeight="1.3"
                                     Text="{Binding ImagenFormatos}"
-                                    TextColor="{DynamicResource grafito-suave}" />
+                                    TextColor="{t:Token grafito-suave}" />
                             </VerticalStackLayout>
                         </Grid>
                     </Border>
@@ -362,21 +389,22 @@
                     <Label
                         FontSize="14"
                         Text="{Binding Error}"
-                        TextColor="{DynamicResource lacre}" />
+                        TextColor="{t:Token lacre}" />
                 </controles:FranjaDeError>
 
                 <!-- La vista previa: el PNG que se guardará, sobre papel claro en cualquier tema. -->
                 <Border
                     Padding="12"
-                    Shadow="{DynamicResource sombra-hoja}"
+                    Shadow="{t:Token sombra-hoja}"
                     Style="{StaticResource tarjeta}">
                     <VerticalStackLayout Spacing="8">
                         <Label Style="{StaticResource nota}" Text="{Binding VistaPreviaTitulo}" />
+                        <!-- Papel real: la vista previa de la firma va sobre papel claro en cualquier tema, como el PNG que se guarda. -->
                         <Border
                             Padding="8"
-                            BackgroundColor="#FFFFFF"
+                            BackgroundColor="{t:TokenClaro papel-hoja}"
                             MinimumHeightRequest="64"
-                            Stroke="{DynamicResource tinta-lavada}"
+                            Stroke="{StaticResource borde-de-la-vista-previa}"
                             StrokeDashArray="3,2"
                             StrokeShape="RoundRectangle 6"
                             StrokeThickness="1">
@@ -386,11 +414,12 @@
                                     HorizontalOptions="Start"
                                     IsVisible="{Binding HayVistaPrevia}"
                                     Source="{Binding VistaPrevia, Converter={StaticResource PngAImagen}}" />
+                                <!-- Papel real: la pista de la vista previa vacía se escribe sobre el papel, en el grafito de Papel. -->
                                 <Label
                                     FontSize="12"
                                     IsVisible="{Binding MuestraVistaPreviaVacia}"
                                     Text="{Binding TuTrazo}"
-                                    TextColor="{DynamicResource grafito-suave}"
+                                    TextColor="{t:TokenClaro grafito-suave}"
                                     VerticalOptions="Center" />
                             </Grid>
                         </Border>
@@ -452,7 +481,7 @@
                         FontSize="12"
                         IsVisible="{Binding OpcionLogo}"
                         Text="{Binding AyudaDelLogo}"
-                        TextColor="{DynamicResource grafito-suave}" />
+                        TextColor="{t:Token grafito-suave}" />
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>

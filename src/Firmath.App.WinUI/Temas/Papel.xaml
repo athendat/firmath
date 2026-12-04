@@ -21,7 +21,7 @@
     <Color x:Key="sello-valido-color">#2E6B4F</Color>
     <Color x:Key="ambar-color">#A86A12</Color>
     <!-- Tinta de marca: el azul de FIRMATH en la palabra FIRMATH y en la tinta de las vistas previas de la firma.
-         No es el acento: en Como Windows tiene este mismo valor. -->
+         No es el acento. -->
     <Color x:Key="tinta-marca-color">#1E2C6E</Color>
     <!-- Isotipo y nombre de Athendat (desarrollador) en el crédito de la Bienvenida. -->
     <Color x:Key="athendat-marca-color">#3A0CA3</Color>

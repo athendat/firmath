@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using System.Text.Json;
+
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Recientes;
-using Firmath.Presentation.Temas;
 using Firmath.Pruebas.Comun;
 
 namespace Firmath.Presentation.Tests;
@@ -22,12 +23,20 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     public void Los_ajustes_guardados_se_leen_al_reabrir_la_app()
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
-        var elegidos = new AjustesDeUsuario("Archivos › FIRMATH › Firmados", "_v2", Tema.DelSistema, RecordarColocacion: false, AnadirSelloDeTiempo: false, "https://tsa.ejemplo.test");
+        var elegidos = new AjustesDeUsuario("Archivos › FIRMATH › Firmados", "_v2", RecordarColocacion: false, AnadirSelloDeTiempo: false, DireccionDelSello: "https://tsa.ejemplo.test");
         new ArchivoDeAjustes(ruta).Guardar(elegidos);
 
         var despues = new ArchivoDeAjustes(ruta).Cargar("otra");
 
         Assert.Equal(elegidos, despues);
+    }
+
+    [Fact]
+    public void Sin_ajustes_guardados_el_tema_es_Sistema()
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+
+        Assert.Equal(Tema.Sistema, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
     }
 
     [Fact]
@@ -45,27 +54,61 @@ public sealed class AlmacenesEnArchivoTests : IDisposable
     }
 
     [Theory]
-    [InlineData("ComoWindows", Tema.DelSistema)]
-    [InlineData("DelSistema", Tema.DelSistema)]
-    [InlineData("Claro", Tema.Claro)]
-    [InlineData("Oscuro", Tema.Claro)]
-    public void Cada_tema_guardado_se_lee_como_su_valor(string guardado, Tema esperado)
+    [InlineData(Tema.Claro)]
+    [InlineData(Tema.Oscuro)]
+    [InlineData(Tema.Sistema)]
+    public void Cada_tema_se_guarda_por_su_nombre_y_se_lee_al_reabrir_la_app(Tema tema)
+    {
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+        new ArchivoDeAjustes(ruta).Guardar(AjustesDeUsuario.Predeterminados("carpeta") with { Tema = tema });
+
+        using var json = JsonDocument.Parse(File.ReadAllText(ruta));
+        Assert.Equal(tema.ToString(), json.RootElement.GetProperty("Tema").GetString());
+        Assert.Equal(tema, new ArchivoDeAjustes(ruta).Cargar("otra").Tema);
+    }
+
+    [Theory]
+    [InlineData("\"Claro\"", Tema.Claro)]
+    [InlineData("\"Oscuro\"", Tema.Oscuro)]
+    public void Claro_y_Oscuro_escritos_a_mano_se_respetan(string valorJson, Tema esperado)
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
         Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
-        File.WriteAllText(ruta, "{ \"CarpetaDeFirmados\": \"carpeta\", \"Tema\": \"" + guardado + "\" }");
+        File.WriteAllText(ruta, "{ \"Tema\": " + valorJson + " }");
 
-        Assert.Equal(esperado, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
+        Assert.Equal(esperado, new ArchivoDeAjustes(ruta).Cargar("otra").Tema);
+    }
+
+    [Theory]
+    [InlineData("\"ComoWindows\"")]
+    [InlineData("\"DelSistema\"")]
+    [InlineData("\"valor desconocido\"")]
+    [InlineData("5")]
+    [InlineData("true")]
+    [InlineData("null")]
+    [InlineData("[\"Claro\"]")]
+    public void Un_tema_que_no_es_Claro_ni_Oscuro_se_lee_como_Sistema_sin_fallar(string valorJson)
+    {
+        // Los valores de versiones anteriores («ComoWindows», «DelSistema») y los que no son texto no tiran el resto del archivo.
+        var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+        File.WriteAllText(ruta, "{ \"CarpetaDeFirmados\": \"carpeta\", \"SufijoDelFirmado\": \"_v2\", \"Tema\": " + valorJson + " }");
+
+        var cargados = new ArchivoDeAjustes(ruta).Cargar("otra");
+
+        Assert.Equal(Tema.Sistema, cargados.Tema);
+        Assert.Equal("carpeta", cargados.CarpetaDeFirmados);
+        Assert.Equal("_v2", cargados.SufijoDelFirmado);
     }
 
     [Fact]
-    public void El_tema_Del_sistema_se_guarda_como_DelSistema_y_se_lee_igual()
+    public void Un_archivo_sin_la_clave_Tema_se_lee_como_Sistema()
     {
         var ruta = Path.Combine(_entorno.Ruta("datos"), "ajustes.json");
-        new ArchivoDeAjustes(ruta).Guardar(AjustesDeUsuario.Predeterminados("carpeta") with { Tema = Tema.DelSistema });
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+        File.WriteAllText(ruta, "{ \"CarpetaDeFirmados\": \"carpeta\" }");
 
-        Assert.Contains("\"DelSistema\"", File.ReadAllText(ruta));
-        Assert.Equal(Tema.DelSistema, new ArchivoDeAjustes(ruta).Cargar("carpeta").Tema);
+        Assert.Equal(Tema.Sistema, new ArchivoDeAjustes(ruta).Cargar("otra").Tema);
     }
 
     [Fact]

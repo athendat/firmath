@@ -445,17 +445,16 @@
     <value>Tema</value>
   </data>
   <data name="Ajustes_TemaAyuda" xml:space="preserve">
-    <value>El PDF siempre se ve con su color real.</value>
+    <value>Sistema sigue el modo claro u oscuro del dispositivo.</value>
   </data>
-  <data name="Ajustes_Claro" xml:space="preserve">
+  <data name="Ajustes_TemaClaro" xml:space="preserve">
     <value>Claro</value>
   </data>
-  <data name="Ajustes_ComoWindows" xml:space="preserve">
-    <value>Como Windows</value>
+  <data name="Ajustes_TemaOscuro" xml:space="preserve">
+    <value>Oscuro</value>
   </data>
-  <data name="Ajustes_TemaDelSistemaAndroid" xml:space="preserve">
-    <value>Del sistema</value>
-    <comment>Solo Android: la opción de Ajustes que muestra Papel. En Windows la opción es Como Windows.</comment>
+  <data name="Ajustes_TemaSistema" xml:space="preserve">
+    <value>Sistema</value>
   </data>
   <data name="Ajustes_RecordarEtiqueta" xml:space="preserve">
     <value>Recordar dónde coloco la firma</value>
@@ -1026,9 +1025,6 @@
   </data>
   <data name="MovilVerificar_AjustesCarpetaEtiqueta" xml:space="preserve">
     <value>Dónde se guardan los firmados</value>
-  </data>
-  <data name="MovilVerificar_AjustesTemaAyuda" xml:space="preserve">
-    <value>El PDF siempre se ve con su color real.</value>
   </data>
   <data name="MovilVerificar_AjustesSelloAyuda" xml:space="preserve">
     <value>Pide la hora exacta a un servicio de sellado. Solo se envía una huella del documento; el documento nunca sale de tu teléfono.</value>

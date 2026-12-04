@@ -3,9 +3,9 @@
 
 using Firmath.App.WinUI.Servicios;
 using Firmath.App.WinUI.Vistas;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Certificados;
 using Firmath.Presentation.Navegacion;
-using Firmath.Presentation.Temas;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Composition.SystemBackdrops;
@@ -20,22 +20,17 @@ using Microsoft.UI.Xaml.Media;
 
 using Windows.System;
 using Windows.UI.Core;
-using Windows.UI.ViewManagement;
 
 namespace Firmath.App.WinUI;
 
 /// <summary>
-/// Ventana principal: el splash como capa mientras la app se inicializa, barra de título propia, el material del tema, la barra lateral
-/// con los destinos de primer nivel y el Frame donde se navega entre pantallas. El material es Mica base sin tinte en Como Windows
-/// y Mica teñido con papel en Papel; en Windows 10, el fondo sólido del tema. Todo es claro, también con Windows en modo oscuro (ADR 0007).
+/// Ventana principal: el splash como capa mientras la app se inicializa, barra de título propia, el material de Papel (Mica teñido
+/// con papel; en Windows 10, el fondo sólido), la barra lateral con los destinos de primer nivel y el Frame donde se navega entre
+/// pantallas. El tema lo decide el interruptor de la raíz (<see cref="AplicarTema"/>); lo que no es XAML sigue a
+/// <c>ActualThemeChanged</c> de la raíz (#53).
 /// </summary>
 public sealed partial class MainWindow : Window
 {
-    // Se guarda para que no se recoja: avisa cuando el usuario cambia el acento o el modo claro/oscuro de Windows.
-    private readonly UISettings _coloresDeWindows = new();
-    private PapelMicaBackdrop? _papelMica;
-    private bool _comoWindows = true;
-
     // Mientras la ventana marca el destino actual, la selección no es una elección del usuario.
     private bool _marcando;
 
@@ -64,25 +59,33 @@ public sealed partial class MainWindow : Window
         SetTitleBar(BarraDeTitulo);
         AppWindow.SetIcon("Assets/AppIcon.ico");
 
+        // El material es el Mica de Papel; su tinte sigue al esquema actual (PapelMicaBackdrop).
         if (PapelMicaBackdrop.Disponible)
         {
             Raiz.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            SystemBackdrop = new PapelMicaBackdrop();
         }
 
-        PonerElMaterial();
-        Raiz.ActualThemeChanged += (_, _) => AlCambiarElTema();
-        AlCambiarElTema();
-
-        // En Como Windows, el acento sigue al de Windows sin reiniciar. El aviso llega fuera del hilo de interfaz.
-        _coloresDeWindows.ColorValuesChanged += (_, _) => DispatcherQueue.TryEnqueue(() =>
-        {
-            if (_comoWindows)
-            {
-                PaletaDelTema.RenovarFluent();
-                Refrescar(Raiz.RequestedTheme);
-            }
-        });
+        // La barra de título sigue al esquema actual, también cuando cambia con la ventana abierta.
+        Raiz.ActualThemeChanged += (_, _) => AplicarEsquemaALaBarra();
+        Raiz.Loaded += (_, _) => AplicarEsquemaALaBarra();
+        AplicarEsquemaALaBarra();
     }
+
+    /// <summary>
+    /// Aplica el tema a la ventana. Es el único interruptor: <c>RequestedTheme</c> de la raíz (Claro → Light, Oscuro → Dark,
+    /// Sistema → Default). Nada más se reasigna al cambiar de tema; el resto reacciona a <c>ActualThemeChanged</c> (#53).
+    /// </summary>
+    internal void AplicarTema(Tema tema) => Raiz.RequestedTheme = tema switch
+    {
+        Tema.Claro => ElementTheme.Light,
+        Tema.Oscuro => ElementTheme.Dark,
+        _ => ElementTheme.Default,
+    };
+
+    /// <summary>La barra de título toma el esquema que la raíz muestra en este momento.</summary>
+    private void AplicarEsquemaALaBarra() =>
+        AppWindow.TitleBar.PreferredTheme = Raiz.ActualTheme == ElementTheme.Dark ? TitleBarTheme.Dark : TitleBarTheme.Light;
 
     /// <summary>
     /// Esc, Alt+Izquierda y la tecla Atrás son «atrás»: primero lo que la pantalla visible consume (una confirmación abierta, como en
@@ -245,56 +248,4 @@ public sealed partial class MainWindow : Window
 
         return null;
     }
-
-    /// <summary>
-    /// Aplica el tema de FIRMATH: sus colores y su material. Siempre en modo claro (ADR 0007).
-    /// </summary>
-    internal void AplicarTema(Tema tema)
-    {
-        _comoWindows = tema == Tema.DelSistema;
-        PaletaDelTema.Aplicar(_comoWindows);
-        PonerElMaterial();
-
-        // Siempre claro: Como Windows no sigue el modo oscuro de Windows (ADR 0007).
-        Refrescar(ElementTheme.Light);
-        AlCambiarElTema();
-    }
-
-    /// <summary>
-    /// Pone el modo y hace que todo el contenido vuelva a resolver sus ThemeResource con los diccionarios y el acento actuales:
-    /// solo lo hace al cambiar su tema efectivo, así que pasa un instante por el contrario (en el mismo fotograma, sin verse).
-    /// </summary>
-    private void Refrescar(ElementTheme modo)
-    {
-        Raiz.RequestedTheme = Raiz.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
-        Raiz.RequestedTheme = modo;
-    }
-
-    /// <summary>Mica base sin tinte en Como Windows (nunca Mica Alt) y Mica teñido con papel en Papel.</summary>
-    private void PonerElMaterial()
-    {
-        if (!PapelMicaBackdrop.Disponible)
-        {
-            return;
-        }
-
-        if (_comoWindows)
-        {
-            if (SystemBackdrop is not MicaBackdrop)
-            {
-                SystemBackdrop = new MicaBackdrop { Kind = MicaKind.Base };
-            }
-        }
-        else
-        {
-            _papelMica ??= new PapelMicaBackdrop();
-            if (!ReferenceEquals(SystemBackdrop, _papelMica))
-            {
-                SystemBackdrop = _papelMica;
-            }
-        }
-    }
-
-    /// <summary>La barra de título es clara siempre: la app no tiene modo oscuro en la 1.0 (ADR 0007).</summary>
-    private void AlCambiarElTema() => AppWindow.TitleBar.PreferredTheme = TitleBarTheme.Light;
 }

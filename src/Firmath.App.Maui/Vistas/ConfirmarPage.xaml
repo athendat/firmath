@@ -5,6 +5,7 @@
     x:Class="Firmath.App.Maui.Vistas.ConfirmarPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:confirmar="clr-namespace:Firmath.Presentation.Confirmar;assembly=Firmath.Presentation"
     xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
@@ -31,7 +32,7 @@
                 <Label
                     FontSize="12"
                     Text="{x:Static movil:TextosMovil.EtapaConfirmar}"
-                    TextColor="{DynamicResource grafito-suave}" />
+                    TextColor="{t:Token grafito-suave}" />
             </VerticalStackLayout>
         </Grid>
 
@@ -41,9 +42,9 @@
             Padding="16,0,16,8"
             ColumnDefinitions="*,*,*"
             ColumnSpacing="4">
-            <BoxView CornerRadius="2" HeightRequest="3" Color="{DynamicResource tinta}" />
-            <BoxView Grid.Column="1" CornerRadius="2" HeightRequest="3" Color="{DynamicResource tinta}" />
-            <BoxView Grid.Column="2" CornerRadius="2" HeightRequest="3" Color="{DynamicResource tinta}" />
+            <BoxView CornerRadius="2" HeightRequest="3" Color="{t:Token tinta}" />
+            <BoxView Grid.Column="1" CornerRadius="2" HeightRequest="3" Color="{t:Token tinta}" />
+            <BoxView Grid.Column="2" CornerRadius="2" HeightRequest="3" Color="{t:Token tinta}" />
         </Grid>
 
         <ScrollView Grid.Row="2">
@@ -64,11 +65,11 @@
 
                 <Border
                     Padding="16"
-                    Shadow="{DynamicResource sombra-hoja}"
+                    Shadow="{t:Token sombra-hoja}"
                     Style="{StaticResource tarjeta}">
                     <VerticalStackLayout Spacing="16">
                         <Label Text="{Binding Resumen}" />
-                        <BoxView HeightRequest="1" Color="{DynamicResource pliegue}" />
+                        <BoxView HeightRequest="1" Color="{t:Token pliegue}" />
 
                         <!-- Certificado: tocarlo lleva a elegir otro. -->
                         <VerticalStackLayout Spacing="6">
@@ -80,7 +81,7 @@
                                 Padding="12,8"
                                 MinimumHeightRequest="56"
                                 SemanticProperties.Description="{Binding ElegirOtroTexto}"
-                                Stroke="{DynamicResource grafito-suave}"
+                                Stroke="{t:Token grafito-suave}"
                                 StrokeShape="RoundRectangle 6"
                                 StrokeThickness="1">
                                 <Border.GestureRecognizers>
@@ -92,13 +93,13 @@
                                         <Label
                                             FontSize="12"
                                             Text="{Binding Vigencia}"
-                                            TextColor="{DynamicResource grafito-suave}" />
+                                            TextColor="{t:Token grafito-suave}" />
                                     </VerticalStackLayout>
                                     <Label
                                         Grid.Column="1"
                                         FontSize="20"
                                         Text="›"
-                                        TextColor="{DynamicResource grafito-suave}"
+                                        TextColor="{t:Token grafito-suave}"
                                         VerticalOptions="Center" />
                                 </Grid>
                             </Border>
@@ -121,11 +122,11 @@
                                 FontSize="14"
                                 IsVisible="{Binding HayErrorDeContrasena}"
                                 Text="{Binding ErrorDeContrasena}"
-                                TextColor="{DynamicResource lacre}" />
+                                TextColor="{t:Token lacre}" />
                             <Label
                                 FontSize="12"
                                 Text="{Binding ContrasenaAyuda}"
-                                TextColor="{DynamicResource grafito-suave}" />
+                                TextColor="{t:Token grafito-suave}" />
                         </VerticalStackLayout>
 
                         <!-- Contraseña de apertura del PDF, solo si la pide. -->
@@ -156,7 +157,7 @@
                             <Label
                                 FontSize="12"
                                 Text="{Binding GuardarAyuda}"
-                                TextColor="{DynamicResource grafito-suave}" />
+                                TextColor="{t:Token grafito-suave}" />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
@@ -174,7 +175,7 @@
                 IsRunning="{Binding Firmando}"
                 IsVisible="{Binding Firmando}"
                 WidthRequest="18"
-                Color="{DynamicResource grafito-suave}" />
+                Color="{t:Token grafito-suave}" />
         </Grid>
     </Grid>
 </ContentPage>

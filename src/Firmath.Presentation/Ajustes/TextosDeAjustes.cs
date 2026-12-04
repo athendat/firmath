@@ -20,8 +20,6 @@ public interface ITextosDeAjustes
     /// <summary>Si el usuario puede elegir otra carpeta (en Windows sí; en Android los firmados van siempre a la misma).</summary>
     bool PuedeCambiarCarpeta { get; }
 
-    string TemaAyuda { get; }
-
     string SelloAyuda { get; }
 }
 
@@ -33,8 +31,6 @@ public sealed class TextosDeAjustesDeEscritorio : ITextosDeAjustes
     public string? CarpetaFija => null;
 
     public bool PuedeCambiarCarpeta => true;
-
-    public string TemaAyuda => Textos.Ajustes_TemaAyuda;
 
     public string SelloAyuda => Textos.Ajustes_SelloAyuda;
 }
@@ -50,8 +46,6 @@ public sealed class TextosDeAjustesMovil : ITextosDeAjustes
     public string? CarpetaFija => Textos.Movil_CarpetaDeFirmados;
 
     public bool PuedeCambiarCarpeta => false;
-
-    public string TemaAyuda => Textos.MovilVerificar_AjustesTemaAyuda;
 
     public string SelloAyuda => Textos.MovilVerificar_AjustesSelloAyuda;
 }
