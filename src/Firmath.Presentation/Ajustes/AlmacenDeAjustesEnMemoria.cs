@@ -12,7 +12,7 @@ public class AlmacenDeAjustesEnMemoria : ISettingsStore
     private AjustesDeUsuario? _guardados;
 
     /// <inheritdoc />
-    public AjustesDeUsuario Cargar(string carpetaPorDefecto) =>
+    public virtual AjustesDeUsuario Cargar(string carpetaPorDefecto) =>
         _guardados ?? AjustesDeUsuario.Predeterminados(carpetaPorDefecto);
 
     /// <inheritdoc />

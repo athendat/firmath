@@ -12,8 +12,21 @@ internal sealed class AlmacenDeAjustesSimulado : AlmacenDeAjustesEnMemoria
     /// <summary>Si true, guardar lanza el error que daría Windows al no poder escribir.</summary>
     public bool FallaAlGuardar { get; set; }
 
+    /// <summary>Si no es null, cargar lanza este error, como si el archivo de ajustes estuviera ilegible.</summary>
+    public Exception? ErrorAlCargar { get; set; }
+
     /// <summary>Cuántas veces se ha intentado guardar, con éxito o no.</summary>
     public int Intentos { get; private set; }
+
+    public override AjustesDeUsuario Cargar(string carpetaPorDefecto)
+    {
+        if (ErrorAlCargar is { } error)
+        {
+            throw error;
+        }
+
+        return base.Cargar(carpetaPorDefecto);
+    }
 
     public override void Guardar(AjustesDeUsuario ajustes)
     {

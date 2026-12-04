@@ -30,6 +30,23 @@ public sealed class AjustesViewModelTests : IDisposable
         Assert.Equal(string.Empty, ajustes.DireccionDelSello);
     }
 
+    [Theory]
+    [InlineData(typeof(UnauthorizedAccessException))]
+    [InlineData(typeof(IOException))]
+    public void Con_el_archivo_de_ajustes_ilegible_Ajustes_muestra_los_predeterminados(Type errorDeLectura)
+    {
+        _e.AlmacenAjustes.ErrorAlCargar = (Exception)Activator.CreateInstance(errorDeLectura, "No se puede leer ajustes.")!;
+
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        Assert.Equal(_e.Carpeta, ajustes.Carpeta);
+        Assert.Equal("_firmado", ajustes.Sufijo);
+        Assert.Equal(Tema.Sistema, ajustes.Tema);
+        Assert.True(ajustes.RecordarColocacion);
+        Assert.True(ajustes.AnadirSelloDeTiempo);
+        Assert.Equal(string.Empty, ajustes.DireccionDelSello);
+    }
+
     [Fact]
     public void Ajustes_no_ofrece_la_comprobacion_de_certificados_en_linea_en_la_1_0()
     {
