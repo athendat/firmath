@@ -736,7 +736,7 @@ public sealed partial class TemasDeAndroidTests
         Assert.DoesNotContain("FORZAR_TEMA_OSCURO", app);
         Assert.Contains("GetRequiredService<ISettingsStore>()", app);
         Assert.Contains("GetRequiredService<IServicioDeTema>().Aplicar(tema)", app);
-        Assert.Contains("Cargar(carpetaPorDefecto)", app);
+        Assert.Contains("CargarOPredeterminados(carpetaPorDefecto)", app);
         Assert.True(
             app.IndexOf("Aplicar(tema)", StringComparison.Ordinal) < app.IndexOf("new Window(", StringComparison.Ordinal),
             "El tema tiene que aplicarse antes de crear la ventana.");
@@ -745,16 +745,13 @@ public sealed partial class TemasDeAndroidTests
     [Fact]
     public void App_arranca_con_Sistema_si_no_se_pueden_leer_los_ajustes()
     {
-        // Un archivo de ajustes bloqueado o sin permiso no puede tumbar el arranque: se aplica Sistema y la app sigue.
+        // Un archivo de ajustes bloqueado o sin permiso no puede tumbar el arranque: CargarOPredeterminados da los predeterminados
+        // (tema Sistema) y la app sigue. Esa regla la prueba ExtensionesDeAlmacenDeAjustesTests.
         // (Un archivo dañado o un tema desconocido ya lo resuelve ArchivoDeAjustes con los valores por defecto.)
         var app = File.ReadAllText(Path.Combine(CarpetaMaui(), "App.xaml.cs"));
 
-        Assert.Contains("catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)", app);
-        Assert.Contains("tema = Tema.Sistema;", app);
-        Assert.True(
-            app.IndexOf("try", StringComparison.Ordinal) < app.IndexOf("Cargar(carpetaPorDefecto)", StringComparison.Ordinal)
-            && app.IndexOf("Cargar(carpetaPorDefecto)", StringComparison.Ordinal) < app.IndexOf("catch (Exception ex)", StringComparison.Ordinal),
-            "La lectura de los ajustes tiene que estar en un try con su catch.");
+        Assert.Contains("CargarOPredeterminados(carpetaPorDefecto)", app);
+        Assert.DoesNotContain("UnauthorizedAccessException", app);
     }
 
     [Fact]
