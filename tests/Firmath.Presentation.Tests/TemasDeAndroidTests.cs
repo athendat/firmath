@@ -226,16 +226,29 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
-    public void Forzar_el_tema_oscuro_es_un_interruptor_de_compilacion_solo_en_Debug_y_sin_el_la_app_es_clara()
+    public void App_aplica_el_tema_guardado_antes_de_la_primera_pantalla_y_no_fija_Claro()
     {
-        // Solo para probar Ajustes en Papel nocturno: con -p:FirmathTemaOscuro=true y Debug se define FORZAR_TEMA_OSCURO. Sin él, la app es clara.
-        var proyecto = File.ReadAllText(Path.Combine(CarpetaMaui(), "Firmath.App.Maui.csproj"));
+        // El tema lo lee el almacén de Ajustes (el mismo que el ViewModel) y lo aplica IServicioDeTema, al crear la ventana.
         var app = File.ReadAllText(Path.Combine(CarpetaMaui(), "App.xaml.cs"));
 
-        Assert.Matches(@"FirmathTemaOscuro\)' == 'true'\s+And\s+'\$\(Configuration\)' == 'Debug'", proyecto);
-        Assert.Contains("FORZAR_TEMA_OSCURO", proyecto);
-        Assert.Contains("#if FORZAR_TEMA_OSCURO", app);
-        Assert.Contains("UserAppTheme = AppTheme.Dark;", app);
-        Assert.Contains("UserAppTheme = AppTheme.Light;", app);
+        Assert.DoesNotContain("AppTheme.Light", app);
+        Assert.DoesNotContain("AppTheme.Dark", app);
+        Assert.DoesNotContain("FORZAR_TEMA_OSCURO", app);
+        Assert.Contains("GetRequiredService<ISettingsStore>()", app);
+        Assert.Contains("GetRequiredService<IServicioDeTema>().Aplicar(ajustes.Tema)", app);
+        Assert.Contains("Cargar(carpetaPorDefecto)", app);
+        Assert.True(
+            app.IndexOf("Aplicar(ajustes.Tema)", StringComparison.Ordinal) < app.IndexOf("new Window(", StringComparison.Ordinal),
+            "El tema tiene que aplicarse antes de crear la ventana.");
+    }
+
+    [Fact]
+    public void El_interruptor_de_forzar_el_tema_oscuro_de_depuracion_ya_no_existe()
+    {
+        // Lo sustituye el selector real de Ajustes: no quedan ni la propiedad de compilación ni su símbolo.
+        var proyecto = File.ReadAllText(Path.Combine(CarpetaMaui(), "Firmath.App.Maui.csproj"));
+
+        Assert.DoesNotContain("FirmathTemaOscuro", proyecto);
+        Assert.DoesNotContain("FORZAR_TEMA_OSCURO", proyecto);
     }
 }
