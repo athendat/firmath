@@ -47,7 +47,7 @@ public sealed class RenderizadorDePaginasEnAndroid : IPdfPageRenderer, IDisposab
 
         var alto = Math.Max(1, (int)Math.Round((double)ancho * hoja.Height / hoja.Width));
         using var mapa = Bitmap.CreateBitmap(ancho, alto, Bitmap.Config.Argb8888!)!;
-        // Papel blanco: PdfRenderer deja transparente lo que la página no pinta.
+        // Papel real: blanco, porque PdfRenderer deja transparente lo que la página no pinta.
         mapa.EraseColor(Color.White);
         hoja.Render(mapa, null, null, PdfRenderMode.ForDisplay);
 

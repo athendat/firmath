@@ -184,6 +184,49 @@
         <Setter Property="Padding" Value="{StaticResource esp-6-margen}" />
     </Style>
 
+    <!-- Radio de la sección Tema de Ajustes: el círculo, el punto y el texto salen de tokens y de la plantilla, no del acento
+         nativo de Android (que dejaba un punto azul marino sobre Papel nocturno). El punto se muestra con IsChecked. -->
+    <Style x:Key="seleccion-tema" TargetType="RadioButton">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{t:Token grafito}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="ControlTemplate">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" MinimumHeightRequest="48" VerticalOptions="Center">
+                        <Border
+                            BackgroundColor="{t:Token papel-hoja}"
+                            HeightRequest="22"
+                            Stroke="{t:Token grafito-suave}"
+                            StrokeShape="RoundRectangle 11"
+                            StrokeThickness="2"
+                            VerticalOptions="Center"
+                            WidthRequest="22">
+                            <Border
+                                BackgroundColor="{t:Token tinta}"
+                                HeightRequest="10"
+                                HorizontalOptions="Center"
+                                IsVisible="{TemplateBinding IsChecked}"
+                                Stroke="Transparent"
+                                StrokeShape="RoundRectangle 5"
+                                StrokeThickness="0"
+                                VerticalOptions="Center"
+                                WidthRequest="10" />
+                        </Border>
+                        <!-- El RadioButton ya anuncia el nombre y si está marcado: el texto de aquí no se lee dos veces. -->
+                        <Label
+                            AutomationProperties.IsInAccessibleTree="False"
+                            Grid.Column="1"
+                            Text="{TemplateBinding Content}"
+                            TextColor="{TemplateBinding TextColor}"
+                            VerticalOptions="Center" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Estado de error en la pantalla: borde lacre (o ámbar si es un aviso), con palabra, frase y salida. -->
     <Style x:Key="aviso-de-error" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{t:Token papel-hoja}" />

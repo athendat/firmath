@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
     <Application.Resources>
         <ResourceDictionary>
-            <!-- Papel no se fusiona aquí: lo leen {t:Token} y Tokens (Temas/Tokens.cs). App.xaml.cs fija la app en claro (ADR 0007). -->
+            <!-- Papel no se fusiona aquí: lo leen {t:Token} y Tokens (Temas/Tokens.cs). App.xaml.cs aplica el tema guardado (ServicioDeTemaEnLaApp). -->
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Temas/Estilos.xaml" />
             </ResourceDictionary.MergedDictionaries>

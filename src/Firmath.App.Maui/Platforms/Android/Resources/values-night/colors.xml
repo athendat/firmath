@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo noche del teléfono: la pantalla de inicio sigue al modo del teléfono, no al tema elegido en Ajustes. Son los
+         valores de Papel nocturno (Temas/PapelNocturno.xaml). maui_splash_color lo genera MAUI en values/; aquí se redefine
+         para el modo noche. El símbolo del splash conserva su tinte (#1E2C6E): en Android 12 o posterior va sobre un círculo
+         claro; antes de Android 12 su contraste sobre este fondo es bajo (incidencia aparte). -->
+    <color name="maui_splash_color">#14161F</color>
+    <!-- Crédito «Desarrollado por ATHENDAT» del splash (Android 12 o posterior): grafito-suave de Papel nocturno. -->
+    <color name="firmath_credito">#A3A2AA</color>
+</resources>

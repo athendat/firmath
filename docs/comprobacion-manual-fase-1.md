@@ -44,7 +44,7 @@ En cada una: nada se corta, no hay barras de desplazamiento horizontales, los bo
 ## 4. Temas y movimiento
 
 - [ ] La app de Windows ofrece «Claro», «Oscuro» y «Sistema» en Ajustes; el cambio se aplica al instante y se conserva al reabrir. Los pasos detallados de cada tema están en el punto 13.
-- [ ] Solo «Claro» y «Del sistema» en la app de Android; las dos se ven en papel aunque el teléfono esté en modo noche.
+- [ ] La app de Android ofrece «Claro», «Oscuro» y «Sistema» en Ajustes, con los pasos de cada tema en el punto 10 («Temas»).
 - [ ] Un ajustes.json antiguo con «Claro» u «Oscuro» conserva ese tema; uno con «ComoWindows», «DelSistema» o un valor desconocido se abre como «Sistema», sin error.
 - [ ] El PDF siempre se ve con su color real.
 - [ ] Con la reducción de movimiento activada en el sistema (Windows: Accesibilidad > Efectos visuales > Efectos de animación; Android: Quitar animaciones) no hay animaciones en ninguna de las dos apps.
@@ -112,6 +112,20 @@ Solo a mano. El certificado `.p12` personal nunca se copia al repositorio ni se 
 - [ ] El icono adaptativo se ve bien con las distintas máscaras del lanzador (círculo, cuadrado redondeado) y en tema monocromo si el teléfono lo ofrece.
 - [ ] El firmado queda en Archivos > FIRMATH > Firmados y Compartir lo envía.
 - [ ] Verificar y Ajustes funcionan sin conexión.
+
+**Temas (Android)**
+
+- [ ] **Los tres temas.** En Ajustes, la sección «Tema» tiene «Claro», «Oscuro» y «Sistema». Cada uno se ve al momento en todas las pantallas y en la barra de secciones.
+- [ ] **Barras del sistema.** Con Claro, la barra de estado y la de navegación son del color de Papel con iconos oscuros; con Oscuro, del color de Papel nocturno con iconos claros. Los iconos se leen en los dos.
+- [ ] **El tema se guarda.** Elige Oscuro, cierra la app del todo (desde recientes) y ábrela: arranca en Oscuro, sin un fotograma claro.
+- [ ] **«Sistema» en vivo.** Con «Sistema» elegido y la app abierta, activa el modo noche del teléfono: la app pasa a Oscuro sola, con sus barras. Desactívalo: vuelve a Claro.
+- [ ] **Claro y Oscuro no siguen al teléfono.** Con Claro elegido, activa el modo noche: la app sigue en Claro. Con Oscuro elegido, desactívalo: la app sigue en Oscuro.
+- [ ] **Pantalla de inicio.** Con el teléfono en modo noche, la pantalla de inicio sale oscura al abrir la app, aunque el tema elegido sea Claro. Con el teléfono en modo claro sale en Papel.
+- [ ] **Papel real en Oscuro.** Con Oscuro elegido: la hoja de Colocar se ve clara, con su recuadro de colocación distinguible sobre ella; la vista previa de «Tu firma» y el lienzo de Crear mi firma se ven claros, con la tinta oscura; la hoja de Firmado se ve clara, con su firma y su sello. En Crear mi firma, en la opción Escribir, las tres tarjetas de letra se ven claras con su letra oscura; en Bienvenida, la hoja del dibujo se ve clara, con su firma y su sello.
+- [ ] **Radios del tema legibles.** En Ajustes, en Claro y en Oscuro, cada opción de «Tema» tiene su círculo visible y el punto de la opción elegida se ve, con el texto legible. Al cambiar de tema no desaparece ningún círculo.
+- [ ] **Lectores de pantalla.** Con TalkBack, la sección se anuncia como «Tema» y cada opción por su nombre: «Claro», «Oscuro», «Sistema».
+- [ ] Con TalkBack, cada opción de Tema se anuncia como botón de opción con su nombre y si está marcada, y se elige con doble toque.
+- [ ] **Al terminar.** Deja el tema y el modo del teléfono como estaban.
 
 ## 11. Textos
 

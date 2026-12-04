@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using Firmath.App.Maui.Servicios;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Servicios;
 
@@ -16,18 +18,28 @@ public partial class App : Application
     {
         _servicios = servicios;
         InitializeComponent();
+
+        // Las barras del sistema siguen al tema (Ajustes o el modo del teléfono) con la app abierta.
+        BarrasDelSistema.SeguirElTema(this);
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        // La app es clara con Papel (ADR 0007): el modo noche del teléfono no cambia FIRMATH.
-        // Solo la compilación de depuración con FirmathTemaOscuro la fuerza a oscuro.
-#if FORZAR_TEMA_OSCURO
-        // Solo con -p:FirmathTemaOscuro=true: Ajustes en Papel nocturno, para probarlo en el teléfono.
-        UserAppTheme = AppTheme.Dark;
-#else
-        UserAppTheme = AppTheme.Light;
-#endif
+        // El tema que el usuario guardó en Ajustes (Sistema si nunca lo cambió), antes de mostrar la primera pantalla.
+        // Si los ajustes no se pueden leer (disco o permisos), se arranca con Sistema: un fallo de lectura no tumba el arranque.
+        Tema tema;
+        try
+        {
+            var carpetaPorDefecto = _servicios.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados;
+            tema = _servicios.GetRequiredService<ISettingsStore>().Cargar(carpetaPorDefecto).Tema;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            tema = Tema.Sistema;
+        }
+
+        _servicios.GetRequiredService<IServicioDeTema>().Aplicar(tema);
+
         var ventana = new Window(_servicios.GetRequiredService<AppShell>());
         ventana.Created += async (_, _) =>
         {

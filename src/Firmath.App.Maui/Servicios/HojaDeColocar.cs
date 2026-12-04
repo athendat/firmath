@@ -70,7 +70,7 @@ public sealed class HojaDeColocar : IDrawable, IDisposable
         canvas.Translate((float)Visor.OrigenX, (float)Visor.OrigenY);
         canvas.Scale(escala, escala);
 
-        // La hoja: papel blanco y, encima, la página tal como la dibujó el visor.
+        // Papel real: la hoja es blanca, como el papel del PDF, y encima va la página tal como la dibujó el visor.
         canvas.FillColor = Colors.White;
         canvas.FillRectangle(0, 0, ancho, alto);
         if (_pagina is not null)
@@ -82,7 +82,7 @@ public sealed class HojaDeColocar : IDrawable, IDisposable
         var dp = 1 / escala;
         foreach (var firma in ViewModel.FirmasExistentes)
         {
-            canvas.FillColor = Translucido(Colors.Green, 0.12f);
+            canvas.FillColor = Translucido(Tokens.ColorClaro("sello-valido"), 0.12f);
             canvas.StrokeColor = Tokens.ColorClaro("sello-valido");
             canvas.StrokeSize = 1.5f * dp;
             canvas.FillRectangle((float)firma.X, (float)firma.Y, (float)firma.Ancho, (float)firma.Alto);
@@ -112,7 +112,7 @@ public sealed class HojaDeColocar : IDrawable, IDisposable
             canvas.StrokeSize = 1.5f * dp;
             canvas.DrawRectangle(x, y, w, h);
 
-            // Las cuatro esquinas, para cambiar el tamaño.
+            // Papel real: el tirador es blanco sobre la hoja. Las cuatro esquinas, para cambiar el tamaño.
             canvas.FillColor = Colors.White;
             foreach (var (cx, cy) in new[] { (x, y), (x + w, y), (x, y + h), (x + w, y + h) })
             {

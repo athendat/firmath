@@ -2,6 +2,7 @@
 // Copyright © 2026 ATHENDAT S.R.L.
 
 using System.Text.RegularExpressions;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace Firmath.Presentation.Tests;
@@ -16,8 +17,19 @@ public sealed partial class TemasDeAndroidTests
 {
     private static readonly XNamespace EspacioXaml = "http://schemas.microsoft.com/winfx/2009/xaml";
 
-    [GeneratedRegex(@"\{t:Token\s+(?<clave>[^}\s]+)\s*\}", RegexOptions.CultureInvariant)]
+    // {t:Token clave} (con enlace de tema) y {t:TokenClaro clave} (valor fijo de Papel).
+    [GeneratedRegex(@"\{t:Token(?:Claro)?\s+(?<clave>[^}\s]+)\s*\}", RegexOptions.CultureInvariant)]
     private static partial Regex TokenEnXaml();
+
+    // Color escrito a mano en C#: #RGB…#AARRGGBB, Colors.X, Color.X (Android), Color.FromArgb, ColorHelper.FromArgb o new Color { … }. Transparent no cuenta.
+    [GeneratedRegex(@"#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{3})\b|Color\.FromArgb\(|ColorHelper\.FromArgb\(|\bColors\.(?!Transparent\b)[A-Z]\w*|\bColor\.(?!Transparent\b)[A-Z]\w*|new\s+(?:Android\.Graphics\.|Microsoft\.Maui\.Graphics\.)?Color\s*\{", RegexOptions.CultureInvariant)]
+    private static partial Regex ColorEscritoAManoCodigoRegex();
+
+    [GeneratedRegex(@"^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$", RegexOptions.CultureInvariant)]
+    private static partial Regex ColorHexadecimalRegex();
+
+    [GeneratedRegex(@"papel real|color fijo:", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex MarcaDeColorRegex();
 
     // Llamadas que reciben claves de token en C#: Tokens.Enlazar(...), Tokens.ColorClaro(...) y el Trazo de la barra, que pasa la clave por otro método.
     [GeneratedRegex(@"\b(?:Enlazar|ColorClaro|Trazo)\((?<argumentos>[^;\r\n]*)\)", RegexOptions.CultureInvariant)]
@@ -155,7 +167,7 @@ public sealed partial class TemasDeAndroidTests
     [Fact]
     public void Ningun_codigo_de_Android_lee_colores_de_los_recursos_de_la_app()
     {
-        // Papel sale de los recursos: lo que pintan las barras, la hoja y el lienzo lo lee de la paleta con Tokens.ColorClaro.
+        // Papel sale de los recursos: la hoja y el lienzo lo leen de la paleta con Tokens.ColorClaro, y las barras con Tokens.Color.
         var ofensores = ArchivosDeCodigo()
             .Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
             .Where(f => LecturaDeRecursos().IsMatch(File.ReadAllText(f)))
@@ -168,13 +180,49 @@ public sealed partial class TemasDeAndroidTests
     [Theory]
     [InlineData("Servicios", "HojaDeColocar.cs")]
     [InlineData("Servicios", "LienzoDeFirma.cs")]
-    [InlineData("Servicios", "BarrasDelSistema.cs")]
     public void Los_colores_del_papel_y_la_tinta_que_pinta_el_codigo_salen_de_Tokens_ColorClaro(string carpeta, string archivo)
     {
-        // La hoja, el lienzo y las barras pintan siempre con Papel (claro), no con el tema: por eso leen el valor claro de la paleta.
+        // La hoja y el lienzo pintan siempre con Papel (claro), no con el tema: por eso leen el valor claro de la paleta.
         var codigo = File.ReadAllText(Path.Combine(CarpetaMaui(), carpeta, archivo));
 
         Assert.Contains("Tokens.ColorClaro(", codigo);
+    }
+
+    [Fact]
+    public void Las_barras_del_sistema_siguen_el_esquema_actual_y_se_repintan_al_cambiar_de_tema()
+    {
+        // Es la única pieza que reacciona por código al cambio de tema: Papel o Papel nocturno según RequestedTheme, con los
+        // iconos claros u oscuros, y se suscribe a RequestedThemeChanged desde App (SeguirElTema).
+        var barras = File.ReadAllText(Path.Combine(CarpetaMaui(), "Servicios", "BarrasDelSistema.cs"));
+        var app = File.ReadAllText(Path.Combine(CarpetaMaui(), "App.xaml.cs"));
+
+        Assert.Contains("Tokens.Color(\"papel\", oscuro)", barras);
+        Assert.DoesNotContain("ValoresDe", barras);
+        Assert.DoesNotContain("(object)", barras);
+        Assert.Contains("Application.Current?.RequestedTheme", barras);
+        Assert.Contains("AppearanceLightStatusBars = !oscuro", barras);
+        Assert.Contains("AppearanceLightNavigationBars = !oscuro", barras);
+        Assert.Contains("RequestedThemeChanged += ", barras);
+        Assert.Contains("BarrasDelSistema.SeguirElTema(this)", app);
+    }
+
+    [Fact]
+    public void La_pantalla_de_inicio_tiene_recursos_de_noche_con_los_valores_de_Papel_nocturno()
+    {
+        // La pantalla de inicio sigue al modo del teléfono (no al tema elegido): con el teléfono en modo noche, sale oscura.
+        // Sus valores son los de Papel nocturno; la prueba los compara con la paleta para que no se separen.
+        var noche = Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources", "values-night");
+        var colores = XDocument.Load(Path.Combine(noche, "colors.xml")).Root!.Elements("color")
+            .ToDictionary(e => (string)e.Attribute("name")!, e => e.Value.Trim(), StringComparer.Ordinal);
+        var paletaNocturna = XDocument.Load(Path.Combine(CarpetaTemas(), "PapelNocturno.xaml")).Root!;
+        string Nocturno(string clave) => paletaNocturna.Elements().Single(e => (string?)e.Attribute("{http://schemas.microsoft.com/winfx/2009/xaml}Key") == clave).Value.Trim();
+
+        Assert.Equal(Nocturno("papel"), colores["maui_splash_color"], ignoreCase: true);
+        Assert.Equal(Nocturno("grafito-suave"), colores["firmath_credito"], ignoreCase: true);
+
+        var barra = XDocument.Load(Path.Combine(noche, "bools.xml")).Root!.Elements("bool")
+            .Single(e => (string?)e.Attribute("name") == "firmath_barra_clara");
+        Assert.Equal("false", barra.Value.Trim());
     }
 
     [Fact]
@@ -183,6 +231,15 @@ public sealed partial class TemasDeAndroidTests
         var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
 
         Assert.Matches(@"public static Color ColorClaro\(string clave\)", tokens);
+    }
+
+    [Fact]
+    public void Tokens_declara_Color_que_devuelve_el_color_de_una_clave_en_el_esquema_elegido()
+    {
+        // Las barras del sistema piden su color por esquema sin desempaquetar un object fuera de Tokens.
+        var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
+
+        Assert.Matches(@"public static Color Color\(string clave, bool oscuro\)", tokens);
     }
 
     [Fact]
@@ -202,16 +259,378 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
-    public void Forzar_el_tema_oscuro_es_un_interruptor_de_compilacion_solo_en_Debug_y_sin_el_la_app_es_clara()
+    public void Cada_color_escrito_a_mano_de_la_app_Android_es_papel_real_o_color_fijo()
     {
-        // Solo para probar Ajustes en Papel nocturno: con -p:FirmathTemaOscuro=true y Debug se define FORZAR_TEMA_OSCURO. Sin él, la app es clara.
-        var proyecto = File.ReadAllText(Path.Combine(CarpetaMaui(), "Firmath.App.Maui.csproj"));
+        // Un color escrito a mano es papel real (lo que se ve sobre la hoja o se estampa en el PDF, y no cambia con el tema) o un
+        // color fijo por una razón técnica. Cuenta: un #RGB…#AARRGGBB; un Colors.X, Color.X o new Color { … } en C#; un
+        // Color.FromArgb o ColorHelper.FromArgb; y un atributo de color o un Setter de color en XAML con un valor literal.
+        // Transparent no cuenta. La marca «papel real» o «color fijo:» tiene que estar en un comentario: en la misma línea o en
+        // el bloque de comentario contiguo que termina justo encima del elemento (XAML) o de la línea (C#). Las paletas (Temas/)
+        // quedan fuera: ahí se definen los colores, no se usan.
+        var sinMarca = new List<string>();
+        foreach (var archivo in ArchivosDeCodigo().Where(f => !f.Contains($"{Path.DirectorySeparatorChar}Temas{Path.DirectorySeparatorChar}")))
+        {
+            var lineas = File.ReadAllLines(archivo);
+            var indices = archivo.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)
+                ? LiteralesDeColorEnXaml(File.ReadAllText(archivo)).Select(literal => literal.Linea).ToList()
+                : LiteralesDeColorEnCodigo(lineas).ToList();
+            foreach (var indice in indices.Distinct())
+            {
+                if (!EstaMarcado(lineas, indice))
+                {
+                    sinMarca.Add($"{Path.GetRelativePath(CarpetaMaui(), archivo)}:{indice + 1}");
+                }
+            }
+        }
+
+        Assert.True(sinMarca.Count == 0, "Colores escritos a mano sin «papel real» ni «color fijo:» en un comentario: " + string.Join(", ", sinMarca));
+    }
+
+    [Theory]
+    [InlineData("<Grid BackgroundColor=\"#112233\" />", true)]
+    [InlineData("<Grid TextColor=\"DarkBlue\" />", true)]
+    [InlineData("<Setter Property=\"Stroke\" Value=\"#112233\" />", true)]
+    [InlineData("<Color x:Key=\"k\">#3D4C9B</Color>", true)]
+    [InlineData("<Grid TextColor=\"{t:Token grafito}\" />", false)]
+    [InlineData("<Grid BackgroundColor=\"Transparent\" />", false)]
+    [InlineData("<Grid Shadow=\"{t:TokenClaro sombra-hoja}\" />", false)]
+    [InlineData("<Grid Padding=\"8\" />", false)]
+    public void La_guarda_de_colores_de_XAML_atrapa_lo_escrito_a_mano_y_deja_pasar_lo_de_tema(string fragmento, bool atrapado)
+    {
+        var xaml = $"<Grid xmlns:x=\"http://schemas.microsoft.com/winfx/2009/xaml\">{fragmento}</Grid>";
+
+        Assert.Equal(atrapado, LiteralesDeColorEnXaml(xaml).Any());
+    }
+
+    [Theory]
+    [InlineData("// Papel real: bloque de C#\nvar color = Colors.White;", 1, true)]
+    [InlineData("var x = 1; // Papel real: en una línea de código\nvar color = Colors.White;", 1, false)]
+    [InlineData("<!-- Papel real: bloque\nde varias líneas -->\n<Grid TextColor=\"#112233\" />", 2, true)]
+    public void Una_marca_cuenta_solo_si_esta_en_un_bloque_de_comentario_de_lineas_enteras(string texto, int indice, bool marcado)
+    {
+        Assert.Equal(marcado, EstaMarcado(texto.Split('\n'), indice));
+    }
+
+    private static bool EsHexCompleto(string valor) => ColorHexadecimalRegex().IsMatch(valor.Trim());
+
+    private static bool EsColorLiteral(string valor)
+    {
+        // Un bool no es un color: PalabraEnColor="False" de FranjaDeError es una opción de texto, no un color.
+        var texto = valor.Trim();
+        return texto.Length > 0 && !texto.StartsWith('{') && !texto.Equals("Transparent", StringComparison.OrdinalIgnoreCase)
+            && !texto.Equals("True", StringComparison.OrdinalIgnoreCase) && !texto.Equals("False", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static readonly string[] PropiedadesDeColor = ["Background", "Foreground", "Fill", "Stroke", "BorderBrush", "Color"];
+
+    private static bool EsPropiedadDeColor(string nombre) =>
+        PropiedadesDeColor.Any(propiedad => nombre == propiedad || nombre.EndsWith(propiedad, StringComparison.Ordinal));
+
+    // Un literal de color en XAML: un hex en cualquier atributo, un valor de una propiedad de color (BackgroundColor, TextColor…),
+    // el Value de un Setter de color, o el texto de una hoja Color de diccionario. Cada uno con la línea (base 0) de su elemento.
+    private static IEnumerable<(int Linea, string Valor)> LiteralesDeColorEnXaml(string xaml)
+    {
+        var documento = XDocument.Parse(xaml, LoadOptions.SetLineInfo);
+        foreach (var elemento in documento.Descendants())
+        {
+            var linea = ((IXmlLineInfo)elemento).LineNumber - 1;
+            foreach (var atributo in elemento.Attributes())
+            {
+                if (EsHexCompleto(atributo.Value) || (EsPropiedadDeColor(atributo.Name.LocalName) && EsColorLiteral(atributo.Value)))
+                {
+                    yield return (linea, atributo.Value.Trim());
+                }
+            }
+
+            if (elemento.Name.LocalName == "Setter")
+            {
+                var propiedad = (string?)elemento.Attribute("Property") ?? string.Empty;
+                var destino = ((string?)elemento.Attribute("Target") ?? string.Empty).Split('.').Last();
+                var valor = (string?)elemento.Attribute("Value") ?? string.Empty;
+                if ((EsPropiedadDeColor(propiedad) || EsPropiedadDeColor(destino)) && EsColorLiteral(valor))
+                {
+                    yield return (linea, valor.Trim());
+                }
+            }
+
+            if (!elemento.HasElements)
+            {
+                var texto = elemento.Value.Trim();
+                if (EsHexCompleto(texto) || (elemento.Name.LocalName == "Color" && EsColorLiteral(texto)))
+                {
+                    yield return (linea, texto);
+                }
+            }
+        }
+    }
+
+    private static IEnumerable<int> LiteralesDeColorEnCodigo(string[] lineas)
+    {
+        for (var i = 0; i < lineas.Length; i++)
+        {
+            if (!lineas[i].TrimStart().StartsWith("//", StringComparison.Ordinal) && ColorEscritoAManoCodigoRegex().IsMatch(lineas[i]))
+            {
+                yield return i;
+            }
+        }
+    }
+
+    private static bool EstaMarcado(string[] lineas, int indice) =>
+        MarcaEnComentarioDeLaLinea(lineas[indice]) || MarcaEnBloqueDeComentarioEncima(lineas, indice);
+
+    private static bool MarcaEnComentarioDeLaLinea(string linea)
+    {
+        // La marca cuenta solo si va después del inicio de un comentario (// o <!--) en la misma línea.
+        var marca = MarcaDeColorRegex().Match(linea);
+        if (!marca.Success)
+        {
+            return false;
+        }
+
+        var inicios = new[] { linea.IndexOf("//", StringComparison.Ordinal), linea.IndexOf("<!--", StringComparison.Ordinal) }
+            .Where(k => k >= 0);
+        return inicios.Any(k => k < marca.Index);
+    }
+
+    private static bool MarcaEnBloqueDeComentarioEncima(string[] lineas, int indice)
+    {
+        // El bloque de comentario contiguo que termina en la línea de encima: // seguidas, o un <!-- … --> de líneas enteras.
+        var j = indice - 1;
+        if (j < 0)
+        {
+            return false;
+        }
+
+        var encima = lineas[j].Trim();
+        if (encima.StartsWith("//", StringComparison.Ordinal))
+        {
+            for (; j >= 0 && lineas[j].Trim().StartsWith("//", StringComparison.Ordinal); j--)
+            {
+                if (MarcaDeColorRegex().IsMatch(lineas[j]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        if (encima.EndsWith("-->", StringComparison.Ordinal))
+        {
+            var inicio = j;
+            while (inicio >= 0 && !lineas[inicio].Contains("<!--", StringComparison.Ordinal))
+            {
+                inicio--;
+            }
+
+            if (inicio < 0 || !lineas[inicio].Trim().StartsWith("<!--", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            for (var k = inicio; k <= j; k++)
+            {
+                if (MarcaDeColorRegex().IsMatch(lineas[k]))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    [Theory]
+    [InlineData("ColocarPage.xaml", "BackgroundColor=\"{t:TokenClaro papel-hoja}\"")]
+    [InlineData("CrearFirmaPage.xaml", "BackgroundColor=\"{t:TokenClaro papel-hoja}\"")]
+    [InlineData("FirmadoPage.xaml", "BackgroundColor=\"{t:TokenClaro papel-hoja}\"")]
+    [InlineData("FirmadoPage.xaml", "Color=\"{t:TokenClaro tinta}\"")]
+    [InlineData("FirmadoPage.xaml", "Color=\"{t:TokenClaro grafito}\"")]
+    [InlineData("FirmadoPage.xaml", "Color=\"{t:TokenClaro sello-valido}\"")]
+    [InlineData("FirmadoPage.xaml", "TextColor=\"{t:TokenClaro sello-valido}\"")]
+    [InlineData("CrearFirmaPage.xaml", "Stroke=\"{StaticResource pliegue-papel}\"")]
+    [InlineData("CrearFirmaPage.xaml", "Value=\"{StaticResource tinta-papel}\"")]
+    [InlineData("CrearFirmaPage.xaml", "TextColor=\"{t:TokenClaro tinta}\"")]
+    [InlineData("CrearFirmaPage.xaml", "TextColor=\"{t:TokenClaro grafito-suave}\"")]
+    [InlineData("BienvenidaPage.xaml", "BackgroundColor=\"{t:TokenClaro papel-hoja}\"")]
+    [InlineData("BienvenidaPage.xaml", "Stroke=\"{StaticResource pliegue-papel}\"")]
+    [InlineData("BienvenidaPage.xaml", "Stroke=\"{StaticResource tinta-papel}\"")]
+    [InlineData("BienvenidaPage.xaml", "Stroke=\"{StaticResource sello-papel}\"")]
+    [InlineData("BienvenidaPage.xaml", "TextColor=\"{t:TokenClaro grafito}\"")]
+    public void Los_elementos_de_papel_real_usan_TokenClaro(string archivo, string atributo)
+    {
+        // Lo que se ve sobre el papel (la apariencia de Colocar y Crear firma, la hoja firmada, su firma y su sello) sale con el valor
+        // fijo de Papel y no con el enlace de tema: en Oscuro sigue claro.
+        var xaml = File.ReadAllText(Path.Combine(CarpetaMaui(), "Vistas", archivo));
+
+        Assert.Contains(atributo, xaml);
+    }
+
+    [Theory]
+    [InlineData("ColocarPage.xaml")]
+    [InlineData("CrearFirmaPage.xaml")]
+    [InlineData("FirmadoPage.xaml")]
+    [InlineData("BienvenidaPage.xaml")]
+    public void Cada_uso_de_TokenClaro_en_una_vista_lleva_su_comentario_papel_real(string archivo)
+    {
+        // Cada elemento de papel real con TokenClaro va con su comentario «Papel real» justo encima: sin él, el uso parece un
+        // descuido en vez de una decisión. Se cuenta a nivel de archivo: los comentarios no pueden ser menos que los usos.
+        var xaml = File.ReadAllText(Path.Combine(CarpetaMaui(), "Vistas", archivo));
+        var usos = Regex.Matches(xaml, @"\{t:TokenClaro\s").Count;
+        var comentarios = Regex.Matches(xaml, "Papel real", RegexOptions.IgnoreCase).Count;
+
+        Assert.True(usos > 0 && comentarios >= usos, $"{archivo}: {usos} usos de TokenClaro y {comentarios} comentarios «Papel real».");
+    }
+
+    [Fact]
+    public void Tokens_claro_es_una_extension_fija_que_devuelve_el_valor_de_Papel_sin_enlace_de_tema()
+    {
+        // {t:TokenClaro clave} es el papel real: el valor de Papel tal cual, sin AppThemeBinding, para que no cambie con el tema.
+        var extension = File.ReadAllText(Path.Combine(CarpetaTemas(), "TokenClaro.cs"));
+
+        Assert.Contains(": IMarkupExtension<Color>", extension);
+        Assert.Contains("Tokens.ColorClaro(Clave)", extension);
+        Assert.DoesNotContain("AppThemeBinding", extension);
+    }
+
+    [Fact]
+    public void ServicioDeTemaEnLaApp_asigna_el_interruptor_de_la_app_con_los_tres_temas()
+    {
+        // El tema de Android es el UserAppTheme de la aplicación: Claro → Light, Oscuro → Dark, Sistema → Unspecified (sigue al teléfono).
+        var servicio = File.ReadAllText(Path.Combine(CarpetaMaui(), "Servicios", "ServicioDeTemaEnLaApp.cs"));
+
+        Assert.Contains(": IServicioDeTema", servicio);
+        Assert.Matches(@"Tema\.Claro\s*=>\s*AppTheme\.Light", servicio);
+        Assert.Matches(@"Tema\.Oscuro\s*=>\s*AppTheme\.Dark", servicio);
+        Assert.Matches(@"Tema\.Sistema\s*=>\s*AppTheme\.Unspecified", servicio);
+        Assert.Contains("Application.Current", servicio);
+        Assert.Contains("UserAppTheme", servicio);
+    }
+
+    [Fact]
+    public void MauiProgram_registra_ServicioDeTemaEnLaApp_y_ya_no_el_servicio_sin_efecto()
+    {
+        var programa = File.ReadAllText(Path.Combine(CarpetaMaui(), "MauiProgram.cs"));
+
+        Assert.Contains("IServicioDeTema, ServicioDeTemaEnLaApp>", programa);
+        Assert.DoesNotContain("ServicioDeTemaSinEfecto", programa);
+        Assert.False(File.Exists(Path.Combine(CarpetaMaui(), "Servicios", "ServicioDeTemaSinEfecto.cs")));
+    }
+
+    [Fact]
+    public void Ajustes_muestra_el_Tema_con_tres_RadioButton_del_mismo_grupo_enlazados_a_EsClaro_EsOscuro_y_EsSistema()
+    {
+        // Como en Windows: tres opciones en un solo grupo «Tema», cada una enlazada a su bool del ViewModel, y la sección
+        // nombrada con TemaEtiqueta para que tenga nombre accesible.
+        var pagina = XDocument.Load(Path.Combine(CarpetaMaui(), "Vistas", "AjustesPage.xaml")).Root!;
+        var radios = pagina.Descendants().Where(e => e.Name.LocalName == "RadioButton").ToList();
+
+        Assert.Equal(3, radios.Count);
+        Assert.All(radios, r => Assert.Equal("Tema", (string?)r.Attribute("GroupName")));
+        Assert.Equal(
+            new[] { "{Binding EsClaro, Mode=TwoWay}", "{Binding EsOscuro, Mode=TwoWay}", "{Binding EsSistema, Mode=TwoWay}" },
+            radios.Select(r => (string?)r.Attribute("IsChecked")).ToArray());
+        Assert.Equal(
+            new[] { "{Binding ClaroTexto}", "{Binding OscuroTexto}", "{Binding SistemaTexto}" },
+            radios.Select(r => (string?)r.Attribute("Content")).ToArray());
+        Assert.Contains("{Binding TemaEtiqueta}", File.ReadAllText(Path.Combine(CarpetaMaui(), "Vistas", "AjustesPage.xaml")));
+        Assert.True(
+            radios[0].Ancestors().Any(a => (string?)a.Attribute("SemanticProperties.Description") == "{Binding TemaEtiqueta}"),
+            "La sección Tema no tiene nombre accesible (SemanticProperties.Description con TemaEtiqueta).");
+    }
+
+    [Fact]
+    public void Los_radios_del_Tema_usan_un_estilo_con_plantilla_hecha_solo_de_tokens()
+    {
+        // El círculo, el punto y el texto del radio salen de tokens (y del enlace de la plantilla), no del acento nativo de Android:
+        // sin esto, el punto sale azul marino sobre Papel nocturno y el círculo desaparece al cambiar de tema.
+        var pagina = XDocument.Load(Path.Combine(CarpetaMaui(), "Vistas", "AjustesPage.xaml")).Root!;
+        var radios = pagina.Descendants().Where(e => e.Name.LocalName == "RadioButton").ToList();
+        Assert.Equal(3, radios.Count);
+        Assert.All(radios, r => Assert.Equal("{StaticResource seleccion-tema}", (string?)r.Attribute("Style")));
+
+        var estilos = XDocument.Load(Path.Combine(CarpetaTemas(), "Estilos.xaml")).Root!;
+        var estilo = estilos.Descendants().Single(e => e.Name.LocalName == "Style" && (string?)e.Attribute(EspacioXaml + "Key") == "seleccion-tema");
+        Assert.Equal("RadioButton", (string?)estilo.Attribute("TargetType"));
+        var plantilla = estilo.Descendants().Single(e => e.Name.LocalName == "ControlTemplate");
+        Assert.Contains("{TemplateBinding IsChecked}", plantilla.ToString());
+
+        // Área táctil de 48 dp como mínimo, en el estilo y en la raíz de la plantilla.
+        var alto = estilo.Elements().Single(s => s.Name.LocalName == "Setter" && (string?)s.Attribute("Property") == "MinimumHeightRequest");
+        Assert.Equal("48", (string?)alto.Attribute("Value"));
+        Assert.Equal("48", (string?)plantilla.Elements().Single().Attribute("MinimumHeightRequest"));
+
+        // El texto lo anuncia el propio RadioButton (con su nombre y si está marcado): la etiqueta interna se oculta del árbol de accesibilidad.
+        var etiqueta = plantilla.Descendants().Single(e => e.Name.LocalName == "Label");
+        Assert.Equal("False", (string?)etiqueta.Attribute("AutomationProperties.IsInAccessibleTree"));
+
+        // Ningún atributo de color del estilo ni de su plantilla, ni el Value de un Setter de color, lleva un valor escrito a mano.
+        // Transparent sí vale: no es una decisión de color.
+        var valores = new List<(string Nombre, string Valor)>();
+        foreach (var elemento in estilo.DescendantsAndSelf())
+        {
+            foreach (var atributo in elemento.Attributes().Where(a => EsNombreDeColor(a.Name.LocalName)))
+            {
+                valores.Add((atributo.Name.LocalName, atributo.Value));
+            }
+
+            if (elemento.Name.LocalName == "Setter" && EsNombreDeColor((string?)elemento.Attribute("Property") ?? string.Empty))
+            {
+                valores.Add(((string)elemento.Attribute("Property")!, (string?)elemento.Attribute("Value") ?? string.Empty));
+            }
+        }
+
+        Assert.NotEmpty(valores);
+        Assert.All(valores, v => Assert.True(
+            v.Valor.StartsWith("{t:Token", StringComparison.Ordinal)
+            || v.Valor.StartsWith("{TemplateBinding", StringComparison.Ordinal)
+            || v.Valor == "Transparent",
+            $"Color escrito a mano en el estilo de los radios: {v.Nombre}=\"{v.Valor}\""));
+    }
+
+    private static bool EsNombreDeColor(string nombre) =>
+        nombre is "Fill" or "Stroke" or "TextColor" or "BackgroundColor" or "BorderColor" or "Color" or "Background" or "Foreground"
+        || nombre.EndsWith("Color", StringComparison.Ordinal);
+
+    [Fact]
+    public void App_aplica_el_tema_guardado_antes_de_la_primera_pantalla_y_no_fija_Claro()
+    {
+        // El tema lo lee el almacén de Ajustes (el mismo que el ViewModel) y lo aplica IServicioDeTema, al crear la ventana.
         var app = File.ReadAllText(Path.Combine(CarpetaMaui(), "App.xaml.cs"));
 
-        Assert.Matches(@"FirmathTemaOscuro\)' == 'true'\s+And\s+'\$\(Configuration\)' == 'Debug'", proyecto);
-        Assert.Contains("FORZAR_TEMA_OSCURO", proyecto);
-        Assert.Contains("#if FORZAR_TEMA_OSCURO", app);
-        Assert.Contains("UserAppTheme = AppTheme.Dark;", app);
-        Assert.Contains("UserAppTheme = AppTheme.Light;", app);
+        Assert.DoesNotContain("AppTheme.Light", app);
+        Assert.DoesNotContain("AppTheme.Dark", app);
+        Assert.DoesNotContain("FORZAR_TEMA_OSCURO", app);
+        Assert.Contains("GetRequiredService<ISettingsStore>()", app);
+        Assert.Contains("GetRequiredService<IServicioDeTema>().Aplicar(tema)", app);
+        Assert.Contains("Cargar(carpetaPorDefecto)", app);
+        Assert.True(
+            app.IndexOf("Aplicar(tema)", StringComparison.Ordinal) < app.IndexOf("new Window(", StringComparison.Ordinal),
+            "El tema tiene que aplicarse antes de crear la ventana.");
+    }
+
+    [Fact]
+    public void App_arranca_con_Sistema_si_no_se_pueden_leer_los_ajustes()
+    {
+        // Un archivo de ajustes bloqueado o sin permiso no puede tumbar el arranque: se aplica Sistema y la app sigue.
+        // (Un archivo dañado o un tema desconocido ya lo resuelve ArchivoDeAjustes con los valores por defecto.)
+        var app = File.ReadAllText(Path.Combine(CarpetaMaui(), "App.xaml.cs"));
+
+        Assert.Contains("catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)", app);
+        Assert.Contains("tema = Tema.Sistema;", app);
+        Assert.True(
+            app.IndexOf("try", StringComparison.Ordinal) < app.IndexOf("Cargar(carpetaPorDefecto)", StringComparison.Ordinal)
+            && app.IndexOf("Cargar(carpetaPorDefecto)", StringComparison.Ordinal) < app.IndexOf("catch (Exception ex)", StringComparison.Ordinal),
+            "La lectura de los ajustes tiene que estar en un try con su catch.");
+    }
+
+    [Fact]
+    public void El_interruptor_de_forzar_el_tema_oscuro_de_depuracion_ya_no_existe()
+    {
+        // Lo sustituye el selector real de Ajustes: no quedan ni la propiedad de compilación ni su símbolo.
+        var proyecto = File.ReadAllText(Path.Combine(CarpetaMaui(), "Firmath.App.Maui.csproj"));
+
+        Assert.DoesNotContain("FirmathTemaOscuro", proyecto);
+        Assert.DoesNotContain("FORZAR_TEMA_OSCURO", proyecto);
     }
 }

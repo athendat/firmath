@@ -40,15 +40,9 @@
 		<EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
 	</PropertyGroup>
 
-	<!-- Solo para probar Ajustes en Papel nocturno en el teléfono: con -p:FirmathTemaOscuro=true en Debug se define FORZAR_TEMA_OSCURO
-	     y App.xaml.cs fija el tema Oscuro. Sin la propiedad, la app es siempre clara (ADR 0007). -->
-	<PropertyGroup Condition="'$(FirmathTemaOscuro)' == 'true' And '$(Configuration)' == 'Debug'">
-		<DefineConstants>$(DefineConstants);FORZAR_TEMA_OSCURO</DefineConstants>
-	</PropertyGroup>
-
 	<ItemGroup>
 		<!-- Icono de FIRMATH: pluma y firma en papel sobre fondo tinta. Pantalla de inicio: el mismo símbolo en tinta sobre
-		     papel (valores de Papel.xaml). La pantalla de inicio todavía no tiene variante nocturna; llegará después.
+		     papel (valores de Papel.xaml). La pantalla de inicio tiene variante nocturna (values-night) con Papel nocturno.
 		     Los SVG sin fondo los genera tools/iconos/generar-iconos.py. -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appicon_foreground.svg" ForegroundScale="0.7" Color="#1E2C6E" />
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#F8F5EE" TintColor="#1E2C6E" BaseSize="192,192" />

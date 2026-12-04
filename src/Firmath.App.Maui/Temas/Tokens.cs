@@ -27,15 +27,24 @@ public static class Tokens
 
     /// <summary>
     /// Devuelve el color claro (Papel) de una clave, para lo que pinta el código siempre con Papel y sin seguir el tema:
-    /// la hoja de Colocar, el lienzo de firma y las barras del sistema.
+    /// la hoja de Colocar, el lienzo de firma y el papel que se estampa.
     /// </summary>
     /// <exception cref="KeyNotFoundException">La clave no existe en Papel.</exception>
     /// <exception cref="InvalidOperationException">La clave existe en Papel, pero no es un color (p. ej. una sombra).</exception>
-    public static Color ColorClaro(string clave)
+    public static Color ColorClaro(string clave) => Color(clave, oscuro: false);
+
+    /// <summary>
+    /// Devuelve el color de una clave en el esquema elegido: Papel nocturno si <paramref name="oscuro"/>, Papel si no. Lo
+    /// usan las barras del sistema, que siguen el tema de la app.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">La clave no existe en la paleta del esquema.</exception>
+    /// <exception cref="InvalidOperationException">La clave existe, pero no es un color (p. ej. una sombra).</exception>
+    public static Color Color(string clave, bool oscuro)
     {
-        if (!PaletaClara.Value.TryGetValue(clave, out var valor))
+        var paleta = oscuro ? PaletaOscura.Value : PaletaClara.Value;
+        if (!paleta.TryGetValue(clave, out var valor))
         {
-            throw new KeyNotFoundException($"El token «{clave}» no existe en Papel.");
+            throw new KeyNotFoundException($"El token «{clave}» no existe en {(oscuro ? "Papel nocturno" : "Papel")}.");
         }
 
         return valor as Color ?? throw new InvalidOperationException($"El token «{clave}» no es un color.");
