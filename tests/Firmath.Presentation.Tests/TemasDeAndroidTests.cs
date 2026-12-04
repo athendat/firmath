@@ -236,7 +236,7 @@ public sealed partial class TemasDeAndroidTests
         var simbolo = XDocument.Load(Path.Combine(recursos, "drawable-night", "firmath_simbolo_de_arranque.xml")).Root!;
 
         Assert.Equal("bitmap", simbolo.Name.LocalName);
-        Assert.Equal("@drawable/maui_splash_image", (string?)simbolo.Attribute(android + "src"));
+        Assert.Equal("@drawable/splash", (string?)simbolo.Attribute(android + "src"));
         Assert.Equal("src_in", (string?)simbolo.Attribute(android + "tintMode"));
         Assert.Equal("@color/firmath_simbolo_de_arranque", (string?)simbolo.Attribute(android + "tint"));
 
@@ -287,7 +287,7 @@ public sealed partial class TemasDeAndroidTests
         var simbolo = XDocument.Load(Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources", "drawable", "firmath_simbolo_de_arranque.xml")).Root!;
 
         Assert.Equal("bitmap", simbolo.Name.LocalName);
-        Assert.Equal("@drawable/maui_splash_image", (string?)simbolo.Attribute(android + "src"));
+        Assert.Equal("@drawable/splash", (string?)simbolo.Attribute(android + "src"));
         Assert.Null(simbolo.Attribute(android + "tint"));
     }
 
@@ -336,6 +336,24 @@ public sealed partial class TemasDeAndroidTests
 
         Assert.Equal("@drawable/maui_splash_image", icono.Value.Trim());
         Assert.DoesNotContain("firmath_simbolo_de_arranque", File.ReadAllText(Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources", "values-v31", "styles.xml")));
+    }
+
+    [Fact]
+    public void El_simbolo_de_arranque_de_los_dos_modos_apunta_al_PNG_que_genera_MAUI_y_no_al_XML_de_maui_splash_image()
+    {
+        // MAUI genera maui_splash_image como <layer-list> que envuelve el PNG «splash», cuyo nombre sale del archivo de
+        // <MauiSplashScreen Include> del csproj. Un <bitmap> necesita un raster: apuntar a maui_splash_image no arranca.
+        XNamespace android = "http://schemas.android.com/apk/res/android";
+        var csproj = XDocument.Load(Path.Combine(CarpetaMaui(), "Firmath.App.Maui.csproj"));
+        var incluido = csproj.Descendants("MauiSplashScreen").Single().Attribute("Include")!.Value;
+        var raster = Path.GetFileNameWithoutExtension(incluido.Replace('\\', '/'));
+        var recursos = Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources");
+
+        foreach (var carpeta in new[] { "drawable", "drawable-night" })
+        {
+            var simbolo = XDocument.Load(Path.Combine(recursos, carpeta, "firmath_simbolo_de_arranque.xml")).Root!;
+            Assert.Equal("@drawable/" + raster, (string?)simbolo.Attribute(android + "src"));
+        }
     }
 
     [Fact]

@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Símbolo de la pantalla de inicio antes de Android 12, con el teléfono en modo noche: el mismo PNG de MAUI
-     (maui_splash_image) teñido con la tinta de Papel nocturno, para que se distinga del fondo #14161F. Android 12 o
+<!-- Símbolo de la pantalla de inicio antes de Android 12, con el teléfono en modo noche: el PNG que MAUI genera desde
+     Resources\Splash\splash.svg (@drawable/splash, cuyo nombre sale del archivo de <MauiSplashScreen Include> en
+     Firmath.App.Maui.csproj), teñido con la tinta de Papel nocturno para que se distinga del fondo #14161F. Android 12 o
      posterior no lo usa; allí sigue el símbolo de values-v31. -->
 <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@drawable/maui_splash_image"
+    android:src="@drawable/splash"
+    android:gravity="center"
+    android:mipMap="true"
     android:tint="@color/firmath_simbolo_de_arranque"
     android:tintMode="src_in" />
