@@ -9,22 +9,29 @@ using Microsoft.Maui.Platform;
 namespace Firmath.App.Maui.Servicios;
 
 /// <summary>
-/// Pinta las barras del sistema de Android con Papel. La app es siempre clara (ADR 0007): el modo noche del teléfono no la
-/// cambia. Papel se lee de la paleta con Tokens.ColorClaro (Temas/Tokens.cs).
+/// Pinta las barras del sistema de Android con el esquema que se ve ahora (Papel o Papel nocturno, según
+/// <see cref="Application.RequestedTheme"/>) y con los iconos claros u oscuros que le corresponden. Es la única pieza que
+/// reacciona por código al cambio de tema: el resto de la app cambia con los tokens.
 /// </summary>
 public static class BarrasDelSistema
 {
     /// <summary>
+    /// Se suscribe a <see cref="Application.RequestedThemeChanged"/>: cada vez que cambia el tema (Ajustes o el modo del
+    /// teléfono con Sistema), repinta las barras. Lo llama App al crearse.
+    /// </summary>
+    public static void SeguirElTema(Application aplicacion) =>
+        aplicacion.RequestedThemeChanged += (_, _) => Pintar();
+
+    /// <summary>
     /// MauiProgram lo llama cuando la actividad vuelve al frente, porque al crear la ventana todavía no existe la actividad
-    /// de Android.
+    /// de Android; y <see cref="SeguirElTema"/>, cada vez que cambia el tema.
     /// </summary>
     public static void Pintar()
     {
-        // Barra de estado (y de navegación, si la hay) del color papel, con iconos oscuros sobre él. Sin esto Android usa
-        // colorPrimaryDark, que no cambia con el tema de FIRMATH.
+        // Barra de estado (y de navegación, si la hay) del color papel del esquema actual, con iconos oscuros sobre el papel
+        // claro y claros sobre el nocturno. Sin esto Android usa colorPrimaryDark, que no cambia con el tema de FIRMATH.
         // El fondo de la ventana, también papel: Shell cambia de página con un fundido cruzado y, a mitad, asoma el fondo de
-        // la ventana. El de Maui.MainTheme sigue el modo noche del teléfono, no el tema de FIRMATH, así que con el teléfono en
-        // modo noche toda la pantalla, barra inferior incluida, se oscurecía un instante.
+        // la ventana. El de Maui.MainTheme sigue el modo noche del teléfono, no el tema de FIRMATH.
 #if ANDROID
         var ventana = Platform.CurrentActivity?.Window;
         if (ventana is null)
@@ -32,7 +39,9 @@ public static class BarrasDelSistema
             return;
         }
 
-        var nativo = Tokens.ColorClaro("papel").ToPlatform();
+        var oscuro = Application.Current?.RequestedTheme == AppTheme.Dark;
+        var (claro, nocturno) = Tokens.ValoresDe("papel");
+        var nativo = ((Color)(oscuro ? nocturno : claro)).ToPlatform();
         var iconos = AndroidX.Core.View.WindowCompat.GetInsetsController(ventana, ventana.DecorView);
         ventana.SetBackgroundDrawable(new Android.Graphics.Drawables.ColorDrawable(nativo));
 
@@ -40,13 +49,13 @@ public static class BarrasDelSistema
         // ahí siguen pintando la barra.
 #pragma warning disable CA1422
         ventana.SetStatusBarColor(nativo);
-        iconos!.AppearanceLightStatusBars = true;
+        iconos!.AppearanceLightStatusBars = !oscuro;
 
         // Los iconos oscuros de la barra de navegación llegan en Android 8.1; antes se deja la del sistema.
         if (OperatingSystem.IsAndroidVersionAtLeast(27))
         {
             ventana.SetNavigationBarColor(nativo);
-            iconos.AppearanceLightNavigationBars = true;
+            iconos.AppearanceLightNavigationBars = !oscuro;
         }
 #pragma warning restore CA1422
 #endif

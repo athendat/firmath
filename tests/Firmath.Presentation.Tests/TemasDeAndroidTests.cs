@@ -168,13 +168,28 @@ public sealed partial class TemasDeAndroidTests
     [Theory]
     [InlineData("Servicios", "HojaDeColocar.cs")]
     [InlineData("Servicios", "LienzoDeFirma.cs")]
-    [InlineData("Servicios", "BarrasDelSistema.cs")]
     public void Los_colores_del_papel_y_la_tinta_que_pinta_el_codigo_salen_de_Tokens_ColorClaro(string carpeta, string archivo)
     {
         // La hoja, el lienzo y las barras pintan siempre con Papel (claro), no con el tema: por eso leen el valor claro de la paleta.
         var codigo = File.ReadAllText(Path.Combine(CarpetaMaui(), carpeta, archivo));
 
         Assert.Contains("Tokens.ColorClaro(", codigo);
+    }
+
+    [Fact]
+    public void Las_barras_del_sistema_siguen_el_esquema_actual_y_se_repintan_al_cambiar_de_tema()
+    {
+        // Es la única pieza que reacciona por código al cambio de tema: Papel o Papel nocturno según RequestedTheme, con los
+        // iconos claros u oscuros, y se suscribe a RequestedThemeChanged desde App (SeguirElTema).
+        var barras = File.ReadAllText(Path.Combine(CarpetaMaui(), "Servicios", "BarrasDelSistema.cs"));
+        var app = File.ReadAllText(Path.Combine(CarpetaMaui(), "App.xaml.cs"));
+
+        Assert.Contains("Tokens.ValoresDe(\"papel\")", barras);
+        Assert.Contains("Application.Current?.RequestedTheme", barras);
+        Assert.Contains("AppearanceLightStatusBars = !oscuro", barras);
+        Assert.Contains("AppearanceLightNavigationBars = !oscuro", barras);
+        Assert.Contains("RequestedThemeChanged += ", barras);
+        Assert.Contains("BarrasDelSistema.SeguirElTema(this)", app);
     }
 
     [Fact]

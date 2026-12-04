@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using Firmath.App.Maui.Servicios;
 using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Inicio;
 using Firmath.Presentation.Servicios;
@@ -17,6 +18,9 @@ public partial class App : Application
     {
         _servicios = servicios;
         InitializeComponent();
+
+        // Las barras del sistema siguen al tema (Ajustes o el modo del teléfono) con la app abierta.
+        BarrasDelSistema.SeguirElTema(this);
     }
 
     protected override Window CreateWindow(IActivationState? activationState)

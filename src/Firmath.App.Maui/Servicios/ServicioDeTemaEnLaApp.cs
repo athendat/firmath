@@ -19,5 +19,6 @@ internal sealed class ServicioDeTemaEnLaApp : IServicioDeTema
         Tema.Claro => AppTheme.Light,
         Tema.Oscuro => AppTheme.Dark,
         Tema.Sistema => AppTheme.Unspecified,
+        _ => throw new ArgumentOutOfRangeException(nameof(tema), tema, "Tema desconocido."),
     };
 }
