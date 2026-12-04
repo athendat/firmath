@@ -23,8 +23,8 @@ public sealed partial class TemasDeAndroidTests
     [GeneratedRegex(@"\b(?:Enlazar|ColorClaro|Trazo)\((?<argumentos>[^;\r\n]*)\)", RegexOptions.CultureInvariant)]
     private static partial Regex LlamadaConToken();
 
-    // Lecturas de color de los recursos de la app: Resources.TryGetValue, MergedDictionaries o el diccionario de Papel fusionado.
-    [GeneratedRegex(@"Resources\??\.\s*(?:TryGetValue|MergedDictionaries)|OfType<Papel>", RegexOptions.CultureInvariant)]
+    // Lecturas de color de los recursos de la app: TryGetValue, ContainsKey, el indexador Resources["…"], MergedDictionaries o el Papel fusionado.
+    [GeneratedRegex(@"Resources\??\.\s*(?:TryGetValue|ContainsKey|MergedDictionaries)|Resources\??\[|OfType<Papel>", RegexOptions.CultureInvariant)]
     private static partial Regex LecturaDeRecursos();
 
     [GeneratedRegex(@"""(?<clave>[^""]+)""", RegexOptions.CultureInvariant)]
@@ -189,10 +189,16 @@ public sealed partial class TemasDeAndroidTests
     public void App_xaml_no_fusiona_Papel_en_los_recursos_de_la_app()
     {
         // Papel lo leen Tokens y {t:Token}; fusionado en la app, volvería a ser un diccionario de recursos del que dependen las vistas.
-        var app = File.ReadAllText(Path.Combine(CarpetaMaui(), "App.xaml"));
+        // Se comprueba la lista de fusionados entera (cualquier prefijo, cualquier origen): solo puede quedar Estilos.xaml.
+        var app = XDocument.Load(Path.Combine(CarpetaMaui(), "App.xaml")).Root!;
+        var fusionados = app.Descendants()
+            .Where(e => e.Name.LocalName.EndsWith(".MergedDictionaries", StringComparison.Ordinal))
+            .SelectMany(e => e.Elements())
+            .Select(e => (e.Name.LocalName, Source: (string?)e.Attribute("Source")))
+            .ToList();
 
-        Assert.DoesNotContain("<temas:Papel", app);
-        Assert.DoesNotContain("Papel.xaml", app);
+        Assert.Equal(new[] { ("ResourceDictionary", (string?)"Temas/Estilos.xaml") }, fusionados);
+        Assert.DoesNotContain(app.Descendants(), e => e.Name.LocalName == "Papel");
     }
 
     [Fact]
