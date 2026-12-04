@@ -156,9 +156,9 @@ jobs:
           if ($archivos -notcontains 'Firmath.ShellExtension.dll') {
             Write-Host '::error::El MSIX no lleva Firmath.ShellExtension.dll: el runner no tiene el conjunto de herramientas de C++ que pide Firmath.ShellExtension.vcxproj.'; exit 1
           }
-          # Sin el runtime dentro, FIRMATH solo abriría en equipos que ya tengan .NET instalado.
+          # Sin el runtime dentro, el equipo limpio pide instalar .NET para arrancar: no se publica un paquete así.
           if ($archivos -notcontains 'coreclr.dll') {
-            Write-Host '::warning::El MSIX no lleva el runtime de .NET (coreclr.dll): FIRMATH necesitará .NET instalado en el equipo.'
+            Write-Host '::error::El MSIX no lleva el runtime de .NET (coreclr.dll): la app no arrancaría en un equipo sin .NET instalado.'; exit 1
           }
 
       - name: Generar el instalador

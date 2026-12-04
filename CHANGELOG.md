@@ -28,6 +28,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Windows: «Ver firmas» desde Colocar ya no pierde la colocación. Verificar abierto así tiene la salida «Volver a Colocar», que vuelve con el mismo documento, página y recuadro. Esc, Alt+Izquierda y la tecla Atrás hacen lo mismo (#24).
 - Cambiar de tema en Ajustes ya no cierra la app (#2, ADR 0008).
+- Windows: el instalador incluye el runtime de .NET, así que la app ya no pide instalarlo para arrancar en un PC limpio. El MSIX se publica autocontenido en Release; el instalador pasa de 83,7 MB a 123,1 MB (el MSIX, de 76,9 MB a 120,1 MB). No se recorta (`PublishTrimmed=false`): WinUI, la reflexión de BouncyCastle y la serialización JSON hacen el recorte arriesgado en la 1.0 (#29).
 
 ## [0.2.1] - 2026-12-02
 

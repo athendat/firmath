@@ -78,9 +78,12 @@ try {
     $texto = [regex]::Replace($texto, '(<Identity\b[^>]*?\bPublisher=")[^"]*(")', "`${1}$([Security.SecurityElement]::Escape($Publisher))`${2}", 'Singleline')
     [IO.File]::WriteAllText($manifiesto, $texto, [Text.UTF8Encoding]::new($bom))
 
-    # Sin -r ni -p:SelfContained globales: el RID (win-<arquitectura>) y SelfContained los pone el propio csproj/pubxml
-    # solo para la app. Un -r global también llegaría a la variante net11.0 de las librerías multi-destino y obligaría
-    # a descargar los runtime packs 11.0.0 (cientos de MB) que no hacen falta.
+    # Sin -r ni -p:SelfContained globales. La app se publica autocontenida (el MSIX lleva .NET) porque su csproj pone
+    # SelfContained=true fuera de Debug, y el RID por defecto lo toma de la arquitectura de la máquina que compila
+    # (RuntimeInformation.ProcessArchitecture), no de -p:Platform (#29). Un -r o un -p:SelfContained globales también
+    # llegarían a la variante net11.0 de las librerías multi-destino y obligarían a descargar los runtime packs 11.0.0
+    # (cientos de MB) que no hacen falta. PublishTrimmed=false: no se recorta en 1.0.0 (WinUI, la reflexión de
+    # BouncyCastle y la serialización JSON hacen el recorte arriesgado); el tamaño queda anotado en el CHANGELOG.
     & dotnet publish $proyecto -c Release "-p:Platform=$Plataforma" `
         -p:WindowsAppSDKSelfContained=true -p:PublishTrimmed=false `
         -p:GenerateAppxPackageOnBuild=true -p:AppxBundle=Never -p:UapAppxPackageBuildMode=SideloadOnly `
