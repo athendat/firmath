@@ -18,6 +18,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Temas: **Sistema** reemplaza a «Como Windows» (Windows) y a «Del sistema» (Android). Sigue al modo claro u oscuro del sistema, también con la app abierta, y usa siempre los colores de FIRMATH (Papel o Papel nocturno), no el aspecto nativo. Una instalación nueva arranca en Sistema, en lugar de en Papel. En Windows, la barra de título, los menús y los diálogos del sistema también siguen al tema (#52, ADR 0008).
 - La hoja del PDF, la vista previa de la firma y el lienzo donde se dibuja la firma son papel real y se ven siempre claros, también con Oscuro (#34, ADR 0008).
 - Al actualizar, el tema guardado se conserva: «Claro» sigue en Claro y «Oscuro» sigue en Oscuro. «ComoWindows» (Windows), «DelSistema» (Android), un valor desconocido o un ajustes.json dañado pasan a Sistema (#52, ADR 0008).
+- El sello de tiempo viene desactivado por defecto: una instalación nueva, un ajustes.json sin ese campo, dañado o ilegible firman sin contactar con ningún servicio de sellado. Quien ya lo activó conserva su elección (#75).
 
 ### Eliminado
 

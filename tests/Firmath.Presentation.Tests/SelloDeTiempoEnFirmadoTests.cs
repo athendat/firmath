@@ -5,7 +5,9 @@ using System.Security.Cryptography;
 
 using Firmath.Core.Firma;
 using Firmath.Core.Pdf;
+using Firmath.Presentation.Ajustes;
 using Firmath.Presentation.Firmado;
+using Firmath.Presentation.Servicios;
 using Firmath.Presentation.Tests.Dobles;
 using Firmath.Pruebas.Comun;
 
@@ -36,11 +38,16 @@ public sealed class SelloDeTiempoEnFirmadoTests : IDisposable
     private async Task<Confirmar.ConfirmarViewModel> LlegarAConfirmarAsync(bool sello, string direccion)
     {
         _e.AlmacenAjustes.Guardar(_e.AlmacenAjustes.Cargar(_e.Carpeta) with { AnadirSelloDeTiempo = sello, DireccionDelSello = direccion });
-        await _e.Navegacion.IniciarAsync();
-        await _e.ElegirCertificadoAsync();
-        _e.Picker.Pdf = _e.Entorno.Pdf("Contrato.pdf");
-        await _e.Mesa.ElegirPdfCommand.ExecuteAsync(null);
-        var confirmar = await _e.SeguirSinFirmaVisibleAsync();
+        return await LlegarAConfirmarSinGuardarAjustesAsync(_e);
+    }
+
+    private static async Task<Confirmar.ConfirmarViewModel> LlegarAConfirmarSinGuardarAjustesAsync(Escenario e)
+    {
+        await e.Navegacion.IniciarAsync();
+        await e.ElegirCertificadoAsync();
+        e.Picker.Pdf = e.Entorno.Pdf("Contrato.pdf");
+        await e.Mesa.ElegirPdfCommand.ExecuteAsync(null);
+        var confirmar = await e.SeguirSinFirmaVisibleAsync();
         confirmar.Contrasena = CertificadosDePrueba.Contrasena;
         return confirmar;
     }
@@ -82,6 +89,47 @@ public sealed class SelloDeTiempoEnFirmadoTests : IDisposable
 
         var firmado = await FirmarAsync(sello: false, Direccion);
 
+        Assert.Equal(0, _tsa.Llamadas);
+        Assert.False(firmado.HayAvisoDeSello);
+    }
+
+    /// <summary>
+    /// Regresión de #75: un ajustes.json escrito a mano con dirección del sello pero sin el campo AnadirSelloDeTiempo
+    /// carga el sello apagado, así que la firma no llama a la TSA. Con el predeterminado antiguo (encendido) sí la llamaría.
+    /// </summary>
+    [Fact]
+    public async Task Con_el_archivo_de_ajustes_sin_el_campo_del_sello_no_se_contacta_con_la_TSA()
+    {
+        using var datos = new Entorno();
+        var ruta = datos.Ruta("ajustes.json");
+        File.WriteAllText(ruta, """{ "DireccionDelSello": "https://tsa.ejemplo.test/tsr" }""");
+        using var e = new Escenario(plataforma: servicios => servicios
+            .AddSingleton<ITimestampClient>(_tsa)
+            .AddSingleton<ISettingsStore>(new ArchivoDeAjustes(ruta)));
+        _tsa.Falla = true;
+        var confirmar = await LlegarAConfirmarSinGuardarAjustesAsync(e);
+
+        await confirmar.FirmarCommand.ExecuteAsync(null);
+
+        var firmado = Assert.IsType<FirmadoViewModel>(e.Navegacion.Visible);
+        Assert.Equal(0, _tsa.Llamadas);
+        Assert.False(firmado.HayAvisoDeSello);
+    }
+
+    /// <summary>
+    /// Regresión de #74: con el archivo de ajustes ilegible al firmar, se usan los predeterminados (dirección vacía y sello
+    /// apagado) y no se pide sello. No prueba el predeterminado de #75; eso lo prueba la prueba anterior y AjustesViewModelTests.
+    /// </summary>
+    [Fact]
+    public async Task Con_el_archivo_de_ajustes_ilegible_al_firmar_no_se_anade_sello_de_tiempo()
+    {
+        _tsa.Falla = true;
+        var confirmar = await LlegarAConfirmarSinGuardarAjustesAsync(_e);
+        _e.AlmacenAjustes.ErrorAlCargar = new UnauthorizedAccessException("No se puede leer ajustes.");
+
+        await confirmar.FirmarCommand.ExecuteAsync(null);
+
+        var firmado = Assert.IsType<FirmadoViewModel>(_e.Navegacion.Visible);
         Assert.Equal(0, _tsa.Llamadas);
         Assert.False(firmado.HayAvisoDeSello);
     }

@@ -16,9 +16,10 @@ public sealed record AjustesDeUsuario(
     Tema Tema = Tema.Sistema)
 {
     /// <summary>
-    /// Los valores de la primera vez: la carpeta de la plataforma, "_firmado", Recordar colocación y Sello de tiempo
-    /// encendidos, y el tema Sistema. Ningún ajuste saca la firma ni la verificación a la red (ADR 0006).
+    /// Los valores de la primera vez: la carpeta de la plataforma, "_firmado", Recordar colocación encendido, Sello de tiempo
+    /// apagado (la conexión es opcional: el usuario la activa a mano), y el tema Sistema. Ningún ajuste saca la firma ni la
+    /// verificación a la red (ADR 0006).
     /// </summary>
     public static AjustesDeUsuario Predeterminados(string carpetaDeFirmados) =>
-        new(carpetaDeFirmados, "_firmado", RecordarColocacion: true, AnadirSelloDeTiempo: true, DireccionDelSello: string.Empty, Tema: Tema.Sistema);
+        new(carpetaDeFirmados, "_firmado", RecordarColocacion: true, AnadirSelloDeTiempo: false, DireccionDelSello: string.Empty, Tema: Tema.Sistema);
 }
