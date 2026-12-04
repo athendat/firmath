@@ -327,6 +327,18 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
+    public void Android_12_o_posterior_sigue_con_el_simbolo_de_MAUI_y_no_usa_el_simbolo_de_arranque()
+    {
+        // El cambio de #67 es solo para antes de Android 12: values-v31 conserva el símbolo de MAUI en los dos modos.
+        var tema = XDocument.Load(Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources", "values-v31", "styles.xml"))
+            .Root!.Elements("style").Single(e => (string?)e.Attribute("name") == "Firmath.SplashTheme");
+        var icono = tema.Elements("item").Single(e => (string?)e.Attribute("name") == "windowSplashScreenAnimatedIcon");
+
+        Assert.Equal("@drawable/maui_splash_image", icono.Value.Trim());
+        Assert.DoesNotContain("firmath_simbolo_de_arranque", File.ReadAllText(Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources", "values-v31", "styles.xml")));
+    }
+
+    [Fact]
     public void Tokens_declara_ColorClaro_que_devuelve_el_color_claro_de_una_clave()
     {
         var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
