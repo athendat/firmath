@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo noche: fondo oscuro, así que los iconos de la barra de estado son claros. -->
+    <bool name="firmath_barra_clara">false</bool>
+</resources>

@@ -193,6 +193,25 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
+    public void La_pantalla_de_inicio_tiene_recursos_de_noche_con_los_valores_de_Papel_nocturno()
+    {
+        // La pantalla de inicio sigue al modo del teléfono (no al tema elegido): con el teléfono en modo noche, sale oscura.
+        // Sus valores son los de Papel nocturno; la prueba los compara con la paleta para que no se separen.
+        var noche = Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources", "values-night");
+        var colores = XDocument.Load(Path.Combine(noche, "colors.xml")).Root!.Elements("color")
+            .ToDictionary(e => (string)e.Attribute("name")!, e => e.Value.Trim(), StringComparer.Ordinal);
+        var paletaNocturna = XDocument.Load(Path.Combine(CarpetaTemas(), "PapelNocturno.xaml")).Root!;
+        string Nocturno(string clave) => paletaNocturna.Elements().Single(e => (string?)e.Attribute("{http://schemas.microsoft.com/winfx/2009/xaml}Key") == clave).Value.Trim();
+
+        Assert.Equal(Nocturno("papel"), colores["maui_splash_color"], ignoreCase: true);
+        Assert.Equal(Nocturno("grafito-suave"), colores["firmath_credito"], ignoreCase: true);
+
+        var barra = XDocument.Load(Path.Combine(noche, "bools.xml")).Root!.Elements("bool")
+            .Single(e => (string?)e.Attribute("name") == "firmath_barra_clara");
+        Assert.Equal("false", barra.Value.Trim());
+    }
+
+    [Fact]
     public void Tokens_declara_ColorClaro_que_devuelve_el_color_claro_de_una_clave()
     {
         var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
