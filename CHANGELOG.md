@@ -15,15 +15,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Los textos de la app, el README, el glosario, los textos legales y el instalador afirman solo la compatibilidad comprobada: FIRMATH está comprobado con certificados de XETID. Softel, Tecnomática, Segurmática y DATYS están pendientes de comprobar (#22).
 - El nombre de la autoridad del certificado se muestra como «Emitido por» en Importar y en la línea de cada firma de Verificar, como ya hacen Confirmar y Mis certificados; antes decía «Lo emitió» o «Certificado de». Verificar conserva «Autoridad de certificación» en los detalles técnicos (#27).
+- Temas: **Sistema** reemplaza a «Como Windows» (Windows) y a «Del sistema» (Android). Sigue al modo claro u oscuro del sistema, también con la app abierta, y usa siempre los colores de FIRMATH (Papel o Papel nocturno), no el aspecto nativo. Una instalación nueva arranca en Sistema, en lugar de en Papel. En Windows, la barra de título, los menús y los diálogos del sistema también siguen al tema (#52, ADR 0008).
+- La hoja del PDF, la vista previa de la firma y el lienzo donde se dibuja la firma son papel real y se ven siempre claros, también con Oscuro (#34, ADR 0008).
+- Al actualizar, el tema guardado se conserva: «Claro» sigue en Claro y «Oscuro» sigue en Oscuro. «ComoWindows» (Windows), «DelSistema» (Android), un valor desconocido o un ajustes.json dañado pasan a Sistema (#52, ADR 0008).
 
 ### Eliminado
 
-- El tema «Oscuro» (Papel nocturno) sale de la 1.0 en Windows y en Android: Ajustes ofrece solo «Claro» y «Como Windows» (en Android, «Claro» y «Del sistema»), y «Como Windows» se ve claro aunque Windows esté en oscuro. Un ajustes.json con «Oscuro» se lee como «Claro». Los diccionarios oscuros se borran del repositorio y se recuperan desde git (#35, ADR 0007).
 - La comprobación de certificados revocados en línea (OCSP/CRL) sale de la 1.0: el ajuste «Comprobar certificados en línea» y el botón «Comprobar de nuevo» de cada firma desaparecen, y Verificar y Firmar ya no consultan la revocación en línea. Un ajuste guardado con esa opción activada no la reactiva (ADR 0006).
 
 ### Corregido
 
 - Windows: «Ver firmas» desde Colocar ya no pierde la colocación. Verificar abierto así tiene la salida «Volver a Colocar», que vuelve con el mismo documento, página y recuadro. Esc, Alt+Izquierda y la tecla Atrás hacen lo mismo (#24).
+- Cambiar de tema en Ajustes ya no cierra la app (#2, ADR 0008).
 
 ## [0.2.1] - 2026-12-02
 
