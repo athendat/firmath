@@ -160,6 +160,9 @@ Solo a mano. El certificado `.p12` personal nunca se copia al repositorio ni se 
 - [ ] **Claro y Oscuro no siguen a Windows.** Con cada uno elegido, cambia el modo de Windows. La app no cambia.
 - [ ] **Arranque sin destello.** Con Oscuro guardado, cierra y abre la app con Windows en oscuro y con Windows en claro. La ventana aparece ya oscura, sin ningún fotograma claro.
 - [ ] **La opción elegida se lee.** Tras hacer clic en cada opción y apartar el ratón, la opción elegida conserva su relleno y su texto se lee, en Claro y en Oscuro.
+- [ ] **Papel real en Oscuro.** Con Oscuro elegido, la hoja de Colocar y la de Firmado se ven claras, con su recuadro de colocación y su firma distinguibles; la vista previa de «Tu firma» y el lienzo de Crear mi firma se ven claros, con la tinta oscura.
+- [ ] **Ventana en Oscuro.** Con Oscuro elegido, la barra de título, el Mica (en Windows 10, el fondo liso) y la barra lateral son oscuros; los menús y los diálogos del sistema también.
+- [ ] **Teclado y lector de pantalla.** Con Tab o las flechas se llega a cada opción de «Tema»; el Narrador la anuncia por su nombre («Claro», «Oscuro», «Sistema») y dice cuál está elegida. Espacio la elige.
 - [ ] **Los tooltips siguen al tema elegido.** Por ejemplo, el del enlace de ATHENDAT al pie de Ajustes, con Claro elegido y Windows en oscuro.
 - [ ] **Al terminar.** Deja el modo de Windows y el tema de la app como estaban.
 
