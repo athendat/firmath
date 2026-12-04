@@ -119,11 +119,13 @@
   <PropertyGroup>
     <PublishReadyToRun Condition="'$(Configuration)' == 'Debug'">False</PublishReadyToRun>
     <PublishReadyToRun Condition="'$(Configuration)' != 'Debug'">True</PublishReadyToRun>
-    <PublishTrimmed Condition="'$(Configuration)' == 'Debug'">False</PublishTrimmed>
-    <PublishTrimmed Condition="'$(Configuration)' != 'Debug'">True</PublishTrimmed>
+    <!-- Sin recorte en 1.0.0 en ninguna configuración: WinUI, la reflexión de BouncyCastle y la serialización JSON lo
+         hacen arriesgado. Ahora que la app es autocontenida, un True aquí recortaría también el publish de Visual Studio
+         y el de `dotnet publish` a secas, no solo el del script (#29). -->
+    <PublishTrimmed>False</PublishTrimmed>
     <!-- El MSIX lleva el runtime de .NET: sin él, el equipo limpio pide instalar .NET para arrancar (#29). Va aquí y no
          como -p:SelfContained global, porque llegaría a las librerías multi-destino net11.0 y bajaría sus runtime packs. -->
-    <SelfContained Condition="'$(Configuration)' == 'Release'">true</SelfContained>
+    <SelfContained Condition="'$(Configuration)' != 'Debug'">true</SelfContained>
   </PropertyGroup>
 
   <!--
