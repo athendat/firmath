@@ -30,6 +30,20 @@ public sealed class ExtensionesDeAlmacenDeAjustesTests
     }
 
     [Fact]
+    public void TryCargarAjustes_avisa_de_que_la_lectura_fallo_y_da_los_predeterminados()
+    {
+        var almacen = new AlmacenDeAjustesSimulado
+        {
+            ErrorAlCargar = new UnauthorizedAccessException("No se puede leer ajustes."),
+        };
+
+        var leido = almacen.TryCargarAjustes(Carpeta, out var ajustes);
+
+        Assert.False(leido);
+        Assert.Equal(AjustesDeUsuario.Predeterminados(Carpeta), ajustes);
+    }
+
+    [Fact]
     public void Otro_error_al_cargar_se_propaga()
     {
         var almacen = new AlmacenDeAjustesSimulado

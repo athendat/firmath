@@ -14,14 +14,30 @@ public static class ExtensionesDeAlmacenDeAjustes
     /// <param name="carpetaPorDefecto">La carpeta de firmados de la plataforma, para los predeterminados.</param>
     public static AjustesDeUsuario CargarOPredeterminados(this ISettingsStore almacen, string carpetaPorDefecto)
     {
+        almacen.TryCargarAjustes(carpetaPorDefecto, out var ajustes);
+        return ajustes;
+    }
+
+    /// <summary>
+    /// Como <see cref="CargarOPredeterminados"/>, pero dice si los ajustes se leyeron. Si devuelve <c>false</c>, <paramref name="ajustes"/>
+    /// son los predeterminados y el archivo guardado no se ha leído: no debe sobrescribirse.
+    /// </summary>
+    /// <param name="almacen">El almacén de ajustes.</param>
+    /// <param name="carpetaPorDefecto">La carpeta de firmados de la plataforma, para los predeterminados.</param>
+    /// <param name="ajustes">Los ajustes leídos, o los predeterminados si la lectura falló.</param>
+    /// <returns><c>true</c> si el archivo se leyó; <c>false</c> si falló por permisos o E/S.</returns>
+    public static bool TryCargarAjustes(this ISettingsStore almacen, string carpetaPorDefecto, out AjustesDeUsuario ajustes)
+    {
         ArgumentNullException.ThrowIfNull(almacen);
         try
         {
-            return almacen.Cargar(carpetaPorDefecto);
+            ajustes = almacen.Cargar(carpetaPorDefecto);
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return AjustesDeUsuario.Predeterminados(carpetaPorDefecto);
+            ajustes = AjustesDeUsuario.Predeterminados(carpetaPorDefecto);
+            return false;
         }
     }
 }
