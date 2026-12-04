@@ -53,20 +53,13 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border
-                            x:Name="Tarjeta"
-                            Height="112"
-                            Background="{ThemeResource papel-hoja}"
-                            BorderBrush="{ThemeResource pliegue}"
-                            BorderThickness="1"
-                            CornerRadius="8">
+                        <Grid Height="112">
                             <VisualStateManager.VisualStateGroups>
                                 <VisualStateGroup x:Name="CheckStates">
                                     <VisualState x:Name="Unchecked" />
                                     <VisualState x:Name="Checked">
                                         <VisualState.Setters>
-                                            <Setter Target="Tarjeta.BorderBrush" Value="{ThemeResource tinta}" />
-                                            <Setter Target="Tarjeta.BorderThickness" Value="2" />
+                                            <Setter Target="Marca.Opacity" Value="1" />
                                         </VisualState.Setters>
                                     </VisualState>
                                     <VisualState x:Name="Indeterminate" />
@@ -82,8 +75,22 @@
                                     <VisualState x:Name="Disabled" />
                                 </VisualStateGroup>
                             </VisualStateManager.VisualStateGroups>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                            <Border
+                                x:Name="Tarjeta"
+                                Background="{ThemeResource papel-hoja}"
+                                BorderBrush="{ThemeResource pliegue}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border
+                                x:Name="Marca"
+                                BorderBrush="{ThemeResource tinta}"
+                                BorderThickness="2"
+                                CornerRadius="8"
+                                IsHitTestVisible="False"
+                                Opacity="0" />
+                        </Grid>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>

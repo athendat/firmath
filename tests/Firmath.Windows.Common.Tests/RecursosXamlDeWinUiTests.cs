@@ -158,43 +158,45 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     [Fact]
-    public void Las_plantillas_de_AjustesPage_no_fijan_la_misma_propiedad_desde_dos_grupos_de_estados()
+    public void Las_plantillas_de_WinUI_no_fijan_la_misma_propiedad_desde_dos_grupos_de_estados()
     {
         // Si dos VisualStateGroup de un mismo ControlTemplate fijan el mismo Target, se pisan: al salir de un estado, la
-        // propiedad vuelve al valor base y no al del otro grupo. Así perdía el relleno «segmento» al apartar el ratón (#54).
-        // Acotado a AjustesPage.xaml: CrearFirmaPage.xaml tiene un caso igual (Tarjeta.BorderBrush), pendiente aparte.
+        // propiedad vuelve al valor base y no al del otro grupo. Así perdía el relleno «segmento» al apartar el ratón (#54),
+        // y así perdía el borde la tarjeta elegida en Crear firma (#62). La guarda recorre todos los XAML de la app WinUI.
         var culpables = new List<string>();
         var plantillasConDosGrupos = 0;
-        var archivo = Path.Combine(CarpetaWinUi(), "Vistas", "AjustesPage.xaml");
-        foreach (var plantilla in XDocument.Load(archivo).Descendants().Where(e => e.Name.LocalName == "ControlTemplate"))
+        foreach (var archivo in ArchivosXaml())
         {
-            var destinosPorGrupo = plantilla.Descendants()
-                .Where(e => e.Name.LocalName == "VisualStateGroup")
-                .Select(g => g.Descendants()
-                    .Where(e => e.Name.LocalName == "Setter" && e.Attribute("Target") is not null)
-                    .Select(s => (string)s.Attribute("Target")!)
-                    .ToHashSet())
-                .ToList();
-
-            if (destinosPorGrupo.Count >= 2)
+            foreach (var plantilla in XDocument.Load(archivo).Descendants().Where(e => e.Name.LocalName == "ControlTemplate"))
             {
-                plantillasConDosGrupos++;
-            }
+                var destinosPorGrupo = plantilla.Descendants()
+                    .Where(e => e.Name.LocalName == "VisualStateGroup")
+                    .Select(g => g.Descendants()
+                        .Where(e => e.Name.LocalName == "Setter" && e.Attribute("Target") is not null)
+                        .Select(s => (string)s.Attribute("Target")!)
+                        .ToHashSet())
+                    .ToList();
 
-            for (var i = 0; i < destinosPorGrupo.Count; i++)
-            {
-                for (var j = i + 1; j < destinosPorGrupo.Count; j++)
+                if (destinosPorGrupo.Count >= 2)
                 {
-                    foreach (var destino in destinosPorGrupo[i].Intersect(destinosPorGrupo[j]))
+                    plantillasConDosGrupos++;
+                }
+
+                for (var i = 0; i < destinosPorGrupo.Count; i++)
+                {
+                    for (var j = i + 1; j < destinosPorGrupo.Count; j++)
                     {
-                        culpables.Add($"{Path.GetFileName(archivo)}: {destino}");
+                        foreach (var destino in destinosPorGrupo[i].Intersect(destinosPorGrupo[j]))
+                        {
+                            culpables.Add($"{Path.GetFileName(archivo)}: {destino}");
+                        }
                     }
                 }
             }
         }
 
-        // Si «segmento» sale de este archivo, la prueba no debe pasar por no encontrar nada que mirar.
-        Assert.True(plantillasConDosGrupos > 0, "AjustesPage.xaml no tiene ninguna plantilla con dos grupos de estados.");
+        // Si «segmento» sale de los XAML, la prueba no debe pasar por no encontrar nada que mirar.
+        Assert.True(plantillasConDosGrupos > 0, "Ningún XAML de la app WinUI tiene una plantilla con dos grupos de estados.");
         Assert.Empty(culpables);
     }
 
