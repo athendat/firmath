@@ -256,7 +256,7 @@ public sealed partial class AjustesViewModel : ObservableObject
     [RelayCommand]
     private Task AbrirAthendatAsync() => _enlaces.AbrirAsync(PieAthendatSitio);
 
-    /// <summary>Guarda el cambio. Devuelve false si no se pudo, y en ese caso muestra el error y revierte la pantalla.</summary>
+    /// <summary>Muestra «Sin permiso para guardar» y vuelve a pintar lo guardado.</summary>
     private void MostrarErrorDeGuardado()
     {
         ErrorPalabra = Textos.Error_PalabraSinPermisoParaGuardar;
@@ -266,6 +266,10 @@ public sealed partial class AjustesViewModel : ObservableObject
         OnPropertyChanged(string.Empty);
     }
 
+    /// <summary>
+    /// Guarda el cambio. Devuelve false si no se pudo, y en ese caso muestra el error y revierte la pantalla. Tampoco guarda
+    /// si el archivo de ajustes no se pudo leer al abrir la pantalla, para no pisar los ajustes reales.
+    /// </summary>
     private bool Cambiar(Func<AjustesDeUsuario, AjustesDeUsuario> cambio, params string[] propiedades)
     {
         var nuevos = cambio(_ajustes);
