@@ -202,6 +202,30 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
+    public void ServicioDeTemaEnLaApp_asigna_el_interruptor_de_la_app_con_los_tres_temas()
+    {
+        // El tema de Android es el UserAppTheme de la aplicación: Claro → Light, Oscuro → Dark, Sistema → Unspecified (sigue al teléfono).
+        var servicio = File.ReadAllText(Path.Combine(CarpetaMaui(), "Servicios", "ServicioDeTemaEnLaApp.cs"));
+
+        Assert.Contains(": IServicioDeTema", servicio);
+        Assert.Matches(@"Tema\.Claro\s*=>\s*AppTheme\.Light", servicio);
+        Assert.Matches(@"Tema\.Oscuro\s*=>\s*AppTheme\.Dark", servicio);
+        Assert.Matches(@"Tema\.Sistema\s*=>\s*AppTheme\.Unspecified", servicio);
+        Assert.Contains("Application.Current", servicio);
+        Assert.Contains("UserAppTheme", servicio);
+    }
+
+    [Fact]
+    public void MauiProgram_registra_ServicioDeTemaEnLaApp_y_ya_no_el_servicio_sin_efecto()
+    {
+        var programa = File.ReadAllText(Path.Combine(CarpetaMaui(), "MauiProgram.cs"));
+
+        Assert.Contains("IServicioDeTema, ServicioDeTemaEnLaApp>", programa);
+        Assert.DoesNotContain("ServicioDeTemaSinEfecto", programa);
+        Assert.False(File.Exists(Path.Combine(CarpetaMaui(), "Servicios", "ServicioDeTemaSinEfecto.cs")));
+    }
+
+    [Fact]
     public void Forzar_el_tema_oscuro_es_un_interruptor_de_compilacion_solo_en_Debug_y_sin_el_la_app_es_clara()
     {
         // Solo para probar Ajustes en Papel nocturno: con -p:FirmathTemaOscuro=true y Debug se define FORZAR_TEMA_OSCURO. Sin él, la app es clara.
