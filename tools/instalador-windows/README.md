@@ -26,9 +26,10 @@ cd tools\instalador-windows
 - La versión sale de `Directory.Build.props`. Para probar actualizaciones sin tocar ese archivo,
   `.\Publicar-FIRMATH.ps1 -Version 0.1.1` publica esa versión (se pasa a `dotnet publish` como
   `VersionPrefix`/`VersionSuffix`). Las versiones de verdad se suben en `Directory.Build.props`.
-- No pasa `-r` ni `-p:SelfContained` a `dotnet publish`: el RID y `SelfContained` ya los ponen el csproj y su
-  `pubxml`, solo para la app. Un `-r` global llegaría también a la variante `net11.0` de las librerías
-  multi-destino y obligaría a descargar unos 280 MB de runtime packs 11.0.0 que no se usan.
+- No pasa `-r` ni `-p:SelfContained` a `dotnet publish`: la app se publica autocontenida porque su csproj pone
+  `SelfContained=true` solo en Release, así el MSIX lleva .NET y el equipo no necesita instalarlo. Un `-r` o un
+  `-p:SelfContained` globales llegarían también a la variante `net11.0` de las librerías multi-destino y obligarían
+  a descargar unos 280 MB de runtime packs 11.0.0 que no se usan.
 - `Generar-Instalador.ps1` usa el MSIX más reciente de `salida\`, o el que se le indique con
   `-Msix salida\FIRMATH-0.1.0-windows-x64.msix`. Del MSIX saca la versión del paquete (`Identity/@Version`, la que
   se compara con la instalada) y lo que ocupa instalado (para comprobar el espacio libre y para la entrada de
