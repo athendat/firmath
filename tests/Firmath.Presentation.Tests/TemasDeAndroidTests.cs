@@ -519,6 +519,49 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
+    public void Los_radios_del_Tema_usan_un_estilo_con_plantilla_hecha_solo_de_tokens()
+    {
+        // El círculo, el punto y el texto del radio salen de tokens (y del enlace de la plantilla), no del acento nativo de Android:
+        // sin esto, el punto sale azul marino sobre Papel nocturno y el círculo desaparece al cambiar de tema.
+        var pagina = XDocument.Load(Path.Combine(CarpetaMaui(), "Vistas", "AjustesPage.xaml")).Root!;
+        var radios = pagina.Descendants().Where(e => e.Name.LocalName == "RadioButton").ToList();
+        Assert.All(radios, r => Assert.Equal("{StaticResource seleccion-tema}", (string?)r.Attribute("Style")));
+
+        var estilos = XDocument.Load(Path.Combine(CarpetaTemas(), "Estilos.xaml")).Root!;
+        var estilo = estilos.Descendants().Single(e => e.Name.LocalName == "Style" && (string?)e.Attribute(EspacioXaml + "Key") == "seleccion-tema");
+        Assert.Equal("RadioButton", (string?)estilo.Attribute("TargetType"));
+        var plantilla = estilo.Descendants().Single(e => e.Name.LocalName == "ControlTemplate");
+        Assert.Contains("{TemplateBinding IsChecked}", plantilla.ToString());
+
+        // Ningún atributo de color del estilo ni de su plantilla, ni el Value de un Setter de color, lleva un valor escrito a mano.
+        // Transparent sí vale: no es una decisión de color.
+        var valores = new List<(string Nombre, string Valor)>();
+        foreach (var elemento in estilo.DescendantsAndSelf())
+        {
+            foreach (var atributo in elemento.Attributes().Where(a => EsNombreDeColor(a.Name.LocalName)))
+            {
+                valores.Add((atributo.Name.LocalName, atributo.Value));
+            }
+
+            if (elemento.Name.LocalName == "Setter" && EsNombreDeColor((string?)elemento.Attribute("Property") ?? string.Empty))
+            {
+                valores.Add(((string)elemento.Attribute("Property")!, (string?)elemento.Attribute("Value") ?? string.Empty));
+            }
+        }
+
+        Assert.NotEmpty(valores);
+        Assert.All(valores, v => Assert.True(
+            v.Valor.StartsWith("{t:Token", StringComparison.Ordinal)
+            || v.Valor.StartsWith("{TemplateBinding", StringComparison.Ordinal)
+            || v.Valor == "Transparent",
+            $"Color escrito a mano en el estilo de los radios: {v.Nombre}=\"{v.Valor}\""));
+    }
+
+    private static bool EsNombreDeColor(string nombre) =>
+        nombre is "Fill" or "Stroke" or "TextColor" or "BackgroundColor" or "BorderColor" or "Color" or "Background" or "Foreground"
+        || nombre.EndsWith("Color", StringComparison.Ordinal);
+
+    [Fact]
     public void App_aplica_el_tema_guardado_antes_de_la_primera_pantalla_y_no_fija_Claro()
     {
         // El tema lo lee el almacén de Ajustes (el mismo que el ViewModel) y lo aplica IServicioDeTema, al crear la ventana.
