@@ -2,6 +2,7 @@
 // Copyright © 2026 ATHENDAT S.R.L.
 
 using System.Windows.Input;
+using Firmath.App.Maui.Temas;
 using Firmath.Presentation.Confirmar;
 
 namespace Firmath.App.Maui.Controles;
@@ -76,7 +77,7 @@ public sealed partial class FranjaDeError : Border
     private void Actualizar()
     {
         var esAviso = Gravedad == GravedadDeError.Aviso;
-        SetDynamicResource(StrokeProperty, esAviso ? "ambar" : "lacre");
+        Tokens.Enlazar(this, StrokeProperty, esAviso ? "ambar" : "lacre");
         IconoDeError.IsVisible = !esAviso;
         IconoDeAviso.IsVisible = esAviso;
 
@@ -84,7 +85,7 @@ public sealed partial class FranjaDeError : Border
         EtiquetaPalabra.IsVisible = !string.IsNullOrEmpty(Palabra);
         // Lacre solo para la palabra de un error que la pide en color; si no, el color normal del texto (grafito).
         var enLacre = PalabraEnColor && !esAviso;
-        EtiquetaPalabra.SetDynamicResource(Label.TextColorProperty, enLacre ? "lacre" : "grafito");
+        Tokens.Enlazar(EtiquetaPalabra, Label.TextColorProperty, enLacre ? "lacre" : "grafito");
 
         EtiquetaFrase.Text = Frase;
         EtiquetaFrase.IsVisible = !string.IsNullOrEmpty(Frase);

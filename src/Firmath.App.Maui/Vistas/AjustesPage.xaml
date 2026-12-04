@@ -9,6 +9,7 @@
     xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:ajustes="clr-namespace:Firmath.Presentation.Ajustes;assembly=Firmath.Presentation"
     xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
     x:DataType="ajustes:AjustesViewModel">
 
@@ -40,9 +41,9 @@
                             <Label
                                 FontSize="13"
                                 Text="{Binding CarpetaMostrada}"
-                                TextColor="{DynamicResource grafito-suave}" />
+                                TextColor="{t:Token grafito-suave}" />
                         </VerticalStackLayout>
-                        <BoxView HeightRequest="1" Color="{DynamicResource pliegue}" />
+                        <BoxView HeightRequest="1" Color="{t:Token pliegue}" />
 
                         <VerticalStackLayout Padding="14,12" Spacing="8">
                             <VerticalStackLayout Spacing="2">
@@ -53,7 +54,7 @@
                                 <Label
                                     FontSize="13"
                                     Text="{Binding Ejemplo}"
-                                    TextColor="{DynamicResource grafito-suave}" />
+                                    TextColor="{t:Token grafito-suave}" />
                             </VerticalStackLayout>
                             <Border Style="{StaticResource campo}">
                                 <Entry
@@ -80,17 +81,17 @@
                                 <Label
                                     FontSize="13"
                                     Text="{Binding RecordarAyuda}"
-                                    TextColor="{DynamicResource grafito-suave}" />
+                                    TextColor="{t:Token grafito-suave}" />
                             </VerticalStackLayout>
                             <Switch
                                 Grid.Column="1"
                                 x:Name="InterruptorRecordarColocacion"
                                 IsToggled="{Binding RecordarColocacion, Mode=TwoWay}"
-                                OnColor="{DynamicResource tinta}"
+                                OnColor="{t:Token tinta}"
                                 SemanticProperties.Description="{Binding RecordarEtiqueta}"
                                 VerticalOptions="Center" />
                         </Grid>
-                        <BoxView HeightRequest="1" Color="{DynamicResource pliegue}" />
+                        <BoxView HeightRequest="1" Color="{t:Token pliegue}" />
 
                         <!-- Sello de tiempo: no está en el diseño móvil; mismo patrón que las demás filas. -->
                         <Grid
@@ -106,18 +107,18 @@
                                 <Label
                                     FontSize="13"
                                     Text="{Binding SelloAyuda}"
-                                    TextColor="{DynamicResource grafito-suave}" />
+                                    TextColor="{t:Token grafito-suave}" />
                             </VerticalStackLayout>
                             <Switch
                                 Grid.Column="1"
                                 x:Name="InterruptorAnadirSelloDeTiempo"
                                 IsToggled="{Binding AnadirSelloDeTiempo, Mode=TwoWay}"
-                                OnColor="{DynamicResource tinta}"
+                                OnColor="{t:Token tinta}"
                                 SemanticProperties.Description="{Binding SelloEtiqueta}"
                                 VerticalOptions="Center" />
                         </Grid>
                         <VerticalStackLayout IsVisible="{Binding AnadirSelloDeTiempo}">
-                            <BoxView HeightRequest="1" Color="{DynamicResource pliegue}" />
+                            <BoxView HeightRequest="1" Color="{t:Token pliegue}" />
                             <VerticalStackLayout Padding="14,12" Spacing="8">
                                 <Label
                                     FontAttributes="Bold"
@@ -145,7 +146,7 @@
                             FontSize="13"
                             LineHeight="1.4"
                             Text="{Binding LicenciaTexto}"
-                            TextColor="{DynamicResource grafito-suave}" />
+                            TextColor="{t:Token grafito-suave}" />
                         <Button
                             Command="{Binding VerCodigoFuenteCommand}"
                             HorizontalOptions="Start"
@@ -179,9 +180,9 @@
                         <Label FontSize="12" VerticalOptions="Center">
                             <Label.FormattedText>
                                 <FormattedString>
-                                    <Span FontFamily="{StaticResource fuente-serif}" Text="{Binding PieMarca}" TextColor="{DynamicResource tinta}" />
+                                    <Span FontFamily="{StaticResource fuente-serif}" Text="{Binding PieMarca}" TextColor="{t:Token tinta}" />
                                     <Span Text=" " />
-                                    <Span Text="{Binding PieVersion}" TextColor="{DynamicResource grafito-suave}" />
+                                    <Span Text="{Binding PieVersion}" TextColor="{t:Token grafito-suave}" />
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>
@@ -196,11 +197,11 @@
                             <formas:Path
                                 Aspect="Uniform"
                                 Data="M401.66,799.88 L401.66,755.43 666.12,755.43 666.12,533.2 533.88,533.2 533.88,622.1 489.81,622.1 489.81,488.76 710.19,488.76 710.19,799.88 Z M401.66,399.88 L798.34,399.88 798.34,799.88 754.27,799.88 754.27,444.32 445.73,444.32 445.73,666.54 577.96,666.54 577.96,577.65 622.03,577.65 622.03,710.99 401.66,710.99 Z"
-                                Fill="{DynamicResource athendat-marca}"
+                                Fill="{t:Token athendat-marca}"
                                 HeightRequest="12"
                                 VerticalOptions="Center"
                                 WidthRequest="12" />
-                            <Label FontSize="12" Text="{Binding PieAthendat}" TextColor="{DynamicResource athendat-marca}" VerticalOptions="Center" />
+                            <Label FontSize="12" Text="{Binding PieAthendat}" TextColor="{t:Token athendat-marca}" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </HorizontalStackLayout>
                 </VerticalStackLayout>

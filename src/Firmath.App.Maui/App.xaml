@@ -6,7 +6,7 @@
     xmlns:temas="clr-namespace:Firmath.App.Maui.Temas">
     <Application.Resources>
         <ResourceDictionary>
-            <!-- Papel es el único tema de colores de Android (ADR 0007); App.xaml.cs fija la app en claro. -->
+            <!-- Papel se fusiona aquí para las vistas que usan DynamicResource; Papel nocturno no se fusiona (lo lee {t:Token}). App.xaml.cs fija la app en claro (ADR 0007). -->
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Temas/Estilos.xaml" />
                 <temas:Papel />

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Estilos de FIRMATH con los tokens. Los colores van con DynamicResource para seguir el tema. -->
+<!-- Estilos de FIRMATH con los tokens. Los colores de Ajustes y los estilos implícitos van con {t:Token} (#56); el resto sigue con DynamicResource hasta #57. -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas">
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Tokens.xaml" />
@@ -10,7 +11,7 @@
 
     <!-- Estilos implícitos -->
     <Style ApplyToDerivedTypes="True" TargetType="Page">
-        <Setter Property="BackgroundColor" Value="{DynamicResource papel}" />
+        <Setter Property="BackgroundColor" Value="{t:Token papel}" />
         <Setter Property="Padding" Value="0" />
     </Style>
 
@@ -25,7 +26,7 @@
     </Style>
 
     <Style TargetType="Label">
-        <Setter Property="TextColor" Value="{DynamicResource grafito}" />
+        <Setter Property="TextColor" Value="{t:Token grafito}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="LineHeight" Value="1.43" />
     </Style>
@@ -100,9 +101,9 @@
 
     <!-- Botón secundario (Firmado): papel-hoja con borde grafito-suave; al pulsar, tinta-lavada. -->
     <Style x:Key="secundario" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{DynamicResource papel-hoja}" />
-        <Setter Property="TextColor" Value="{DynamicResource tinta}" />
-        <Setter Property="BorderColor" Value="{DynamicResource grafito-suave}" />
+        <Setter Property="BackgroundColor" Value="{t:Token papel-hoja}" />
+        <Setter Property="TextColor" Value="{t:Token tinta}" />
+        <Setter Property="BorderColor" Value="{t:Token grafito-suave}" />
         <Setter Property="BorderWidth" Value="1" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontAttributes" Value="Bold" />
@@ -114,7 +115,7 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{DynamicResource tinta-lavada}" />
+                            <Setter Property="BackgroundColor" Value="{t:Token tinta-lavada}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -125,7 +126,7 @@
     <!-- Enlace (Elegir otro, Cancelar): texto tinta sobre transparente, zona táctil de 44. -->
     <Style x:Key="enlace" TargetType="Button">
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="TextColor" Value="{DynamicResource tinta}" />
+        <Setter Property="TextColor" Value="{t:Token tinta}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontAttributes" Value="None" />
         <Setter Property="MinimumHeightRequest" Value="44" />
@@ -137,7 +138,7 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{DynamicResource tinta-lavada}" />
+                            <Setter Property="BackgroundColor" Value="{t:Token tinta-lavada}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -147,15 +148,15 @@
 
     <!-- Campo de texto: 48 de alto, borde grafito-suave y radio-sm. El Entry va dentro sin borde propio. -->
     <Style x:Key="campo" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{DynamicResource papel-hoja}" />
-        <Setter Property="Stroke" Value="{DynamicResource grafito-suave}" />
+        <Setter Property="BackgroundColor" Value="{t:Token papel-hoja}" />
+        <Setter Property="Stroke" Value="{t:Token grafito-suave}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 6" />
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="MinimumHeightRequest" Value="48" />
     </Style>
     <Style TargetType="Entry">
-        <Setter Property="TextColor" Value="{DynamicResource grafito}" />
+        <Setter Property="TextColor" Value="{t:Token grafito}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="MinimumHeightRequest" Value="48" />
@@ -176,8 +177,8 @@
 
     <!-- Tarjeta papel-hoja con borde pliegue y radio-md. -->
     <Style x:Key="tarjeta" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{DynamicResource papel-hoja}" />
-        <Setter Property="Stroke" Value="{DynamicResource pliegue}" />
+        <Setter Property="BackgroundColor" Value="{t:Token papel-hoja}" />
+        <Setter Property="Stroke" Value="{t:Token pliegue}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 8" />
         <Setter Property="Padding" Value="{StaticResource esp-6-margen}" />
@@ -185,8 +186,8 @@
 
     <!-- Estado de error en la pantalla: borde lacre (o ámbar si es un aviso), con palabra, frase y salida. -->
     <Style x:Key="aviso-de-error" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{DynamicResource papel-hoja}" />
-        <Setter Property="Stroke" Value="{DynamicResource lacre}" />
+        <Setter Property="BackgroundColor" Value="{t:Token papel-hoja}" />
+        <Setter Property="Stroke" Value="{t:Token lacre}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 6" />
         <Setter Property="Padding" Value="12" />
