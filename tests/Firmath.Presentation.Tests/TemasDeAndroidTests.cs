@@ -280,6 +280,30 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
+    public void El_simbolo_de_arranque_de_dia_es_el_de_MAUI_sin_tinte_extra()
+    {
+        // El día conserva el aspecto de siempre: el PNG de MAUI ya viene teñido de tinta (#1E2C6E); no se añade tinte.
+        XNamespace android = "http://schemas.android.com/apk/res/android";
+        var simbolo = XDocument.Load(Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources", "drawable", "firmath_simbolo_de_arranque.xml")).Root!;
+
+        Assert.Equal("bitmap", simbolo.Name.LocalName);
+        Assert.Equal("@drawable/maui_splash_image", (string?)simbolo.Attribute(android + "src"));
+        Assert.Null(simbolo.Attribute(android + "tint"));
+    }
+
+    [Fact]
+    public void Antes_de_Android_12_el_icono_del_splash_compat_es_el_simbolo_de_arranque()
+    {
+        // Firmath.SplashTheme (values/, antes de Android 12): el icono de la pantalla de inicio compat lleva el símbolo de
+        // arranque, que en modo noche va teñido con la tinta de Papel nocturno.
+        var tema = XDocument.Load(Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources", "values", "styles.xml"))
+            .Root!.Elements("style").Single(e => (string?)e.Attribute("name") == "Firmath.SplashTheme");
+        var icono = tema.Elements("item").Single(e => (string?)e.Attribute("name") == "windowSplashScreenAnimatedIcon");
+
+        Assert.Equal("@drawable/firmath_simbolo_de_arranque", icono.Value.Trim());
+    }
+
+    [Fact]
     public void Tokens_declara_ColorClaro_que_devuelve_el_color_claro_de_una_clave()
     {
         var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
