@@ -27,17 +27,30 @@ public sealed class PublicacionDeWindowsTests
     private static string Leer(params string[] ruta) => File.ReadAllText(Path.Combine(new[] { Raiz() }.Concat(ruta).ToArray()));
 
     [Fact]
-    public void La_app_WinUI_se_publica_autocontenida_solo_en_Release()
+    public void La_app_WinUI_se_publica_autocontenida_en_todas_las_configuraciones_salvo_Debug()
     {
-        // Sin SelfContained el MSIX depende del framework y el equipo limpio pide instalar .NET. Va en el csproj de la app
-        // y condicionado a Release: como -p: global llegaría a las librerías multi-destino net11.0 (#29).
+        // Sin SelfContained el MSIX depende del framework y el equipo limpio pide instalar .NET. Va en el csproj de la app,
+        // con la misma condición que PublishReadyToRun, y no como -p: global, que llegaría a las librerías net11.0 (#29).
         var csproj = XDocument.Parse(Leer("src", "Firmath.App.WinUI", "Firmath.App.WinUI.csproj"));
         var autocontenida = csproj.Descendants("SelfContained").ToList();
 
         Assert.Single(autocontenida);
         var elemento = autocontenida[0];
         Assert.Equal("true", elemento.Value.Trim());
-        Assert.Contains("Release", (string?)elemento.Attribute("Condition") ?? string.Empty);
+        Assert.Equal("'$(Configuration)' != 'Debug'", (string?)elemento.Attribute("Condition"));
+    }
+
+    [Fact]
+    public void El_csproj_de_la_app_nunca_activa_PublishTrimmed()
+    {
+        // El instalador no recorta en 1.0.0 (WinUI, la reflexión de BouncyCastle y la serialización JSON lo hacen arriesgado).
+        // Como la app ya es autocontenida, un PublishTrimmed=true en el csproj recortaría también un `dotnet publish` o una
+        // publicación desde Visual Studio, no solo el del script. Ninguna configuración puede activarlo.
+        var csproj = XDocument.Parse(Leer("src", "Firmath.App.WinUI", "Firmath.App.WinUI.csproj"));
+        var valores = csproj.Descendants("PublishTrimmed").Select(e => e.Value.Trim()).ToList();
+
+        Assert.NotEmpty(valores);
+        Assert.All(valores, v => Assert.Equal("false", v, ignoreCase: true));
     }
 
     [Fact]
@@ -75,5 +88,9 @@ public sealed class PublicacionDeWindowsTests
         var texto = string.Join('\n', llamada);
         Assert.DoesNotMatch(@"-p:SelfContained\b", texto);
         Assert.DoesNotMatch(@"\s-r(\s|:|=|""|$)", texto);
+        Assert.DoesNotMatch(@"--runtime\b", texto);
+        Assert.DoesNotMatch(@"-p:RuntimeIdentifier\b", texto);
+        // El script sigue pasando PublishTrimmed=false aunque el csproj ya no lo active: es la segunda barrera.
+        Assert.Contains("-p:PublishTrimmed=false", texto);
     }
 }
