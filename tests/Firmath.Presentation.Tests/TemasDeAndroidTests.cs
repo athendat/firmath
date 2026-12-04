@@ -19,9 +19,13 @@ public sealed partial class TemasDeAndroidTests
     [GeneratedRegex(@"\{t:Token\s+(?<clave>[^}\s]+)\s*\}", RegexOptions.CultureInvariant)]
     private static partial Regex TokenEnXaml();
 
-    // Llamadas que reciben claves de token en C#: Tokens.Enlazar(...) y el Trazo de la barra, que pasa la clave por otro método.
-    [GeneratedRegex(@"\b(?:Enlazar|Trazo)\((?<argumentos>[^;\r\n]*)\)", RegexOptions.CultureInvariant)]
+    // Llamadas que reciben claves de token en C#: Tokens.Enlazar(...), Tokens.ColorClaro(...) y el Trazo de la barra, que pasa la clave por otro método.
+    [GeneratedRegex(@"\b(?:Enlazar|ColorClaro|Trazo)\((?<argumentos>[^;\r\n]*)\)", RegexOptions.CultureInvariant)]
     private static partial Regex LlamadaConToken();
+
+    // Lecturas de color de los recursos de la app: TryGetValue, ContainsKey, el indexador Resources["…"], MergedDictionaries o el Papel fusionado.
+    [GeneratedRegex(@"Resources\??\.\s*(?:TryGetValue|ContainsKey|MergedDictionaries)|Resources\??\[|OfType<Papel>", RegexOptions.CultureInvariant)]
+    private static partial Regex LecturaDeRecursos();
 
     [GeneratedRegex(@"""(?<clave>[^""]+)""", RegexOptions.CultureInvariant)]
     private static partial Regex LiteralDeCadena();
@@ -40,6 +44,13 @@ public sealed partial class TemasDeAndroidTests
     private static string CarpetaMaui() => Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui");
 
     private static string CarpetaTemas() => Path.Combine(CarpetaMaui(), "Temas");
+
+    // Los .xaml y .cs de la app, sin obj ni bin.
+    private static IEnumerable<string> ArchivosDeCodigo() =>
+        Directory.EnumerateFiles(CarpetaMaui(), "*", SearchOption.AllDirectories)
+            .Where(f => f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+                     && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
 
     private static HashSet<string> Claves(string archivo) =>
         XDocument.Load(Path.Combine(CarpetaTemas(), archivo)).Root!.Elements()
@@ -76,10 +87,7 @@ public sealed partial class TemasDeAndroidTests
         var claro = Claves("Papel.xaml");
         var oscuro = Claves("PapelNocturno.xaml");
         var usados = new List<string>();
-        foreach (var archivo in Directory.EnumerateFiles(CarpetaMaui(), "*", SearchOption.AllDirectories)
-                     .Where(f => f.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
-                     .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                              && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
+        foreach (var archivo in ArchivosDeCodigo())
         {
             var texto = File.ReadAllText(archivo);
             if (archivo.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase))
@@ -130,6 +138,67 @@ public sealed partial class TemasDeAndroidTests
 
         Assert.DoesNotContain("DynamicResource", codigo);
         Assert.Contains("Tokens.Enlazar(", codigo);
+    }
+
+    [Fact]
+    public void Ninguna_vista_ni_codigo_de_Android_usa_referencias_dinamicas()
+    {
+        // Con Papel fuera de los recursos de la app, una DynamicResource no encontraría su color: todas pasan a {t:Token} o a Tokens.Enlazar.
+        var ofensores = ArchivosDeCodigo()
+            .Where(f => File.ReadAllText(f).Contains("DynamicResource", StringComparison.Ordinal))
+            .Select(f => Path.GetRelativePath(CarpetaMaui(), f))
+            .ToList();
+
+        Assert.True(ofensores.Count == 0, $"Quedan referencias dinámicas en: {string.Join(", ", ofensores)}");
+    }
+
+    [Fact]
+    public void Ningun_codigo_de_Android_lee_colores_de_los_recursos_de_la_app()
+    {
+        // Papel sale de los recursos: lo que pintan las barras, la hoja y el lienzo lo lee de la paleta con Tokens.ColorClaro.
+        var ofensores = ArchivosDeCodigo()
+            .Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+            .Where(f => LecturaDeRecursos().IsMatch(File.ReadAllText(f)))
+            .Select(f => Path.GetRelativePath(CarpetaMaui(), f))
+            .ToList();
+
+        Assert.True(ofensores.Count == 0, $"Leen colores de los recursos de la app: {string.Join(", ", ofensores)}");
+    }
+
+    [Theory]
+    [InlineData("Servicios", "HojaDeColocar.cs")]
+    [InlineData("Servicios", "LienzoDeFirma.cs")]
+    [InlineData("Servicios", "BarrasDelSistema.cs")]
+    public void Los_colores_del_papel_y_la_tinta_que_pinta_el_codigo_salen_de_Tokens_ColorClaro(string carpeta, string archivo)
+    {
+        // La hoja, el lienzo y las barras pintan siempre con Papel (claro), no con el tema: por eso leen el valor claro de la paleta.
+        var codigo = File.ReadAllText(Path.Combine(CarpetaMaui(), carpeta, archivo));
+
+        Assert.Contains("Tokens.ColorClaro(", codigo);
+    }
+
+    [Fact]
+    public void Tokens_declara_ColorClaro_que_devuelve_el_color_claro_de_una_clave()
+    {
+        var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
+
+        Assert.Matches(@"public static Color ColorClaro\(string clave\)", tokens);
+    }
+
+    [Fact]
+    public void App_xaml_no_fusiona_Papel_en_los_recursos_de_la_app()
+    {
+        // Papel lo leen Tokens y {t:Token}; fusionado en la app, volvería a ser un diccionario de recursos del que dependen las vistas.
+        // Se comprueba la lista de fusionados entera (cualquier prefijo, cualquier origen): solo puede quedar Estilos.xaml.
+        var app = XDocument.Load(Path.Combine(CarpetaMaui(), "App.xaml")).Root!;
+        var fusionados = app.Descendants()
+            .Where(e => e.Name.LocalName.EndsWith(".MergedDictionaries", StringComparison.Ordinal))
+            .SelectMany(e => e.Elements())
+            .Select(e => (e.Name.LocalName, Source: (string?)e.Attribute("Source")))
+            .ToList();
+
+        Assert.Equal(new[] { ("ResourceDictionary", (string?)"Temas/Estilos.xaml") }, fusionados);
+        Assert.DoesNotContain(app.Descendants(), e => e.Name.LocalName == "Papel");
     }
 
     [Fact]

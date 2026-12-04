@@ -6,6 +6,7 @@
     x:Class="Firmath.App.Maui.Vistas.ImportarCertificadoPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
     xmlns:importar="clr-namespace:Firmath.Presentation.Importar;assembly=Firmath.Presentation"
@@ -28,7 +29,7 @@
                 Grid.Column="1"
                 FontSize="13"
                 Text="{Binding Etapa}"
-                TextColor="{DynamicResource grafito-suave}"
+                TextColor="{t:Token grafito-suave}"
                 VerticalOptions="Center" />
         </Grid>
 
@@ -45,10 +46,10 @@
                          2026-11-27; sustituye la zona punteada de «suelta aquí», que en el teléfono imita el arrastrar de escritorio). -->
                     <Border
                         Padding="16,16"
-                        BackgroundColor="{DynamicResource papel-hoja}"
+                        BackgroundColor="{t:Token papel-hoja}"
                         SemanticProperties.Description="{x:Static movil:TextosMovil.ElegirMiCertificado}"
                         SemanticProperties.Hint="{x:Static movil:TextosMovil.ElegirCertificadoAyuda}"
-                        Stroke="{DynamicResource tinta}"
+                        Stroke="{t:Token tinta}"
                         StrokeShape="RoundRectangle 12"
                         StrokeThickness="1.5">
                         <Border.GestureRecognizers>
@@ -56,7 +57,7 @@
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                             <Border
-                                BackgroundColor="{DynamicResource tinta}"
+                                BackgroundColor="{t:Token tinta}"
                                 HeightRequest="52"
                                 StrokeShape="RoundRectangle 12"
                                 StrokeThickness="0"
@@ -65,7 +66,7 @@
                                 <formas:Path
                                     Aspect="None"
                                     Data="M15.5,15.5 H36.5 A3,3 0 0 1 39.5,18.5 V33.5 A3,3 0 0 1 36.5,36.5 H15.5 A3,3 0 0 1 12.5,33.5 V18.5 A3,3 0 0 1 15.5,15.5 Z M17.75,26 A3.75,3.75 0 1 0 25.25,26 A3.75,3.75 0 1 0 17.75,26 Z M29,23 H35 M29,29 H33.5"
-                                    Stroke="{DynamicResource sobre-tinta}"
+                                    Stroke="{t:Token sobre-tinta}"
                                     StrokeLineCap="Round"
                                     StrokeLineJoin="Round"
                                     StrokeThickness="2" />
@@ -78,12 +79,12 @@
                                     FontAttributes="Bold"
                                     FontSize="16"
                                     Text="{x:Static movil:TextosMovil.ElegirMiCertificado}"
-                                    TextColor="{DynamicResource tinta}" />
+                                    TextColor="{t:Token tinta}" />
                                 <Label
                                     FontSize="13"
                                     LineHeight="1.3"
                                     Text="{x:Static movil:TextosMovil.ElegirCertificadoAyuda}"
-                                    TextColor="{DynamicResource grafito-suave}" />
+                                    TextColor="{t:Token grafito-suave}" />
                             </VerticalStackLayout>
                         </Grid>
                     </Border>
@@ -105,14 +106,14 @@
                     <Label
                         FontSize="14"
                         Text="{Binding ErrorDelArchivo}"
-                        TextColor="{DynamicResource lacre}" />
+                        TextColor="{t:Token lacre}" />
                 </controles:FranjaDeError>
 
                 <!-- Con el archivo elegido: la contraseña. -->
                 <Border
                     Padding="16"
                     IsVisible="{Binding MuestraContrasena}"
-                    Shadow="{DynamicResource sombra-hoja}"
+                    Shadow="{t:Token sombra-hoja}"
                     Style="{StaticResource tarjeta}">
                     <VerticalStackLayout Spacing="16">
                         <VerticalStackLayout>
@@ -124,7 +125,7 @@
                             <Label
                                 FontSize="13"
                                 Text="{Binding PideContrasena}"
-                                TextColor="{DynamicResource grafito-suave}" />
+                                TextColor="{t:Token grafito-suave}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Spacing="6">
                             <Label
@@ -143,11 +144,11 @@
                                 FontSize="14"
                                 IsVisible="{Binding HayErrorDeContrasena}"
                                 Text="{Binding ErrorDeContrasena}"
-                                TextColor="{DynamicResource lacre}" />
+                                TextColor="{t:Token lacre}" />
                             <Label
                                 FontSize="13"
                                 Text="{Binding ContrasenaAyuda}"
-                                TextColor="{DynamicResource grafito-suave}" />
+                                TextColor="{t:Token grafito-suave}" />
                         </VerticalStackLayout>
                         <Grid ColumnDefinitions="Auto,*,Auto">
                             <Button
@@ -170,7 +171,7 @@
                 <Border
                     Padding="16"
                     IsVisible="{Binding MuestraTarjeta}"
-                    Shadow="{DynamicResource sombra-hoja}"
+                    Shadow="{t:Token sombra-hoja}"
                     Style="{StaticResource tarjeta}">
                     <VerticalStackLayout Spacing="16">
                         <Grid ColumnDefinitions="*,Auto">
@@ -178,7 +179,7 @@
                                 FontAttributes="Bold"
                                 FontSize="15"
                                 Text="{Binding ListoTitulo}"
-                                TextColor="{DynamicResource sello-valido}"
+                                TextColor="{t:Token sello-valido}"
                                 VerticalOptions="Center" />
                             <Button
                                 Grid.Column="1"
@@ -193,7 +194,7 @@
                                 FontFamily="{StaticResource fuente-serif}"
                                 FontSize="22"
                                 Text="{Binding Titular}"
-                                TextColor="{DynamicResource tinta-profunda}" />
+                                TextColor="{t:Token tinta-profunda}" />
                         </VerticalStackLayout>
                         <Grid
                             ColumnDefinitions="*,*"
@@ -224,7 +225,7 @@
                                 IsChecked="{Binding Recordar, Mode=TwoWay}"
                                 SemanticProperties.Description="{Binding RecordarTexto}"
                                 VerticalOptions="Start"
-                                Color="{DynamicResource tinta}" />
+                                Color="{t:Token tinta}" />
                             <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                                 <VerticalStackLayout.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="AlTocarRecordar" />

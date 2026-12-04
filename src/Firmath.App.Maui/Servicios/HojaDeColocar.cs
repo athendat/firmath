@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using Firmath.App.Maui.Temas;
 using Firmath.Presentation.Colocar;
 
 using Microsoft.Maui.Graphics.Platform;
@@ -82,11 +83,11 @@ public sealed class HojaDeColocar : IDrawable, IDisposable
         foreach (var firma in ViewModel.FirmasExistentes)
         {
             canvas.FillColor = Translucido(Colors.Green, 0.12f);
-            canvas.StrokeColor = Recurso("sello-valido", Colors.Green);
+            canvas.StrokeColor = Tokens.ColorClaro("sello-valido");
             canvas.StrokeSize = 1.5f * dp;
             canvas.FillRectangle((float)firma.X, (float)firma.Y, (float)firma.Ancho, (float)firma.Alto);
             canvas.DrawRectangle((float)firma.X, (float)firma.Y, (float)firma.Ancho, (float)firma.Alto);
-            canvas.FontColor = Recurso("sello-valido", Colors.Green);
+            canvas.FontColor = Tokens.ColorClaro("sello-valido");
             canvas.FontSize = 11 * dp;
             canvas.DrawString(
                 firma.Etiqueta, (float)firma.X + (4 * dp), (float)firma.Y + (3 * dp), (float)firma.Ancho - (8 * dp), 16 * dp,
@@ -99,8 +100,8 @@ public sealed class HojaDeColocar : IDrawable, IDisposable
             var y = (float)ViewModel.RecuadroY;
             var w = (float)ViewModel.RecuadroAncho;
             var h = (float)ViewModel.RecuadroAlto;
-            var borde = Recurso(ViewModel.EncimaDeOtraFirma ? "lacre" : "tinta", Colors.Navy);
-            canvas.FillColor = Translucido(Recurso("tinta-lavada", Colors.LightSteelBlue), 0.55f);
+            var borde = Tokens.ColorClaro(ViewModel.EncimaDeOtraFirma ? "lacre" : "tinta");
+            canvas.FillColor = Translucido(Tokens.ColorClaro("tinta-lavada"), 0.55f);
             canvas.FillRectangle(x, y, w, h);
             if (_apariencia is not null)
             {
@@ -142,8 +143,4 @@ public sealed class HojaDeColocar : IDrawable, IDisposable
     }
 
     private static Color Translucido(Color color, float opacidad) => color.WithAlpha(opacidad);
-
-    // El color del tema (Papel).
-    private static Color Recurso(string clave, Color porDefecto) =>
-        Application.Current?.Resources.TryGetValue(clave, out var valor) == true && valor is Color color ? color : porDefecto;
 }

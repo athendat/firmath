@@ -5,6 +5,7 @@
     x:Class="Firmath.App.Maui.Vistas.FirmadoPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     xmlns:firmado="clr-namespace:Firmath.Presentation.Firmado;assembly=Firmath.Presentation"
     xmlns:movil="clr-namespace:Firmath.Presentation.Movil;assembly=Firmath.Presentation"
     x:DataType="firmado:FirmadoViewModel">
@@ -17,7 +18,7 @@
             BackgroundColor="White"
             HeightRequest="210"
             HorizontalOptions="Center"
-            Shadow="{DynamicResource sombra-hoja}"
+            Shadow="{t:Token sombra-hoja}"
             StrokeShape="RoundRectangle 4"
             StrokeThickness="0"
             WidthRequest="300">
@@ -93,18 +94,18 @@
                     FontAttributes="Bold"
                     FontSize="16"
                     Text="!"
-                    TextColor="{DynamicResource ambar}"
+                    TextColor="{t:Token ambar}"
                     VerticalOptions="Start" />
                 <Label
                     FontSize="14"
                     LineBreakMode="WordWrap"
                     Text="{Binding AvisoDeSello}"
-                    TextColor="{DynamicResource ambar}" />
+                    TextColor="{t:Token ambar}" />
             </HorizontalStackLayout>
             <Label
                 FontSize="13"
                 Text="{Binding Nota}"
-                TextColor="{DynamicResource grafito-suave}" />
+                TextColor="{t:Token grafito-suave}" />
         </VerticalStackLayout>
 
         <!-- Al pie: Compartir (principal), Abrir PDF y Firmar otro. -->

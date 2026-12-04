@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using Firmath.App.Maui.Temas;
+
 namespace Firmath.App.Maui.Controles;
 
 /// <summary>
@@ -56,8 +58,8 @@ public sealed partial class ChipMarcable : Border
     // Marcado: fondo tinta lavada y borde tinta. Desmarcado: fondo papel-hoja y borde grafito suave.
     private void AplicarColores()
     {
-        this.SetDynamicResource(BackgroundColorProperty, IsChecked ? "tinta-lavada" : "papel-hoja");
-        this.SetDynamicResource(StrokeProperty, IsChecked ? "tinta" : "grafito-suave");
+        Tokens.Enlazar(this, BackgroundColorProperty, IsChecked ? "tinta-lavada" : "papel-hoja");
+        Tokens.Enlazar(this, StrokeProperty, IsChecked ? "tinta" : "grafito-suave");
     }
 
     partial void AlCambiarElHandlerEnLaPlataforma();

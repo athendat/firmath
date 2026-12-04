@@ -3,6 +3,7 @@
 
 using System.ComponentModel;
 
+using Firmath.App.Maui.Temas;
 using Firmath.Presentation.Importar;
 
 namespace Firmath.App.Maui.Vistas;
@@ -56,7 +57,7 @@ public partial class ImportarCertificadoPage : ContentPage
                 break;
             case nameof(ImportarCertificadoViewModel.HayErrorDeContrasena):
                 // Borde lacre en el campo mientras se muestra el error.
-                MarcoContrasena.SetDynamicResource(Border.StrokeProperty, _vm!.HayErrorDeContrasena ? "lacre" : "grafito-suave");
+                Tokens.Enlazar(MarcoContrasena, Border.StrokeProperty, _vm!.HayErrorDeContrasena ? "lacre" : "grafito-suave");
                 break;
             case nameof(ImportarCertificadoViewModel.MuestraContrasena) when _vm!.MuestraContrasena:
                 CampoContrasena.Focus();

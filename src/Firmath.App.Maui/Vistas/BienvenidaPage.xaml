@@ -5,6 +5,7 @@
     x:Class="Firmath.App.Maui.Vistas.BienvenidaPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     xmlns:bienvenida="clr-namespace:Firmath.Presentation.Bienvenida;assembly=Firmath.Presentation"
     xmlns:formas="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
     x:DataType="bienvenida:BienvenidaViewModel">
@@ -18,11 +19,11 @@
                 <Grid Margin="0,28,0,24" HorizontalOptions="Center">
                     <Border
                         Padding="22,22,22,18"
-                        BackgroundColor="{DynamicResource papel-hoja}"
+                        BackgroundColor="{t:Token papel-hoja}"
                         HeightRequest="220"
                         Rotation="-2"
-                        Shadow="{DynamicResource sombra-hoja}"
-                        Stroke="{DynamicResource pliegue}"
+                        Shadow="{t:Token sombra-hoja}"
+                        Stroke="{t:Token pliegue}"
                         StrokeShape="RoundRectangle 8"
                         StrokeThickness="1"
                         WidthRequest="236">
@@ -35,19 +36,19 @@
                                 Grid.Row="1"
                                 CornerRadius="2"
                                 HeightRequest="4"
-                                Color="{DynamicResource pliegue}" />
+                                Color="{t:Token pliegue}" />
                             <BoxView
                                 Grid.Row="2"
                                 Margin="0,0,18,0"
                                 CornerRadius="2"
                                 HeightRequest="4"
-                                Color="{DynamicResource pliegue}" />
+                                Color="{t:Token pliegue}" />
                             <BoxView
                                 Grid.Row="3"
                                 Margin="0,0,70,0"
                                 CornerRadius="2"
                                 HeightRequest="4"
-                                Color="{DynamicResource pliegue}" />
+                                Color="{t:Token pliegue}" />
                             <VerticalStackLayout Grid.Row="4" Spacing="3" VerticalOptions="End">
                                 <formas:Path
                                     Aspect="Uniform"
@@ -55,7 +56,7 @@
                                     HeightRequest="44"
                                     HorizontalOptions="Start"
                                     SemanticProperties.Description="{Binding FirmaAccesible}"
-                                    Stroke="{DynamicResource tinta}"
+                                    Stroke="{t:Token tinta}"
                                     StrokeLineCap="Round"
                                     StrokeLineJoin="Round"
                                     StrokeThickness="2.6"
@@ -64,11 +65,11 @@
                                     HeightRequest="1"
                                     HorizontalOptions="Start"
                                     WidthRequest="150"
-                                    Color="{DynamicResource grafito-suave}" />
+                                    Color="{t:Token grafito-suave}" />
                                 <Label
                                     FontSize="10"
                                     Text="{Binding DocumentoFirmante}"
-                                    TextColor="{DynamicResource grafito-suave}" />
+                                    TextColor="{t:Token grafito-suave}" />
                             </VerticalStackLayout>
                         </Grid>
                     </Border>
@@ -78,7 +79,7 @@
                         HorizontalOptions="End"
                         Rotation="-8"
                         SemanticProperties.Description="{Binding SelloAccesible}"
-                        Stroke="{DynamicResource sello-valido}"
+                        Stroke="{t:Token sello-valido}"
                         StrokeShape="RoundRectangle 26"
                         StrokeThickness="1.5"
                         VerticalOptions="End"
@@ -88,7 +89,7 @@
                             FontSize="22"
                             HorizontalOptions="Center"
                             Text="✓"
-                            TextColor="{DynamicResource sello-valido}"
+                            TextColor="{t:Token sello-valido}"
                             VerticalOptions="Center" />
                     </Border>
                 </Grid>
@@ -98,7 +99,7 @@
                     FontSize="34"
                     LineHeight="1.1"
                     Text="{Binding Titulo}"
-                    TextColor="{DynamicResource tinta-profunda}" />
+                    TextColor="{t:Token tinta-profunda}" />
                 <Label
                     Margin="0,14,0,0"
                     FontSize="16"
@@ -119,7 +120,7 @@
                                 Aspect="Uniform"
                                 Data="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M14 10h4 M14 14h3"
                                 HeightRequest="18"
-                                Stroke="{DynamicResource tinta}"
+                                Stroke="{t:Token tinta}"
                                 StrokeLineCap="Round"
                                 StrokeThickness="1.5"
                                 VerticalOptions="Center"
@@ -135,7 +136,7 @@
                                 Aspect="Uniform"
                                 Data="M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z M8 11V8a4 4 0 0 1 8 0v3"
                                 HeightRequest="20"
-                                Stroke="{DynamicResource tinta}"
+                                Stroke="{t:Token tinta}"
                                 StrokeLineCap="Round"
                                 StrokeThickness="1.5"
                                 VerticalOptions="Center"
@@ -161,7 +162,7 @@
                 FontSize="13"
                 HorizontalTextAlignment="Center"
                 Text="{Binding Tiempo}"
-                TextColor="{DynamicResource grafito-suave}" />
+                TextColor="{t:Token grafito-suave}" />
         </VerticalStackLayout>
     </Grid>
 </ContentPage>

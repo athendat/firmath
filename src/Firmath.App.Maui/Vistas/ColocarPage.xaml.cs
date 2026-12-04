@@ -4,6 +4,8 @@
 using System.ComponentModel;
 
 using Firmath.App.Maui.Servicios;
+using Firmath.App.Maui.Temas;
+using Firmath.Core.Verificacion;
 using Firmath.Presentation.Colocar;
 
 using Microsoft.Maui.Graphics;
@@ -96,14 +98,9 @@ public partial class ColocarPage : ContentPage
     // El aviso va en el color del estado: válida, ámbar (no comprobada) o lacre (con cambios o no válida).
     private void ColorearElAviso()
     {
-        var clave = _vm!.AvisoEstado switch
-        {
-            Firmath.Core.Verificacion.EstadoDeFirma.Valida => "sello-valido",
-            Firmath.Core.Verificacion.EstadoDeFirma.NoComprobada => "ambar",
-            _ => "lacre",
-        };
-        AvisoDestacado.SetDynamicResource(Span.TextColorProperty, clave);
-        Aviso.SetDynamicResource(Border.StrokeProperty, clave);
+        var estado = _vm!.AvisoEstado;
+        Tokens.Enlazar(AvisoDestacado, Span.TextColorProperty, estado switch { EstadoDeFirma.Valida => "sello-valido", EstadoDeFirma.NoComprobada => "ambar", _ => "lacre" });
+        Tokens.Enlazar(Aviso, Border.StrokeProperty, estado switch { EstadoDeFirma.Valida => "sello-valido", EstadoDeFirma.NoComprobada => "ambar", _ => "lacre" });
     }
 
     private void ConectarGestos()

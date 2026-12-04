@@ -26,6 +26,22 @@ public static class Tokens
     }
 
     /// <summary>
+    /// Devuelve el color claro (Papel) de una clave, para lo que pinta el código siempre con Papel y sin seguir el tema:
+    /// la hoja de Colocar, el lienzo de firma y las barras del sistema.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">La clave no existe en Papel.</exception>
+    /// <exception cref="InvalidOperationException">La clave existe en Papel, pero no es un color (p. ej. una sombra).</exception>
+    public static Color ColorClaro(string clave)
+    {
+        if (!PaletaClara.Value.TryGetValue(clave, out var valor))
+        {
+            throw new KeyNotFoundException($"El token «{clave}» no existe en Papel.");
+        }
+
+        return valor as Color ?? throw new InvalidOperationException($"El token «{clave}» no es un color.");
+    }
+
+    /// <summary>
     /// Equivale a <c>{t:Token clave}</c> para el código: la propiedad sigue el esquema de la app (claro u oscuro) con el
     /// valor de la clave en cada uno.
     /// </summary>

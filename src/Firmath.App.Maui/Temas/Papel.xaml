@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Tema «Papel»: tokens de color de FIRMATH (tokens.json del sistema de diseño) con sus mismos
-     nombres. Se fusiona en App.xaml para las vistas que aún usan DynamicResource; Ajustes y los estilos implícitos lo leen por clave con {t:Token} (Temas/Tokens.cs). -->
+     nombres. No se fusiona en los recursos de la app: lo leen {t:Token} y Tokens (Temas/Tokens.cs). -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
