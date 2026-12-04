@@ -437,6 +437,15 @@ public sealed partial class TemasDeAndroidTests
     [InlineData("FirmadoPage.xaml", "Color=\"{t:TokenClaro grafito}\"")]
     [InlineData("FirmadoPage.xaml", "Color=\"{t:TokenClaro sello-valido}\"")]
     [InlineData("FirmadoPage.xaml", "TextColor=\"{t:TokenClaro sello-valido}\"")]
+    [InlineData("CrearFirmaPage.xaml", "Stroke=\"{StaticResource pliegue-papel}\"")]
+    [InlineData("CrearFirmaPage.xaml", "Value=\"{StaticResource tinta-papel}\"")]
+    [InlineData("CrearFirmaPage.xaml", "TextColor=\"{t:TokenClaro tinta}\"")]
+    [InlineData("CrearFirmaPage.xaml", "TextColor=\"{t:TokenClaro grafito-suave}\"")]
+    [InlineData("BienvenidaPage.xaml", "BackgroundColor=\"{t:TokenClaro papel-hoja}\"")]
+    [InlineData("BienvenidaPage.xaml", "Stroke=\"{StaticResource pliegue-papel}\"")]
+    [InlineData("BienvenidaPage.xaml", "Stroke=\"{StaticResource tinta-papel}\"")]
+    [InlineData("BienvenidaPage.xaml", "Stroke=\"{StaticResource sello-papel}\"")]
+    [InlineData("BienvenidaPage.xaml", "TextColor=\"{t:TokenClaro grafito}\"")]
     public void Los_elementos_de_papel_real_usan_TokenClaro(string archivo, string atributo)
     {
         // Lo que se ve sobre el papel (la apariencia de Colocar y Crear firma, la hoja firmada, su firma y su sello) sale con el valor
@@ -450,6 +459,7 @@ public sealed partial class TemasDeAndroidTests
     [InlineData("ColocarPage.xaml")]
     [InlineData("CrearFirmaPage.xaml")]
     [InlineData("FirmadoPage.xaml")]
+    [InlineData("BienvenidaPage.xaml")]
     public void Cada_uso_de_TokenClaro_en_una_vista_lleva_su_comentario_papel_real(string archivo)
     {
         // Cada elemento de papel real con TokenClaro va con su comentario «Papel real» justo encima: sin él, el uso parece un

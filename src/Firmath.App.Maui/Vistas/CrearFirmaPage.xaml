@@ -20,6 +20,10 @@
         <SolidColorBrush x:Key="borde-del-papel" Color="{t:TokenClaro grafito-suave}" />
         <!-- Papel real: el borde punteado de la vista previa es del papel, con el azul claro de Papel en los dos temas. -->
         <SolidColorBrush x:Key="borde-de-la-vista-previa" Color="{t:TokenClaro tinta-lavada}" />
+        <!-- Papel real: el borde de la tarjeta de letra es papel, con el pliegue de Papel en los dos temas. -->
+        <SolidColorBrush x:Key="pliegue-papel" Color="{t:TokenClaro pliegue}" />
+        <!-- Papel real: el trazo de la tarjeta elegida es la tinta de Papel sobre el papel, en los dos temas. -->
+        <SolidColorBrush x:Key="tinta-papel" Color="{t:TokenClaro tinta}" />
 
         <!-- Una pestaña del control segmentado; la activa va en tinta. -->
         <Style x:Key="segmento" TargetType="Button">
@@ -213,9 +217,12 @@
                         ColumnDefinitions="*,*,*"
                         ColumnSpacing="8"
                         SemanticProperties.Description="{Binding EstiloDeLetraAccesible}">
+                        <!-- Papel real: la tarjeta de la letra es papel claro, como en Windows; el trazo y el texto son los de Papel. -->
                         <Border
                             HeightRequest="84"
                             SemanticProperties.Description="{Binding NombreCaveat}"
+                            BackgroundColor="{t:TokenClaro papel-hoja}"
+                            Stroke="{StaticResource pliegue-papel}"
                             Style="{StaticResource tarjeta}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="AlElegirCaveat" />
@@ -225,28 +232,33 @@
                                     Binding="{Binding EsCaveat}"
                                     TargetType="Border"
                                     Value="True">
-                                    <Setter Property="Stroke" Value="{t:Token tinta}" />
+                                    <Setter Property="Stroke" Value="{StaticResource tinta-papel}" />
                                     <Setter Property="StrokeThickness" Value="2" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontFamily="{StaticResource fuente-caveat}"
                                     FontSize="30"
                                     HorizontalTextAlignment="Center"
                                     Text="{Binding Nombre}"
-                                    TextColor="{t:Token tinta}" />
+                                    TextColor="{t:TokenClaro tinta}" />
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontSize="11"
                                     HorizontalTextAlignment="Center"
                                     Text="{Binding NombreCaveat}"
-                                    TextColor="{t:Token grafito-suave}" />
+                                    TextColor="{t:TokenClaro grafito-suave}" />
                             </VerticalStackLayout>
                         </Border>
+                        <!-- Papel real: la tarjeta de la letra es papel claro, como en Windows; el trazo y el texto son los de Papel. -->
                         <Border
                             Grid.Column="1"
                             HeightRequest="84"
                             SemanticProperties.Description="{Binding NombreNothingYouCouldDo}"
+                            BackgroundColor="{t:TokenClaro papel-hoja}"
+                            Stroke="{StaticResource pliegue-papel}"
                             Style="{StaticResource tarjeta}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="AlElegirNothingYouCouldDo" />
@@ -256,29 +268,34 @@
                                     Binding="{Binding EsNothingYouCouldDo}"
                                     TargetType="Border"
                                     Value="True">
-                                    <Setter Property="Stroke" Value="{t:Token tinta}" />
+                                    <Setter Property="Stroke" Value="{StaticResource tinta-papel}" />
                                     <Setter Property="StrokeThickness" Value="2" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontFamily="{StaticResource fuente-nothing-you-could-do}"
                                     FontSize="20"
                                     HorizontalTextAlignment="Center"
                                     Text="{Binding Nombre}"
-                                    TextColor="{t:Token tinta}" />
+                                    TextColor="{t:TokenClaro tinta}" />
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontSize="11"
                                     HorizontalTextAlignment="Center"
                                     LineBreakMode="TailTruncation"
                                     Text="{Binding NombreNothingYouCouldDo}"
-                                    TextColor="{t:Token grafito-suave}" />
+                                    TextColor="{t:TokenClaro grafito-suave}" />
                             </VerticalStackLayout>
                         </Border>
+                        <!-- Papel real: la tarjeta de la letra es papel claro, como en Windows; el trazo y el texto son los de Papel. -->
                         <Border
                             Grid.Column="2"
                             HeightRequest="84"
                             SemanticProperties.Description="{Binding NombreReenieBeanie}"
+                            BackgroundColor="{t:TokenClaro papel-hoja}"
+                            Stroke="{StaticResource pliegue-papel}"
                             Style="{StaticResource tarjeta}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="AlElegirReenieBeanie" />
@@ -288,22 +305,24 @@
                                     Binding="{Binding EsReenieBeanie}"
                                     TargetType="Border"
                                     Value="True">
-                                    <Setter Property="Stroke" Value="{t:Token tinta}" />
+                                    <Setter Property="Stroke" Value="{StaticResource tinta-papel}" />
                                     <Setter Property="StrokeThickness" Value="2" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontFamily="{StaticResource fuente-reenie-beanie}"
                                     FontSize="34"
                                     HorizontalTextAlignment="Center"
                                     Text="{Binding Nombre}"
-                                    TextColor="{t:Token tinta}" />
+                                    TextColor="{t:TokenClaro tinta}" />
+                                <!-- Papel real: la muestra de la letra se escribe sobre el papel, con los valores de Papel. -->
                                 <Label
                                     FontSize="11"
                                     HorizontalTextAlignment="Center"
                                     Text="{Binding NombreReenieBeanie}"
-                                    TextColor="{t:Token grafito-suave}" />
+                                    TextColor="{t:TokenClaro grafito-suave}" />
                             </VerticalStackLayout>
                         </Border>
                     </Grid>
