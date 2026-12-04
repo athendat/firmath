@@ -124,6 +124,7 @@ Solo a mano. El certificado `.p12` personal nunca se copia al repositorio ni se 
 - [ ] **Papel real en Oscuro.** Con Oscuro elegido: la hoja de Colocar se ve clara, con su recuadro de colocación distinguible sobre ella; la vista previa de «Tu firma» y el lienzo de Crear mi firma se ven claros, con la tinta oscura; la hoja de Firmado se ve clara, con su firma y su sello. En Crear mi firma, en la opción Escribir, las tres tarjetas de letra se ven claras con su letra oscura; en Bienvenida, la hoja del dibujo se ve clara, con su firma y su sello.
 - [ ] **Radios del tema legibles.** En Ajustes, en Claro y en Oscuro, cada opción de «Tema» tiene su círculo visible y el punto de la opción elegida se ve, con el texto legible. Al cambiar de tema no desaparece ningún círculo.
 - [ ] **Lectores de pantalla.** Con TalkBack, la sección se anuncia como «Tema» y cada opción por su nombre: «Claro», «Oscuro», «Sistema».
+- [ ] Con TalkBack, cada opción de Tema se anuncia como botón de opción con su nombre y si está marcada, y se elige con doble toque.
 - [ ] **Al terminar.** Deja el tema y el modo del teléfono como estaban.
 
 ## 11. Textos

@@ -546,6 +546,7 @@ public sealed partial class TemasDeAndroidTests
         // sin esto, el punto sale azul marino sobre Papel nocturno y el círculo desaparece al cambiar de tema.
         var pagina = XDocument.Load(Path.Combine(CarpetaMaui(), "Vistas", "AjustesPage.xaml")).Root!;
         var radios = pagina.Descendants().Where(e => e.Name.LocalName == "RadioButton").ToList();
+        Assert.Equal(3, radios.Count);
         Assert.All(radios, r => Assert.Equal("{StaticResource seleccion-tema}", (string?)r.Attribute("Style")));
 
         var estilos = XDocument.Load(Path.Combine(CarpetaTemas(), "Estilos.xaml")).Root!;
@@ -553,6 +554,15 @@ public sealed partial class TemasDeAndroidTests
         Assert.Equal("RadioButton", (string?)estilo.Attribute("TargetType"));
         var plantilla = estilo.Descendants().Single(e => e.Name.LocalName == "ControlTemplate");
         Assert.Contains("{TemplateBinding IsChecked}", plantilla.ToString());
+
+        // Área táctil de 48 dp como mínimo, en el estilo y en la raíz de la plantilla.
+        var alto = estilo.Elements().Single(s => s.Name.LocalName == "Setter" && (string?)s.Attribute("Property") == "MinimumHeightRequest");
+        Assert.Equal("48", (string?)alto.Attribute("Value"));
+        Assert.Equal("48", (string?)plantilla.Elements().Single().Attribute("MinimumHeightRequest"));
+
+        // El texto lo anuncia el propio RadioButton (con su nombre y si está marcado): la etiqueta interna se oculta del árbol de accesibilidad.
+        var etiqueta = plantilla.Descendants().Single(e => e.Name.LocalName == "Label");
+        Assert.Equal("False", (string?)etiqueta.Attribute("AutomationProperties.IsInAccessibleTree"));
 
         // Ningún atributo de color del estilo ni de su plantilla, ni el Value de un Setter de color, lleva un valor escrito a mano.
         // Transparent sí vale: no es una decisión de color.
