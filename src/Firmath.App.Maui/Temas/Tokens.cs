@@ -10,14 +10,14 @@ namespace Firmath.App.Maui.Temas;
 /// </summary>
 public static class Tokens
 {
-    private static readonly Lazy<ResourceDictionary> Claro = new(() => new Papel());
-    private static readonly Lazy<ResourceDictionary> Oscuro = new(() => new PapelNocturno());
+    private static readonly Lazy<ResourceDictionary> PaletaClara = new(() => new Papel());
+    private static readonly Lazy<ResourceDictionary> PaletaOscura = new(() => new PapelNocturno());
 
     /// <summary>Devuelve el valor claro (Papel) y el oscuro (Papel nocturno) de una clave.</summary>
     /// <exception cref="KeyNotFoundException">La clave no existe en las dos paletas; el mensaje la nombra.</exception>
     public static (object Claro, object Oscuro) ValoresDe(string clave)
     {
-        if (!Claro.Value.TryGetValue(clave, out var claro) || !Oscuro.Value.TryGetValue(clave, out var oscuro))
+        if (!PaletaClara.Value.TryGetValue(clave, out var claro) || !PaletaOscura.Value.TryGetValue(clave, out var oscuro))
         {
             throw new KeyNotFoundException($"El token «{clave}» no existe en Papel y Papel nocturno.");
         }
