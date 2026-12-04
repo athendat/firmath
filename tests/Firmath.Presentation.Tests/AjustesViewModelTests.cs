@@ -48,6 +48,20 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Con_el_archivo_ilegible_al_guardar_un_ajuste_se_ve_Sin_permiso_para_guardar()
+    {
+        _e.AlmacenAjustes.ErrorAlCargar = new UnauthorizedAccessException("No se puede leer ajustes.");
+        _e.AlmacenAjustes.FallaAlGuardar = true;
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        ajustes.RecordarColocacion = false;
+
+        Assert.True(ajustes.HayError);
+        Assert.Equal("Sin permiso para guardar", ajustes.ErrorPalabra);
+        Assert.True(ajustes.RecordarColocacion);
+    }
+
+    [Fact]
     public void Ajustes_no_ofrece_la_comprobacion_de_certificados_en_linea_en_la_1_0()
     {
         var propiedades = typeof(AjustesViewModel).GetProperties().Select(p => p.Name).ToList();
