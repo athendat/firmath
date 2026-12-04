@@ -204,7 +204,7 @@ public sealed partial class ConfirmarViewModel(
         CertificadoLinea = Formato.Aplicar(Textos.Confirmar_CertificadoLinea, datos.Titular, datos.Emisor);
         Vigencia = Formato.Aplicar(Textos.Confirmar_Vigente, datos.ValidoHasta.ToLocalTime().ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));
         // El sufijo y la carpeta vienen de Ajustes.
-        var ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
+        var ajustes = almacen.CargarOPredeterminados(rutas.CarpetaDeFirmados);
         NombreDelFirmado = Path.GetFileNameWithoutExtension(_rutaPdf) + ajustes.SufijoDelFirmado + ".pdf";
         CambiarCarpeta(ajustes.CarpetaDeFirmados);
         return Task.CompletedTask;
