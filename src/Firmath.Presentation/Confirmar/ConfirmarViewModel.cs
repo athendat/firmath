@@ -240,7 +240,7 @@ public sealed partial class ConfirmarViewModel(
         var destino = Path.Combine(CarpetaDelFirmado, nombre);
         var pkcs12 = sesion.Pkcs12!;
         var rutaPdf = _rutaPdf;
-        var ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
+        var ajustes = almacen.CargarOPredeterminados(rutas.CarpetaDeFirmados);
         var colocacion = _pdf.Colocacion;
         try
         {
