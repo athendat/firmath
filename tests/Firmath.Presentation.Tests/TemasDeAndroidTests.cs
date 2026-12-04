@@ -44,4 +44,14 @@ public sealed class TemasDeAndroidTests
         Assert.Empty(claro.Except(oscuro));
         Assert.Empty(oscuro.Except(claro));
     }
+
+    [Fact]
+    public void La_pantalla_Ajustes_usa_la_extension_de_marcado_y_ninguna_referencia_dinamica()
+    {
+        // Ajustes es la prueba de la extensión: sus colores van con {t:Token} y no quedan DynamicResource.
+        var xaml = File.ReadAllText(Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui", "Vistas", "AjustesPage.xaml"));
+
+        Assert.DoesNotContain("DynamicResource", xaml);
+        Assert.Contains("{t:Token ", xaml);
+    }
 }
