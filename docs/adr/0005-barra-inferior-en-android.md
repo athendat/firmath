@@ -13,4 +13,4 @@ La historia 17 de la fase 1 hizo de la Mesa la única pantalla principal, sin pe
 
 ## Nota (2026-12-03, #35)
 
-Desde el ADR 0007 no hay tema oscuro en la 1.0: el icono de la sección elegida va relleno solo en tinta. El relleno en papel para el tema oscuro, de esta decisión, ya no aplica.
+El ADR 0007 quitó el tema oscuro de la 1.0 y, con él, el relleno en papel del icono. El ADR 0008 lo recupera: con los temas Claro, Oscuro y Sistema, el icono de la sección elegida va relleno con tinta en Papel y con papel en Papel nocturno, como dice la decisión de arriba.
