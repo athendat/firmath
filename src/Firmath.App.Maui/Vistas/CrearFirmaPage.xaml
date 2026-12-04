@@ -373,9 +373,10 @@
                     Style="{StaticResource tarjeta}">
                     <VerticalStackLayout Spacing="8">
                         <Label Style="{StaticResource nota}" Text="{Binding VistaPreviaTitulo}" />
+                        <!-- Papel real: la vista previa de la firma va sobre papel claro en cualquier tema, como el PNG que se guarda. -->
                         <Border
                             Padding="8"
-                            BackgroundColor="#FFFFFF"
+                            BackgroundColor="{t:TokenClaro papel-hoja}"
                             MinimumHeightRequest="64"
                             Stroke="{t:Token tinta-lavada}"
                             StrokeDashArray="3,2"

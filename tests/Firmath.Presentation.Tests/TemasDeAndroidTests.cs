@@ -2,6 +2,7 @@
 // Copyright © 2026 ATHENDAT S.R.L.
 
 using System.Text.RegularExpressions;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace Firmath.Presentation.Tests;
@@ -16,8 +17,19 @@ public sealed partial class TemasDeAndroidTests
 {
     private static readonly XNamespace EspacioXaml = "http://schemas.microsoft.com/winfx/2009/xaml";
 
-    [GeneratedRegex(@"\{t:Token\s+(?<clave>[^}\s]+)\s*\}", RegexOptions.CultureInvariant)]
+    // {t:Token clave} (con enlace de tema) y {t:TokenClaro clave} (valor fijo de Papel).
+    [GeneratedRegex(@"\{t:Token(?:Claro)?\s+(?<clave>[^}\s]+)\s*\}", RegexOptions.CultureInvariant)]
     private static partial Regex TokenEnXaml();
+
+    // Color escrito a mano en C#: #RGB…#AARRGGBB, Colors.X, Color.X (Android), Color.FromArgb, ColorHelper.FromArgb o new Color { … }. Transparent no cuenta.
+    [GeneratedRegex(@"#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{3})\b|Color\.FromArgb\(|ColorHelper\.FromArgb\(|\bColors\.(?!Transparent\b)[A-Z]\w*|\bColor\.(?!Transparent\b)[A-Z]\w*|new\s+(?:Android\.Graphics\.|Microsoft\.Maui\.Graphics\.)?Color\s*\{", RegexOptions.CultureInvariant)]
+    private static partial Regex ColorEscritoAManoCodigoRegex();
+
+    [GeneratedRegex(@"^#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$", RegexOptions.CultureInvariant)]
+    private static partial Regex ColorHexadecimalRegex();
+
+    [GeneratedRegex(@"papel real|color fijo:", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex MarcaDeColorRegex();
 
     // Llamadas que reciben claves de token en C#: Tokens.Enlazar(...), Tokens.ColorClaro(...) y el Trazo de la barra, que pasa la clave por otro método.
     [GeneratedRegex(@"\b(?:Enlazar|ColorClaro|Trazo)\((?<argumentos>[^;\r\n]*)\)", RegexOptions.CultureInvariant)]
@@ -233,6 +245,231 @@ public sealed partial class TemasDeAndroidTests
 
         Assert.Equal(new[] { ("ResourceDictionary", (string?)"Temas/Estilos.xaml") }, fusionados);
         Assert.DoesNotContain(app.Descendants(), e => e.Name.LocalName == "Papel");
+    }
+
+    [Fact]
+    public void Cada_color_escrito_a_mano_de_la_app_Android_es_papel_real_o_color_fijo()
+    {
+        // Un color escrito a mano es papel real (lo que se ve sobre la hoja o se estampa en el PDF, y no cambia con el tema) o un
+        // color fijo por una razón técnica. Cuenta: un #RGB…#AARRGGBB; un Colors.X, Color.X o new Color { … } en C#; un
+        // Color.FromArgb o ColorHelper.FromArgb; y un atributo de color o un Setter de color en XAML con un valor literal.
+        // Transparent no cuenta. La marca «papel real» o «color fijo:» tiene que estar en un comentario: en la misma línea o en
+        // el bloque de comentario contiguo que termina justo encima del elemento (XAML) o de la línea (C#). Las paletas (Temas/)
+        // quedan fuera: ahí se definen los colores, no se usan.
+        var sinMarca = new List<string>();
+        foreach (var archivo in ArchivosDeCodigo().Where(f => !f.Contains($"{Path.DirectorySeparatorChar}Temas{Path.DirectorySeparatorChar}")))
+        {
+            var lineas = File.ReadAllLines(archivo);
+            var indices = archivo.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)
+                ? LiteralesDeColorEnXaml(File.ReadAllText(archivo)).Select(literal => literal.Linea).ToList()
+                : LiteralesDeColorEnCodigo(lineas).ToList();
+            foreach (var indice in indices.Distinct())
+            {
+                if (!EstaMarcado(lineas, indice))
+                {
+                    sinMarca.Add($"{Path.GetRelativePath(CarpetaMaui(), archivo)}:{indice + 1}");
+                }
+            }
+        }
+
+        Assert.True(sinMarca.Count == 0, "Colores escritos a mano sin «papel real» ni «color fijo:» en un comentario: " + string.Join(", ", sinMarca));
+    }
+
+    [Theory]
+    [InlineData("<Grid BackgroundColor=\"#112233\" />", true)]
+    [InlineData("<Grid TextColor=\"DarkBlue\" />", true)]
+    [InlineData("<Setter Property=\"Stroke\" Value=\"#112233\" />", true)]
+    [InlineData("<Color x:Key=\"k\">#3D4C9B</Color>", true)]
+    [InlineData("<Grid TextColor=\"{t:Token grafito}\" />", false)]
+    [InlineData("<Grid BackgroundColor=\"Transparent\" />", false)]
+    [InlineData("<Grid Shadow=\"{t:TokenClaro sombra-hoja}\" />", false)]
+    [InlineData("<Grid Padding=\"8\" />", false)]
+    public void La_guarda_de_colores_de_XAML_atrapa_lo_escrito_a_mano_y_deja_pasar_lo_de_tema(string fragmento, bool atrapado)
+    {
+        var xaml = $"<Grid xmlns:x=\"http://schemas.microsoft.com/winfx/2009/xaml\">{fragmento}</Grid>";
+
+        Assert.Equal(atrapado, LiteralesDeColorEnXaml(xaml).Any());
+    }
+
+    [Theory]
+    [InlineData("// Papel real: bloque de C#\nvar color = Colors.White;", 1, true)]
+    [InlineData("var x = 1; // Papel real: en una línea de código\nvar color = Colors.White;", 1, false)]
+    [InlineData("<!-- Papel real: bloque\nde varias líneas -->\n<Grid TextColor=\"#112233\" />", 2, true)]
+    public void Una_marca_cuenta_solo_si_esta_en_un_bloque_de_comentario_de_lineas_enteras(string texto, int indice, bool marcado)
+    {
+        Assert.Equal(marcado, EstaMarcado(texto.Split('\n'), indice));
+    }
+
+    private static bool EsHexCompleto(string valor) => ColorHexadecimalRegex().IsMatch(valor.Trim());
+
+    private static bool EsColorLiteral(string valor)
+    {
+        // Un bool no es un color: PalabraEnColor="False" de FranjaDeError es una opción de texto, no un color.
+        var texto = valor.Trim();
+        return texto.Length > 0 && !texto.StartsWith('{') && !texto.Equals("Transparent", StringComparison.OrdinalIgnoreCase)
+            && !texto.Equals("True", StringComparison.OrdinalIgnoreCase) && !texto.Equals("False", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static readonly string[] PropiedadesDeColor = ["Background", "Foreground", "Fill", "Stroke", "BorderBrush", "Color"];
+
+    private static bool EsPropiedadDeColor(string nombre) =>
+        PropiedadesDeColor.Any(propiedad => nombre == propiedad || nombre.EndsWith(propiedad, StringComparison.Ordinal));
+
+    // Un literal de color en XAML: un hex en cualquier atributo, un valor de una propiedad de color (BackgroundColor, TextColor…),
+    // el Value de un Setter de color, o el texto de una hoja Color de diccionario. Cada uno con la línea (base 0) de su elemento.
+    private static IEnumerable<(int Linea, string Valor)> LiteralesDeColorEnXaml(string xaml)
+    {
+        var documento = XDocument.Parse(xaml, LoadOptions.SetLineInfo);
+        foreach (var elemento in documento.Descendants())
+        {
+            var linea = ((IXmlLineInfo)elemento).LineNumber - 1;
+            foreach (var atributo in elemento.Attributes())
+            {
+                if (EsHexCompleto(atributo.Value) || (EsPropiedadDeColor(atributo.Name.LocalName) && EsColorLiteral(atributo.Value)))
+                {
+                    yield return (linea, atributo.Value.Trim());
+                }
+            }
+
+            if (elemento.Name.LocalName == "Setter")
+            {
+                var propiedad = (string?)elemento.Attribute("Property") ?? string.Empty;
+                var destino = ((string?)elemento.Attribute("Target") ?? string.Empty).Split('.').Last();
+                var valor = (string?)elemento.Attribute("Value") ?? string.Empty;
+                if ((EsPropiedadDeColor(propiedad) || EsPropiedadDeColor(destino)) && EsColorLiteral(valor))
+                {
+                    yield return (linea, valor.Trim());
+                }
+            }
+
+            if (!elemento.HasElements)
+            {
+                var texto = elemento.Value.Trim();
+                if (EsHexCompleto(texto) || (elemento.Name.LocalName == "Color" && EsColorLiteral(texto)))
+                {
+                    yield return (linea, texto);
+                }
+            }
+        }
+    }
+
+    private static IEnumerable<int> LiteralesDeColorEnCodigo(string[] lineas)
+    {
+        for (var i = 0; i < lineas.Length; i++)
+        {
+            if (!lineas[i].TrimStart().StartsWith("//", StringComparison.Ordinal) && ColorEscritoAManoCodigoRegex().IsMatch(lineas[i]))
+            {
+                yield return i;
+            }
+        }
+    }
+
+    private static bool EstaMarcado(string[] lineas, int indice) =>
+        MarcaEnComentarioDeLaLinea(lineas[indice]) || MarcaEnBloqueDeComentarioEncima(lineas, indice);
+
+    private static bool MarcaEnComentarioDeLaLinea(string linea)
+    {
+        // La marca cuenta solo si va después del inicio de un comentario (// o <!--) en la misma línea.
+        var marca = MarcaDeColorRegex().Match(linea);
+        if (!marca.Success)
+        {
+            return false;
+        }
+
+        var inicios = new[] { linea.IndexOf("//", StringComparison.Ordinal), linea.IndexOf("<!--", StringComparison.Ordinal) }
+            .Where(k => k >= 0);
+        return inicios.Any(k => k < marca.Index);
+    }
+
+    private static bool MarcaEnBloqueDeComentarioEncima(string[] lineas, int indice)
+    {
+        // El bloque de comentario contiguo que termina en la línea de encima: // seguidas, o un <!-- … --> de líneas enteras.
+        var j = indice - 1;
+        if (j < 0)
+        {
+            return false;
+        }
+
+        var encima = lineas[j].Trim();
+        if (encima.StartsWith("//", StringComparison.Ordinal))
+        {
+            for (; j >= 0 && lineas[j].Trim().StartsWith("//", StringComparison.Ordinal); j--)
+            {
+                if (MarcaDeColorRegex().IsMatch(lineas[j]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        if (encima.EndsWith("-->", StringComparison.Ordinal))
+        {
+            var inicio = j;
+            while (inicio >= 0 && !lineas[inicio].Contains("<!--", StringComparison.Ordinal))
+            {
+                inicio--;
+            }
+
+            if (inicio < 0 || !lineas[inicio].Trim().StartsWith("<!--", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            for (var k = inicio; k <= j; k++)
+            {
+                if (MarcaDeColorRegex().IsMatch(lineas[k]))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    [Theory]
+    [InlineData("ColocarPage.xaml", "BackgroundColor=\"{t:TokenClaro papel-hoja}\"")]
+    [InlineData("CrearFirmaPage.xaml", "BackgroundColor=\"{t:TokenClaro papel-hoja}\"")]
+    [InlineData("FirmadoPage.xaml", "BackgroundColor=\"{t:TokenClaro papel-hoja}\"")]
+    [InlineData("FirmadoPage.xaml", "Color=\"{t:TokenClaro tinta}\"")]
+    [InlineData("FirmadoPage.xaml", "Color=\"{t:TokenClaro grafito}\"")]
+    [InlineData("FirmadoPage.xaml", "Color=\"{t:TokenClaro sello-valido}\"")]
+    [InlineData("FirmadoPage.xaml", "TextColor=\"{t:TokenClaro sello-valido}\"")]
+    public void Los_elementos_de_papel_real_usan_TokenClaro(string archivo, string atributo)
+    {
+        // Lo que se ve sobre el papel (la apariencia de Colocar y Crear firma, la hoja firmada, su firma y su sello) sale con el valor
+        // fijo de Papel y no con el enlace de tema: en Oscuro sigue claro.
+        var xaml = File.ReadAllText(Path.Combine(CarpetaMaui(), "Vistas", archivo));
+
+        Assert.Contains(atributo, xaml);
+    }
+
+    [Theory]
+    [InlineData("ColocarPage.xaml")]
+    [InlineData("CrearFirmaPage.xaml")]
+    [InlineData("FirmadoPage.xaml")]
+    public void Cada_uso_de_TokenClaro_en_una_vista_lleva_su_comentario_papel_real(string archivo)
+    {
+        // Cada elemento de papel real con TokenClaro va con su comentario «Papel real» justo encima: sin él, el uso parece un
+        // descuido en vez de una decisión. Se cuenta a nivel de archivo: los comentarios no pueden ser menos que los usos.
+        var xaml = File.ReadAllText(Path.Combine(CarpetaMaui(), "Vistas", archivo));
+        var usos = Regex.Matches(xaml, @"\{t:TokenClaro\s").Count;
+        var comentarios = Regex.Matches(xaml, "Papel real", RegexOptions.IgnoreCase).Count;
+
+        Assert.True(usos > 0 && comentarios >= usos, $"{archivo}: {usos} usos de TokenClaro y {comentarios} comentarios «Papel real».");
+    }
+
+    [Fact]
+    public void Tokens_claro_es_una_extension_fija_que_devuelve_el_valor_de_Papel_sin_enlace_de_tema()
+    {
+        // {t:TokenClaro clave} es el papel real: el valor de Papel tal cual, sin AppThemeBinding, para que no cambie con el tema.
+        var extension = File.ReadAllText(Path.Combine(CarpetaTemas(), "TokenClaro.cs"));
+
+        Assert.Contains(": IMarkupExtension<Color>", extension);
+        Assert.Contains("Tokens.ColorClaro(Clave)", extension);
+        Assert.DoesNotContain("AppThemeBinding", extension);
     }
 
     [Fact]

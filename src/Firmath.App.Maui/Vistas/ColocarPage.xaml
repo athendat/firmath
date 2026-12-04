@@ -226,8 +226,9 @@
             StrokeThickness="1">
             <VerticalStackLayout Spacing="12">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <!-- Papel real: la apariencia (la firma en tinta) se ve sobre papel claro en cualquier tema. -->
                     <Border
-                        BackgroundColor="#FFFFFF"
+                        BackgroundColor="{t:TokenClaro papel-hoja}"
                         HeightRequest="44"
                         Stroke="{t:Token pliegue}"
                         StrokeShape="RoundRectangle 6"

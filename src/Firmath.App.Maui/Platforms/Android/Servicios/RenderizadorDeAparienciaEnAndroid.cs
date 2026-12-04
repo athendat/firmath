@@ -4,9 +4,12 @@
 using Android.Graphics;
 using Android.Media;
 
+using Firmath.App.Maui.Temas;
 using Firmath.Core.Firma;
 using Firmath.Infrastructure.Imagenes;
 using Firmath.Presentation.Servicios;
+
+using Microsoft.Maui.Platform;
 
 using AndroidApp = Android.App.Application;
 using Color = Android.Graphics.Color;
@@ -35,9 +38,10 @@ public sealed class RenderizadorDeAparienciaEnAndroid : IAppearanceRenderer
     /// <summary>Lo más grande que se decodifica una foto: el bloque mide unos 470 px a 300 ppp.</summary>
     private const int LadoMaximoDeFoto = 1800;
 
-    private static readonly Color Tinta = Color.Argb(0xFF, 0x1E, 0x2C, 0x6E);
-    private static readonly Color Grafito = Color.Argb(0xFF, 0x2A, 0x2A, 0x2E);
-    private static readonly Color Pliegue = Color.Argb(0xFF, 0xE4, 0xDE, 0xD2);
+    // Lo que se estampa en el PDF es papel real: la tinta, el grafito y el pliegue son los de Papel, con independencia del tema.
+    private static readonly Color Tinta = Tokens.ColorClaro("tinta").ToPlatform();
+    private static readonly Color Grafito = Tokens.ColorClaro("grafito").ToPlatform();
+    private static readonly Color Pliegue = Tokens.ColorClaro("pliegue").ToPlatform();
 
     private static readonly Dictionary<string, Typeface> Letras = [];
 
