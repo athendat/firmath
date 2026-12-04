@@ -121,6 +121,9 @@
     <PublishReadyToRun Condition="'$(Configuration)' != 'Debug'">True</PublishReadyToRun>
     <PublishTrimmed Condition="'$(Configuration)' == 'Debug'">False</PublishTrimmed>
     <PublishTrimmed Condition="'$(Configuration)' != 'Debug'">True</PublishTrimmed>
+    <!-- El MSIX lleva el runtime de .NET: sin él, el equipo limpio pide instalar .NET para arrancar (#29). Va aquí y no
+         como -p:SelfContained global, porque llegaría a las librerías multi-destino net11.0 y bajaría sus runtime packs. -->
+    <SelfContained Condition="'$(Configuration)' == 'Release'">true</SelfContained>
   </PropertyGroup>
 
   <!--
