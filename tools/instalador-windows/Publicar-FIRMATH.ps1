@@ -79,7 +79,8 @@ try {
     [IO.File]::WriteAllText($manifiesto, $texto, [Text.UTF8Encoding]::new($bom))
 
     # Sin -r ni -p:SelfContained globales. La app se publica autocontenida (el MSIX lleva .NET) porque su csproj pone
-    # SelfContained=true en Release, y el RID sale de la plataforma (#29). Un -r o un -p:SelfContained globales también
+    # SelfContained=true fuera de Debug, y el RID por defecto lo toma de la arquitectura de la máquina que compila
+    # (RuntimeInformation.ProcessArchitecture), no de -p:Platform (#29). Un -r o un -p:SelfContained globales también
     # llegarían a la variante net11.0 de las librerías multi-destino y obligarían a descargar los runtime packs 11.0.0
     # (cientos de MB) que no hacen falta. PublishTrimmed=false: no se recorta en 1.0.0 (WinUI, la reflexión de
     # BouncyCastle y la serialización JSON hacen el recorte arriesgado); el tamaño queda anotado en el CHANGELOG.
