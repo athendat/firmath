@@ -5,6 +5,7 @@
     x:Class="Firmath.App.Maui.Vistas.CertificadosPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:certificados="clr-namespace:Firmath.Presentation.Certificados;assembly=Firmath.Presentation"
     xmlns:vistas="clr-namespace:Firmath.App.Maui.Vistas"
@@ -32,7 +33,7 @@
                 <Label
                     Style="{StaticResource cuerpo}"
                     Text="{Binding Indicacion}"
-                    TextColor="{DynamicResource grafito-suave}" />
+                    TextColor="{t:Token grafito-suave}" />
 
                 <!-- Errores al guardar los cambios, en la pantalla. -->
                 <controles:FranjaDeError
@@ -40,13 +41,13 @@
                     <Label
                         FontSize="14"
                         Text="{Binding ErrorFrase}"
-                        TextColor="{DynamicResource lacre}" />
+                        TextColor="{t:Token lacre}" />
                 </controles:FranjaDeError>
 
                 <Label
                     Style="{StaticResource cuerpo}"
                     Text="{Binding VacioTexto}"
-                    TextColor="{DynamicResource grafito-suave}">
+                    TextColor="{t:Token grafito-suave}">
                     <Label.Triggers>
                         <DataTrigger
                             Binding="{Binding HayCertificados}"
@@ -66,7 +67,7 @@
                                         Binding="{Binding EsAmbar}"
                                         TargetType="Border"
                                         Value="True">
-                                        <Setter Property="Stroke" Value="{DynamicResource ambar}" />
+                                        <Setter Property="Stroke" Value="{t:Token ambar}" />
                                         <Setter Property="StrokeThickness" Value="1.5" />
                                     </DataTrigger>
                                 </Border.Triggers>
@@ -77,25 +78,25 @@
                                                 FontFamily="{StaticResource fuente-serif}"
                                                 FontSize="19"
                                                 Text="{Binding Titular}"
-                                                TextColor="{DynamicResource tinta-profunda}">
+                                                TextColor="{t:Token tinta-profunda}">
                                                 <Label.Triggers>
                                                     <DataTrigger
                                                         Binding="{Binding EsVencido}"
                                                         TargetType="Label"
                                                         Value="True">
-                                                        <Setter Property="TextColor" Value="{DynamicResource grafito-suave}" />
+                                                        <Setter Property="TextColor" Value="{t:Token grafito-suave}" />
                                                     </DataTrigger>
                                                 </Label.Triggers>
                                             </Label>
                                             <Label
                                                 FontSize="13"
                                                 Text="{Binding TipoYEmisor}"
-                                                TextColor="{DynamicResource grafito-suave}" />
+                                                TextColor="{t:Token grafito-suave}" />
                                         </VerticalStackLayout>
                                         <Border
                                             Grid.Column="1"
                                             Padding="10,4"
-                                            BackgroundColor="{DynamicResource tinta-lavada}"
+                                            BackgroundColor="{t:Token tinta-lavada}"
                                             IsVisible="{Binding Predeterminado}"
                                             Stroke="Transparent"
                                             StrokeShape="RoundRectangle 12"
@@ -104,7 +105,7 @@
                                                 FontAttributes="Bold"
                                                 FontSize="12"
                                                 Text="{Binding PredeterminadoTexto}"
-                                                TextColor="{DynamicResource tinta}" />
+                                                TextColor="{t:Token tinta}" />
                                         </Border>
                                     </Grid>
 
@@ -115,21 +116,21 @@
                                             FontSize="16"
                                             IsVisible="{Binding EsVigente}"
                                             Text="✓"
-                                            TextColor="{DynamicResource sello-valido}"
+                                            TextColor="{t:Token sello-valido}"
                                             VerticalOptions="Start" />
                                         <Label
                                             FontAttributes="Bold"
                                             FontSize="16"
                                             IsVisible="{Binding EsAmbar}"
                                             Text="!"
-                                            TextColor="{DynamicResource ambar}"
+                                            TextColor="{t:Token ambar}"
                                             VerticalOptions="Start" />
                                         <Label
                                             FontAttributes="Bold"
                                             FontSize="16"
                                             IsVisible="{Binding EsVencido}"
                                             Text="✕"
-                                            TextColor="{DynamicResource lacre}"
+                                            TextColor="{t:Token lacre}"
                                             VerticalOptions="Start" />
                                         <Label Grid.Column="1" Style="{StaticResource cuerpo}">
                                             <Label.FormattedText>
@@ -154,7 +155,7 @@
                                             Command="{Binding QuitarCommand}"
                                             Style="{StaticResource enlace}"
                                             Text="{Binding QuitarTexto}"
-                                            TextColor="{DynamicResource lacre}" />
+                                            TextColor="{t:Token lacre}" />
                                     </HorizontalStackLayout>
 
                                     <!-- Confirmación en la propia fila, sin ventanas emergentes. «Atrás» la cierra. -->
@@ -166,7 +167,7 @@
                                                 Command="{Binding ConfirmarQuitarCommand}"
                                                 Style="{StaticResource enlace}"
                                                 Text="{Binding QuitarTexto}"
-                                                TextColor="{DynamicResource lacre}" />
+                                                TextColor="{t:Token lacre}" />
                                             <Button
                                                 Padding="0,0,12,0"
                                                 Command="{Binding CancelarQuitarCommand}"

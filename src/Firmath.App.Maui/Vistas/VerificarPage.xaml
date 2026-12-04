@@ -5,6 +5,7 @@
     x:Class="Firmath.App.Maui.Vistas.VerificarPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:confirmar="clr-namespace:Firmath.Presentation.Confirmar;assembly=Firmath.Presentation"
     xmlns:verificar="clr-namespace:Firmath.Presentation.Verificar;assembly=Firmath.Presentation"
@@ -44,7 +45,7 @@
                                 FontSize="13"
                                 IsVisible="{Binding Verificado}"
                                 Text="{Binding Resumen}"
-                                TextColor="{DynamicResource grafito-suave}" />
+                                TextColor="{t:Token grafito-suave}" />
                         </VerticalStackLayout>
                     </Grid>
                 </Border>
@@ -55,7 +56,7 @@
                     IsRunning="{Binding Verificando}"
                     IsVisible="{Binding Verificando}"
                     WidthRequest="24"
-                    Color="{DynamicResource grafito-suave}" />
+                    Color="{t:Token grafito-suave}" />
 
                 <!-- Errores: "Ya no encontramos este archivo.", PDF protegido o dañado... -->
                 <controles:FranjaDeError
@@ -98,7 +99,7 @@
                                             HeightRequest="32"
                                             Padding="0"
                                             BackgroundColor="Transparent"
-                                            Stroke="{DynamicResource sello-valido}"
+                                            Stroke="{t:Token sello-valido}"
                                             StrokeShape="RoundRectangle 16"
                                             StrokeThickness="1.5"
                                             VerticalOptions="Start"
@@ -108,13 +109,13 @@
                                                     Binding="{Binding EsNoComprobada}"
                                                     TargetType="Border"
                                                     Value="True">
-                                                    <Setter Property="Stroke" Value="{DynamicResource ambar}" />
+                                                    <Setter Property="Stroke" Value="{t:Token ambar}" />
                                                 </DataTrigger>
                                                 <DataTrigger
                                                     Binding="{Binding EsRechazada}"
                                                     TargetType="Border"
                                                     Value="True">
-                                                    <Setter Property="Stroke" Value="{DynamicResource lacre}" />
+                                                    <Setter Property="Stroke" Value="{t:Token lacre}" />
                                                 </DataTrigger>
                                             </Border.Triggers>
                                             <Grid>
@@ -124,7 +125,7 @@
                                                     HorizontalOptions="Center"
                                                     IsVisible="{Binding EsValida}"
                                                     Text="✓"
-                                                    TextColor="{DynamicResource sello-valido}"
+                                                    TextColor="{t:Token sello-valido}"
                                                     VerticalOptions="Center" />
                                                 <Label
                                                     FontAttributes="Bold"
@@ -132,7 +133,7 @@
                                                     HorizontalOptions="Center"
                                                     IsVisible="{Binding EsNoComprobada}"
                                                     Text="!"
-                                                    TextColor="{DynamicResource ambar}"
+                                                    TextColor="{t:Token ambar}"
                                                     VerticalOptions="Center" />
                                                 <Label
                                                     FontAttributes="Bold"
@@ -140,7 +141,7 @@
                                                     HorizontalOptions="Center"
                                                     IsVisible="{Binding EsRechazada}"
                                                     Text="✕"
-                                                    TextColor="{DynamicResource lacre}"
+                                                    TextColor="{t:Token lacre}"
                                                     VerticalOptions="Center" />
                                             </Grid>
                                         </Border>
@@ -155,13 +156,13 @@
                                                         Binding="{Binding EsValida}"
                                                         TargetType="Label"
                                                         Value="True">
-                                                        <Setter Property="TextColor" Value="{DynamicResource sello-valido}" />
+                                                        <Setter Property="TextColor" Value="{t:Token sello-valido}" />
                                                     </DataTrigger>
                                                     <DataTrigger
                                                         Binding="{Binding EsRechazada}"
                                                         TargetType="Label"
                                                         Value="True">
-                                                        <Setter Property="TextColor" Value="{DynamicResource lacre}" />
+                                                        <Setter Property="TextColor" Value="{t:Token lacre}" />
                                                     </DataTrigger>
                                                 </Label.Triggers>
                                             </Label>
@@ -183,7 +184,7 @@
                                     <!-- Detalles técnicos: etiqueta y valor, en letra monoespaciada. -->
                                     <Border
                                         Padding="12,10"
-                                        BackgroundColor="{DynamicResource papel}"
+                                        BackgroundColor="{t:Token papel}"
                                         IsVisible="{Binding DetallesVisibles}"
                                         Stroke="Transparent"
                                         StrokeShape="RoundRectangle 6">
@@ -195,7 +196,7 @@
                                                             FontFamily="monospace"
                                                             FontSize="11"
                                                             Text="{Binding Etiqueta}"
-                                                            TextColor="{DynamicResource grafito-suave}" />
+                                                            TextColor="{t:Token grafito-suave}" />
                                                         <Label
                                                             Grid.Column="1"
                                                             FontFamily="monospace"
@@ -223,11 +224,11 @@
                             FontSize="20"
                             HorizontalTextAlignment="Center"
                             Text="{Binding SinFirmasTitulo}"
-                            TextColor="{DynamicResource tinta-profunda}" />
+                            TextColor="{t:Token tinta-profunda}" />
                         <Label
                             HorizontalTextAlignment="Center"
                             Text="{Binding SinFirmasAyuda}"
-                            TextColor="{DynamicResource grafito-suave}" />
+                            TextColor="{t:Token grafito-suave}" />
                         <Button
                             Command="{Binding FirmarEsteCommand}"
                             HorizontalOptions="Center"
