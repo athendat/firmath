@@ -226,6 +226,60 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
+    public void El_simbolo_de_arranque_de_noche_tine_con_la_tinta_de_Papel_nocturno()
+    {
+        // Antes de Android 12 el símbolo del splash va directo sobre el fondo nocturno (#14161F); con la tinta de día
+        // (#1E2C6E) apenas se distingue. El drawable de noche tiñe el mismo PNG de MAUI con el token «tinta» de Papel
+        // nocturno, leído del XAML para que no se separen.
+        XNamespace android = "http://schemas.android.com/apk/res/android";
+        var recursos = Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources");
+        var simbolo = XDocument.Load(Path.Combine(recursos, "drawable-night", "firmath_simbolo_de_arranque.xml")).Root!;
+
+        Assert.Equal("bitmap", simbolo.Name.LocalName);
+        Assert.Equal("@drawable/maui_splash_image", (string?)simbolo.Attribute(android + "src"));
+        Assert.Equal("src_in", (string?)simbolo.Attribute(android + "tintMode"));
+        Assert.Equal("@color/firmath_simbolo_de_arranque", (string?)simbolo.Attribute(android + "tint"));
+
+        var colores = XDocument.Load(Path.Combine(recursos, "values-night", "colors.xml")).Root!.Elements("color")
+            .ToDictionary(e => (string)e.Attribute("name")!, e => e.Value.Trim(), StringComparer.Ordinal);
+        var paletaNocturna = XDocument.Load(Path.Combine(CarpetaTemas(), "PapelNocturno.xaml")).Root!;
+        var tinta = paletaNocturna.Elements().Single(e => (string?)e.Attribute(EspacioXaml + "Key") == "tinta").Value.Trim();
+
+        Assert.Equal(tinta, colores["firmath_simbolo_de_arranque"], ignoreCase: true);
+    }
+
+    [Fact]
+    public void El_simbolo_de_arranque_de_noche_se_distingue_del_fondo_nocturno_con_contraste_WCAG_de_al_menos_4_5()
+    {
+        // Criterio WCAG 2.x: contraste entre luminancias relativas (sRGB) de al menos 4,5:1 frente al fondo de noche.
+        var colores = XDocument.Load(Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources", "values-night", "colors.xml"))
+            .Root!.Elements("color")
+            .ToDictionary(e => (string)e.Attribute("name")!, e => e.Value.Trim(), StringComparer.Ordinal);
+
+        var contraste = Contraste(colores["firmath_simbolo_de_arranque"], colores["maui_splash_color"]);
+
+        Assert.True(contraste >= 4.5, $"Contraste {contraste:F2}:1 entre el símbolo de noche y el fondo nocturno; WCAG pide al menos 4,5:1.");
+    }
+
+    private static double Contraste(string colorA, string colorB)
+    {
+        var a = Luminancia(colorA);
+        var b = Luminancia(colorB);
+        return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+    }
+
+    private static double Luminancia(string hexadecimal)
+    {
+        double Canal(int inicio)
+        {
+            var c = Convert.ToInt32(hexadecimal.Substring(inicio, 2), 16) / 255.0;
+            return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        }
+
+        return 0.2126 * Canal(1) + 0.7152 * Canal(3) + 0.0722 * Canal(5);
+    }
+
+    [Fact]
     public void Tokens_declara_ColorClaro_que_devuelve_el_color_claro_de_una_clave()
     {
         var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
