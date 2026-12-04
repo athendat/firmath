@@ -10,6 +10,7 @@
     x:Class="Firmath.App.Maui.Vistas.MesaPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
     xmlns:controles="clr-namespace:Firmath.App.Maui.Controles"
     xmlns:certificados="clr-namespace:Firmath.Presentation.Certificados;assembly=Firmath.Presentation"
     xmlns:confirmar="clr-namespace:Firmath.Presentation.Confirmar;assembly=Firmath.Presentation"
@@ -33,10 +34,10 @@
                          (lacre) y aviso. Sin certificado: borde discontinuo de tinta. -->
                     <Border
                         Padding="14,10,12,10"
-                        BackgroundColor="{DynamicResource papel-hoja}"
+                        BackgroundColor="{t:Token papel-hoja}"
                         MinimumHeightRequest="64"
                         SemanticProperties.Description="{Binding Tarjeta.Accesible}"
-                        Stroke="{DynamicResource pliegue}"
+                        Stroke="{t:Token pliegue}"
                         StrokeShape="RoundRectangle 12"
                         StrokeThickness="1">
                         <Border.Triggers>
@@ -44,21 +45,21 @@
                                 Binding="{Binding Tarjeta.Estado}"
                                 TargetType="Border"
                                 Value="{x:Static certificados:EstadoDeLaTarjeta.VencePronto}">
-                                <Setter Property="Stroke" Value="{DynamicResource ambar}" />
+                                <Setter Property="Stroke" Value="{t:Token ambar}" />
                                 <Setter Property="StrokeThickness" Value="1.5" />
                             </DataTrigger>
                             <DataTrigger
                                 Binding="{Binding Tarjeta.Estado}"
                                 TargetType="Border"
                                 Value="{x:Static certificados:EstadoDeLaTarjeta.Vencido}">
-                                <Setter Property="Stroke" Value="{DynamicResource lacre}" />
+                                <Setter Property="Stroke" Value="{t:Token lacre}" />
                                 <Setter Property="StrokeThickness" Value="1.5" />
                             </DataTrigger>
                             <DataTrigger
                                 Binding="{Binding Tarjeta.Estado}"
                                 TargetType="Border"
                                 Value="{x:Static certificados:EstadoDeLaTarjeta.SinCertificado}">
-                                <Setter Property="Stroke" Value="{DynamicResource tinta}" />
+                                <Setter Property="Stroke" Value="{t:Token tinta}" />
                                 <Setter Property="StrokeThickness" Value="1.5" />
                                 <Setter Property="StrokeDashArray" Value="3,3" />
                             </DataTrigger>
@@ -76,7 +77,7 @@
                                     <formas:Path
                                         Aspect="None"
                                         Data="M5,5 H19 A2,2 0 0 1 21,7 V17 A2,2 0 0 1 19,19 H5 A2,2 0 0 1 3,17 V7 A2,2 0 0 1 5,5 Z M6.5,12 A2.5,2.5 0 1 0 11.5,12 A2.5,2.5 0 1 0 6.5,12 Z M14,10 H18 M14,14 H17"
-                                        Stroke="{DynamicResource tinta}"
+                                        Stroke="{t:Token tinta}"
                                         StrokeLineCap="Round"
                                         StrokeLineJoin="Round"
                                         StrokeThickness="1.5" />
@@ -85,7 +86,7 @@
                                     <formas:Path
                                         Aspect="None"
                                         Data="M12,3 L21.5,20 H2.5 Z M12,10 V14 M12,17 V17.5"
-                                        Stroke="{DynamicResource ambar}"
+                                        Stroke="{t:Token ambar}"
                                         StrokeLineCap="Round"
                                         StrokeLineJoin="Round"
                                         StrokeThickness="1.8" />
@@ -94,7 +95,7 @@
                                     <formas:Path
                                         Aspect="None"
                                         Data="M12,3 L21.5,20 H2.5 Z M12,10 V14 M12,17 V17.5"
-                                        Stroke="{DynamicResource lacre}"
+                                        Stroke="{t:Token lacre}"
                                         StrokeLineCap="Round"
                                         StrokeLineJoin="Round"
                                         StrokeThickness="1.8" />
@@ -103,7 +104,7 @@
                                     <formas:Path
                                         Aspect="None"
                                         Data="M5,5 H19 A2,2 0 0 1 21,7 V17 A2,2 0 0 1 19,19 H5 A2,2 0 0 1 3,17 V7 A2,2 0 0 1 5,5 Z M12,9 V15 M9,12 H15"
-                                        Stroke="{DynamicResource tinta}"
+                                        Stroke="{t:Token tinta}"
                                         StrokeLineCap="Round"
                                         StrokeLineJoin="Round"
                                         StrokeThickness="1.5" />
@@ -124,7 +125,7 @@
                                             Binding="{Binding Tarjeta.MostrarImportar}"
                                             TargetType="Label"
                                             Value="True">
-                                            <Setter Property="TextColor" Value="{DynamicResource tinta}" />
+                                            <Setter Property="TextColor" Value="{t:Token tinta}" />
                                         </DataTrigger>
                                     </Label.Triggers>
                                 </Label>
@@ -138,7 +139,7 @@
                                         <formas:Path
                                             Aspect="None"
                                             Data="M2.92,7.29 L5.54,9.92 L11.08,4.38"
-                                            Stroke="{DynamicResource sello-valido}"
+                                            Stroke="{t:Token sello-valido}"
                                             StrokeLineCap="Round"
                                             StrokeLineJoin="Round"
                                             StrokeThickness="1.3" />
@@ -149,7 +150,7 @@
                                                 <Span
                                                     FontAttributes="Bold"
                                                     Text="{Binding Tarjeta.PalabraMovil}"
-                                                    TextColor="{DynamicResource ambar}" />
+                                                    TextColor="{t:Token ambar}" />
                                                 <Span Text="{Binding Tarjeta.RestoMovil}" />
                                             </FormattedString>
                                         </Label.FormattedText>
@@ -162,7 +163,7 @@
                                 Aspect="None"
                                 Data="M7.5,5 L12.5,10 L7.5,15"
                                 HeightRequest="20"
-                                Stroke="{DynamicResource grafito-suave}"
+                                Stroke="{t:Token grafito-suave}"
                                 StrokeLineCap="Round"
                                 StrokeLineJoin="Round"
                                 StrokeThickness="1.5"
@@ -180,7 +181,7 @@
                         <Label
                             FontSize="14"
                             Text="{Binding LineaDePaso}"
-                            TextColor="{DynamicResource grafito-suave}" />
+                            TextColor="{t:Token grafito-suave}" />
                         <HorizontalStackLayout
                             MinimumHeightRequest="32"
                             SemanticProperties.Description="{Binding VerificarEnlace}"
@@ -192,7 +193,7 @@
                                 Aspect="None"
                                 Data="M2.25,9 A6.75,6.75 0 1 0 15.75,9 A6.75,6.75 0 1 0 2.25,9 Z M6,9.38 L8.25,11.63 L12,7.13"
                                 HeightRequest="18"
-                                Stroke="{DynamicResource tinta}"
+                                Stroke="{t:Token tinta}"
                                 StrokeLineCap="Round"
                                 StrokeLineJoin="Round"
                                 StrokeThickness="1.13"
@@ -200,7 +201,7 @@
                                 WidthRequest="18" />
                             <Label
                                 Text="{Binding VerificarEnlace}"
-                                TextColor="{DynamicResource tinta}"
+                                TextColor="{t:Token tinta}"
                                 VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
@@ -210,12 +211,12 @@
                     <Border
                         IsVisible="{Binding HayAvisoDeVencimiento}"
                         Style="{StaticResource aviso-de-error}"
-                        Stroke="{DynamicResource ambar}">
+                        Stroke="{t:Token ambar}">
                         <Label
                             Style="{StaticResource cuerpo}"
                             SemanticProperties.Description="{Binding AvisoDeVencimiento}"
                             Text="{Binding AvisoDeVencimiento}"
-                            TextColor="{DynamicResource tinta}" />
+                            TextColor="{t:Token tinta}" />
                     </Border>
 
                     <!-- Al abrir: PDF dañado, protegido o que no es un PDF. En la pantalla, con su salida. -->
@@ -250,10 +251,10 @@
                          acción principal. Toda la tarjeta abre el PDF; sin chevron, porque no lleva a otra sección. -->
                     <Border
                         Padding="16,16"
-                        BackgroundColor="{DynamicResource papel-hoja}"
+                        BackgroundColor="{t:Token papel-hoja}"
                         SemanticProperties.Description="{x:Static movil:TextosMovil.AbrirPdf}"
                         SemanticProperties.Hint="{x:Static movil:TextosMovil.CompartirDestino}"
-                        Stroke="{DynamicResource tinta}"
+                        Stroke="{t:Token tinta}"
                         StrokeShape="RoundRectangle 12"
                         StrokeThickness="1.5">
                         <Border.GestureRecognizers>
@@ -261,7 +262,7 @@
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                             <Border
-                                BackgroundColor="{DynamicResource tinta}"
+                                BackgroundColor="{t:Token tinta}"
                                 HeightRequest="52"
                                 StrokeShape="RoundRectangle 12"
                                 StrokeThickness="0"
@@ -270,7 +271,7 @@
                                 <formas:Path
                                     Aspect="None"
                                     Data="M16,13 H29 L36,20 V39 H16 Z M29,13 V20 H36 M26,23 V33 M21.5,28.5 L26,33 L30.5,28.5"
-                                    Stroke="{DynamicResource sobre-tinta}"
+                                    Stroke="{t:Token sobre-tinta}"
                                     StrokeLineCap="Round"
                                     StrokeLineJoin="Round"
                                     StrokeThickness="2" />
@@ -283,18 +284,18 @@
                                     FontAttributes="Bold"
                                     FontSize="16"
                                     Text="{x:Static movil:TextosMovil.AbrirPdf}"
-                                    TextColor="{DynamicResource tinta}" />
+                                    TextColor="{t:Token tinta}" />
                                 <Label
                                     FontSize="13"
                                     LineHeight="1.3"
-                                    TextColor="{DynamicResource grafito-suave}">
+                                    TextColor="{t:Token grafito-suave}">
                                     <Label.FormattedText>
                                         <FormattedString>
                                             <Span Text="{x:Static movil:TextosMovil.CompartirPista}" />
                                             <Span
                                                 FontAttributes="Bold"
                                                 Text="{x:Static movil:TextosMovil.CompartirDestino}"
-                                                TextColor="{DynamicResource grafito}" />
+                                                TextColor="{t:Token grafito}" />
                                         </FormattedString>
                                     </Label.FormattedText>
                                 </Label>
@@ -312,8 +313,8 @@
                             Text="{Binding TituloRecientes}" />
                         <Border
                             Padding="0"
-                            BackgroundColor="{DynamicResource papel-hoja}"
-                            Stroke="{DynamicResource pliegue}"
+                            BackgroundColor="{t:Token papel-hoja}"
+                            Stroke="{t:Token pliegue}"
                             StrokeShape="RoundRectangle 12"
                             StrokeThickness="1">
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Recientes}">
@@ -335,7 +336,7 @@
                                                     Aspect="None"
                                                     Data="M5,2.5 H11.67 L15,5.83 V17.5 H5 Z M11.67,2.5 V5.83 H15"
                                                     HeightRequest="20"
-                                                    Stroke="{DynamicResource tinta}"
+                                                    Stroke="{t:Token tinta}"
                                                     StrokeLineCap="Round"
                                                     StrokeLineJoin="Round"
                                                     StrokeThickness="1.25"
@@ -363,7 +364,7 @@
                                             <BoxView
                                                 HeightRequest="1"
                                                 IsVisible="{Binding Separador}"
-                                                Color="{DynamicResource pliegue}" />
+                                                Color="{t:Token pliegue}" />
                                         </VerticalStackLayout>
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
@@ -375,7 +376,7 @@
                         LineHeight="1.5"
                         Style="{StaticResource cuerpo}"
                         Text="{Binding SinRecientes}"
-                        TextColor="{DynamicResource grafito-suave}">
+                        TextColor="{t:Token grafito-suave}">
                         <Label.Triggers>
                             <DataTrigger
                                 Binding="{Binding HayRecientes}"
