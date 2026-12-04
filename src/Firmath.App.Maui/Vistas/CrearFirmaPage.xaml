@@ -16,6 +16,11 @@
     <ContentPage.Resources>
         <servicios:PngAImagen x:Key="PngAImagen" />
 
+        <!-- Papel real: el borde del lienzo es del papel, con el gris de Papel en los dos temas. -->
+        <SolidColorBrush x:Key="borde-del-papel" Color="{t:TokenClaro grafito-suave}" />
+        <!-- Papel real: el borde punteado de la vista previa es del papel, con el azul claro de Papel en los dos temas. -->
+        <SolidColorBrush x:Key="borde-de-la-vista-previa" Color="{t:TokenClaro tinta-lavada}" />
+
         <!-- Una pestaña del control segmentado; la activa va en tinta. -->
         <Style x:Key="segmento" TargetType="Button">
             <Setter Property="BackgroundColor" Value="Transparent" />
@@ -139,30 +144,32 @@
 
                 <!-- Dibujar: el lienzo (2 : 1, como el que guarda el ViewModel) y Borrar. -->
                 <VerticalStackLayout IsVisible="{Binding EsDibujar}" Spacing="6">
+                    <!-- Papel real: el lienzo es papel blanco con la tinta fija, igual en Oscuro. -->
                     <Border
                         x:Name="MarcoDelLienzo"
-                        BackgroundColor="{t:Token papel-hoja}"
+                        BackgroundColor="{t:TokenClaro papel-hoja}"
                         SizeChanged="AlCambiarElMarcoDelLienzo"
-                        Stroke="{t:Token grafito-suave}"
+                        Stroke="{StaticResource borde-del-papel}"
                         StrokeShape="RoundRectangle 8"
                         StrokeThickness="1">
                         <Grid>
-                            <!-- La línea de la firma, como en el diseño. -->
+                            <!-- Papel real: la línea de la firma, en el pliegue de Papel sobre el papel. -->
                             <BoxView
                                 Margin="24,0,24,40"
                                 HeightRequest="1"
                                 InputTransparent="True"
                                 VerticalOptions="End"
-                                Color="{t:Token pliegue}" />
+                                Color="{t:TokenClaro pliegue}" />
                             <GraphicsView
                                 x:Name="Lienzo"
                                 SemanticProperties.Description="{Binding LienzoAccesible}" />
+                            <!-- Papel real: el aviso del lienzo vacío se escribe sobre el papel, en el grafito de Papel. -->
                             <Label
                                 FontSize="15"
                                 HorizontalOptions="Center"
                                 InputTransparent="True"
                                 Text="{Binding LienzoVacio}"
-                                TextColor="{t:Token grafito-suave}"
+                                TextColor="{t:TokenClaro grafito-suave}"
                                 VerticalOptions="Center">
                                 <Label.Triggers>
                                     <DataTrigger
@@ -378,7 +385,7 @@
                             Padding="8"
                             BackgroundColor="{t:TokenClaro papel-hoja}"
                             MinimumHeightRequest="64"
-                            Stroke="{t:Token tinta-lavada}"
+                            Stroke="{StaticResource borde-de-la-vista-previa}"
                             StrokeDashArray="3,2"
                             StrokeShape="RoundRectangle 6"
                             StrokeThickness="1">
@@ -388,11 +395,12 @@
                                     HorizontalOptions="Start"
                                     IsVisible="{Binding HayVistaPrevia}"
                                     Source="{Binding VistaPrevia, Converter={StaticResource PngAImagen}}" />
+                                <!-- Papel real: la pista de la vista previa vacía se escribe sobre el papel, en el grafito de Papel. -->
                                 <Label
                                     FontSize="12"
                                     IsVisible="{Binding MuestraVistaPreviaVacia}"
                                     Text="{Binding TuTrazo}"
-                                    TextColor="{t:Token grafito-suave}"
+                                    TextColor="{t:TokenClaro grafito-suave}"
                                     VerticalOptions="Center" />
                             </Grid>
                         </Border>
