@@ -16,6 +16,7 @@ namespace Firmath.Presentation.Tests;
 public sealed partial class TemasDeAndroidTests
 {
     private static readonly XNamespace EspacioXaml = "http://schemas.microsoft.com/winfx/2009/xaml";
+    private static readonly XNamespace EspacioAndroid = "http://schemas.android.com/apk/res/android";
 
     // {t:Token clave} (con enlace de tema) y {t:TokenClaro clave} (valor fijo de Papel).
     [GeneratedRegex(@"\{t:Token(?:Claro)?\s+(?<clave>[^}\s]+)\s*\}", RegexOptions.CultureInvariant)]
@@ -56,6 +57,37 @@ public sealed partial class TemasDeAndroidTests
     private static string CarpetaMaui() => Path.Combine(RaizDelRepositorio(), "src", "Firmath.App.Maui");
 
     private static string CarpetaTemas() => Path.Combine(CarpetaMaui(), "Temas");
+
+    private static string CarpetaRecursosAndroid() => Path.Combine(CarpetaMaui(), "Platforms", "Android", "Resources");
+
+    private static XElement TemaDeSplash(XDocument estilos) =>
+        estilos.Root!.Elements("style").Single(e => (string?)e.Attribute("name") == "Firmath.SplashTheme");
+
+    private static string ValorDeItem(XElement tema, string nombre) =>
+        tema.Elements("item").Single(e => (string?)e.Attribute("name") == nombre).Value.Trim();
+
+    // Contraste WCAG entre dos colores #RRGGBB.
+    private static double Contraste(string colorA, string colorB)
+    {
+        var a = Luminancia(colorA);
+        var b = Luminancia(colorB);
+        return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+    }
+
+    // Luminancia relativa WCAG de un #RRGGBB. Rechaza cualquier otro formato (p. ej. #AARRGGBB) en vez de leerlo mal.
+    private static double Luminancia(string hexadecimal)
+    {
+        if (!Regex.IsMatch(hexadecimal, "^#[0-9A-Fa-f]{6}$"))
+            throw new ArgumentException($"Se espera un color #RRGGBB y llega «{hexadecimal}».", nameof(hexadecimal));
+
+        double Canal(int inicio)
+        {
+            var c = Convert.ToInt32(hexadecimal.Substring(inicio, 2), 16) / 255.0;
+            return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        }
+
+        return 0.2126 * Canal(1) + 0.7152 * Canal(3) + 0.0722 * Canal(5);
+    }
 
     // Los .xaml y .cs de la app, sin obj ni bin.
     private static IEnumerable<string> ArchivosDeCodigo() =>
@@ -225,6 +257,107 @@ public sealed partial class TemasDeAndroidTests
         Assert.Equal("false", barra.Value.Trim());
     }
 
+    [Fact]
+    public void El_simbolo_de_arranque_de_noche_tine_con_la_tinta_de_Papel_nocturno()
+    {
+        // Antes de Android 12 el símbolo del splash va directo sobre el fondo nocturno (#14161F); con la tinta de día
+        // (#1E2C6E) apenas se distingue. El drawable de noche tiñe el PNG de MAUI con el token «tinta» de Papel nocturno,
+        // leído del XAML para que no se separen.
+        var simbolo = XDocument.Load(Path.Combine(CarpetaRecursosAndroid(), "drawable-night", "firmath_simbolo_de_arranque.xml")).Root!;
+
+        Assert.Equal("bitmap", simbolo.Name.LocalName);
+        Assert.Equal("@drawable/splash", (string?)simbolo.Attribute(EspacioAndroid + "src"));
+        Assert.Equal("src_in", (string?)simbolo.Attribute(EspacioAndroid + "tintMode"));
+        Assert.Equal("@color/firmath_simbolo_de_arranque", (string?)simbolo.Attribute(EspacioAndroid + "tint"));
+
+        var colores = XDocument.Load(Path.Combine(CarpetaRecursosAndroid(), "values-night", "colors.xml")).Root!.Elements("color")
+            .ToDictionary(e => (string)e.Attribute("name")!, e => e.Value.Trim(), StringComparer.Ordinal);
+        var paletaNocturna = XDocument.Load(Path.Combine(CarpetaTemas(), "PapelNocturno.xaml")).Root!;
+        var tinta = paletaNocturna.Elements().Single(e => (string?)e.Attribute(EspacioXaml + "Key") == "tinta").Value.Trim();
+
+        Assert.Equal(tinta, colores["firmath_simbolo_de_arranque"], ignoreCase: true);
+    }
+
+    [Fact]
+    public void El_simbolo_de_arranque_de_noche_se_distingue_del_fondo_nocturno_con_contraste_WCAG_de_al_menos_4_5()
+    {
+        // Criterio WCAG 2.x: contraste entre luminancias relativas (sRGB) de al menos 4,5:1 frente al fondo de noche.
+        var colores = XDocument.Load(Path.Combine(CarpetaRecursosAndroid(), "values-night", "colors.xml"))
+            .Root!.Elements("color")
+            .ToDictionary(e => (string)e.Attribute("name")!, e => e.Value.Trim(), StringComparer.Ordinal);
+
+        var contraste = Contraste(colores["firmath_simbolo_de_arranque"], colores["maui_splash_color"]);
+
+        Assert.True(contraste >= 4.5, $"Contraste {contraste:F2}:1 entre el símbolo de noche y el fondo nocturno; WCAG pide al menos 4,5:1.");
+    }
+
+    [Fact]
+    public void El_simbolo_de_arranque_de_dia_es_el_de_MAUI_sin_tinte_extra()
+    {
+        // El día conserva el aspecto de siempre: el PNG de MAUI ya viene teñido de tinta (#1E2C6E); no se añade tinte.
+        var simbolo = XDocument.Load(Path.Combine(CarpetaRecursosAndroid(), "drawable", "firmath_simbolo_de_arranque.xml")).Root!;
+
+        Assert.Equal("bitmap", simbolo.Name.LocalName);
+        Assert.Equal("@drawable/splash", (string?)simbolo.Attribute(EspacioAndroid + "src"));
+        Assert.Null(simbolo.Attribute(EspacioAndroid + "tint"));
+    }
+
+    [Fact]
+    public void Antes_de_Android_12_el_icono_del_splash_compat_es_el_simbolo_de_arranque()
+    {
+        // Firmath.SplashTheme (values/, antes de Android 12): el icono de la pantalla de inicio compat lleva el símbolo de
+        // arranque, que en modo noche va teñido con la tinta de Papel nocturno.
+        var estilos = XDocument.Load(Path.Combine(CarpetaRecursosAndroid(), "values", "styles.xml"));
+
+        Assert.Equal("@drawable/firmath_simbolo_de_arranque", ValorDeItem(TemaDeSplash(estilos), "windowSplashScreenAnimatedIcon"));
+    }
+
+    [Fact]
+    public void Antes_de_Android_12_el_fondo_de_la_ventana_del_splash_lleva_el_simbolo_de_arranque()
+    {
+        // Antes del splash compat la ventana ya pinta el fondo: lleva el color del splash y, encima y centrado, el símbolo
+        // de arranque, como la capa que genera MAUI (maui_splash) pero con el símbolo que se tiñe de noche.
+        var estilos = XDocument.Load(Path.Combine(CarpetaRecursosAndroid(), "values", "styles.xml"));
+        Assert.Equal("@drawable/firmath_fondo_de_arranque", ValorDeItem(TemaDeSplash(estilos), "android:windowBackground"));
+
+        var capas = XDocument.Load(Path.Combine(CarpetaRecursosAndroid(), "drawable", "firmath_fondo_de_arranque.xml")).Root!;
+        var items = capas.Elements("item").ToList();
+
+        Assert.Equal("layer-list", capas.Name.LocalName);
+        Assert.Equal("opaque", (string?)capas.Attribute(EspacioAndroid + "opacity"));
+        Assert.Equal(2, items.Count);
+        Assert.Equal("@color/maui_splash_color", (string?)items[0].Attribute(EspacioAndroid + "drawable"));
+        Assert.Equal("@drawable/firmath_simbolo_de_arranque", (string?)items[1].Attribute(EspacioAndroid + "drawable"));
+        Assert.Equal("center", (string?)items[1].Attribute(EspacioAndroid + "gravity"));
+    }
+
+    [Fact]
+    public void Android_12_o_posterior_sigue_con_el_simbolo_de_MAUI_y_no_usa_el_simbolo_de_arranque()
+    {
+        // El cambio de #67 es solo para antes de Android 12: values-v31 conserva el símbolo de MAUI y no usa el símbolo
+        // ni el fondo de arranque (firmath_barra_clara es otra cosa y sí puede aparecer).
+        var xml = File.ReadAllText(Path.Combine(CarpetaRecursosAndroid(), "values-v31", "styles.xml"));
+
+        Assert.Equal("@drawable/maui_splash_image", ValorDeItem(TemaDeSplash(XDocument.Parse(xml)), "windowSplashScreenAnimatedIcon"));
+        Assert.DoesNotContain("firmath_simbolo_de_arranque", xml);
+        Assert.DoesNotContain("firmath_fondo_de_arranque", xml);
+    }
+
+    [Fact]
+    public void El_simbolo_de_arranque_de_los_dos_modos_apunta_al_PNG_que_genera_MAUI_y_no_al_XML_de_maui_splash_image()
+    {
+        // MAUI genera maui_splash_image como <layer-list> que envuelve el PNG «splash», cuyo nombre sale del archivo de
+        // <MauiSplashScreen Include> del csproj. Un <bitmap> necesita un raster: apuntar a maui_splash_image no arranca.
+        var csproj = XDocument.Load(Path.Combine(CarpetaMaui(), "Firmath.App.Maui.csproj"));
+        var incluido = csproj.Descendants("MauiSplashScreen").Single().Attribute("Include")!.Value;
+        var raster = Path.GetFileNameWithoutExtension(incluido.Replace('\\', '/'));
+
+        foreach (var carpeta in new[] { "drawable", "drawable-night" })
+        {
+            var simbolo = XDocument.Load(Path.Combine(CarpetaRecursosAndroid(), carpeta, "firmath_simbolo_de_arranque.xml")).Root!;
+            Assert.Equal("@drawable/" + raster, (string?)simbolo.Attribute(EspacioAndroid + "src"));
+        }
+    }
     [Fact]
     public void Tokens_declara_ColorClaro_que_devuelve_el_color_claro_de_una_clave()
     {

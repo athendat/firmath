@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Tema de arranque de FIRMATH. Hereda de Maui.SplashTheme (fondo y símbolo que genera MauiSplashScreen) y añade lo que pide AndroidX SplashScreen para mantener el splash el mínimo de 2 s.
-         Antes de Android 12 no hay imagen de marca; en 12 o posterior, values-v31 la añade. -->
+    <!-- Tema de arranque de FIRMATH. Hereda de Maui.SplashTheme y añade lo que pide AndroidX SplashScreen para mantener el splash el mínimo de 2 s.
+         Antes de Android 12 el icono compat y el fondo de la ventana son firmath_simbolo_de_arranque y firmath_fondo_de_arranque (con tinte de noche); no hay imagen de marca. En 12 o posterior, values-v31 la añade. -->
     <style name="Firmath.SplashTheme" parent="Maui.SplashTheme">
         <item name="postSplashScreenTheme">@style/Firmath.MainTheme</item>
         <item name="windowSplashScreenBackground">@color/maui_splash_color</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/maui_splash_image</item>
+        <item name="android:windowBackground">@drawable/firmath_fondo_de_arranque</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/firmath_simbolo_de_arranque</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
         <!-- La barra de estado, del color del splash (papel). -->
         <item name="android:statusBarColor">@color/maui_splash_color</item>

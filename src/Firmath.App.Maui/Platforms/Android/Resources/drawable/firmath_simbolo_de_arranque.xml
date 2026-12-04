@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Símbolo de la pantalla de inicio antes de Android 12, en modo día: el PNG que MAUI genera desde Resources\Splash\splash.svg
+     (drawable-*dpi/splash.png), sin tinte extra; ya viene teñido de tinta (#1E2C6E) por MauiSplashScreen. El nombre «splash»
+     es el del archivo de <MauiSplashScreen Include> en Firmath.App.Maui.csproj. Es el mismo PNG que envuelve maui_splash_image,
+     pero aquí se usa el raster directamente: un <bitmap> no puede apuntar a un XML. En modo noche lo sustituye drawable-night. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/splash"
+    android:gravity="center"
+    android:mipMap="true" />
