@@ -121,7 +121,8 @@ Solo a mano. El certificado `.p12` personal nunca se copia al repositorio ni se 
 - [ ] **«Sistema» en vivo.** Con «Sistema» elegido y la app abierta, activa el modo noche del teléfono: la app pasa a Oscuro sola, con sus barras. Desactívalo: vuelve a Claro.
 - [ ] **Claro y Oscuro no siguen al teléfono.** Con Claro elegido, activa el modo noche: la app sigue en Claro. Con Oscuro elegido, desactívalo: la app sigue en Oscuro.
 - [ ] **Pantalla de inicio.** Con el teléfono en modo noche, la pantalla de inicio sale oscura al abrir la app, aunque el tema elegido sea Claro. Con el teléfono en modo claro sale en Papel.
-- [ ] **Papel real en Oscuro.** Con Oscuro elegido: la hoja de Colocar se ve clara, con su recuadro de colocación distinguible sobre ella; la vista previa de «Tu firma» y el lienzo de Crear mi firma se ven claros, con la tinta oscura; la hoja de Firmado se ve clara, con su firma y su sello.
+- [ ] **Papel real en Oscuro.** Con Oscuro elegido: la hoja de Colocar se ve clara, con su recuadro de colocación distinguible sobre ella; la vista previa de «Tu firma» y el lienzo de Crear mi firma se ven claros, con la tinta oscura; la hoja de Firmado se ve clara, con su firma y su sello. En Crear mi firma, en la opción Escribir, las tres tarjetas de letra se ven claras con su letra oscura; en Bienvenida, la hoja del dibujo se ve clara, con su firma y su sello.
+- [ ] **Radios del tema legibles.** En Ajustes, en Claro y en Oscuro, cada opción de «Tema» tiene su círculo visible y el punto de la opción elegida se ve, con el texto legible. Al cambiar de tema no desaparece ningún círculo.
 - [ ] **Lectores de pantalla.** Con TalkBack, la sección se anuncia como «Tema» y cada opción por su nombre: «Claro», «Oscuro», «Sistema».
 - [ ] **Al terminar.** Deja el tema y el modo del teléfono como estaban.
 
