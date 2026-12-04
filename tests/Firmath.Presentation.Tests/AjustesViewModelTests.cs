@@ -62,6 +62,22 @@ public sealed class AjustesViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Con_el_archivo_ilegible_cambiar_un_ajuste_no_sobrescribe_el_archivo_y_muestra_Sin_permiso_para_guardar()
+    {
+        // Lectura bloqueada pero escritura posible: sin este control, Guardar escribiría los predeterminados más el cambio.
+        _e.AlmacenAjustes.ErrorAlCargar = new IOException("El archivo está bloqueado.");
+        var ajustes = _e.Crear<AjustesViewModel>();
+
+        ajustes.Tema = Tema.Oscuro;
+
+        Assert.Equal(0, _e.AlmacenAjustes.Intentos);
+        Assert.True(ajustes.HayError);
+        Assert.Equal("Sin permiso para guardar", ajustes.ErrorPalabra);
+        Assert.Equal(Tema.Sistema, ajustes.Tema);
+        Assert.Empty(_e.ServicioDeTema.Aplicados);
+    }
+
+    [Fact]
     public void Ajustes_no_ofrece_la_comprobacion_de_certificados_en_linea_en_la_1_0()
     {
         var propiedades = typeof(AjustesViewModel).GetProperties().Select(p => p.Name).ToList();
