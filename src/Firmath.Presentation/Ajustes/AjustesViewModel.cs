@@ -25,7 +25,7 @@ public sealed partial class AjustesViewModel : ObservableObject
     private readonly string _version;
     private AjustesDeUsuario _ajustes;
     // Falso si el archivo no se pudo leer: entonces _ajustes son predeterminados y no se guarda nada.
-    private bool _ajustesLegibles;
+    private readonly bool _ajustesLegibles;
 
     /// <summary>Carga los ajustes guardados, o los predeterminados, al crear la pantalla.</summary>
     public AjustesViewModel(
