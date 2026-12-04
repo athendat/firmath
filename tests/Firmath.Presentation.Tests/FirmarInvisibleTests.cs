@@ -54,6 +54,33 @@ public sealed partial class FirmarInvisibleTests : IDisposable
     }
 
     [Fact]
+    public async Task Con_el_archivo_de_ajustes_ilegible_Confirmar_propone_el_nombre_y_la_carpeta_predeterminados()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await _e.ElegirCertificadoAsync();
+        _e.AlmacenAjustes.ErrorAlCargar = new UnauthorizedAccessException("No se puede leer ajustes.");
+        _e.Picker.Pdf = _e.Entorno.Pdf("Contrato.pdf");
+
+        await _e.Mesa.ElegirPdfCommand.ExecuteAsync(null);
+        var vm = await _e.SeguirSinFirmaVisibleAsync();
+
+        Assert.Equal("Contrato_firmado.pdf", vm.NombreDelFirmado);
+        Assert.Equal("En FIRMATH\\Firmados. Tu original sigue igual.", vm.GuardarAyuda);
+    }
+
+    [Fact]
+    public async Task Con_el_archivo_de_ajustes_ilegible_al_firmar_se_guarda_con_los_predeterminados()
+    {
+        var confirmar = await LlegarAConfirmarAsync("Contrato.pdf");
+        _e.AlmacenAjustes.ErrorAlCargar = new UnauthorizedAccessException("No se puede leer ajustes.");
+        confirmar.Contrasena = CertificadosDePrueba.Contrasena;
+
+        await confirmar.FirmarCommand.ExecuteAsync(null);
+
+        Assert.IsType<FirmadoViewModel>(_e.Navegacion.Visible);
+    }
+
+    [Fact]
     public async Task Firmar_solo_esta_activo_con_contrasena_y_un_nombre_valido()
     {
         var vm = await LlegarAConfirmarAsync();

@@ -26,17 +26,9 @@ public partial class App : Application
     protected override Window CreateWindow(IActivationState? activationState)
     {
         // El tema que el usuario guardó en Ajustes (Sistema si nunca lo cambió), antes de mostrar la primera pantalla.
-        // Si los ajustes no se pueden leer (disco o permisos), se arranca con Sistema: un fallo de lectura no tumba el arranque.
-        Tema tema;
-        try
-        {
-            var carpetaPorDefecto = _servicios.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados;
-            tema = _servicios.GetRequiredService<ISettingsStore>().Cargar(carpetaPorDefecto).Tema;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            tema = Tema.Sistema;
-        }
+        // Si los ajustes no se pueden leer (disco o permisos), CargarOPredeterminados da Sistema: un fallo de lectura no tumba el arranque.
+        var carpetaPorDefecto = _servicios.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados;
+        var tema = _servicios.GetRequiredService<ISettingsStore>().CargarOPredeterminados(carpetaPorDefecto).Tema;
 
         _servicios.GetRequiredService<IServicioDeTema>().Aplicar(tema);
 

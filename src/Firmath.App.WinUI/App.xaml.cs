@@ -157,7 +157,7 @@ public partial class App : Application
     {
         var carpetaPorDefecto = _host.Services.GetRequiredService<IRutasDeUsuario>().CarpetaDeFirmados;
         var almacen = _host.Services.GetRequiredService<ISettingsStore>();
-        var ajustes = almacen.Cargar(carpetaPorDefecto);
+        var ajustes = almacen.CargarOPredeterminados(carpetaPorDefecto);
 
         _host.Services.GetRequiredService<IServicioDeTema>().Aplicar(ajustes.Tema);
         EstadoDeLaVentana.Aplicar(Window.AppWindow, ajustes.Ventana);

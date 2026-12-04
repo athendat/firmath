@@ -279,7 +279,7 @@ public sealed partial class ColocarViewModel(
         })];
 
         // Con el ajuste encendido y un PDF parecido al último firmado, la apariencia ya está donde la puso la última vez.
-        var recordada = colocar.Recordada(documento, almacenDeAjustes.Cargar(rutas.CarpetaDeFirmados).RecordarColocacion);
+        var recordada = colocar.Recordada(documento, almacenDeAjustes.CargarOPredeterminados(rutas.CarpetaDeFirmados).RecordarColocacion);
         await MostrarPaginaAsync(recordada?.Pagina ?? (documento.Paginas.Count > 0 ? documento.Paginas[0].Numero : 1)).ConfigureAwait(true);
         if (recordada is not null)
         {

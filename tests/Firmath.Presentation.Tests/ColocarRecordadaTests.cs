@@ -104,6 +104,18 @@ public sealed class ColocarRecordadaTests : IDisposable
     }
 
     [Fact]
+    public async Task Con_el_archivo_de_ajustes_ilegible_Colocar_usa_el_recuerdo_con_los_predeterminados()
+    {
+        var pdf = await FirmarEnPaginaTresAsync("Contrato.pdf");
+        _e.AlmacenAjustes.ErrorAlCargar = new UnauthorizedAccessException("No se puede leer ajustes.");
+
+        var vm = await ElegirPdfAsync(_e, pdf);
+
+        Assert.Equal("Tu firma ya está colocada en la página 3, donde la pusiste la última vez. Puedes moverla o cambiar su tamaño.", vm.Pista);
+        Assert.True(vm.PuedeContinuar);
+    }
+
+    [Fact]
     public async Task En_el_telefono_la_pista_recordada_pide_arrastrarla()
     {
         using var movil = ConRenderizadorDeFirma(new Escenario(plataforma: s => s.AddSingleton<Colocar.ITextosDeColocar, Colocar.TextosDeColocarMovil>()));

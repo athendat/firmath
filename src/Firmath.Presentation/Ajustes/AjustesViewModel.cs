@@ -24,6 +24,8 @@ public sealed partial class AjustesViewModel : ObservableObject
     private readonly IServicioDeTema _tema;
     private readonly string _version;
     private AjustesDeUsuario _ajustes;
+    // Falso si el archivo no se pudo leer: entonces _ajustes son predeterminados y no se guarda nada.
+    private readonly bool _ajustesLegibles;
 
     /// <summary>Carga los ajustes guardados, o los predeterminados, al crear la pantalla.</summary>
     public AjustesViewModel(
@@ -43,7 +45,7 @@ public sealed partial class AjustesViewModel : ObservableObject
         _enlaces = enlaces;
         _tema = tema;
         _version = producto.Version;
-        _ajustes = almacen.Cargar(rutas.CarpetaDeFirmados);
+        _ajustesLegibles = almacen.TryCargarAjustes(rutas.CarpetaDeFirmados, out _ajustes);
     }
 
     public string Titulo { get; } = Textos.Ajustes_Titulo;
@@ -254,21 +256,37 @@ public sealed partial class AjustesViewModel : ObservableObject
     [RelayCommand]
     private Task AbrirAthendatAsync() => _enlaces.AbrirAsync(PieAthendatSitio);
 
-    /// <summary>Guarda el cambio. Devuelve false si no se pudo, y en ese caso muestra el error y revierte la pantalla.</summary>
+    /// <summary>Muestra «Sin permiso para guardar» y vuelve a pintar lo guardado.</summary>
+    private void MostrarErrorDeGuardado()
+    {
+        ErrorPalabra = Textos.Error_PalabraSinPermisoParaGuardar;
+        ErrorFrase = Textos.Confirmar_ErrorSinPermiso;
+        ErrorSalida = Textos.Confirmar_SalidaElegirCarpeta;
+        // Vuelve a mostrar lo guardado, sin el valor que no llegó a guardarse.
+        OnPropertyChanged(string.Empty);
+    }
+
+    /// <summary>
+    /// Guarda el cambio. Devuelve false si no se pudo, y en ese caso muestra el error y revierte la pantalla. Tampoco guarda
+    /// si el archivo de ajustes no se pudo leer al abrir la pantalla, para no pisar los ajustes reales.
+    /// </summary>
     private bool Cambiar(Func<AjustesDeUsuario, AjustesDeUsuario> cambio, params string[] propiedades)
     {
         var nuevos = cambio(_ajustes);
+        if (!_ajustesLegibles)
+        {
+            // Sin leer el archivo no sabemos qué hay guardado: no se escribe nada, para no pisar los ajustes reales.
+            MostrarErrorDeGuardado();
+            return false;
+        }
+
         try
         {
             _almacen.Guardar(nuevos);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            ErrorPalabra = Textos.Error_PalabraSinPermisoParaGuardar;
-            ErrorFrase = Textos.Confirmar_ErrorSinPermiso;
-            ErrorSalida = Textos.Confirmar_SalidaElegirCarpeta;
-            // Vuelve a mostrar lo guardado, sin el valor que no llegó a guardarse.
-            OnPropertyChanged(string.Empty);
+            MostrarErrorDeGuardado();
             return false;
         }
 
