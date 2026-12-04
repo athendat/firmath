@@ -226,6 +226,28 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
+    public void Ajustes_muestra_el_Tema_con_tres_RadioButton_del_mismo_grupo_enlazados_a_EsClaro_EsOscuro_y_EsSistema()
+    {
+        // Como en Windows: tres opciones en un solo grupo «Tema», cada una enlazada a su bool del ViewModel, y la sección
+        // nombrada con TemaEtiqueta para que tenga nombre accesible.
+        var pagina = XDocument.Load(Path.Combine(CarpetaMaui(), "Vistas", "AjustesPage.xaml")).Root!;
+        var radios = pagina.Descendants().Where(e => e.Name.LocalName == "RadioButton").ToList();
+
+        Assert.Equal(3, radios.Count);
+        Assert.All(radios, r => Assert.Equal("Tema", (string?)r.Attribute("GroupName")));
+        Assert.Equal(
+            new[] { "{Binding EsClaro, Mode=TwoWay}", "{Binding EsOscuro, Mode=TwoWay}", "{Binding EsSistema, Mode=TwoWay}" },
+            radios.Select(r => (string?)r.Attribute("IsChecked")).ToArray());
+        Assert.Equal(
+            new[] { "{Binding ClaroTexto}", "{Binding OscuroTexto}", "{Binding SistemaTexto}" },
+            radios.Select(r => (string?)r.Attribute("Content")).ToArray());
+        Assert.Contains("{Binding TemaEtiqueta}", File.ReadAllText(Path.Combine(CarpetaMaui(), "Vistas", "AjustesPage.xaml")));
+        Assert.True(
+            radios[0].Ancestors().Any(a => (string?)a.Attribute("SemanticProperties.Description") == "{Binding TemaEtiqueta}"),
+            "La sección Tema no tiene nombre accesible (SemanticProperties.Description con TemaEtiqueta).");
+    }
+
+    [Fact]
     public void App_aplica_el_tema_guardado_antes_de_la_primera_pantalla_y_no_fija_Claro()
     {
         // El tema lo lee el almacén de Ajustes (el mismo que el ViewModel) y lo aplica IServicioDeTema, al crear la ventana.

@@ -45,6 +45,44 @@
                         </VerticalStackLayout>
                         <BoxView HeightRequest="1" Color="{t:Token pliegue}" />
 
+                        <!-- Tema: Claro (Papel), Oscuro (Papel nocturno) o Sistema. Se aplica al momento a toda la app y se guarda. -->
+                        <VerticalStackLayout Padding="14,12" Spacing="8">
+                            <VerticalStackLayout Spacing="2">
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="15"
+                                    Text="{Binding TemaEtiqueta}" />
+                                <Label
+                                    FontSize="13"
+                                    Text="{Binding TemaAyuda}"
+                                    TextColor="{t:Token grafito-suave}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout SemanticProperties.Description="{Binding TemaEtiqueta}" Spacing="4">
+                                <RadioButton
+                                    BorderColor="{t:Token tinta}"
+                                    Content="{Binding ClaroTexto}"
+                                    GroupName="Tema"
+                                    IsChecked="{Binding EsClaro, Mode=TwoWay}"
+                                    MinimumHeightRequest="44"
+                                    TextColor="{t:Token grafito}" />
+                                <RadioButton
+                                    BorderColor="{t:Token tinta}"
+                                    Content="{Binding OscuroTexto}"
+                                    GroupName="Tema"
+                                    IsChecked="{Binding EsOscuro, Mode=TwoWay}"
+                                    MinimumHeightRequest="44"
+                                    TextColor="{t:Token grafito}" />
+                                <RadioButton
+                                    BorderColor="{t:Token tinta}"
+                                    Content="{Binding SistemaTexto}"
+                                    GroupName="Tema"
+                                    IsChecked="{Binding EsSistema, Mode=TwoWay}"
+                                    MinimumHeightRequest="44"
+                                    TextColor="{t:Token grafito}" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                        <BoxView HeightRequest="1" Color="{t:Token pliegue}" />
+
                         <VerticalStackLayout Padding="14,12" Spacing="8">
                             <VerticalStackLayout Spacing="2">
                                 <Label
