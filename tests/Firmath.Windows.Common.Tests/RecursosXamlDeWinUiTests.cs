@@ -370,10 +370,11 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     [Fact]
-    public void Colocar_pone_el_panel_de_la_derecha_en_un_ScrollViewer_y_Continuar_no_va_en_una_fila_con_estrella()
+    public void Colocar_pone_el_panel_de_la_derecha_en_un_ScrollViewer_con_los_botones_al_fondo()
     {
-        // Con 1024 × 640 la fila «*» del panel se aplasta y «Continuar» mide 2 px. El panel entero se desplaza y la fila de los
-        // botones tiene su alto natural: la fila «*» que queda, si la hay, es un espaciador vacío (#37).
+        // Con 1024 × 640 el panel de la derecha no cabe: el ScrollViewer lo desplaza entero. Los botones van en la fila «*»
+        // de la rejilla, con VerticalAlignment="Bottom": el ScrollViewer mide su contenido sin límite, así que la fila no se
+        // aplasta (la de «Continuar» mide su alto natural) y, si sobra alto, los botones se pegan al fondo (#37).
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "ColocarPage.xaml"));
         var panel = xaml.Descendants().Single(e => e.Name.LocalName == "Border" && (string?)e.Attribute("Grid.Column") == "2");
         var desplazable = panel.Elements().Single();
@@ -386,10 +387,7 @@ public sealed partial class RecursosXamlDeWinUiTests
         var boton = rejilla.Descendants().Single(e => (string?)e.Attribute("Content") == "{x:Bind ViewModel.ContinuarTexto}");
         var contenedor = boton.Ancestors().First(e => e.Attribute("Grid.Row") is not null);
         Assert.Same(rejilla, contenedor.Parent);
-
-        var filas = rejilla.Elements().Single(e => e.Name.LocalName == "Grid.RowDefinitions").Elements().ToList();
-        var indice = int.Parse((string)contenedor.Attribute("Grid.Row")!, CultureInfo.InvariantCulture);
-        Assert.DoesNotContain("*", (string?)filas[indice].Attribute("Height") ?? "");
+        Assert.Equal("Bottom", (string?)contenedor.Attribute("VerticalAlignment"));
     }
 
     [Fact]

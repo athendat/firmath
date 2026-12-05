@@ -387,7 +387,9 @@
                 Grid.Column="2"
                 BorderBrush="{ThemeResource pliegue}"
                 BorderThickness="1,0,0,0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
                     <Grid Padding="{StaticResource esp-6-margen}" RowSpacing="20">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -395,9 +397,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
-                            <!-- Espaciador: empuja los botones al fondo si sobra alto; si no sobra, el panel se desplaza (#37). -->
                             <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <!-- Certificación que no admite más firmas: en lacre, con la salida "Ver firmas". -->
@@ -542,30 +542,30 @@
                                     AutomationProperties.LiveSetting="Assertive"
                                     ColumnSpacing="{StaticResource esp-2}"
                                     Visibility="{x:Bind ViewModel.EncimaDeOtraFirma, Mode=OneWay}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <FontIcon
-                                            VerticalAlignment="Top"
-                                            Margin="0,3,0,0"
-                                            FontSize="13"
-                                            Foreground="{ThemeResource lacre}"
-                                            Glyph="&#xE783;" />
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            FontSize="13"
-                                            Foreground="{ThemeResource lacre}"
-                                            Style="{StaticResource cuerpo}"
-                                            Text="{x:Bind ViewModel.AyudaEncima}"
-                                            TextWrapping="Wrap" />
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon
+                                        VerticalAlignment="Top"
+                                        Margin="0,3,0,0"
+                                        FontSize="13"
+                                        Foreground="{ThemeResource lacre}"
+                                        Glyph="&#xE783;" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        FontSize="13"
+                                        Foreground="{ThemeResource lacre}"
+                                        Style="{StaticResource cuerpo}"
+                                        Text="{x:Bind ViewModel.AyudaEncima}"
+                                        TextWrapping="Wrap" />
                                 </Grid>
                             </Grid>
                         </StackPanel>
 
                         <!-- Continuar (solo con la apariencia colocada o la firma invisible) y Atrás. -->
                         <StackPanel
-                            Grid.Row="6"
+                            Grid.Row="5"
                             VerticalAlignment="Bottom"
                             Spacing="10">
                             <Button
