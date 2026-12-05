@@ -64,12 +64,11 @@
                 x:Name="Lista"
                 ItemsSource="{x:Bind ViewModel.Certificados, Mode=OneWay}"
                 TabFocusNavigation="Local">
+                <!-- Una columna: cada tarjeta mide lo que necesita su contenido (no un alto común que la recorte). -->
                 <ItemsRepeater.Layout>
-                    <UniformGridLayout
-                        ItemsStretch="Fill"
-                        MinColumnSpacing="16"
-                        MinItemWidth="380"
-                        MinRowSpacing="16" />
+                    <StackLayout
+                        Orientation="Vertical"
+                        Spacing="16" />
                 </ItemsRepeater.Layout>
                 <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="vm:CertificadoItem">

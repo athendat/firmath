@@ -445,6 +445,21 @@ public sealed partial class RecursosXamlDeWinUiTests
         }
     }
 
+    [Fact]
+    public void La_lista_de_certificados_apila_las_tarjetas_con_su_alto_y_no_usa_UniformGridLayout()
+    {
+        // UniformGridLayout da a todas las tarjetas el mismo alto: la tarjeta predeterminada, más alta, se recorta. Una pila
+        // vertical deja que cada tarjeta mida lo que su contenido necesita (#37).
+        var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "CertificadosPage.xaml"));
+        Assert.DoesNotContain(xaml.Descendants(), e => e.Name.LocalName == "UniformGridLayout");
+
+        var lista = xaml.Descendants().Single(e => e.Name.LocalName == "ItemsRepeater"
+            && (string?)e.Attribute(EspacioXaml + "Name") == "Lista");
+        var disposicion = lista.Elements().Single(e => e.Name.LocalName == "ItemsRepeater.Layout").Elements().Single();
+        Assert.Equal("StackLayout", disposicion.Name.LocalName);
+        Assert.Equal("Vertical", (string?)disposicion.Attribute("Orientation"));
+    }
+
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
 
     [Fact]
