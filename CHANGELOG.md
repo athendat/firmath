@@ -10,7 +10,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Firmado ya no afirma que la firma es válida: el sello dice solo «FIRMADO», porque la validez la comprueba Verificar y depende de la autoridad del certificado (#31).
 
-- Windows: al encoger la ventana, «Continuar» de Colocar ya no se aplasta (el panel se desplaza), las notas con icono parten la línea dentro de su tarjeta y las muestras de letra de Escribir reducen el nombre en lugar de cortarlo (#37).
+- Windows: al encoger la ventana, «Continuar» de Colocar ya no se aplasta (el panel se desplaza), las tarjetas de Mis certificados crecen con su contenido, las notas con icono parten la línea dentro de su tarjeta y las muestras de letra de Escribir reducen el nombre en lugar de cortarlo (#37).
 
 ## [1.0.0-rc.2] - 2026-12-05
 
