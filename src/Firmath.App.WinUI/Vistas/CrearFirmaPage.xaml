@@ -240,14 +240,17 @@
                                 RequestedTheme="Light"
                                 Style="{StaticResource EstiloRadio}">
                                 <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
-                                    <Viewbox HorizontalAlignment="Stretch" Margin="8,0" Stretch="Uniform" StretchDirection="DownOnly">
+                                    <Viewbox
+                                        HorizontalAlignment="Stretch"
+                                        Margin="8,0"
+                                        Stretch="Uniform"
+                                        StretchDirection="DownOnly">
                                         <TextBlock
                                             HorizontalAlignment="Center"
                                             FontFamily="{StaticResource fuente-caveat}"
                                             FontSize="34"
                                             Foreground="{ThemeResource tinta-marca}"
-                                            Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
-                                        />
+                                            Text="{x:Bind ViewModel.Nombre, Mode=OneWay}" />
                                     </Viewbox>
                                     <TextBlock
                                         HorizontalAlignment="Center"
@@ -263,14 +266,17 @@
                                 RequestedTheme="Light"
                                 Style="{StaticResource EstiloRadio}">
                                 <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
-                                    <Viewbox HorizontalAlignment="Stretch" Margin="8,0" Stretch="Uniform" StretchDirection="DownOnly">
+                                    <Viewbox
+                                        HorizontalAlignment="Stretch"
+                                        Margin="8,0"
+                                        Stretch="Uniform"
+                                        StretchDirection="DownOnly">
                                         <TextBlock
                                             HorizontalAlignment="Center"
                                             FontFamily="{StaticResource fuente-nothing-you-could-do}"
                                             FontSize="24"
                                             Foreground="{ThemeResource tinta-marca}"
-                                            Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
-                                        />
+                                            Text="{x:Bind ViewModel.Nombre, Mode=OneWay}" />
                                     </Viewbox>
                                     <TextBlock
                                         HorizontalAlignment="Center"
@@ -286,14 +292,17 @@
                                 RequestedTheme="Light"
                                 Style="{StaticResource EstiloRadio}">
                                 <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
-                                    <Viewbox HorizontalAlignment="Stretch" Margin="8,0" Stretch="Uniform" StretchDirection="DownOnly">
+                                    <Viewbox
+                                        HorizontalAlignment="Stretch"
+                                        Margin="8,0"
+                                        Stretch="Uniform"
+                                        StretchDirection="DownOnly">
                                         <TextBlock
                                             HorizontalAlignment="Center"
                                             FontFamily="{StaticResource fuente-reenie-beanie}"
                                             FontSize="38"
                                             Foreground="{ThemeResource tinta-marca}"
-                                            Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
-                                        />
+                                            Text="{x:Bind ViewModel.Nombre, Mode=OneWay}" />
                                     </Viewbox>
                                     <TextBlock
                                         HorizontalAlignment="Center"
