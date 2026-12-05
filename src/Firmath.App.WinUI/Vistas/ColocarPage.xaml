@@ -538,24 +538,28 @@
                                     Style="{StaticResource cuerpo}"
                                     Text="{x:Bind ViewModel.AyudaEncima}"
                                     Visibility="{x:Bind local:Vista.Oculto(ViewModel.EncimaDeOtraFirma), Mode=OneWay}" />
-                                <StackPanel
+                                <Grid
                                     AutomationProperties.LiveSetting="Assertive"
-                                    Orientation="Horizontal"
-                                    Spacing="{StaticResource esp-2}"
+                                    ColumnSpacing="{StaticResource esp-2}"
                                     Visibility="{x:Bind ViewModel.EncimaDeOtraFirma, Mode=OneWay}">
-                                    <FontIcon
-                                        VerticalAlignment="Top"
-                                        Margin="0,3,0,0"
-                                        FontSize="13"
-                                        Foreground="{ThemeResource lacre}"
-                                        Glyph="&#xE783;" />
-                                    <TextBlock
-                                        MaxWidth="228"
-                                        FontSize="13"
-                                        Foreground="{ThemeResource lacre}"
-                                        Style="{StaticResource cuerpo}"
-                                        Text="{x:Bind ViewModel.AyudaEncima}" />
-                                </StackPanel>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon
+                                            VerticalAlignment="Top"
+                                            Margin="0,3,0,0"
+                                            FontSize="13"
+                                            Foreground="{ThemeResource lacre}"
+                                            Glyph="&#xE783;" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            FontSize="13"
+                                            Foreground="{ThemeResource lacre}"
+                                            Style="{StaticResource cuerpo}"
+                                            Text="{x:Bind ViewModel.AyudaEncima}"
+                                            TextWrapping="Wrap" />
+                                </Grid>
                             </Grid>
                         </StackPanel>
 

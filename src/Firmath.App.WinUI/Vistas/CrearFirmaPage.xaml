@@ -344,17 +344,22 @@
                             </Button>
                         </Grid>
                         <Border Padding="14,12" Style="{StaticResource superficie}">
-                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
+                            <Grid ColumnSpacing="{StaticResource esp-3}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
                                 <FontIcon
                                     VerticalAlignment="Top"
                                     FontSize="18"
                                     Foreground="{ThemeResource tinta}"
                                     Glyph="&#xE946;" />
                                 <TextBlock
-                                    MaxWidth="520"
+                                    Grid.Column="1"
                                     Style="{StaticResource cuerpo}"
-                                    Text="{x:Bind ViewModel.ImagenAviso}" />
-                            </StackPanel>
+                                    Text="{x:Bind ViewModel.ImagenAviso}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
                         </Border>
                     </StackPanel>
                 </StackPanel>
