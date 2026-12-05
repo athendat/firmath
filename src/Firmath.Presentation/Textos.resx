@@ -240,9 +240,6 @@
   <data name="Firmado_SelloPalabra" xml:space="preserve">
     <value>FIRMADO</value>
   </data>
-  <data name="Firmado_SelloComplemento" xml:space="preserve">
-    <value>y válido</value>
-  </data>
   <data name="Firmado_Garantia" xml:space="preserve">
     <value>Guardamos una copia nueva; tu original sigue igual.</value>
   </data>

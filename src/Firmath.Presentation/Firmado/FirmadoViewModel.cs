@@ -43,8 +43,6 @@ public sealed partial class FirmadoViewModel(
 
     public string SelloPalabra { get; } = Textos.Firmado_SelloPalabra;
 
-    public string SelloComplemento { get; } = Textos.Firmado_SelloComplemento;
-
     public string Garantia { get; } = Textos.Firmado_Garantia;
 
     public string AbrirPdfTexto { get; } = Textos.Firmado_AbrirPdf;
