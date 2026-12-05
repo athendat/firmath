@@ -56,11 +56,6 @@
                                 FontWeight="Bold"
                                 Foreground="{ThemeResource sello-valido}"
                                 Text="{x:Bind ViewModel.SelloPalabra}" />
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                Foreground="{ThemeResource sello-valido}"
-                                Style="{StaticResource nota}"
-                                Text="{x:Bind ViewModel.SelloComplemento}" />
                         </StackPanel>
                     </Border>
                 </Grid>
