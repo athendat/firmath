@@ -30,8 +30,12 @@
     <!-- Letra: Segoe UI Variable en la interfaz (Segoe UI en Windows 10), Segoe Fluent Icons en los
          iconos y Fraunces en los títulos y en la palabra FIRMATH. Las manuscritas son para el nombre
          escrito de la firma. Todas las incluidas son OFL (Assets/Fuentes/Licencias). -->
-    <FontFamily x:Key="fuente-serif">ms-appx:///Assets/Fuentes/Fraunces-Medium.ttf#Fraunces Medium</FontFamily>
-    <FontFamily x:Key="fuente-marca">ms-appx:///Assets/Fuentes/Fraunces-SemiBold.ttf#Fraunces SemiBold</FontFamily>
+    <!-- Fraunces: las instancias estáticas se llaman «Fraunces Medium» y «Fraunces SemiBold», pero el
+         DirectWrite de Windows 10 las agrupa bajo la familia «Fraunces» y el nombre con el grosor no
+         resuelve ahí (#80). La segunda entrada de cada lista es la reserva: el mismo archivo con el
+         nombre de familia. En Windows 11 resuelve la primera. -->
+    <FontFamily x:Key="fuente-serif">ms-appx:///Assets/Fuentes/Fraunces-Medium.ttf#Fraunces Medium, ms-appx:///Assets/Fuentes/Fraunces-Medium.ttf#Fraunces</FontFamily>
+    <FontFamily x:Key="fuente-marca">ms-appx:///Assets/Fuentes/Fraunces-SemiBold.ttf#Fraunces SemiBold, ms-appx:///Assets/Fuentes/Fraunces-SemiBold.ttf#Fraunces</FontFamily>
     <FontFamily x:Key="fuente-caveat">ms-appx:///Assets/Fuentes/Caveat-Regular.ttf#Caveat</FontFamily>
     <FontFamily x:Key="fuente-nothing-you-could-do">ms-appx:///Assets/Fuentes/NothingYouCouldDo.ttf#Nothing You Could Do</FontFamily>
     <FontFamily x:Key="fuente-reenie-beanie">ms-appx:///Assets/Fuentes/ReenieBeanie.ttf#Reenie Beanie</FontFamily>
