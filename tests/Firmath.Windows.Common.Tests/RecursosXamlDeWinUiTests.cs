@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
@@ -366,6 +367,82 @@ public sealed partial class RecursosXamlDeWinUiTests
             && e.Ancestors().Any(a => (string?)a.Attribute("Height") == "76"));
         AfirmarEnPapelClaro(tarjeta);
         AfirmarFondoDePapel(tarjeta);
+    }
+
+    [Fact]
+    public void Colocar_pone_el_panel_de_la_derecha_en_un_ScrollViewer_y_Continuar_no_va_en_una_fila_con_estrella()
+    {
+        // Con 1024 × 640 la fila «*» del panel se aplasta y «Continuar» mide 2 px. El panel entero se desplaza y la fila de los
+        // botones tiene su alto natural: la fila «*» que queda, si la hay, es un espaciador vacío (#37).
+        var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "ColocarPage.xaml"));
+        var panel = xaml.Descendants().Single(e => e.Name.LocalName == "Border" && (string?)e.Attribute("Grid.Column") == "2");
+        var desplazable = panel.Elements().Single();
+        Assert.Equal("ScrollViewer", desplazable.Name.LocalName);
+        Assert.Equal("Auto", (string?)desplazable.Attribute("VerticalScrollBarVisibility"));
+        Assert.Equal("Disabled", (string?)desplazable.Attribute("HorizontalScrollBarVisibility"));
+
+        var rejilla = desplazable.Elements().Single();
+        Assert.Equal("Grid", rejilla.Name.LocalName);
+        var boton = rejilla.Descendants().Single(e => (string?)e.Attribute("Content") == "{x:Bind ViewModel.ContinuarTexto}");
+        var contenedor = boton.Ancestors().First(e => e.Attribute("Grid.Row") is not null);
+        Assert.Same(rejilla, contenedor.Parent);
+
+        var filas = rejilla.Elements().Single(e => e.Name.LocalName == "Grid.RowDefinitions").Elements().ToList();
+        var indice = int.Parse((string)contenedor.Attribute("Grid.Row")!, CultureInfo.InvariantCulture);
+        Assert.DoesNotContain("*", (string?)filas[indice].Attribute("Height") ?? "");
+    }
+
+    [Fact]
+    public void Continuar_de_Colocar_mide_al_menos_40_de_alto()
+    {
+        // El botón principal de Colocar tiene que poder pulsarse a 1024 × 640: 40 px de alto como mínimo (#37).
+        var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "ColocarPage.xaml"));
+        var boton = xaml.Descendants().Single(e => (string?)e.Attribute("Content") == "{x:Bind ViewModel.ContinuarTexto}");
+        var minimo = (string?)boton.Attribute("MinHeight") ?? (string?)boton.Attribute("Height") ?? "0";
+        Assert.True(double.Parse(minimo, CultureInfo.InvariantCulture) >= 40, $"«Continuar» mide {minimo}, debe medir al menos 40.");
+    }
+
+    [Fact]
+    public void Ningun_TextBlock_con_MaxWidth_va_directo_en_un_StackPanel_horizontal()
+    {
+        // Un TextBlock dentro de un StackPanel horizontal no tiene ancho acotado: MaxWidth no lo parte y el texto se corta
+        // por el borde de la tarjeta. Va en una Grid de columnas con TextWrapping="Wrap" (#37).
+        var infractores = new List<string>();
+        foreach (var archivo in ArchivosXaml())
+        {
+            var xaml = XDocument.Load(archivo, LoadOptions.SetLineInfo);
+            foreach (var texto in xaml.Descendants().Where(e => e.Name.LocalName == "TextBlock" && e.Attribute("MaxWidth") is not null))
+            {
+                var padre = texto.Parent;
+                if (padre is not null && padre.Name.LocalName == "StackPanel" && (string?)padre.Attribute("Orientation") == "Horizontal")
+                {
+                    infractores.Add($"{Path.GetFileName(archivo)} (línea {((IXmlLineInfo)texto).LineNumber})");
+                }
+            }
+        }
+
+        Assert.True(infractores.Count == 0, "TextBlock con MaxWidth dentro de un StackPanel horizontal: " + string.Join(", ", infractores));
+    }
+
+    [Fact]
+    public void Las_muestras_de_letra_no_cortan_el_nombre_y_lo_reducen_en_un_Viewbox()
+    {
+        // Las muestras de letra de Crear firma no cortan el nombre con «…»: el nombre va en un Viewbox que solo reduce (#37).
+        var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "CrearFirmaPage.xaml"));
+        var muestras = xaml.Descendants()
+            .Where(e => e.Name.LocalName == "RadioButton" && (string?)e.Attribute("Style") == "{StaticResource EstiloRadio}")
+            .ToList();
+
+        Assert.Equal(3, muestras.Count);
+        foreach (var muestra in muestras)
+        {
+            var nombre = muestra.Descendants().Single(e => e.Name.LocalName == "TextBlock"
+                && (string?)e.Attribute("Text") == "{x:Bind ViewModel.Nombre, Mode=OneWay}");
+            Assert.Null(nombre.Attribute("TextTrimming"));
+            Assert.Contains(nombre.Ancestors(), e => e.Name.LocalName == "Viewbox"
+                && (string?)e.Attribute("StretchDirection") == "DownOnly"
+                && (string?)e.Attribute("Stretch") == "Uniform");
+        }
     }
 
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);
