@@ -64,12 +64,11 @@
                 x:Name="Lista"
                 ItemsSource="{x:Bind ViewModel.Certificados, Mode=OneWay}"
                 TabFocusNavigation="Local">
+                <!-- Una columna: cada tarjeta mide lo que necesita su contenido (no un alto común que la recorte). -->
                 <ItemsRepeater.Layout>
-                    <UniformGridLayout
-                        ItemsStretch="Fill"
-                        MinColumnSpacing="16"
-                        MinItemWidth="380"
-                        MinRowSpacing="16" />
+                    <StackLayout
+                        Orientation="Vertical"
+                        Spacing="16" />
                 </ItemsRepeater.Layout>
                 <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="vm:CertificadoItem">
@@ -109,30 +108,39 @@
                                     </Border>
                                 </Grid>
 
-                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
-                                    <FontIcon
-                                        VerticalAlignment="Top"
-                                        FontSize="16"
-                                        Foreground="{ThemeResource sello-valido}"
-                                        Glyph="&#xE73E;"
-                                        Visibility="{x:Bind EsVigente}" />
-                                    <FontIcon
-                                        VerticalAlignment="Top"
-                                        FontSize="16"
-                                        Foreground="{ThemeResource ambar}"
-                                        Glyph="&#xE7BA;"
-                                        Visibility="{x:Bind EsAmbar}" />
-                                    <FontIcon
-                                        VerticalAlignment="Top"
-                                        FontSize="16"
-                                        Foreground="{ThemeResource lacre}"
-                                        Glyph="&#xE711;"
-                                        Visibility="{x:Bind EsVencido}" />
-                                    <TextBlock MaxWidth="320" Style="{StaticResource cuerpo}">
+                                <Grid ColumnSpacing="{StaticResource esp-2}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid VerticalAlignment="Top">
+                                        <FontIcon
+                                            VerticalAlignment="Top"
+                                            FontSize="16"
+                                            Foreground="{ThemeResource sello-valido}"
+                                            Glyph="&#xE73E;"
+                                            Visibility="{x:Bind EsVigente}" />
+                                        <FontIcon
+                                            VerticalAlignment="Top"
+                                            FontSize="16"
+                                            Foreground="{ThemeResource ambar}"
+                                            Glyph="&#xE7BA;"
+                                            Visibility="{x:Bind EsAmbar}" />
+                                        <FontIcon
+                                            VerticalAlignment="Top"
+                                            FontSize="16"
+                                            Foreground="{ThemeResource lacre}"
+                                            Glyph="&#xE711;"
+                                            Visibility="{x:Bind EsVencido}" />
+                                    </Grid>
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Style="{StaticResource cuerpo}"
+                                        TextWrapping="Wrap">
                                         <Run FontWeight="SemiBold" Text="{x:Bind Palabra}" /><Run FontWeight="SemiBold" Text="." />
                                         <Run Text="{x:Bind Texto}" />
                                     </TextBlock>
-                                </StackPanel>
+                                </Grid>
 
                                 <StackPanel
                                     Padding="0,6,0,0"

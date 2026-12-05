@@ -240,13 +240,18 @@
                                 RequestedTheme="Light"
                                 Style="{StaticResource EstiloRadio}">
                                 <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
-                                    <TextBlock
-                                        HorizontalAlignment="Center"
-                                        FontFamily="{StaticResource fuente-caveat}"
-                                        FontSize="34"
-                                        Foreground="{ThemeResource tinta-marca}"
-                                        Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
-                                        TextTrimming="CharacterEllipsis" />
+                                    <Viewbox
+                                        HorizontalAlignment="Stretch"
+                                        Margin="8,0"
+                                        Stretch="Uniform"
+                                        StretchDirection="DownOnly">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontFamily="{StaticResource fuente-caveat}"
+                                            FontSize="34"
+                                            Foreground="{ThemeResource tinta-marca}"
+                                            Text="{x:Bind ViewModel.Nombre, Mode=OneWay}" />
+                                    </Viewbox>
                                     <TextBlock
                                         HorizontalAlignment="Center"
                                         Style="{StaticResource nota}"
@@ -261,13 +266,18 @@
                                 RequestedTheme="Light"
                                 Style="{StaticResource EstiloRadio}">
                                 <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
-                                    <TextBlock
-                                        HorizontalAlignment="Center"
-                                        FontFamily="{StaticResource fuente-nothing-you-could-do}"
-                                        FontSize="24"
-                                        Foreground="{ThemeResource tinta-marca}"
-                                        Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
-                                        TextTrimming="CharacterEllipsis" />
+                                    <Viewbox
+                                        HorizontalAlignment="Stretch"
+                                        Margin="8,0"
+                                        Stretch="Uniform"
+                                        StretchDirection="DownOnly">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontFamily="{StaticResource fuente-nothing-you-could-do}"
+                                            FontSize="24"
+                                            Foreground="{ThemeResource tinta-marca}"
+                                            Text="{x:Bind ViewModel.Nombre, Mode=OneWay}" />
+                                    </Viewbox>
                                     <TextBlock
                                         HorizontalAlignment="Center"
                                         Style="{StaticResource nota}"
@@ -282,13 +292,18 @@
                                 RequestedTheme="Light"
                                 Style="{StaticResource EstiloRadio}">
                                 <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
-                                    <TextBlock
-                                        HorizontalAlignment="Center"
-                                        FontFamily="{StaticResource fuente-reenie-beanie}"
-                                        FontSize="38"
-                                        Foreground="{ThemeResource tinta-marca}"
-                                        Text="{x:Bind ViewModel.Nombre, Mode=OneWay}"
-                                        TextTrimming="CharacterEllipsis" />
+                                    <Viewbox
+                                        HorizontalAlignment="Stretch"
+                                        Margin="8,0"
+                                        Stretch="Uniform"
+                                        StretchDirection="DownOnly">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontFamily="{StaticResource fuente-reenie-beanie}"
+                                            FontSize="38"
+                                            Foreground="{ThemeResource tinta-marca}"
+                                            Text="{x:Bind ViewModel.Nombre, Mode=OneWay}" />
+                                    </Viewbox>
                                     <TextBlock
                                         HorizontalAlignment="Center"
                                         Style="{StaticResource nota}"
@@ -344,17 +359,22 @@
                             </Button>
                         </Grid>
                         <Border Padding="14,12" Style="{StaticResource superficie}">
-                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
+                            <Grid ColumnSpacing="{StaticResource esp-3}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
                                 <FontIcon
                                     VerticalAlignment="Top"
                                     FontSize="18"
                                     Foreground="{ThemeResource tinta}"
                                     Glyph="&#xE946;" />
                                 <TextBlock
-                                    MaxWidth="520"
+                                    Grid.Column="1"
                                     Style="{StaticResource cuerpo}"
-                                    Text="{x:Bind ViewModel.ImagenAviso}" />
-                            </StackPanel>
+                                    Text="{x:Bind ViewModel.ImagenAviso}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
                         </Border>
                     </StackPanel>
                 </StackPanel>

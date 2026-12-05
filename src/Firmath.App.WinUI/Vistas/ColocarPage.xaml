@@ -387,191 +387,200 @@
                 Grid.Column="2"
                 BorderBrush="{ThemeResource pliegue}"
                 BorderThickness="1,0,0,0">
-                <Grid Padding="{StaticResource esp-6-margen}" RowSpacing="20">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+                <ScrollViewer
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+                    <Grid Padding="{StaticResource esp-6-margen}" RowSpacing="20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
 
-                    <!-- Certificación que no admite más firmas: en lacre, con la salida "Ver firmas". -->
-                    <InfoBar
-                        IsClosable="False"
-                        IsOpen="{x:Bind ViewModel.NoAdmiteMasFirmas, Mode=OneWay}"
-                        Message="{x:Bind ViewModel.NoAdmiteFrase}"
-                        Severity="Error"
-                        Title="{x:Bind ViewModel.NoAdmitePalabra}">
-                        <InfoBar.ActionButton>
-                            <HyperlinkButton Command="{x:Bind ViewModel.VerFirmasCommand}" Content="{x:Bind ViewModel.VerFirmasTexto}" />
-                        </InfoBar.ActionButton>
-                    </InfoBar>
+                        <!-- Certificación que no admite más firmas: en lacre, con la salida "Ver firmas". -->
+                        <InfoBar
+                            IsClosable="False"
+                            IsOpen="{x:Bind ViewModel.NoAdmiteMasFirmas, Mode=OneWay}"
+                            Message="{x:Bind ViewModel.NoAdmiteFrase}"
+                            Severity="Error"
+                            Title="{x:Bind ViewModel.NoAdmitePalabra}">
+                            <InfoBar.ActionButton>
+                                <HyperlinkButton Command="{x:Bind ViewModel.VerFirmasCommand}" Content="{x:Bind ViewModel.VerFirmasTexto}" />
+                            </InfoBar.ActionButton>
+                        </InfoBar>
 
-                    <!-- "Este PDF ya tiene 1 firma válida de Juan Ramos Gil. Ver firmas", en el color de su estado. -->
-                    <Grid Grid.Row="1" Visibility="{x:Bind local:Vista.VisibleSiNo(ViewModel.HayAvisoDeFirmas, ViewModel.NoAdmiteMasFirmas), Mode=OneWay}">
-                        <Border
-                            Background="{ThemeResource papel-hoja}"
-                            BorderBrush="{ThemeResource sello-valido}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Visibility="{x:Bind local:Vista.EsValida(ViewModel.AvisoEstado), Mode=OneWay}" />
-                        <Border
-                            Background="{ThemeResource papel-hoja}"
-                            BorderBrush="{ThemeResource ambar}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Visibility="{x:Bind local:Vista.EsNoComprobada(ViewModel.AvisoEstado), Mode=OneWay}" />
-                        <Border
-                            Background="{ThemeResource papel-hoja}"
-                            BorderBrush="{ThemeResource lacre}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Visibility="{x:Bind local:Vista.EsRechazada(ViewModel.AvisoEstado), Mode=OneWay}" />
-                        <Grid Padding="12" ColumnSpacing="10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid Margin="0,1,0,0" VerticalAlignment="Top">
-                                <FontIcon
-                                    FontSize="18"
-                                    Foreground="{ThemeResource sello-valido}"
-                                    Glyph="&#xE930;"
-                                    Visibility="{x:Bind local:Vista.EsValida(ViewModel.AvisoEstado), Mode=OneWay}" />
-                                <FontIcon
-                                    FontSize="18"
-                                    Foreground="{ThemeResource ambar}"
-                                    Glyph="&#xE783;"
-                                    Visibility="{x:Bind local:Vista.EsNoComprobada(ViewModel.AvisoEstado), Mode=OneWay}" />
-                                <FontIcon
-                                    FontSize="18"
-                                    Foreground="{ThemeResource lacre}"
-                                    Glyph="&#xEA39;"
-                                    Visibility="{x:Bind local:Vista.EsRechazada(ViewModel.AvisoEstado), Mode=OneWay}" />
-                            </Grid>
-                            <Grid Grid.Column="1">
-                                <TextBlock
-                                    FontSize="13"
-                                    LineHeight="19"
-                                    TextWrapping="Wrap"
-                                    Visibility="{x:Bind local:Vista.EsValida(ViewModel.AvisoEstado), Mode=OneWay}">
-                                    <Run Text="{x:Bind ViewModel.AvisoAntes, Mode=OneWay}" /><Run FontWeight="SemiBold" Foreground="{ThemeResource sello-valido}" Text="{x:Bind ViewModel.AvisoDestacado, Mode=OneWay}" /><Run Text="{x:Bind ViewModel.AvisoDespues, Mode=OneWay}" /><Hyperlink Click="VerFirmas_Click"><Run Text="{x:Bind ViewModel.VerFirmasTexto}" /></Hyperlink>
-                                </TextBlock>
-                                <TextBlock
-                                    FontSize="13"
-                                    LineHeight="19"
-                                    TextWrapping="Wrap"
-                                    Visibility="{x:Bind local:Vista.EsNoComprobada(ViewModel.AvisoEstado), Mode=OneWay}">
-                                    <Run Text="{x:Bind ViewModel.AvisoAntes, Mode=OneWay}" /><Run FontWeight="SemiBold" Foreground="{ThemeResource ambar}" Text="{x:Bind ViewModel.AvisoDestacado, Mode=OneWay}" /><Run Text="{x:Bind ViewModel.AvisoDespues, Mode=OneWay}" /><Hyperlink Click="VerFirmas_Click"><Run Text="{x:Bind ViewModel.VerFirmasTexto}" /></Hyperlink>
-                                </TextBlock>
-                                <TextBlock
-                                    FontSize="13"
-                                    LineHeight="19"
-                                    TextWrapping="Wrap"
-                                    Visibility="{x:Bind local:Vista.EsRechazada(ViewModel.AvisoEstado), Mode=OneWay}">
-                                    <Run Text="{x:Bind ViewModel.AvisoAntes, Mode=OneWay}" /><Run FontWeight="SemiBold" Foreground="{ThemeResource lacre}" Text="{x:Bind ViewModel.AvisoDestacado, Mode=OneWay}" /><Run Text="{x:Bind ViewModel.AvisoDespues, Mode=OneWay}" /><Hyperlink Click="VerFirmas_Click"><Run Text="{x:Bind ViewModel.VerFirmasTexto}" /></Hyperlink>
-                                </TextBlock>
+                        <!-- "Este PDF ya tiene 1 firma válida de Juan Ramos Gil. Ver firmas", en el color de su estado. -->
+                        <Grid Grid.Row="1" Visibility="{x:Bind local:Vista.VisibleSiNo(ViewModel.HayAvisoDeFirmas, ViewModel.NoAdmiteMasFirmas), Mode=OneWay}">
+                            <Border
+                                Background="{ThemeResource papel-hoja}"
+                                BorderBrush="{ThemeResource sello-valido}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Visibility="{x:Bind local:Vista.EsValida(ViewModel.AvisoEstado), Mode=OneWay}" />
+                            <Border
+                                Background="{ThemeResource papel-hoja}"
+                                BorderBrush="{ThemeResource ambar}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Visibility="{x:Bind local:Vista.EsNoComprobada(ViewModel.AvisoEstado), Mode=OneWay}" />
+                            <Border
+                                Background="{ThemeResource papel-hoja}"
+                                BorderBrush="{ThemeResource lacre}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Visibility="{x:Bind local:Vista.EsRechazada(ViewModel.AvisoEstado), Mode=OneWay}" />
+                            <Grid Padding="12" ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid Margin="0,1,0,0" VerticalAlignment="Top">
+                                    <FontIcon
+                                        FontSize="18"
+                                        Foreground="{ThemeResource sello-valido}"
+                                        Glyph="&#xE930;"
+                                        Visibility="{x:Bind local:Vista.EsValida(ViewModel.AvisoEstado), Mode=OneWay}" />
+                                    <FontIcon
+                                        FontSize="18"
+                                        Foreground="{ThemeResource ambar}"
+                                        Glyph="&#xE783;"
+                                        Visibility="{x:Bind local:Vista.EsNoComprobada(ViewModel.AvisoEstado), Mode=OneWay}" />
+                                    <FontIcon
+                                        FontSize="18"
+                                        Foreground="{ThemeResource lacre}"
+                                        Glyph="&#xEA39;"
+                                        Visibility="{x:Bind local:Vista.EsRechazada(ViewModel.AvisoEstado), Mode=OneWay}" />
+                                </Grid>
+                                <Grid Grid.Column="1">
+                                    <TextBlock
+                                        FontSize="13"
+                                        LineHeight="19"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind local:Vista.EsValida(ViewModel.AvisoEstado), Mode=OneWay}">
+                                        <Run Text="{x:Bind ViewModel.AvisoAntes, Mode=OneWay}" /><Run FontWeight="SemiBold" Foreground="{ThemeResource sello-valido}" Text="{x:Bind ViewModel.AvisoDestacado, Mode=OneWay}" /><Run Text="{x:Bind ViewModel.AvisoDespues, Mode=OneWay}" /><Hyperlink Click="VerFirmas_Click"><Run Text="{x:Bind ViewModel.VerFirmasTexto}" /></Hyperlink>
+                                    </TextBlock>
+                                    <TextBlock
+                                        FontSize="13"
+                                        LineHeight="19"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind local:Vista.EsNoComprobada(ViewModel.AvisoEstado), Mode=OneWay}">
+                                        <Run Text="{x:Bind ViewModel.AvisoAntes, Mode=OneWay}" /><Run FontWeight="SemiBold" Foreground="{ThemeResource ambar}" Text="{x:Bind ViewModel.AvisoDestacado, Mode=OneWay}" /><Run Text="{x:Bind ViewModel.AvisoDespues, Mode=OneWay}" /><Hyperlink Click="VerFirmas_Click"><Run Text="{x:Bind ViewModel.VerFirmasTexto}" /></Hyperlink>
+                                    </TextBlock>
+                                    <TextBlock
+                                        FontSize="13"
+                                        LineHeight="19"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind local:Vista.EsRechazada(ViewModel.AvisoEstado), Mode=OneWay}">
+                                        <Run Text="{x:Bind ViewModel.AvisoAntes, Mode=OneWay}" /><Run FontWeight="SemiBold" Foreground="{ThemeResource lacre}" Text="{x:Bind ViewModel.AvisoDestacado, Mode=OneWay}" /><Run Text="{x:Bind ViewModel.AvisoDespues, Mode=OneWay}" /><Hyperlink Click="VerFirmas_Click"><Run Text="{x:Bind ViewModel.VerFirmasTexto}" /></Hyperlink>
+                                    </TextBlock>
+                                </Grid>
                             </Grid>
                         </Grid>
-                    </Grid>
 
-                    <!-- Tu firma y Cambiar apariencia. -->
-                    <StackPanel Grid.Row="2" Spacing="10">
-                        <TextBlock
-                            FontSize="15"
-                            Style="{StaticResource cuerpo-fuerte}"
-                            Text="{x:Bind ViewModel.TuFirmaTitulo}" />
-                        <!-- Papel real: la tarjeta «Tu firma» enseña la apariencia sobre papel claro, con cualquier tema (#55). -->
+                        <!-- Tu firma y Cambiar apariencia. -->
+                        <StackPanel Grid.Row="2" Spacing="10">
+                            <TextBlock
+                                FontSize="15"
+                                Style="{StaticResource cuerpo-fuerte}"
+                                Text="{x:Bind ViewModel.TuFirmaTitulo}" />
+                            <!-- Papel real: la tarjeta «Tu firma» enseña la apariencia sobre papel claro, con cualquier tema (#55). -->
+                            <Border
+                                Height="76"
+                                RequestedTheme="Light"
+                                Padding="{StaticResource esp-2-margen}"
+                                Background="{ThemeResource papel-hoja}"
+                                BorderBrush="{ThemeResource pliegue}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <Image Source="{x:Bind local:Vista.ImagenDe(ViewModel.AparienciaPng), Mode=OneWay}" Stretch="Uniform" />
+                            </Border>
+                            <HyperlinkButton
+                                Padding="0"
+                                Command="{x:Bind ViewModel.CambiarAparienciaCommand}"
+                                Content="{x:Bind ViewModel.CambiarAparienciaTexto}" />
+                        </StackPanel>
+
+                        <!-- Firma invisible. -->
                         <Border
-                            Height="76"
-                            RequestedTheme="Light"
-                            Padding="{StaticResource esp-2-margen}"
-                            Background="{ThemeResource papel-hoja}"
+                            Grid.Row="3"
+                            Padding="0,16,0,0"
                             BorderBrush="{ThemeResource pliegue}"
-                            BorderThickness="1"
-                            CornerRadius="8">
-                            <Image Source="{x:Bind local:Vista.ImagenDe(ViewModel.AparienciaPng), Mode=OneWay}" Stretch="Uniform" />
+                            BorderThickness="0,1,0,0">
+                            <CheckBox
+                                AutomationProperties.HelpText="{x:Bind ViewModel.InvisibleAyuda}"
+                                IsChecked="{x:Bind ViewModel.FirmarInvisible, Mode=TwoWay}"
+                                IsEnabled="{x:Bind local:Vista.No(ViewModel.NoAdmiteMasFirmas), Mode=OneWay}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.InvisibleTexto}" />
+                                    <TextBlock
+                                        FontSize="13"
+                                        Foreground="{ThemeResource grafito-suave}"
+                                        Style="{StaticResource cuerpo}"
+                                        Text="{x:Bind ViewModel.InvisibleAyuda}" />
+                                </StackPanel>
+                            </CheckBox>
                         </Border>
-                        <HyperlinkButton
-                            Padding="0"
-                            Command="{x:Bind ViewModel.CambiarAparienciaCommand}"
-                            Content="{x:Bind ViewModel.CambiarAparienciaTexto}" />
-                    </StackPanel>
 
-                    <!-- Firma invisible. -->
-                    <Border
-                        Grid.Row="3"
-                        Padding="0,16,0,0"
-                        BorderBrush="{ThemeResource pliegue}"
-                        BorderThickness="0,1,0,0">
-                        <CheckBox
-                            AutomationProperties.HelpText="{x:Bind ViewModel.InvisibleAyuda}"
-                            IsChecked="{x:Bind ViewModel.FirmarInvisible, Mode=TwoWay}"
-                            IsEnabled="{x:Bind local:Vista.No(ViewModel.NoAdmiteMasFirmas), Mode=OneWay}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.InvisibleTexto}" />
-                                <TextBlock
-                                    FontSize="13"
-                                    Foreground="{ThemeResource grafito-suave}"
-                                    Style="{StaticResource cuerpo}"
-                                    Text="{x:Bind ViewModel.InvisibleAyuda}" />
-                            </StackPanel>
-                        </CheckBox>
-                    </Border>
-
-                    <!-- Ayudas: la segunda pasa a lacre cuando el recuadro pisa una firma existente. -->
-                    <StackPanel Grid.Row="4" Spacing="{StaticResource esp-2}">
-                        <TextBlock
-                            FontSize="13"
-                            Foreground="{ThemeResource grafito-suave}"
-                            Style="{StaticResource cuerpo}"
-                            Text="{x:Bind ViewModel.AyudaMover}" />
-                        <Grid>
+                        <!-- Ayudas: la segunda pasa a lacre cuando el recuadro pisa una firma existente. -->
+                        <StackPanel Grid.Row="4" Spacing="{StaticResource esp-2}">
                             <TextBlock
                                 FontSize="13"
                                 Foreground="{ThemeResource grafito-suave}"
                                 Style="{StaticResource cuerpo}"
-                                Text="{x:Bind ViewModel.AyudaEncima}"
-                                Visibility="{x:Bind local:Vista.Oculto(ViewModel.EncimaDeOtraFirma), Mode=OneWay}" />
-                            <StackPanel
-                                AutomationProperties.LiveSetting="Assertive"
-                                Orientation="Horizontal"
-                                Spacing="{StaticResource esp-2}"
-                                Visibility="{x:Bind ViewModel.EncimaDeOtraFirma, Mode=OneWay}">
-                                <FontIcon
-                                    VerticalAlignment="Top"
-                                    Margin="0,3,0,0"
-                                    FontSize="13"
-                                    Foreground="{ThemeResource lacre}"
-                                    Glyph="&#xE783;" />
+                                Text="{x:Bind ViewModel.AyudaMover}" />
+                            <Grid>
                                 <TextBlock
-                                    MaxWidth="228"
                                     FontSize="13"
-                                    Foreground="{ThemeResource lacre}"
+                                    Foreground="{ThemeResource grafito-suave}"
                                     Style="{StaticResource cuerpo}"
-                                    Text="{x:Bind ViewModel.AyudaEncima}" />
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
+                                    Text="{x:Bind ViewModel.AyudaEncima}"
+                                    Visibility="{x:Bind local:Vista.Oculto(ViewModel.EncimaDeOtraFirma), Mode=OneWay}" />
+                                <Grid
+                                    AutomationProperties.LiveSetting="Assertive"
+                                    ColumnSpacing="{StaticResource esp-2}"
+                                    Visibility="{x:Bind ViewModel.EncimaDeOtraFirma, Mode=OneWay}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon
+                                        VerticalAlignment="Top"
+                                        Margin="0,3,0,0"
+                                        FontSize="13"
+                                        Foreground="{ThemeResource lacre}"
+                                        Glyph="&#xE783;" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        FontSize="13"
+                                        Foreground="{ThemeResource lacre}"
+                                        Style="{StaticResource cuerpo}"
+                                        Text="{x:Bind ViewModel.AyudaEncima}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </Grid>
+                        </StackPanel>
 
-                    <!-- Continuar (solo con la apariencia colocada o la firma invisible) y Atrás. -->
-                    <StackPanel
-                        Grid.Row="5"
-                        VerticalAlignment="Bottom"
-                        Spacing="10">
-                        <Button
-                            HorizontalAlignment="Stretch"
-                            Command="{x:Bind ViewModel.ContinuarCommand}"
-                            Content="{x:Bind ViewModel.ContinuarTexto}"
-                            Style="{StaticResource AccentButtonStyle}" />
-                        <HyperlinkButton
-                            HorizontalAlignment="Center"
-                            Command="{x:Bind ViewModel.AtrasCommand}"
-                            Content="{x:Bind ViewModel.AtrasTexto}" />
-                    </StackPanel>
-                </Grid>
+                        <!-- Continuar (solo con la apariencia colocada o la firma invisible) y Atrás. -->
+                        <StackPanel
+                            Grid.Row="5"
+                            VerticalAlignment="Bottom"
+                            Spacing="10">
+                            <Button
+                                HorizontalAlignment="Stretch"
+                                Command="{x:Bind ViewModel.ContinuarCommand}"
+                                Content="{x:Bind ViewModel.ContinuarTexto}"
+                                MinHeight="40"
+                                Style="{StaticResource AccentButtonStyle}" />
+                            <HyperlinkButton
+                                HorizontalAlignment="Center"
+                                Command="{x:Bind ViewModel.AtrasCommand}"
+                                Content="{x:Bind ViewModel.AtrasTexto}" />
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
             </Border>
         </Grid>
     </Grid>
