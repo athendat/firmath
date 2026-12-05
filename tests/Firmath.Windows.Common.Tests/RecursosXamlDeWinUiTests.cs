@@ -390,6 +390,49 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Empty(mal);
     }
 
+    [Fact]
+    public void Las_fuentes_empaquetadas_con_grosor_en_el_nombre_tienen_reserva_con_la_familia_sin_grosor()
+    {
+        // Windows 10 agrupa las instancias estáticas de Fraunces bajo la familia «Fraunces», y el nombre con el
+        // grosor no resuelve ahí (#80). Por eso cada FontFamily que nombre una fuente incluida con grosor tiene que
+        // llevar, en la misma lista, el mismo archivo con el nombre sin grosor como reserva.
+        var comprobadas = new List<string>();
+        var mal = new List<string>();
+        foreach (var archivo in ArchivosXaml())
+        {
+            foreach (var recurso in XDocument.Load(archivo).Descendants()
+                         .Where(e => e.Name.LocalName == "FontFamily" && e.Attribute(EspacioXaml + "Key") is not null))
+            {
+                var clave = (string)recurso.Attribute(EspacioXaml + "Key")!;
+                var entradas = recurso.Value.Split(',')
+                    .Select(e => FuenteEmpaquetadaRegex().Match(e.Trim()))
+                    .Where(m => m.Success)
+                    .Select(m => (Archivo: m.Groups["archivo"].Value, Nombre: m.Groups["nombre"].Value))
+                    .ToList();
+
+                foreach (var (archivoFuente, nombre) in entradas)
+                {
+                    var peso = NombreConGrosorRegex().Match(nombre);
+                    if (!peso.Success)
+                    {
+                        continue;
+                    }
+
+                    var familia = peso.Groups["familia"].Value;
+                    comprobadas.Add($"{clave}: {archivoFuente}#{nombre}");
+                    if (!entradas.Any(e => e.Archivo == archivoFuente && e.Nombre == familia))
+                    {
+                        mal.Add($"{Path.GetFileName(archivo)} {clave}: falta la reserva {archivoFuente}#{familia}");
+                    }
+                }
+            }
+        }
+
+        // Sin esta comprobación la guarda pasaría en vacío si cambiaran los nombres de las fuentes.
+        Assert.NotEmpty(comprobadas);
+        Assert.Empty(mal);
+    }
+
     private static IEnumerable<string> ArchivosDeLaApp(params string[] extensiones) =>
         Directory.EnumerateFiles(CarpetaWinUi(), "*.*", SearchOption.AllDirectories)
             .Where(f => extensiones.Any(extension => f.EndsWith(extension, StringComparison.Ordinal)))
@@ -590,6 +633,12 @@ public sealed partial class RecursosXamlDeWinUiTests
 
     [GeneratedRegex(@"papel real|color fijo:", RegexOptions.IgnoreCase)]
     private static partial Regex MarcaDeColorRegex();
+
+    [GeneratedRegex(@"^ms-appx:///Assets/Fuentes/(?<archivo>[^#]+)#(?<nombre>.+)$")]
+    private static partial Regex FuenteEmpaquetadaRegex();
+
+    [GeneratedRegex(@"^(?<familia>.+?)\s+(?:Thin|ExtraLight|Light|Medium|SemiBold|Bold|ExtraBold|Black)$")]
+    private static partial Regex NombreConGrosorRegex();
 
     [GeneratedRegex(@"(?<atributo>Padding|Margin|BorderThickness)=""\{(?:ThemeResource|StaticResource)\s+(?<clave>[^\s}]+)\s*\}""")]
     private static partial Regex ThicknessRegex();
