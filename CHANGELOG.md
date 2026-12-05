@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Corregido
+
+- Firmado ya no afirma que la firma es válida: el sello dice solo «FIRMADO», porque la validez la comprueba Verificar y depende de la autoridad del certificado (#31).
+
 ## [1.0.0-rc.2] - 2026-12-05
 
 ### Corregido
