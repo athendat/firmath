@@ -16,6 +16,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Windows: en la barra lateral, el destino elegido va en tinta y negrita sobre azul lavado, sin la rayita de Fluent. La zona de arrastre de la Mesa lleva el icono del documento y recuerda que también se firma con clic derecho → Firmar con FIRMATH.
 
+- Windows: Colocar y Confirmar son una sola pantalla. La franja de arriba, con el documento, los pasos «Abrir ✓ — Colocar — Firmar» y «Cancelar», se queda fija y solo cambia de estado, con una animación breve: Colocar se marca con un check, una línea en tinta recorre el separador y Firmar pasa a ser el paso actual. Debajo se desliza el paso. Con «Efectos de animación» desactivado en Windows, nada se mueve. Confirmar sigue el diseño: título «Revisa y firma» a 34 sin «Paso 3 de 3», y una tarjeta con sombra que reúne el resumen, el certificado, la contraseña y «Guardar como», con «Atrás» a la izquierda y «Firmar documento» a la derecha.
+
 ### Corregido
 
 - Android: la pluma de la pantalla de inicio ya no sale dentro de un cuadrado (antes de Android 12) o un círculo (Android 12 o posterior) de color papel.

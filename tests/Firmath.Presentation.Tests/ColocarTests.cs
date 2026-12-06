@@ -39,11 +39,6 @@ public sealed class ColocarTests : IDisposable
         Assert.Equal([typeof(MesaViewModel), typeof(ColocarViewModel)], _e.Navegacion.Pila);
         Assert.Equal("Contrato.pdf", vm.NombreDelDocumento);
         Assert.Equal("Paso 2 de 3", vm.Etapa);
-        Assert.Equal("Pasos", vm.PasosAccesible);
-        Assert.Equal("Abrir", vm.PasoAbrir);
-        Assert.Equal("Colocar", vm.PasoColocar);
-        Assert.Equal("Firmar", vm.PasoFirmar);
-        Assert.Equal("Cancelar", vm.CancelarTexto);
         Assert.Equal("Páginas", vm.PaginasAccesible);
         Assert.Equal("Haz clic donde quieres que aparezca tu firma", vm.Pista);
         Assert.Equal("Tu firma", vm.TuFirmaTitulo);

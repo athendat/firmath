@@ -852,6 +852,9 @@
   <data name="Colocar_PasoHecho" xml:space="preserve">
     <value>, hecho</value>
   </data>
+  <data name="Pasos_Actual" xml:space="preserve">
+    <value>, paso actual</value>
+  </data>
   <data name="Colocar_PasoColocar" xml:space="preserve">
     <value>Colocar</value>
   </data>

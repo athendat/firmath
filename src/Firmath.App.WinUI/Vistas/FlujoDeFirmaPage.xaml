@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    El flujo de firma (Colocar y Confirmar) como una sola pantalla: arriba, fija, la franja de 64 px con el documento,
+    los pasos y «Cancelar»; debajo, un Frame propio donde se desliza el paso. Al pasar de Colocar a Confirmar la franja
+    no se mueve: solo cambia de estado.
+-->
+<Page
+    x:Class="Firmath.App.WinUI.Vistas.FlujoDeFirmaPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Firmath.App.WinUI.Vistas"
+    Background="Transparent">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="64" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- La franja: documento, pasos y Cancelar. -->
+        <Border BorderBrush="{ThemeResource pliegue}" BorderThickness="0,0,0,1">
+            <Grid Padding="24,0" ColumnSpacing="{StaticResource esp-4}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Una rejilla y no un StackPanel, para que el nombre largo acabe en puntos suspensivos. -->
+                <Grid VerticalAlignment="Center" ColumnSpacing="{StaticResource esp-2}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon
+                        FontSize="18"
+                        Foreground="{ThemeResource tinta}"
+                        Glyph="&#xE8A5;" />
+                    <TextBlock
+                        x:Name="NombreDelDocumento"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource cuerpo}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap" />
+                </Grid>
+
+                <local:IndicadorDePasos
+                    x:Name="Pasos"
+                    Grid.Column="1"
+                    VerticalAlignment="Center" />
+
+                <HyperlinkButton
+                    x:Name="Cancelar"
+                    Grid.Column="2"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Click="Cancelar_Click" />
+            </Grid>
+        </Border>
+
+        <Frame x:Name="Interior" Grid.Row="1" />
+    </Grid>
+</Page>
