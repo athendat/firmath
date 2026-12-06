@@ -7,6 +7,9 @@
         <item name="postSplashScreenTheme">@style/Firmath.MainTheme</item>
         <item name="windowSplashScreenBackground">@color/maui_splash_color</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/firmath_icono_de_arranque</item>
+        <!-- El sistema lee el atributo de plataforma, y Maui.SplashTheme lo fija a @drawable/maui_splash (fondo papel con
+             el PNG opaco); sin esto, el icono sale dentro de una forma clara aunque el de AndroidX sea otro. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/firmath_icono_de_arranque</item>
         <item name="android:windowSplashScreenBrandingImage">@drawable/desarrollado_por_athendat</item>
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:statusBarColor">@color/maui_splash_color</item>

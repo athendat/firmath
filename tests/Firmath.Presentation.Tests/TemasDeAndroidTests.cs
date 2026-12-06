@@ -344,6 +344,8 @@ public sealed partial class TemasDeAndroidTests
         // dentro del radio 341 de la máscara.
         var estilos = XDocument.Load(Path.Combine(CarpetaRecursosAndroid(), "values-v31", "styles.xml"));
         Assert.Equal("@drawable/firmath_icono_de_arranque", ValorDeItem(TemaDeSplash(estilos), "windowSplashScreenAnimatedIcon"));
+        // El sistema lee el atributo de plataforma; Maui.SplashTheme lo fija a maui_splash (fondo papel), así que se sobrescribe.
+        Assert.Equal("@drawable/firmath_icono_de_arranque", ValorDeItem(TemaDeSplash(estilos), "android:windowSplashScreenAnimatedIcon"));
 
         var icono = XDocument.Load(Path.Combine(CarpetaRecursosAndroid(), "drawable", "firmath_icono_de_arranque.xml")).Root!;
         Assert.Equal("inset", icono.Name.LocalName);
