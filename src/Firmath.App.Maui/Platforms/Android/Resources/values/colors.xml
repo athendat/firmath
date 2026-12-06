@@ -4,6 +4,8 @@
     <color name="colorPrimary">#1E2C6E</color>
     <color name="colorPrimaryDark">#121A45</color>
     <color name="colorAccent">#1E2C6E</color>
+    <!-- Símbolo del splash antes de Android 12 (drawable/firmath_simbolo_de_arranque): tinta de Papel. -->
+    <color name="firmath_simbolo_de_arranque">#1E2C6E</color>
     <!-- Crédito «Desarrollado por ATHENDAT» del splash: grafito-suave de Papel. -->
     <color name="firmath_credito">#6B6B72</color>
 </resources>
