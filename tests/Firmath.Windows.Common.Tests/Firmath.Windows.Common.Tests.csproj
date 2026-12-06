@@ -19,6 +19,8 @@
   <!-- DPAPI real de la cuenta que ejecuta las pruebas; los certificados son autofirmados y se generan aquí. -->
   <ItemGroup>
     <ProjectReference Include="..\..\src\Firmath.Windows.Common\Firmath.Windows.Common.csproj" />
+    <!-- El motor con el que el renderizador descifra en memoria los PDF que Windows.Data.Pdf no abre (el de producción). -->
+    <ProjectReference Include="..\..\src\Firmath.Pdf.IText\Firmath.Pdf.IText.csproj" />
     <ProjectReference Include="..\Firmath.Pruebas.Comun\Firmath.Pruebas.Comun.csproj" />
   </ItemGroup>
 

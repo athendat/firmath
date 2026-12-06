@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using System.Runtime.InteropServices;
+
+using Firmath.Core.Pdf;
 using Firmath.Presentation.Servicios;
 
 using global::Windows.Data.Pdf;
@@ -13,12 +16,22 @@ namespace Firmath.Windows.Common;
 /// <see cref="IPdfPageRenderer"/> con Windows.Data.Pdf: la página tal como se ve (con su CropBox y su rotación), sobre
 /// papel blanco y sin recolorear con el contraste alto, porque el PDF siempre se ve con su color real. Guarda abierto el
 /// último documento (Colocar pide la página y luego sus miniaturas) y dibuja de una en una, porque una página de
-/// Windows.Data.Pdf no admite dos dibujos a la vez.
+/// Windows.Data.Pdf no admite dos dibujos a la vez. Algunos cifrados de otras herramientas (AES-256 de MuPDF, por
+/// ejemplo) no los abre Windows.Data.Pdf aunque se dé la contraseña: entonces se dibuja una copia sin cifrar que
+/// saca el motor PDF en memoria (<see cref="IPdfEngine.DecryptToMemory"/>), sin escribirla en disco.
 /// </summary>
 public sealed class RenderizadorDePaginasWindows : IPdfPageRenderer, IDisposable
 {
     private readonly SemaphoreSlim _turno = new(1, 1);
+    private readonly IPdfEngine _motor;
     private DocumentoAbierto? _abierto;
+
+    /// <param name="motor">El motor PDF de la app, que descifra en memoria los PDF que Windows.Data.Pdf no abre.</param>
+    public RenderizadorDePaginasWindows(IPdfEngine motor)
+    {
+        ArgumentNullException.ThrowIfNull(motor);
+        _motor = motor;
+    }
 
     /// <inheritdoc />
     public async Task<byte[]> RenderizarPngAsync(string ruta, string? contrasenaPdf, int pagina, int anchoEnPixeles)
@@ -110,23 +123,50 @@ public sealed class RenderizadorDePaginasWindows : IPdfPageRenderer, IDisposable
 
         // Sin StorageFile: vale con y sin identidad de paquete. El flujo sigue abierto mientras se use el documento.
         var archivo = new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        IRandomAccessStream? flujo = null;
         try
         {
-            var flujo = archivo.AsRandomAccessStream();
+            flujo = archivo.AsRandomAccessStream();
             var documento = string.IsNullOrEmpty(contrasena)
                 ? await PdfDocument.LoadFromStreamAsync(flujo).AsTask().ConfigureAwait(false)
                 : await PdfDocument.LoadFromStreamAsync(flujo, contrasena).AsTask().ConfigureAwait(false);
             _abierto = new DocumentoAbierto(ruta, contrasena, documento, flujo, archivo);
             return documento;
         }
+        catch (COMException) when (!string.IsNullOrEmpty(contrasena))
+        {
+            // Windows.Data.Pdf no abre este cifrado: se dibuja la copia sin cifrar que deja el motor, solo en memoria.
+            flujo?.Dispose();
+            await archivo.DisposeAsync().ConfigureAwait(false);
+            return await AbrirDescifradoEnMemoriaAsync(ruta, contrasena).ConfigureAwait(false);
+        }
         catch
         {
+            flujo?.Dispose();
             await archivo.DisposeAsync().ConfigureAwait(false);
             throw;
         }
     }
 
-    private sealed class DocumentoAbierto(string ruta, string? contrasena, PdfDocument documento, IRandomAccessStream flujo, FileStream archivo) : IDisposable
+    private async Task<PdfDocument> AbrirDescifradoEnMemoriaAsync(string ruta, string contrasena)
+    {
+        var copia = new MemoryStream(_motor.DecryptToMemory(ruta, contrasena));
+        var flujo = copia.AsRandomAccessStream();
+        try
+        {
+            var documento = await PdfDocument.LoadFromStreamAsync(flujo).AsTask().ConfigureAwait(false);
+            _abierto = new DocumentoAbierto(ruta, contrasena, documento, flujo, copia);
+            return documento;
+        }
+        catch
+        {
+            flujo.Dispose();
+            await copia.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    private sealed class DocumentoAbierto(string ruta, string? contrasena, PdfDocument documento, params IDisposable[] recursos) : IDisposable
     {
         private readonly DateTime _modificado = File.GetLastWriteTimeUtc(ruta);
 
@@ -140,8 +180,7 @@ public sealed class RenderizadorDePaginasWindows : IPdfPageRenderer, IDisposable
 
         public void Dispose()
         {
-            flujo.Dispose();
-            archivo.Dispose();
+            foreach (var recurso in recursos) recurso.Dispose();
         }
     }
 }
