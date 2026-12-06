@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Corregido
+
+- Windows: Crear firma ya no se corre a la derecha en Dibujar e Imagen ni salta al cambiar de pestaña o al empezar a dibujar. Usa el mismo margen que la Mesa (sin ancho máximo, el contenido centrado por los márgenes) y la vista previa tiene un alto fijo.
+
 ## [1.0.0] - 2026-12-06
 
 Primera versión estable de FIRMATH para Windows y Android. Reúne todo lo de las versiones candidatas 1.0.0-rc.1 y 1.0.0-rc.2, más los cambios de abajo, hechos tras la revisión pantalla a pantalla.

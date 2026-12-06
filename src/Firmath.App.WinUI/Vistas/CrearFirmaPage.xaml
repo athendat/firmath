@@ -97,10 +97,11 @@
         </Style>
     </Page.Resources>
 
-    <ScrollViewer>
+    <!-- Como la Mesa: margen fijo y sin ancho máximo. Con un ancho máximo, Dibujar e Imagen (más estrechas que Escribir) se
+         corrían a la derecha y la pantalla saltaba al cambiar de pestaña. -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
         <Grid
-            MaxWidth="1180"
-            Padding="{StaticResource esp-8-margen}"
+            Padding="{StaticResource margen-de-la-mesa}"
             RowSpacing="{StaticResource esp-6}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -160,6 +161,8 @@
                     <!-- Dibujar: el trazo se captura con el puntero (ratón, lápiz o dedo). -->
                     <StackPanel Spacing="{StaticResource esp-2}" Visibility="{x:Bind ViewModel.EsDibujar, Mode=OneWay}">
                         <Viewbox
+                            MaxWidth="480"
+                            MaxHeight="240"
                             HorizontalAlignment="Left"
                             Stretch="Uniform"
                             StretchDirection="DownOnly">
@@ -355,9 +358,10 @@
                         Translation="0,0,16">
                         <StackPanel Spacing="{StaticResource esp-2}">
                             <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.VistaPreviaTitulo}" />
+                            <!-- Alto fijo: el recuadro mide lo mismo vacío («Tu trazo») que con la firma, así nada salta al dibujar. -->
                             <!-- Papel real: la firma va sobre una página blanca: la vista previa usa siempre el papel claro (#55). -->
                             <Grid
-                                MinHeight="92"
+                                Height="128"
                                 Padding="12"
                                 RequestedTheme="Light"
                                 Background="{ThemeResource papel-hoja}"
