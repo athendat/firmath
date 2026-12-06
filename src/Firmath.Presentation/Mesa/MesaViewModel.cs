@@ -118,6 +118,9 @@ public sealed partial class MesaViewModel(
 
     public string ZonaElegir { get; } = Textos.Mesa_ZonaElegir;
 
+    /// <summary>" · también con clic derecho → Firmar con FIRMATH". Solo en Windows, que tiene el menú del Explorador.</summary>
+    public string ZonaClicDerecho { get; } = Textos.Mesa_ZonaClicDerecho;
+
     public string ZonaSoltar { get; } = Textos.Mesa_Soltar;
 
     /// <summary>"¿Recibiste un PDF firmado? Verifícalo".</summary>

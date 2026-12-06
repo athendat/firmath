@@ -35,9 +35,10 @@
                     Grid.Column="1"
                     VerticalAlignment="Bottom"
                     Command="{x:Bind ViewModel.VerificarCommand}">
+                    <!-- El mismo icono de Verificar que en la barra (el check en un círculo) y el texto subrayado, como en el diseño. -->
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
-                        <FontIcon FontSize="16" Glyph="&#xE73E;" />
-                        <TextBlock Text="{x:Bind ViewModel.VerificarEnlace}" />
+                        <FontIcon FontSize="18" Glyph="&#xE930;" />
+                        <TextBlock Text="{x:Bind ViewModel.VerificarEnlace}" TextDecorations="Underline" />
                     </StackPanel>
                 </HyperlinkButton>
             </Grid>
@@ -104,6 +105,7 @@
                 DragOver="Zona_DragOver"
                 Drop="Zona_Drop">
                 <Rectangle
+                    Fill="{ThemeResource papel-hoja}"
                     RadiusX="8"
                     RadiusY="8"
                     Stroke="{ThemeResource grafito-suave}"
@@ -117,34 +119,49 @@
                     Stroke="{ThemeResource tinta}"
                     StrokeThickness="2"
                     Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
+                <!-- Como en el diseño: el documento con la flecha hacia dentro (48 px, trazo de tinta), el título en Fraunces de
+                     22 y la línea «o elige un archivo · también con clic derecho → Firmar con FIRMATH», con el enlace subrayado. -->
                 <StackPanel
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    Spacing="{StaticResource esp-1}">
+                    Spacing="14">
+                    <Viewbox
+                        Width="48"
+                        Height="48"
+                        HorizontalAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw">
+                        <Canvas Width="24" Height="24">
+                            <Path
+                                Data="M6,3 L14,3 L18,7 L18,21 L6,21 Z M14,3 L14,7 L18,7 M12,10 L12,17 M9,14 L12,17 L15,14"
+                                Stroke="{ThemeResource tinta}"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeThickness="1.2" />
+                        </Canvas>
+                    </Viewbox>
                     <TextBlock
                         HorizontalAlignment="Center"
-                        Style="{StaticResource subtitulo}"
+                        FontSize="22"
+                        LineHeight="28"
+                        Style="{StaticResource display}"
                         Text="{x:Bind ViewModel.ZonaSoltar}"
                         Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
                     <TextBlock
                         HorizontalAlignment="Center"
-                        Style="{StaticResource subtitulo}"
+                        FontSize="22"
+                        LineHeight="28"
+                        Style="{StaticResource display}"
                         Text="{x:Bind ViewModel.ZonaTitulo}"
                         Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}" />
-                    <StackPanel
+                    <TextBlock
                         HorizontalAlignment="Center"
-                        Orientation="Horizontal"
+                        Foreground="{ThemeResource grafito-suave}"
+                        Style="{StaticResource cuerpo}"
+                        TextAlignment="Center"
                         Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}">
-                        <TextBlock
-                            Margin="0,0,4,0"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource cuerpo}"
-                            Text="{x:Bind ViewModel.ZonaAntes}" />
-                        <HyperlinkButton
-                            Padding="0"
-                            Command="{x:Bind ViewModel.ElegirPdfCommand}"
-                            Content="{x:Bind ViewModel.ZonaElegir}" />
-                    </StackPanel>
+                        <Run Text="{x:Bind ViewModel.ZonaAntes}" /><Hyperlink Click="Elegir_Click" Foreground="{ThemeResource tinta}"><Run Text="{x:Bind ViewModel.ZonaElegir}" /></Hyperlink><Run Text="{x:Bind ViewModel.ZonaClicDerecho}" />
+                    </TextBlock>
                 </StackPanel>
             </Grid>
 

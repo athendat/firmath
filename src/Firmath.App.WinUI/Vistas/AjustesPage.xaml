@@ -62,9 +62,11 @@
     </Page.Resources>
 
     <ScrollViewer>
+        <!-- Alineado a la izquierda con el margen de sección; la tarjeta mide como mucho 760 (760 + 48 + 48 de margen). -->
         <StackPanel
-            MaxWidth="760"
-            Padding="{StaticResource esp-8-margen}"
+            MaxWidth="856"
+            HorizontalAlignment="Left"
+            Padding="{StaticResource margen-de-seccion}"
             Spacing="{StaticResource esp-6}">
 
             <TextBlock Style="{StaticResource display}" Text="{x:Bind ViewModel.Titulo}" />

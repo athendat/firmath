@@ -160,14 +160,18 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Equal(("Thickness", "56,40,56,40"), recursos["margen-de-la-mesa"]);
     }
 
-    [Fact]
-    public void La_Mesa_no_limita_el_ancho_del_contenido()
+    [Theory]
+    [InlineData("MesaPage.xaml")]
+    [InlineData("VerificarPage.xaml")]
+    [InlineData("CertificadosPage.xaml")]
+    public void Las_pantallas_de_la_barra_no_limitan_el_ancho_del_contenido(string pagina)
     {
-        var conAnchoMaximo = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "MesaPage.xaml")).Descendants()
-            .Where(e => e.Attribute("MaxWidth") is not null)
-            .Select(e => e.Name.LocalName);
+        // El diseño solo pone margen: el contenido ocupa todo el ancho junto a la barra, no una columna centrada.
+        var raiz = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", pagina)).Descendants()
+            .First(e => e.Name.LocalName == "ScrollViewer").Elements().First();
 
-        Assert.Empty(conAnchoMaximo);
+        Assert.Null(raiz.Attribute("MaxWidth"));
+        Assert.Contains("margen-de-", (string?)raiz.Attribute("Padding"), StringComparison.Ordinal);
     }
 
     [Fact]

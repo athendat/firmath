@@ -5,6 +5,7 @@ using Firmath.Presentation.Mesa;
 
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Navigation;
 
 namespace Firmath.App.WinUI.Vistas;
@@ -52,6 +53,9 @@ public sealed partial class MesaPage : Page
             await ViewModel.AbrirPdfAsync(ruta);
         }
     }
+
+    // «elige un archivo» es un Hyperlink dentro del texto (subrayado y en la misma línea), y Hyperlink no tiene Command.
+    private void Elegir_Click(Hyperlink sender, HyperlinkClickEventArgs args) => ViewModel.ElegirPdfCommand.Execute(null);
 
     // Dentro de una plantilla tipada el comando no se alcanza con x:Bind: cada fila lleva su reciente en Tag.
     private void Reciente_Click(object sender, RoutedEventArgs e)

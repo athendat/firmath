@@ -14,6 +14,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Input;
+using Microsoft.UI.Text;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -214,6 +215,13 @@ public sealed partial class MainWindow : Window
 
     private void AlElegirDestino(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
+        // El elegido va en negrita, como en el diseño, también cuando lo marca la navegación.
+        foreach (var destino in Enum.GetValues<DestinoPrincipal>())
+        {
+            var elemento = ElementoDe(destino);
+            elemento.FontWeight = ReferenceEquals(elemento, args.SelectedItem) ? FontWeights.SemiBold : FontWeights.Normal;
+        }
+
         // El destino se reconoce por su elemento: así ningún valor de .NET tiene que viajar por XAML.
         if (_marcando || args.SelectedItem is not NavigationViewItem elegido)
         {

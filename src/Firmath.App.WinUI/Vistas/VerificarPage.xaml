@@ -10,8 +10,7 @@
 
     <ScrollViewer>
         <StackPanel
-            MaxWidth="1000"
-            Padding="{StaticResource esp-8-margen}"
+            Padding="{StaticResource margen-de-seccion}"
             Spacing="{StaticResource esp-4}">
 
             <!-- Solo cuando se abre de paso desde el flujo de firma (sin barra lateral): ahí no hay otra salida. -->
