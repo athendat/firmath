@@ -320,6 +320,23 @@ public sealed partial class ITextPdfEngine : IPdfEngine
     }
 
     /// <summary>
+    /// Copia sin cifrado: el lector abre con la contraseña y el escritor, sin cifrado, la vuelca a memoria.
+    /// Nada toca el disco.
+    /// </summary>
+    public byte[] DecryptToMemory(string path, string pdfPassword)
+    {
+        var bytes = LeerArchivo(path);
+        return Traducir(bytes, pdfPassword, () =>
+        {
+            using var lector = Lector(bytes, pdfPassword);
+            using var copia = new MemoryStream();
+            var documento = new PdfDocument(lector, new PdfWriter(copia));
+            documento.Close();
+            return copia.ToArray();
+        });
+    }
+
+    /// <summary>
     /// /Contents se lee del propio archivo, en el hueco entre los dos tramos del /ByteRange: no se cifra aunque el PDF
     /// esté cifrado (igual que en miPDFlib).
     /// </summary>

@@ -451,6 +451,20 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.True(Comprobar(destino, firma).Integra);
     }
 
+    [Fact]
+    public void Decrypts_a_pdf_to_memory_that_opens_without_a_password_with_the_same_pages()
+    {
+        var motor = CrearMotor();
+        var copia = motor.DecryptToMemory(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword);
+        var ruta = e.Ruta("descifrado.pdf");
+        File.WriteAllBytes(ruta, copia);
+
+        var doc = motor.Abrir(ruta);
+
+        Assert.False(doc.Cifrado);
+        Assert.Equal(motor.Abrir(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword).Paginas.Count, doc.Paginas.Count);
+    }
+
     [Theory]
     [InlineData("", new[] { TipoDeRevision.Original })]
     [InlineData("firma", new[] { TipoDeRevision.Original, TipoDeRevision.Firma })]
