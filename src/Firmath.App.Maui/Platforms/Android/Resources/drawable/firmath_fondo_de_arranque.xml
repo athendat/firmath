@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Fondo de la ventana del splash antes de Android 12: el color del splash y, encima y centrado, el símbolo de arranque
-     (drawable/firmath_simbolo_de_arranque, que en modo noche va teñido). Mismo esquema que maui_splash, con el símbolo propio. -->
+     (drawable/firmath_simbolo_de_arranque, un vector sin fondo que en modo noche cambia de color). Mismo esquema que maui_splash, con el símbolo propio. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android" android:opacity="opaque">
     <item android:drawable="@color/maui_splash_color" />
     <item android:drawable="@drawable/firmath_simbolo_de_arranque" android:gravity="center" />
