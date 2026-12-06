@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono del splash en Android 12 o posterior (values-v31): el símbolo de arranque, transparente, con un margen del 17 %
+     por lado. Sin fondo de icono, el sistema recorta el icono a un círculo de 2/3 del lado; con el margen, el trazo entero
+     queda dentro. El PNG de MAUI (maui_splash_image) no sirve: es opaco y de noche dejaba un círculo claro. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/firmath_simbolo_de_arranque"
+    android:inset="17%" />

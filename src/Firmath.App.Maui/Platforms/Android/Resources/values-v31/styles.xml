@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12 o posterior: el splash lleva abajo «Desarrollado por ATHENDAT». El drawable es el mismo en
-         los dos modos; su color de crédito cambia en values-night. -->
+    <!-- Android 12 o posterior: el splash lleva abajo «Desarrollado por ATHENDAT». El icono es el símbolo de arranque
+         transparente (firmath_icono_de_arranque). Los drawables son los mismos en los dos modos; sus colores cambian en
+         values-night. -->
     <style name="Firmath.SplashTheme" parent="Maui.SplashTheme">
         <item name="postSplashScreenTheme">@style/Firmath.MainTheme</item>
         <item name="windowSplashScreenBackground">@color/maui_splash_color</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/maui_splash_image</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/firmath_icono_de_arranque</item>
         <item name="android:windowSplashScreenBrandingImage">@drawable/desarrollado_por_athendat</item>
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:statusBarColor">@color/maui_splash_color</item>

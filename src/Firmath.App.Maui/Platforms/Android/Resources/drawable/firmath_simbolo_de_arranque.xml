@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Símbolo de la pantalla de inicio antes de Android 12: el trazo de Resources\Splash\splash.svg como vector, sin fondo.
-     El PNG que MAUI genera desde ese SVG (@drawable/splash) es opaco: lleva de fondo el Color de <MauiSplashScreen>, y
-     sobre el fondo nocturno se veía un cuadrado claro. Un solo drawable para los dos modos: firmath_simbolo_de_arranque
-     es la tinta de Papel en values/ y la de Papel nocturno en values-night/. Los 192 dp son el BaseSize del splash.
+<!-- Símbolo de la pantalla de inicio: el trazo de Resources\Splash\splash.svg como vector, sin fondo. Antes de Android 12
+     se usa tal cual; en 12 o posterior, con margen (firmath_icono_de_arranque). El PNG que MAUI genera desde ese SVG
+     (@drawable/splash) es opaco: lleva de fondo el Color de <MauiSplashScreen>, y sobre el fondo nocturno se veía un
+     cuadrado o un círculo claro. Un solo drawable para los dos modos: firmath_simbolo_de_arranque es la tinta de Papel en
+     values/ y blanco en values-night/. Los 192 dp son el BaseSize del splash.
      Si cambia splash.svg, hay que copiar aquí su atributo d (lo comprueba TemasDeAndroidTests). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="192dp"
