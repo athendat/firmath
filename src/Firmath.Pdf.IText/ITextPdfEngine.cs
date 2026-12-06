@@ -178,7 +178,7 @@ public sealed partial class ITextPdfEngine : IPdfEngine
         {
             var firmante = new PdfSigner(Lector(origen, peticion.ContrasenaPdf), salida, estampado);
             firmante.SetSignerProperties(propiedades);
-            if (!reescribir) CifradoIndirectoEnLaRevision(firmante.GetDocument());
+            if (!reescribir) MakeEncryptDictionaryIndirect(firmante.GetDocument());
             firmante.SignExternalContainer(contenedor, reserva);
             return true;
         });
@@ -193,24 +193,24 @@ public sealed partial class ITextPdfEngine : IPdfEngine
     /// diccionario se convierte en objeto indirecto y se escribe en la misma revisión de la firma. Con un /Encrypt que ya
     /// es indirecto no hace nada. Se lee el campo privado <c>crypto</c> del escritor porque iText no lo expone.
     /// </summary>
-    private static void CifradoIndirectoEnLaRevision(PdfDocument documento)
+    private static void MakeEncryptDictionaryIndirect(PdfDocument documento)
     {
-        var escritor = documento.GetWriter();
-        var campo = typeof(PdfWriter).GetField("crypto", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-        var cifrado = campo.GetValue(escritor) as PdfEncryption;
-        var diccionario = cifrado?.GetPdfObject();
-        if (diccionario is null || diccionario.GetIndirectReference() is not null) return;
-        // El diccionario se vuelca sin cifrar (su /O, /U, /OE y /UE ya son hashes y claves): el escritor se desengancha
-        // del cifrado solo mientras se vuelca, y luego recupera el suyo para cifrar las cadenas nuevas de la firma.
-        campo.SetValue(escritor, null);
+        var writer = documento.GetWriter();
+        var cryptoField = typeof(PdfWriter).GetField("crypto", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        var encryption = cryptoField.GetValue(writer) as PdfEncryption;
+        var encryptDictionary = encryption?.GetPdfObject();
+        if (encryptDictionary is null || encryptDictionary.GetIndirectReference() is not null) return;
+        // El encryptDictionary se vuelca sin cifrar (su /O, /U, /OE y /UE ya son hashes y claves): el writer se desengancha
+        // del encryption solo mientras se vuelca, y luego recupera el suyo para cifrar las cadenas nuevas de la firma.
+        cryptoField.SetValue(writer, null);
         try
         {
-            diccionario.MakeIndirect(documento);
-            diccionario.Flush();
+            encryptDictionary.MakeIndirect(documento);
+            encryptDictionary.Flush();
         }
         finally
         {
-            campo.SetValue(escritor, cifrado);
+            cryptoField.SetValue(writer, encryption);
         }
     }
 
@@ -328,11 +328,11 @@ public sealed partial class ITextPdfEngine : IPdfEngine
         var bytes = LeerArchivo(path);
         return Traducir(bytes, pdfPassword, () =>
         {
-            using var lector = Lector(bytes, pdfPassword);
-            using var copia = new MemoryStream();
-            var documento = new PdfDocument(lector, new PdfWriter(copia));
-            documento.Close();
-            return copia.ToArray();
+            using var reader = Lector(bytes, pdfPassword);
+            using var copy = new MemoryStream();
+            var document = new PdfDocument(reader, new PdfWriter(copy));
+            document.Close();
+            return copy.ToArray();
         });
     }
 

@@ -138,7 +138,7 @@ public sealed class RenderizadorDePaginasWindows : IPdfPageRenderer, IDisposable
             // Windows.Data.Pdf no abre este cifrado: se dibuja la copia sin cifrar que deja el motor, solo en memoria.
             flujo?.Dispose();
             await archivo.DisposeAsync().ConfigureAwait(false);
-            return await AbrirDescifradoEnMemoriaAsync(ruta, contrasena).ConfigureAwait(false);
+            return await OpenDecryptedInMemoryAsync(ruta, contrasena).ConfigureAwait(false);
         }
         catch
         {
@@ -148,20 +148,20 @@ public sealed class RenderizadorDePaginasWindows : IPdfPageRenderer, IDisposable
         }
     }
 
-    private async Task<PdfDocument> AbrirDescifradoEnMemoriaAsync(string ruta, string contrasena)
+    private async Task<PdfDocument> OpenDecryptedInMemoryAsync(string path, string password)
     {
-        var copia = new MemoryStream(_motor.DecryptToMemory(ruta, contrasena));
-        var flujo = copia.AsRandomAccessStream();
+        var copy = new MemoryStream(_motor.DecryptToMemory(path, password));
+        var stream = copy.AsRandomAccessStream();
         try
         {
-            var documento = await PdfDocument.LoadFromStreamAsync(flujo).AsTask().ConfigureAwait(false);
-            _abierto = new DocumentoAbierto(ruta, contrasena, documento, flujo, copia);
-            return documento;
+            var document = await PdfDocument.LoadFromStreamAsync(stream).AsTask().ConfigureAwait(false);
+            _abierto = new DocumentoAbierto(path, password, document, stream, copy);
+            return document;
         }
         catch
         {
-            flujo.Dispose();
-            await copia.DisposeAsync().ConfigureAwait(false);
+            stream.Dispose();
+            await copy.DisposeAsync().ConfigureAwait(false);
             throw;
         }
     }

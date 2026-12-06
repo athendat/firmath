@@ -438,31 +438,31 @@ public abstract class ContratoDelMotorPdf : IDisposable
     public void Signs_a_pdf_encrypted_by_another_tool_and_reads_back_the_returned_field()
     {
         using var c = Abrir(CertificadosDePrueba.Pkcs12());
-        var destino = e.Ruta("terceros-firmado.pdf");
+        var destination = e.Ruta("terceros-firmado.pdf");
 
-        var resultado = CrearMotor().Firmar(Peticion(Fixtures.ThirdPartyEncryptedPdf, destino, c) with
+        var result = CrearMotor().Firmar(Peticion(Fixtures.ThirdPartyEncryptedPdf, destination, c) with
         {
             ContrasenaPdf = Fixtures.ThirdPartyPassword,
             Colocacion = new Colocacion(1, CajaPdf.DesdeTamano(72, 100, 200, 70)),
             AparienciaPng = Entorno.Png(),
         });
 
-        var firma = CrearMotor().LeerFirma(destino, resultado.NombreDelCampo, Fixtures.ThirdPartyPassword);
-        Assert.True(Comprobar(destino, firma).Integra);
+        var signature = CrearMotor().LeerFirma(destination, result.NombreDelCampo, Fixtures.ThirdPartyPassword);
+        Assert.True(Comprobar(destination, signature).Integra);
     }
 
     [Fact]
     public void Decrypts_a_pdf_to_memory_that_opens_without_a_password_with_the_same_pages()
     {
-        var motor = CrearMotor();
-        var copia = motor.DecryptToMemory(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword);
-        var ruta = e.Ruta("descifrado.pdf");
-        File.WriteAllBytes(ruta, copia);
+        var engine = CrearMotor();
+        var copy = engine.DecryptToMemory(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword);
+        var path = e.Ruta("descifrado.pdf");
+        File.WriteAllBytes(path, copy);
 
-        var doc = motor.Abrir(ruta);
+        var doc = engine.Abrir(path);
 
         Assert.False(doc.Cifrado);
-        Assert.Equal(motor.Abrir(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword).Paginas.Count, doc.Paginas.Count);
+        Assert.Equal(engine.Abrir(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword).Paginas.Count, doc.Paginas.Count);
     }
 
     [Theory]

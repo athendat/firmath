@@ -60,20 +60,20 @@ public sealed class RenderizadorDePaginasWindowsTests : IDisposable
     }
 
     /// <summary>Píxeles con algún canal por debajo de 250: lo que no es blanco de papel.</summary>
-    private static async Task<int> PixelesNoBlancosAsync(byte[] png)
+    private static async Task<int> CountNonWhitePixelsAsync(byte[] png)
     {
-        using var flujo = new MemoryStream(png).AsRandomAccessStream();
-        var decodificador = await global::Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(flujo).AsTask();
-        var pixeles = (await decodificador.GetPixelDataAsync(
+        using var stream = new MemoryStream(png).AsRandomAccessStream();
+        var decoder = await global::Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(stream).AsTask();
+        var pixels = (await decoder.GetPixelDataAsync(
             global::Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,
             global::Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,
             new global::Windows.Graphics.Imaging.BitmapTransform(),
             global::Windows.Graphics.Imaging.ExifOrientationMode.IgnoreExifOrientation,
             global::Windows.Graphics.Imaging.ColorManagementMode.DoNotColorManage).AsTask()).DetachPixelData();
         int nonWhite = 0;
-        for (int i = 0; i + 3 < pixeles.Length; i += 4)
+        for (int i = 0; i + 3 < pixels.Length; i += 4)
         {
-            if (pixeles[i] < 250 || pixeles[i + 1] < 250 || pixeles[i + 2] < 250) nonWhite++;
+            if (pixels[i] < 250 || pixels[i + 1] < 250 || pixels[i + 2] < 250) nonWhite++;
         }
         return nonWhite;
     }
@@ -83,7 +83,7 @@ public sealed class RenderizadorDePaginasWindowsTests : IDisposable
     {
         var png = await _renderizador.RenderizarPngAsync(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword, 1, 300);
 
-        Assert.True(await PixelesNoBlancosAsync(png) > 0, "La página sale en blanco.");
+        Assert.True(await CountNonWhitePixelsAsync(png) > 0, "La página sale en blanco.");
     }
 
     [Fact]
