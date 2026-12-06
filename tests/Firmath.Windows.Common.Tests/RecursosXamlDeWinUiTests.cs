@@ -156,8 +156,25 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Equal(("Double", "56"), recursos["alto-fila-reciente"]);
         Assert.Equal(("Double", "280"), recursos["alto-zona-con-recientes"]);
         Assert.Equal(("Double", "420"), recursos["alto-zona-sin-recientes"]);
-        // El margen del diseño (padding 40px 56px) y sin ancho máximo: la Mesa ocupa todo el ancho junto a la barra.
-        Assert.Equal(("Thickness", "56,40,56,40"), recursos["margen-de-la-mesa"]);
+        // El margen del diseño (padding 40px 56px) y sin ancho máximo: la Mesa ocupa todo el ancho junto a la barra. Vive en
+        // Tokens porque Crear firma usa el mismo.
+        var tokens = XDocument.Load(Path.Combine(CarpetaWinUi(), "Temas", "Tokens.xaml")).Root!.Elements()
+            .Single(e => (string?)e.Attribute(EspacioXaml + "Key") == "margen-de-la-mesa");
+        Assert.Equal(("Thickness", "56,40,56,40"), (tokens.Name.LocalName, tokens.Value.Trim()));
+    }
+
+    [Fact]
+    public void Create_signature_uses_the_Mesa_margin_without_max_width_and_a_fixed_height_preview()
+    {
+        // Con un ancho máximo, Dibujar e Imagen (más estrechas que Escribir) se corrían a la derecha y la pantalla saltaba al
+        // cambiar de pestaña; y la vista previa, sin alto fijo, empujaba todo hacia abajo al empezar a dibujar.
+        var elements = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "CrearFirmaPage.xaml")).Descendants().ToList();
+        var content = elements.Single(e => e.Name.LocalName == "ScrollViewer").Elements().Single();
+
+        Assert.Equal("{StaticResource margen-de-la-mesa}", (string?)content.Attribute("Padding"));
+        Assert.DoesNotContain(elements, e => e.Name.LocalName == "Grid" && e.Attribute("MaxWidth") is not null);
+        var preview = elements.Single(e => e.Name.LocalName == "Image" && (string?)e.Attribute(EspacioXaml + "Name") == "Previa").Parent!;
+        Assert.NotNull(preview.Attribute("Height"));
     }
 
     [Theory]

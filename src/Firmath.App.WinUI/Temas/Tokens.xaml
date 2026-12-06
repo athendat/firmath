@@ -20,6 +20,9 @@
     <!-- Margen de las pantallas de la barra lateral (Verificar, Mis certificados y Ajustes): 36 arriba y abajo, 48 a los
          lados, sin ancho máximo, como el padding del diseño. La Mesa tiene el suyo (40 y 56). -->
     <Thickness x:Key="margen-de-seccion">48,36,48,36</Thickness>
+    <!-- Margen de la Mesa y de Crear firma: 40 arriba y abajo, 56 a los lados, sin ancho máximo; el contenido ocupa todo el
+         ancho y queda centrado por los márgenes, sin moverse al cambiar de pestaña o al dibujar. -->
+    <Thickness x:Key="margen-de-la-mesa">56,40,56,40</Thickness>
 
     <!-- Una sola sombra: la hoja del documento y los diálogos (con Translation="0,0,16").
          ThemeShadow se adapta al tema; equivale a la sombra-hoja del sistema de diseño. -->

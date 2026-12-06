@@ -10,9 +10,8 @@
     Background="Transparent">
 
     <Page.Resources>
-        <!-- Medidas de la Mesa de Windows: el margen del contenido (40 arriba y abajo, 56 a los lados, sin ancho máximo: la zona
-             y la lista ocupan todo el ancho), la fila de "Firmados hace poco" y la zona de arrastre con y sin recientes. -->
-        <Thickness x:Key="margen-de-la-mesa">56,40,56,40</Thickness>
+        <!-- Medidas de la Mesa de Windows: la fila de "Firmados hace poco" y la zona de arrastre con y sin recientes. El margen
+             del contenido es margen-de-la-mesa, en Tokens. -->
         <x:Double x:Key="alto-fila-reciente">56</x:Double>
         <x:Double x:Key="alto-zona-con-recientes">280</x:Double>
         <x:Double x:Key="alto-zona-sin-recientes">420</x:Double>
