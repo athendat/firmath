@@ -20,6 +20,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Windows: Verificar sigue el diseño cuando el PDF no tiene firmas: «Este PDF no tiene firmas digitales» en Fraunces, el icono de la hoja con una raya y «Firmar este documento» subrayado. «Abrir otro PDF» es el botón secundario del diseño, con borde y texto en tinta.
 
+- Windows: Verificar abierta desde la barra lateral ya no tiene el centro vacío: muestra la zona para arrastrar el PDF o pulsarla y elegirlo. La zona es ahora un solo componente, igual en Firmar, Verificar, Importar certificado y la imagen de Crear firma: recuadro discontinuo que se pone en tinta al pasar el ratón, título en Fraunces, y toda la zona se puede pulsar para elegir el archivo (antes, en Firmar e Importar solo el enlace).
+
 ### Corregido
 
 - Android: la pluma de la pantalla de inicio ya no sale dentro de un cuadrado (antes de Android 12) o un círculo (Android 12 o posterior) de color papel.

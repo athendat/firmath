@@ -49,6 +49,14 @@ public sealed partial class VerificarViewModel(
 
     public string AbrirOtroTexto { get; } = Textos.Verificar_AbrirOtro;
 
+    public string DropZoneTitle { get; } = Textos.Verify_DropZoneTitle;
+
+    public string DropZoneBefore { get; } = Textos.Verify_DropZoneBefore;
+
+    public string DropZoneChoose { get; } = Textos.Verify_DropZoneChoose;
+
+    public string DropZoneRelease { get; } = Textos.Mesa_Soltar;
+
     public string SinFirmasTitulo { get; } = Textos.Verificar_SinFirmasTitulo;
 
     public string SinFirmasAyuda { get; } = Textos.Verificar_SinFirmasAyuda;
@@ -60,7 +68,7 @@ public sealed partial class VerificarViewModel(
     public string ComprobarDeNuevoTexto { get; } = Textos.Verificar_ComprobarDeNuevo;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Subtitulo), nameof(HayArchivo))]
+    [NotifyPropertyChangedFor(nameof(Subtitulo), nameof(HayArchivo), nameof(HasNoFile))]
     private string _nombreDelArchivo = string.Empty;
 
     [ObservableProperty]
@@ -102,6 +110,9 @@ public sealed partial class VerificarViewModel(
 
     /// <summary>Si hay un documento abierto; sin él, Verificar solo muestra el título y "Abrir otro PDF".</summary>
     public bool HayArchivo => !string.IsNullOrEmpty(NombreDelArchivo);
+
+    /// <summary>Sin documento abierto (desde la barra): el centro muestra la zona para soltar o elegir un PDF.</summary>
+    public bool HasNoFile => !HayArchivo;
 
     public bool HayError => !string.IsNullOrEmpty(ErrorFrase);
 
@@ -368,14 +379,20 @@ public sealed partial class VerificarViewModel(
     [RelayCommand]
     private async Task AbrirOtroAsync()
     {
-        if (await selector.ElegirPdfAsync().ConfigureAwait(true) is not { } ruta)
+        if (await selector.ElegirPdfAsync().ConfigureAwait(true) is { } ruta)
         {
-            return;
+            await OpenAsync(ruta).ConfigureAwait(true);
         }
+    }
 
-        _ruta = ruta;
-        _rutaDelReciente = ruta;
-        NombreDelArchivo = Path.GetFileName(ruta);
+    /// <summary>Verifica en esta misma pantalla el PDF elegido o soltado en la zona.</summary>
+    /// <param name="path">El PDF.</param>
+    public async Task OpenAsync(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        _ruta = path;
+        _rutaDelReciente = path;
+        NombreDelArchivo = Path.GetFileName(path);
         PideContrasenaPdf = false;
         ContrasenaPdf = string.Empty;
         await VerificarAsync().ConfigureAwait(true);

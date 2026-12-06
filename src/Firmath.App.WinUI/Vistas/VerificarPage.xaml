@@ -68,6 +68,17 @@
                 </local:CabeceraDeSeccion.Accion>
             </local:CabeceraDeSeccion>
 
+            <!-- Sin documento abierto (desde la barra): la zona común para soltar o elegir el PDF, no un centro vacío. -->
+            <local:DropZone
+                MinHeight="360"
+                Before="{x:Bind ViewModel.DropZoneBefore}"
+                ChooseCommand="{x:Bind ViewModel.AbrirOtroCommand}"
+                DraggingTitle="{x:Bind ViewModel.DropZoneRelease}"
+                FileDropped="Zone_FileDropped"
+                Link="{x:Bind ViewModel.DropZoneChoose}"
+                Title="{x:Bind ViewModel.DropZoneTitle}"
+                Visibility="{x:Bind ViewModel.HasNoFile, Mode=OneWay}" />
+
             <!-- Errores al abrir el PDF, con su frase y su salida. Nunca una ventana emergente. -->
             <InfoBar
                 IsClosable="False"

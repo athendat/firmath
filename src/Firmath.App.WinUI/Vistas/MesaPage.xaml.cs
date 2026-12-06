@@ -34,24 +34,7 @@ public sealed partial class MesaPage : Page
         base.OnNavigatedTo(e);
     }
 
-    private void Zona_DragOver(object sender, DragEventArgs e)
-    {
-        if (ZonaDeArrastre.Aceptar(e))
-        {
-            ViewModel.Arrastrando = true;
-        }
-    }
-
-    private void Zona_DragLeave(object sender, DragEventArgs e) => ViewModel.Arrastrando = false;
-
-    private async void Zona_Drop(object sender, DragEventArgs e)
-    {
-        ViewModel.Arrastrando = false;
-        if (await ZonaDeArrastre.RutaSoltadaAsync(e) is { } ruta)
-        {
-            await ViewModel.AbrirPdfAsync(ruta);
-        }
-    }
+    private async void Zone_FileDropped(object? sender, string path) => await ViewModel.AbrirPdfAsync(path);
 
     // Dentro de una plantilla tipada el comando no se alcanza con x:Bind: cada fila lleva su reciente en Tag.
     private void Reciente_Click(object sender, RoutedEventArgs e)

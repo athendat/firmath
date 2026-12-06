@@ -498,6 +498,15 @@
   <data name="Verificar_AbrirOtro" xml:space="preserve">
     <value>Abrir otro PDF</value>
   </data>
+  <data name="Verify_DropZoneTitle" xml:space="preserve">
+    <value>Arrastra aquí el PDF que quieres verificar</value>
+  </data>
+  <data name="Verify_DropZoneBefore" xml:space="preserve">
+    <value>o </value>
+  </data>
+  <data name="Verify_DropZoneChoose" xml:space="preserve">
+    <value>elige un archivo</value>
+  </data>
   <data name="Verificar_Enlace" xml:space="preserve">
     <value>¿Recibiste un PDF firmado? Verifícalo</value>
   </data>

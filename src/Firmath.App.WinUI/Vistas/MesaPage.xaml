@@ -87,94 +87,16 @@
                     Content="{x:Bind ViewModel.AbrirPdfTexto}" />
             </StackPanel>
 
-            <!-- Zona de arrastre: discontinua; al arrastrar, borde de 2 px en tinta y fondo lavado. -->
-            <Grid
-                x:Name="Zona"
+            <!-- Zona de arrastre: el componente común DropZone (mismo aspecto en todas las pantallas). -->
+            <local:DropZone
                 Height="{x:Bind AltoDeLaZona(ViewModel.HayRecientes), Mode=OneWay}"
-                AllowDrop="True"
-                DragLeave="Zona_DragLeave"
-                DragOver="Zona_DragOver"
-                Drop="Zona_Drop">
-                <Rectangle
-                    Fill="{ThemeResource papel-hoja}"
-                    RadiusX="8"
-                    RadiusY="8"
-                    Stroke="{ThemeResource grafito-suave}"
-                    StrokeDashArray="4 3"
-                    StrokeThickness="1.5"
-                    Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}" />
-                <Rectangle
-                    Fill="{ThemeResource tinta-lavada}"
-                    RadiusX="8"
-                    RadiusY="8"
-                    Stroke="{ThemeResource tinta}"
-                    StrokeThickness="2"
-                    Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
-                <!-- Como en el diseño: el documento con la flecha hacia dentro (48 px, trazo de tinta), el título en Fraunces de
-                     22 y la línea «o elige un archivo · también con clic derecho → Firmar con FIRMATH», con el enlace subrayado. -->
-                <StackPanel
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Spacing="14">
-                    <Viewbox
-                        Width="48"
-                        Height="48"
-                        HorizontalAlignment="Center"
-                        AutomationProperties.AccessibilityView="Raw">
-                        <Canvas Width="24" Height="24">
-                            <Path
-                                Data="M6,3 L14,3 L18,7 L18,21 L6,21 Z M14,3 L14,7 L18,7 M12,10 L12,17 M9,14 L12,17 L15,14"
-                                Stroke="{ThemeResource tinta}"
-                                StrokeEndLineCap="Round"
-                                StrokeLineJoin="Round"
-                                StrokeStartLineCap="Round"
-                                StrokeThickness="1.2" />
-                        </Canvas>
-                    </Viewbox>
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        FontSize="22"
-                        LineHeight="28"
-                        Style="{StaticResource display}"
-                        Text="{x:Bind ViewModel.ZonaSoltar}"
-                        Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        FontSize="22"
-                        LineHeight="28"
-                        Style="{StaticResource display}"
-                        Text="{x:Bind ViewModel.ZonaTitulo}"
-                        Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}" />
-                    <!-- Un HyperlinkButton y no un Hyperlink en línea: el Hyperlink toma el color del tema de Windows y no el
-                         elegido en Ajustes. Mismo estilo de texto en los tres trozos para que compartan la línea base. -->
-                    <StackPanel
-                        HorizontalAlignment="Center"
-                        Orientation="Horizontal"
-                        Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}">
-                        <TextBlock
-                            Margin="0,0,4,0"
-                            VerticalAlignment="Center"
-                            Foreground="{ThemeResource grafito-suave}"
-                            Style="{StaticResource cuerpo}"
-                            Text="{x:Bind ViewModel.ZonaAntes}" />
-                        <HyperlinkButton
-                            Padding="0"
-                            VerticalAlignment="Center"
-                            Command="{x:Bind ViewModel.ElegirPdfCommand}">
-                            <TextBlock
-                                Foreground="{ThemeResource tinta}"
-                                Style="{StaticResource cuerpo}"
-                                Text="{x:Bind ViewModel.ZonaElegir}"
-                                TextDecorations="Underline" />
-                        </HyperlinkButton>
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            Foreground="{ThemeResource grafito-suave}"
-                            Style="{StaticResource cuerpo}"
-                            Text="{x:Bind ViewModel.ZonaClicDerecho}" />
-                    </StackPanel>
-                </StackPanel>
-            </Grid>
+                After="{x:Bind ViewModel.ZonaClicDerecho}"
+                Before="{x:Bind ViewModel.ZonaAntes}"
+                ChooseCommand="{x:Bind ViewModel.ElegirPdfCommand}"
+                DraggingTitle="{x:Bind ViewModel.ZonaSoltar}"
+                FileDropped="Zone_FileDropped"
+                Link="{x:Bind ViewModel.ZonaElegir}"
+                Title="{x:Bind ViewModel.ZonaTitulo}" />
 
             <!-- Firmados hace poco: con recientes, la lista (el más reciente primero) en filas de 56 px; sin ellos, el texto de ayuda. -->
             <StackPanel
