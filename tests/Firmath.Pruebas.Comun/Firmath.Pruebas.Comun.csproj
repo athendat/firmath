@@ -7,6 +7,12 @@
     <IsTestProject>false</IsTestProject>
   </PropertyGroup>
 
+  <!-- PDF de terceros (AES-256 por PyMuPDF): se copian a la salida de quien lo use (Fixtures.ThirdPartyEncryptedPdf). -->
+  <ItemGroup>
+    <None Include="Assets\mupdf-aes256.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\generate_mupdf_aes256.py" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <!-- Solo para fabricar PDF de partida (DocMDP), nunca para comprobar resultados. -->

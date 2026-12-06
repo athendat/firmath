@@ -24,6 +24,15 @@ public static class Fixtures
     public const string ContrasenaDeUsuario = "abrir-de-prueba";
     public const string ContrasenaDePropietario = "propietario-de-prueba";
 
+    /// <summary>Contraseña de usuario del PDF de terceros (<see cref="ThirdPartyEncryptedPdf"/>).</summary>
+    public const string ThirdPartyPassword = "1234";
+
+    /// <summary>
+    /// PDF cifrado con AES-256 por una herramienta ajena a miPDFlib (PyMuPDF/MuPDF, generado una vez con
+    /// <c>Assets/generate_mupdf_aes256.py</c>). Tiene una página con texto y un rectángulo azul relleno.
+    /// </summary>
+    public static string ThirdPartyEncryptedPdf => Path.Combine(AppContext.BaseDirectory, "Assets", "mupdf-aes256.pdf");
+
     /// <summary>Certifica el PDF con DocMDP P=1 (no admite más cambios) usando un certificado autofirmado.</summary>
     public static void CertificarSinCambios(string origen, string destino) => Certificar(origen, destino, CertificationLevel.NoChanges);
 

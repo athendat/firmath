@@ -425,6 +425,15 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.Equal(FalloPdf.ContrasenaIncorrecta, Assert.Throws<PdfEngineException>(() => CrearMotor().Abrir(cifrado, "otra")).Fallo);
     }
 
+    [Fact]
+    public void Opens_a_pdf_encrypted_by_another_tool_with_the_user_password_and_reports_it_as_encrypted()
+    {
+        var doc = CrearMotor().Abrir(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword);
+
+        Assert.True(doc.Cifrado);
+        Assert.Single(doc.Paginas);
+    }
+
     [Theory]
     [InlineData("", new[] { TipoDeRevision.Original })]
     [InlineData("firma", new[] { TipoDeRevision.Original, TipoDeRevision.Firma })]
