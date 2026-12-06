@@ -69,17 +69,6 @@
     <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="{StaticResource papel-hoja-color}" />
     <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="{StaticResource pliegue-color}" />
     <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="{StaticResource pliegue-color}" />
-    <!-- La línea que separa la barra lateral del contenido (el border-right de la barra en el diseño). -->
-    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="{StaticResource pliegue-color}" />
-    <!-- Los destinos de la barra lateral: el elegido en tinta sobre tinta lavada; al pasar el ratón, papel hundido. -->
-    <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="{StaticResource papel-hundido-color}" />
-    <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="{StaticResource papel-hundido-color}" />
-    <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="{StaticResource tinta-lavada-color}" />
-    <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="{StaticResource tinta-lavada-color}" />
-    <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="{StaticResource tinta-lavada-color}" />
-    <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="{StaticResource tinta-color}" />
-    <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="{StaticResource tinta-color}" />
-    <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="{StaticResource tinta-color}" />
     <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="{StaticResource papel-hoja-color}" />
     <SolidColorBrush x:Key="ControlFillColorInputActiveBrush" Color="{StaticResource papel-hoja-color}" />
     <SolidColorBrush x:Key="ControlStrongStrokeColorDefaultBrush" Color="{StaticResource grafito-suave-color}" />
