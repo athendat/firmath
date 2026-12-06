@@ -12,6 +12,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Windows y firma: un PDF cifrado con AES-256 por otra herramienta (como MuPDF) se ve en Colocar en lugar de en blanco, y se firma sin «No se pudo firmar». El visor dibuja una copia sin cifrar que solo existe en memoria, y la firma con iText vuelve a leer bien el nombre del campo que escribe.
 
+- Windows y Android: las tildes de la fuente Nothing You Could Do (Crear firma → Escribir) se ven separadas de la letra. Antes «María Pérez Díaz» se leía sin tildes; ahora el acento queda claro sobre la letra en la tarjeta del estilo y en la firma estampada en el PDF (#93).
+
 ## [1.0.0] - 2026-12-06
 
 Primera versión estable de FIRMATH para Windows y Android. Reúne todo lo de las versiones candidatas 1.0.0-rc.1 y 1.0.0-rc.2, más los cambios de abajo, hechos tras la revisión pantalla a pantalla.
