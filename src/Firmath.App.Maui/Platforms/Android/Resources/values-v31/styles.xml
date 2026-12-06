@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Android 12 o posterior: el splash lleva abajo «Desarrollado por ATHENDAT». El icono es el símbolo de arranque
          transparente (firmath_icono_de_arranque). Los drawables son los mismos en los dos modos; sus colores cambian en
          values-night. -->
@@ -11,6 +11,10 @@
              el PNG opaco); sin esto, el icono sale dentro de una forma clara aunque el de AndroidX sea otro. -->
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/firmath_icono_de_arranque</item>
         <item name="android:windowSplashScreenBrandingImage">@drawable/desarrollado_por_athendat</item>
+        <!-- Android 13 o posterior: quien lanza la app elige si el splash lleva icono o es solo el color de fondo, y el
+             lanzador de One UI pide solo color (se veía la pantalla lisa, sin símbolo ni crédito). icon_preferred pide el
+             icono siempre. Android 12 no conoce el atributo y lo ignora. -->
+        <item name="android:windowSplashScreenBehavior" tools:targetApi="tiramisu">icon_preferred</item>
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:statusBarColor">@color/maui_splash_color</item>
         <item name="android:windowLightStatusBar">@bool/firmath_barra_clara</item>

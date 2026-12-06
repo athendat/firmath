@@ -354,6 +354,15 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
+    public void Desde_Android_13_el_splash_pide_el_icono_aunque_el_lanzador_pida_solo_color()
+    {
+        // El lanzador de One UI pide un splash de solo color: sin esto se ve la pantalla lisa, sin símbolo ni crédito.
+        var estilos = XDocument.Load(Path.Combine(CarpetaRecursosAndroid(), "values-v31", "styles.xml"));
+
+        Assert.Equal("icon_preferred", ValorDeItem(TemaDeSplash(estilos), "android:windowSplashScreenBehavior"));
+    }
+
+    [Fact]
     public void Tokens_declara_ColorClaro_que_devuelve_el_color_claro_de_una_clave()
     {
         var tokens = File.ReadAllText(Path.Combine(CarpetaTemas(), "Tokens.cs"));
