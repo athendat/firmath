@@ -22,6 +22,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Windows: Verificar abierta desde la barra lateral ya no tiene el centro vacío: muestra la zona para arrastrar el PDF o pulsarla y elegirlo. La zona es ahora un solo componente, igual en Firmar, Verificar, Importar certificado y la imagen de Crear firma: recuadro discontinuo que se pone en tinta al pasar el ratón, título en Fraunces, y toda la zona se puede pulsar para elegir el archivo (antes, en Firmar e Importar solo el enlace).
 
+- Windows: Mis certificados muestra las tarjetas en dos columnas, como en el diseño; las dos de cada fila miden lo mismo y ninguna se recorta, y en una ventana estrecha pasan a una sola columna. El titular va en Fraunces y «Usar por defecto» y «Quitar» van subrayados.
+
+- Windows: Ajustes se centra en el área de contenido, en lugar de pegarse a la izquierda.
+
 ### Corregido
 
 - Android: la pluma de la pantalla de inicio ya no sale dentro de un cuadrado (antes de Android 12) o un círculo (Android 12 o posterior) de color papel.
