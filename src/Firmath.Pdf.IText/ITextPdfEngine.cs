@@ -178,11 +178,40 @@ public sealed partial class ITextPdfEngine : IPdfEngine
         {
             var firmante = new PdfSigner(Lector(origen, peticion.ContrasenaPdf), salida, estampado);
             firmante.SetSignerProperties(propiedades);
+            if (!reescribir) CifradoIndirectoEnLaRevision(firmante.GetDocument());
             firmante.SignExternalContainer(contenedor, reserva);
             return true;
         });
         File.WriteAllBytes(peticion.RutaDestino, salida.ToArray());
         return new ResultadoDeFirmaPdf(nombre, contenedor.ConSello);
+    }
+
+    /// <summary>
+    /// Un PDF cifrado cuyo /Encrypt es un diccionario directo en el trailer (lo escriben herramientas como MuPDF/PyMuPDF)
+    /// queda, al firmarlo en modo incremental, con <c>/Encrypt N 0 R</c> apuntando a un objeto que iText no escribe: el
+    /// lector no puede descifrar las cadenas nuevas (/T, /M, /Reason...) y el nombre del campo vuelve cifrado. Aquí el
+    /// diccionario se convierte en objeto indirecto y se escribe en la misma revisión de la firma. Con un /Encrypt que ya
+    /// es indirecto no hace nada. Se lee el campo privado <c>crypto</c> del escritor porque iText no lo expone.
+    /// </summary>
+    private static void CifradoIndirectoEnLaRevision(PdfDocument documento)
+    {
+        var escritor = documento.GetWriter();
+        var campo = typeof(PdfWriter).GetField("crypto", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        var cifrado = campo.GetValue(escritor) as PdfEncryption;
+        var diccionario = cifrado?.GetPdfObject();
+        if (diccionario is null || diccionario.GetIndirectReference() is not null) return;
+        // El diccionario se vuelca sin cifrar (su /O, /U, /OE y /UE ya son hashes y claves): el escritor se desengancha
+        // del cifrado solo mientras se vuelca, y luego recupera el suyo para cifrar las cadenas nuevas de la firma.
+        campo.SetValue(escritor, null);
+        try
+        {
+            diccionario.MakeIndirect(documento);
+            diccionario.Flush();
+        }
+        finally
+        {
+            campo.SetValue(escritor, cifrado);
+        }
     }
 
     /// <summary>

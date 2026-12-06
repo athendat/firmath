@@ -434,6 +434,23 @@ public abstract class ContratoDelMotorPdf : IDisposable
         Assert.Single(doc.Paginas);
     }
 
+    [Fact]
+    public void Signs_a_pdf_encrypted_by_another_tool_and_reads_back_the_returned_field()
+    {
+        using var c = Abrir(CertificadosDePrueba.Pkcs12());
+        var destino = e.Ruta("terceros-firmado.pdf");
+
+        var resultado = CrearMotor().Firmar(Peticion(Fixtures.ThirdPartyEncryptedPdf, destino, c) with
+        {
+            ContrasenaPdf = Fixtures.ThirdPartyPassword,
+            Colocacion = new Colocacion(1, CajaPdf.DesdeTamano(72, 100, 200, 70)),
+            AparienciaPng = Entorno.Png(),
+        });
+
+        var firma = CrearMotor().LeerFirma(destino, resultado.NombreDelCampo, Fixtures.ThirdPartyPassword);
+        Assert.True(Comprobar(destino, firma).Integra);
+    }
+
     [Theory]
     [InlineData("", new[] { TipoDeRevision.Original })]
     [InlineData("firma", new[] { TipoDeRevision.Original, TipoDeRevision.Firma })]
