@@ -1,0 +1,8 @@
+NothingYouCouldDo.ttf (Nothing You Could Do, de Kimberly Geswein), licencia SIL OFL 1.1: ver OFL-NothingYouCouldDo.txt.
+
+Modificación hecha por FIRMATH (#93): los acentos del español (á é í ó ú Á É Í Ó Ú ñ Ñ ü Ü) se han
+reposicionado para que se vean separados de la letra. Las minúsculas se escalan x1,4 y las mayúsculas
+conservan su tamaño. El resto de glifos es el original. La fuente no tiene nombre reservado en su licencia,
+así que la versión modificada conserva el nombre.
+
+El script que hace el cambio es tools/fonts/fix_nothing_you_could_do_accents.py, y se ejecuta sobre la fuente original.
