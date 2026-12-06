@@ -25,27 +25,19 @@
                 </StackPanel>
             </HyperlinkButton>
 
-            <Grid ColumnSpacing="{StaticResource esp-4}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Spacing="{StaticResource esp-1}">
-                    <TextBlock Style="{StaticResource display}" Text="{x:Bind ViewModel.Titulo}" />
-                    <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Indicacion}" />
-                </StackPanel>
-                <Button
-                    x:Name="BotonAnadir"
-                    Grid.Column="1"
-                    VerticalAlignment="Bottom"
-                    Command="{x:Bind ViewModel.AnadirCommand}"
-                    Style="{StaticResource AccentButtonStyle}">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
-                        <FontIcon FontSize="14" Glyph="&#xE710;" />
-                        <TextBlock Text="{x:Bind ViewModel.AnadirTexto}" />
-                    </StackPanel>
-                </Button>
-            </Grid>
+            <local:CabeceraDeSeccion Subtitulo="{x:Bind ViewModel.Indicacion}" Titulo="{x:Bind ViewModel.Titulo}">
+                <local:CabeceraDeSeccion.Accion>
+                    <Button
+                        x:Name="BotonAnadir"
+                        Command="{x:Bind ViewModel.AnadirCommand}"
+                        Style="{StaticResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                            <FontIcon FontSize="14" Glyph="&#xE710;" />
+                            <TextBlock Text="{x:Bind ViewModel.AnadirTexto}" />
+                        </StackPanel>
+                    </Button>
+                </local:CabeceraDeSeccion.Accion>
+            </local:CabeceraDeSeccion>
 
             <!-- Errores al guardar los cambios, en la pantalla. -->
             <InfoBar

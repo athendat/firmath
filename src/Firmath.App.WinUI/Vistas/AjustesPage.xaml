@@ -69,7 +69,7 @@
             Padding="{StaticResource margen-de-seccion}"
             Spacing="{StaticResource esp-6}">
 
-            <TextBlock Style="{StaticResource display}" Text="{x:Bind ViewModel.Titulo}" />
+            <local:CabeceraDeSeccion Titulo="{x:Bind ViewModel.Titulo}" />
 
             <!-- Errores de guardar, con su frase y su salida, en la propia pantalla. -->
             <InfoBar

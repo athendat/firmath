@@ -22,26 +22,17 @@
         <StackPanel Padding="{StaticResource margen-de-la-mesa}" Spacing="28">
 
             <!-- Título y paso, directamente sobre el fondo; el enlace a Verificar a la derecha del título. -->
-            <Grid ColumnSpacing="{StaticResource esp-4}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Spacing="{StaticResource esp-1}">
-                    <TextBlock Style="{StaticResource titulo}" Text="{x:Bind ViewModel.Titulo}" />
-                    <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.LineaDePaso}" />
-                </StackPanel>
-                <HyperlinkButton
-                    Grid.Column="1"
-                    VerticalAlignment="Bottom"
-                    Command="{x:Bind ViewModel.VerificarCommand}">
-                    <!-- El mismo icono de Verificar que en la barra (el check en un círculo) y el texto subrayado, como en el diseño. -->
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
-                        <FontIcon FontSize="18" Glyph="&#xE930;" />
-                        <TextBlock Text="{x:Bind ViewModel.VerificarEnlace}" TextDecorations="Underline" />
-                    </StackPanel>
-                </HyperlinkButton>
-            </Grid>
+            <local:CabeceraDeSeccion Subtitulo="{x:Bind ViewModel.LineaDePaso}" Titulo="{x:Bind ViewModel.Titulo}">
+                <local:CabeceraDeSeccion.Accion>
+                    <HyperlinkButton Command="{x:Bind ViewModel.VerificarCommand}">
+                        <!-- El mismo icono de Verificar que en la barra (el check en un círculo) y el texto subrayado. -->
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}">
+                            <FontIcon FontSize="18" Glyph="&#xE930;" />
+                            <TextBlock Text="{x:Bind ViewModel.VerificarEnlace}" TextDecorations="Underline" />
+                        </StackPanel>
+                    </HyperlinkButton>
+                </local:CabeceraDeSeccion.Accion>
+            </local:CabeceraDeSeccion>
 
             <!-- Aviso de que el certificado vence pronto: recuadro papel con borde ámbar, como el aviso de Colocar. No es un
                  error, así que no usa la InfoBar del sistema (que es la de los errores de abajo). Sin botón ni ventana emergente. -->

@@ -164,6 +164,22 @@ public sealed partial class RecursosXamlDeWinUiTests
     [InlineData("MesaPage.xaml")]
     [InlineData("VerificarPage.xaml")]
     [InlineData("CertificadosPage.xaml")]
+    [InlineData("AjustesPage.xaml")]
+    public void Las_pantallas_de_la_barra_usan_la_cabecera_comun(string pagina)
+    {
+        // El título de 34, la línea de debajo y la acción se deciden en CabeceraDeSeccion: ninguna pantalla de la barra
+        // pinta su propio título con display (40) o titulo.
+        var elementos = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", pagina)).Descendants().ToList();
+
+        Assert.Single(elementos, e => e.Name.LocalName == "CabeceraDeSeccion");
+        Assert.DoesNotContain(elementos, e => e.Name.LocalName == "TextBlock"
+            && (string?)e.Attribute("Text") == "{x:Bind ViewModel.Titulo}");
+    }
+
+    [Theory]
+    [InlineData("MesaPage.xaml")]
+    [InlineData("VerificarPage.xaml")]
+    [InlineData("CertificadosPage.xaml")]
     public void Las_pantallas_de_la_barra_no_limitan_el_ancho_del_contenido(string pagina)
     {
         // El diseño solo pone margen: el contenido ocupa todo el ancho junto a la barra, no una columna centrada.

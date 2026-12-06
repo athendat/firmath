@@ -20,13 +20,9 @@
                 Command="{x:Bind ViewModel.VolverCommand}"
                 Content="{x:Bind ViewModel.VolverTexto}" />
 
-            <Grid ColumnSpacing="{StaticResource esp-6}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Spacing="{StaticResource esp-1}">
-                    <TextBlock Style="{StaticResource display}" Text="{x:Bind ViewModel.Titulo}" />
+            <local:CabeceraDeSeccion Titulo="{x:Bind ViewModel.Titulo}">
+                <!-- El archivo abierto, con su icono, en grafito como en el diseño; sin archivo no se ve. -->
+                <local:CabeceraDeSeccion.Subtitulo>
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-2}" Visibility="{x:Bind ViewModel.HayArchivo, Mode=OneWay}">
                         <FontIcon
                             VerticalAlignment="Center"
@@ -35,22 +31,22 @@
                             Glyph="&#xE8A5;" />
                         <TextBlock
                             VerticalAlignment="Center"
-                            Style="{StaticResource cuerpo}"
-                            Text="{x:Bind ViewModel.Subtitulo, Mode=OneWay}" />
+                            FontSize="15"
+                            Foreground="{ThemeResource grafito}"
+                            Text="{x:Bind ViewModel.Subtitulo, Mode=OneWay}"
+                            TextWrapping="Wrap" />
                     </StackPanel>
-                </StackPanel>
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Bottom"
-                    Orientation="Horizontal"
-                    Spacing="{StaticResource esp-3}">
-                    <ProgressRing
-                        Width="20"
-                        Height="20"
-                        IsActive="{x:Bind ViewModel.Verificando, Mode=OneWay}" />
-                    <Button Command="{x:Bind ViewModel.AbrirOtroCommand}" Content="{x:Bind ViewModel.AbrirOtroTexto}" />
-                </StackPanel>
-            </Grid>
+                </local:CabeceraDeSeccion.Subtitulo>
+                <local:CabeceraDeSeccion.Accion>
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource esp-3}">
+                        <ProgressRing
+                            Width="20"
+                            Height="20"
+                            IsActive="{x:Bind ViewModel.Verificando, Mode=OneWay}" />
+                        <Button Command="{x:Bind ViewModel.AbrirOtroCommand}" Content="{x:Bind ViewModel.AbrirOtroTexto}" />
+                    </StackPanel>
+                </local:CabeceraDeSeccion.Accion>
+            </local:CabeceraDeSeccion>
 
             <!-- Errores al abrir el PDF, con su frase y su salida. Nunca una ventana emergente. -->
             <InfoBar
