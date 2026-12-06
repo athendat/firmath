@@ -3,6 +3,9 @@
 
 using System.Buffers.Binary;
 
+using Firmath.Pdf.IText;
+
+using Imaging = global::Windows.Graphics.Imaging;
 using Firmath.Pruebas.Comun;
 
 namespace Firmath.Windows.Common.Tests;
@@ -11,7 +14,7 @@ namespace Firmath.Windows.Common.Tests;
 public sealed class RenderizadorDePaginasWindowsTests : IDisposable
 {
     private readonly Entorno _entorno = new();
-    private readonly RenderizadorDePaginasWindows _renderizador = new();
+    private readonly RenderizadorDePaginasWindows _renderizador = new(new ITextPdfEngine());
 
     public void Dispose()
     {
@@ -55,7 +58,34 @@ public sealed class RenderizadorDePaginasWindowsTests : IDisposable
         var png = await _renderizador.RenderizarPngAsync(cifrado, Fixtures.ContrasenaDeUsuario, 1, 100);
 
         Assert.Equal(100, TamanoDe(png).Ancho);
-        await Assert.ThrowsAnyAsync<Exception>(() => new RenderizadorDePaginasWindows().RenderizarPngAsync(cifrado, null, 1, 100));
+        await Assert.ThrowsAnyAsync<Exception>(() => new RenderizadorDePaginasWindows(new ITextPdfEngine()).RenderizarPngAsync(cifrado, null, 1, 100));
+    }
+
+    /// <summary>Píxeles con algún canal por debajo de 250: lo que no es blanco de papel.</summary>
+    private static async Task<int> CountNonWhitePixelsAsync(byte[] png)
+    {
+        using var stream = new MemoryStream(png).AsRandomAccessStream();
+        var decoder = await Imaging.BitmapDecoder.CreateAsync(stream).AsTask();
+        var pixels = (await decoder.GetPixelDataAsync(
+            Imaging.BitmapPixelFormat.Bgra8,
+            Imaging.BitmapAlphaMode.Premultiplied,
+            new Imaging.BitmapTransform(),
+            Imaging.ExifOrientationMode.IgnoreExifOrientation,
+            Imaging.ColorManagementMode.DoNotColorManage).AsTask()).DetachPixelData();
+        int nonWhite = 0;
+        for (int i = 0; i + 3 < pixels.Length; i += 4)
+        {
+            if (pixels[i] < 250 || pixels[i + 1] < 250 || pixels[i + 2] < 250) nonWhite++;
+        }
+        return nonWhite;
+    }
+
+    [Fact]
+    public async Task Renders_a_pdf_encrypted_by_another_tool_with_visible_content()
+    {
+        var png = await _renderizador.RenderizarPngAsync(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyUserPassword, 1, 300);
+
+        Assert.True(await CountNonWhitePixelsAsync(png) > 0, "La página sale en blanco.");
     }
 
     [Fact]

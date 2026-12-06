@@ -2,6 +2,7 @@
 // Copyright © 2026 ATHENDAT S.R.L.
 
 using System.Globalization;
+using System.Reflection;
 using System.Text;
 
 using Firmath.Core.Pdf;
@@ -27,6 +28,9 @@ public sealed partial class ITextPdfEngine : IPdfEngine
 {
     private const int ReservaSinSello = 16 * 1024;
     private const int ReservaConSello = 32 * 1024;
+
+    /// <summary>Campo privado <c>crypto</c> del escritor de iText (<see cref="MakeEncryptDictionaryIndirect"/>); null si iText lo renombró.</summary>
+    private static readonly FieldInfo? CryptoField = typeof(PdfWriter).GetField("crypto", BindingFlags.NonPublic | BindingFlags.Instance);
 
     /// <summary>
     /// iText registra los valores por defecto de su contenedor (DIContainer) con <c>Assembly.Load("iText.Layout")</c> y
@@ -178,11 +182,42 @@ public sealed partial class ITextPdfEngine : IPdfEngine
         {
             var firmante = new PdfSigner(Lector(origen, peticion.ContrasenaPdf), salida, estampado);
             firmante.SetSignerProperties(propiedades);
+            if (!reescribir) MakeEncryptDictionaryIndirect(firmante.GetDocument());
             firmante.SignExternalContainer(contenedor, reserva);
             return true;
         });
         File.WriteAllBytes(peticion.RutaDestino, salida.ToArray());
         return new ResultadoDeFirmaPdf(nombre, contenedor.ConSello);
+    }
+
+    /// <summary>
+    /// Un PDF cifrado cuyo <c>/Encrypt</c> es un diccionario directo en el trailer (lo escriben herramientas como MuPDF o
+    /// PyMuPDF) deja, al firmarlo en modo incremental, una referencia <c>/Encrypt N 0 R</c> a un objeto que iText no
+    /// escribe. El lector no puede descifrar entonces las cadenas nuevas (<c>/T</c>, <c>/M</c>, <c>/Reason</c>…) y el
+    /// nombre del campo vuelve cifrado. Aquí el diccionario se convierte en objeto indirecto dentro de la misma revisión
+    /// de la firma. Si <c>/Encrypt</c> ya es indirecto o el PDF no está cifrado, no hace nada. Lee el campo privado
+    /// <c>crypto</c> del escritor porque iText no lo expone: si una versión futura lo renombra, la búsqueda da null y la
+    /// firma sigue como antes, sin fallar.
+    /// </summary>
+    private static void MakeEncryptDictionaryIndirect(PdfDocument document)
+    {
+        if (CryptoField is null || document.GetReader()?.IsEncrypted() != true) return;
+        var writer = document.GetWriter();
+        var encryption = CryptoField.GetValue(writer) as PdfEncryption;
+        var encryptDictionary = encryption?.GetPdfObject();
+        if (encryptDictionary is null || encryptDictionary.GetIndirectReference() is not null) return;
+        // El diccionario se vuelca sin cifrar (sus /O, /U, /OE y /UE ya son hashes y claves). El escritor se desengancha
+        // del cifrado solo mientras se vuelca y luego recupera el suyo para cifrar las cadenas nuevas de la firma.
+        CryptoField.SetValue(writer, null);
+        try
+        {
+            encryptDictionary.MakeIndirect(document);
+            encryptDictionary.Flush();
+        }
+        finally
+        {
+            CryptoField.SetValue(writer, encryption);
+        }
     }
 
     /// <summary>
@@ -288,6 +323,23 @@ public sealed partial class ITextPdfEngine : IPdfEngine
         double x1 = a.GetAsNumber(0)?.DoubleValue() ?? 0, y1 = a.GetAsNumber(1)?.DoubleValue() ?? 0;
         double x2 = a.GetAsNumber(2)?.DoubleValue() ?? 0, y2 = a.GetAsNumber(3)?.DoubleValue() ?? 0;
         return new(Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2), Math.Max(y1, y2));
+    }
+
+    /// <summary>
+    /// Copia sin cifrado: el lector abre con la contraseña y el escritor, sin cifrado, la vuelca a memoria.
+    /// Nada toca el disco.
+    /// </summary>
+    public byte[] DecryptToMemory(string path, string pdfPassword)
+    {
+        var bytes = LeerArchivo(path);
+        return Traducir(bytes, pdfPassword, () =>
+        {
+            using var reader = Lector(bytes, pdfPassword);
+            using var copy = new MemoryStream();
+            using var document = new PdfDocument(reader, new PdfWriter(copy));
+            document.Close();
+            return copy.ToArray();
+        });
     }
 
     /// <summary>

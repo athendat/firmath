@@ -25,4 +25,11 @@ public interface IPdfEngine
     /// reescrito completo con la firma). El CMS lo construye el llamador mediante <see cref="PeticionDeFirmaPdf.FirmarCms"/>.
     /// </summary>
     ResultadoDeFirmaPdf Firmar(PeticionDeFirmaPdf peticion);
+
+    /// <summary>
+    /// Devuelve en memoria una copia sin cifrado del PDF cifrado <paramref name="path"/>, abierta con
+    /// <paramref name="pdfPassword"/>, para que el visor de páginas (que no admite algunos cifrados de terceros) la
+    /// pueda dibujar. La copia nunca se escribe en disco: quien la pide decide qué hacer con los bytes.
+    /// </summary>
+    byte[] DecryptToMemory(string path, string pdfPassword);
 }

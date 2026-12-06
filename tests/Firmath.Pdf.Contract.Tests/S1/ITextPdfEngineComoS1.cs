@@ -20,4 +20,6 @@ internal sealed class MiPdfEngine : IPdfEngine
     public FirmaPdfLeida LeerFirma(string ruta, string campo, string? contrasenaPdf = null) => motor.LeerFirma(ruta, campo, contrasenaPdf);
 
     public ResultadoDeFirmaPdf Firmar(PeticionDeFirmaPdf peticion) => motor.Firmar(peticion);
+
+    public byte[] DecryptToMemory(string path, string pdfPassword) => motor.DecryptToMemory(path, pdfPassword);
 }

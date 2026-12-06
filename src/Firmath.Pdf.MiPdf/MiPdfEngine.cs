@@ -39,6 +39,20 @@ public sealed partial class MiPdfEngine : IPdfEngine
         };
     }, contrasenaPdf);
 
+    /// <inheritdoc />
+    public byte[] DecryptToMemory(string path, string pdfPassword) => Traducir(() =>
+    {
+        using var doc = PdfDocument.Open(File.ReadAllBytes(path), pdfPassword);
+        _ = doc.PageCount; // la contraseña se comprueba al tocar el contenido
+        // Se abrió con la contraseña de usuario: sin esto miPDFlib exige la de propietario para quitar el cifrado. La copia
+        // solo sirve para dibujar páginas en memoria, así que no se hace nada con los permisos del PDF original.
+        doc.IgnorePermissions = true;
+        doc.RemoveEncryption();
+        using var copy = new MemoryStream();
+        doc.Save(copy);
+        return copy.ToArray();
+    }, pdfPassword);
+
     public FirmaPdfLeida LeerFirma(string ruta, string campo, string? contrasenaPdf = null) => Traducir(() =>
     {
         var bytes = File.ReadAllBytes(ruta);
