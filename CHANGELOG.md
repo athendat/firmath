@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Android: en Ajustes, el Tema se elige con un control segmentado (Claro, Oscuro, Sistema) cuyo indicador se desliza hasta la opción elegida, en lugar de tres botones de opción.
+
 ### Corregido
 
 - Firmado ya no afirma que la firma es válida: el sello dice solo «FIRMADO», porque la validez la comprueba Verificar y depende de la autoridad del certificado (#31).
