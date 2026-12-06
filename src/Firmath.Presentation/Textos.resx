@@ -30,6 +30,9 @@
   <data name="Mesa_ZonaElegir" xml:space="preserve">
     <value>elige un archivo</value>
   </data>
+  <data name="Mesa_ZonaClicDerecho" xml:space="preserve">
+    <value> · también con clic derecho → Firmar con FIRMATH</value>
+  </data>
   <data name="Mesa_Soltar" xml:space="preserve">
     <value>Suéltalo para abrirlo</value>
   </data>

@@ -12,6 +12,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Android: en Ajustes, el Tema se elige con un control segmentado (Claro, Oscuro, Sistema) cuyo indicador se desliza hasta la opción elegida, en lugar de tres botones de opción.
 
+- Windows: Firmar, Verificar, Mis certificados y Ajustes ocupan todo el ancho junto a la barra lateral, con el margen del diseño, en lugar de una columna centrada; una línea separa la barra del contenido. Las cuatro comparten la misma cabecera, con el título a 34.
+
+- Windows: en la barra lateral, el destino elegido va en tinta y negrita sobre azul lavado, sin la rayita de Fluent. La zona de arrastre de la Mesa lleva el icono del documento y recuerda que también se firma con clic derecho → Firmar con FIRMATH.
+
 ### Corregido
 
 - Android: la pluma de la pantalla de inicio ya no sale dentro de un cuadrado (antes de Android 12) o un círculo (Android 12 o posterior) de color papel.

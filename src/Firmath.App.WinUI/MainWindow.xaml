@@ -45,7 +45,26 @@
                 <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />
                 <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
                 <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
-                <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                <!-- Solo el borde izquierdo del contenido, recto: es la línea en pliegue entre la barra y el contenido, como en el
+                     diseño; arriba ya está la línea de la barra de título. -->
+                <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="{ThemeResource pliegue-color}" />
+                <Thickness x:Key="NavigationViewContentGridBorderThickness">1,0,0,0</Thickness>
+                <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+                <!-- Los destinos como en el diseño: 40 px de alto, 24 px por encima del primero y sin la rayita de Fluent; el
+                     elegido se marca con su fondo (colores en Papel y Papel nocturno) y en negrita (en el código). -->
+                <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="Transparent" />
+                <!-- El elegido en tinta sobre tinta lavada; al pasar el ratón, papel hundido. Van aquí y no en Papel: el
+                     NavigationViewItem no ve estas claves en los recursos de la app. ThemeResource las cambia con el tema. -->
+                <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="{ThemeResource papel-hundido-color}" />
+                <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="{ThemeResource papel-hundido-color}" />
+                <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="{ThemeResource tinta-lavada-color}" />
+                <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="{ThemeResource tinta-lavada-color}" />
+                <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="{ThemeResource tinta-lavada-color}" />
+                <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="{ThemeResource tinta-color}" />
+                <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="{ThemeResource tinta-color}" />
+                <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="{ThemeResource tinta-color}" />
+                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">40</x:Double>
+                <Thickness x:Key="NavigationViewPaneContentGridMargin">-1,21,-1,3</Thickness>
             </NavigationView.Resources>
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Name="DestinoFirmar">

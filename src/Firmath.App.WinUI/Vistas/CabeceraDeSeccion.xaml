@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- La cabecera de las pantallas de la barra lateral (Firmar, Verificar, Mis certificados y Ajustes), como en el diseño: el
+     título en Fraunces de 34, una línea debajo (a 6 px, en grafito suave) y, a la derecha y abajo, la acción de la pantalla.
+     La línea y la acción son opcionales; sin ellas no ocupan sitio. -->
+<UserControl
+    x:Class="Firmath.App.WinUI.Vistas.CabeceraDeSeccion"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid ColumnSpacing="{StaticResource esp-6}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Spacing="6">
+            <TextBlock
+                x:Name="TextoDelTitulo"
+                AutomationProperties.HeadingLevel="Level1"
+                Style="{StaticResource titulo}" />
+            <!-- Un texto se pinta a 15 px en grafito suave; un contenido propio (Verificar: icono y archivo) pone sus colores. -->
+            <ContentPresenter
+                x:Name="LineaDelSubtitulo"
+                FontSize="15"
+                Foreground="{ThemeResource grafito-suave}"
+                Visibility="Collapsed" />
+        </StackPanel>
+
+        <ContentPresenter
+            x:Name="LaAccion"
+            Grid.Column="1"
+            VerticalAlignment="Bottom"
+            Visibility="Collapsed" />
+    </Grid>
+</UserControl>

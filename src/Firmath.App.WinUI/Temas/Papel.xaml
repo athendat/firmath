@@ -26,6 +26,8 @@
     <!-- Isotipo y nombre de Athendat (desarrollador) en el crédito de la Bienvenida. -->
     <Color x:Key="athendat-marca-color">#3A0CA3</Color>
     <Color x:Key="lacre-color">#A3322B</Color>
+    <!-- Papel un punto más hundido: el fondo de un destino de la barra lateral al pasar el ratón (.nav:hover del diseño). -->
+    <Color x:Key="papel-hundido-color">#EFEADF</Color>
 
     <SolidColorBrush x:Key="tinta" Color="{StaticResource tinta-color}" />
     <SolidColorBrush x:Key="tinta-profunda" Color="{StaticResource tinta-profunda-color}" />
