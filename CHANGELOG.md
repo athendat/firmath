@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [1.0.0] - 2026-12-06
+
+Primera versión estable de FIRMATH para Windows y Android. Reúne todo lo de las versiones candidatas 1.0.0-rc.1 y 1.0.0-rc.2, más los cambios de abajo, hechos tras la revisión pantalla a pantalla.
+
 ### Cambiado
 
 - Android: con el teléfono en modo noche, la pantalla de inicio es azul tinta con la pluma y «Desarrollado por ATHENDAT» en blanco, como el icono de la app.
@@ -148,7 +152,8 @@ Primera versión: la fase 1 completa (Windows y Android). Quedan pendientes las 
 - Esqueleto de la app WPF (fase 2).
 - Integración continua (compila y prueba en Linux) y lanzamiento de Android: al subir la etiqueta `v0.1.0` se publica dos APK firmados (arm64-v8a y armeabi-v7a) y sus sumas SHA-256 en un GitHub Release.
 
-[Sin publicar]: https://github.com/athendat/firmath/compare/v1.0.0-rc.2...HEAD
+[Sin publicar]: https://github.com/athendat/firmath/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/athendat/firmath/compare/v1.0.0-rc.2...v1.0.0
 [1.0.0-rc.2]: https://github.com/athendat/firmath/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/athendat/firmath/compare/v0.2.1...v1.0.0-rc.1
 [0.2.1]: https://github.com/athendat/firmath/compare/v0.2.0...v0.2.1
