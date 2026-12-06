@@ -476,18 +476,18 @@ public sealed partial class RecursosXamlDeWinUiTests
     }
 
     [Fact]
-    public void La_lista_de_certificados_apila_las_tarjetas_con_su_alto_y_no_usa_UniformGridLayout()
+    public void Certificate_list_uses_the_equal_row_grid_and_not_UniformGridLayout()
     {
-        // UniformGridLayout da a todas las tarjetas el mismo alto: la tarjeta predeterminada, más alta, se recorta. Una pila
-        // vertical deja que cada tarjeta mida lo que su contenido necesita (#37).
+        // UniformGridLayout da a todas las tarjetas el mismo alto: la tarjeta predeterminada, más alta, se recorta (#37).
+        // EqualRowGridLayout pone las tarjetas en dos columnas, como en el diseño, y cada fila mide lo que su tarjeta más alta.
         var xaml = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "CertificadosPage.xaml"));
         Assert.DoesNotContain(xaml.Descendants(), e => e.Name.LocalName == "UniformGridLayout");
 
-        var lista = xaml.Descendants().Single(e => e.Name.LocalName == "ItemsRepeater"
+        var list = xaml.Descendants().Single(e => e.Name.LocalName == "ItemsRepeater"
             && (string?)e.Attribute(EspacioXaml + "Name") == "Lista");
-        var disposicion = lista.Elements().Single(e => e.Name.LocalName == "ItemsRepeater.Layout").Elements().Single();
-        Assert.Equal("StackLayout", disposicion.Name.LocalName);
-        Assert.Equal("Vertical", (string?)disposicion.Attribute("Orientation"));
+        var layout = list.Elements().Single(e => e.Name.LocalName == "ItemsRepeater.Layout").Elements().Single();
+        Assert.Equal("EqualRowGridLayout", layout.Name.LocalName);
+        Assert.Equal("2", (string?)layout.Attribute("Columns"));
     }
 
     private static bool EsPropia(string clave) => char.IsLower(clave[0]);

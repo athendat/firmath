@@ -71,15 +71,14 @@ public sealed class MesaViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Soltar_un_PDF_en_la_zona_lo_abre_y_apaga_el_estado_de_arrastre()
+    public async Task Dropping_a_PDF_on_the_zone_opens_it()
     {
+        // El estado de arrastre ya no vive en el ViewModel: lo lleva el componente DropZone de la vista.
         await _e.Navegacion.IniciarAsync();
         _e.Sesion.Elegir([1], DatosDe("María"));
-        _e.Mesa.Arrastrando = true;
 
         await _e.Mesa.AbrirPdfAsync(_e.Entorno.Pdf());
 
-        Assert.False(_e.Mesa.Arrastrando);
         Assert.IsType<Colocar.ColocarViewModel>(_e.Navegacion.Visible);
     }
 

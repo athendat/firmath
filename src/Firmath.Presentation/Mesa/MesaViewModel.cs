@@ -140,10 +140,6 @@ public sealed partial class MesaViewModel(
         }
     }
 
-    /// <summary>Mientras se arrastra un archivo sobre la zona (borde en tinta y fondo lavado).</summary>
-    [ObservableProperty]
-    private bool _arrastrando;
-
     /// <summary>
     /// Pone al día la tarjeta del certificado y el aviso de vencimiento. Si en esta sesión aún no hay certificado elegido,
     /// toma el predeterminado de los recordados (que no esté vencido).
@@ -210,7 +206,6 @@ public sealed partial class MesaViewModel(
     public async Task AbrirPdfAsync(string ruta, string? contrasenaPdf = null)
     {
         ArgumentNullException.ThrowIfNull(ruta);
-        Arrastrando = false;
         LimpiarError();
         var pdf = new PdfParaFirmar(ruta, contrasenaPdf);
 

@@ -138,10 +138,6 @@ public sealed partial class ImportarCertificadoViewModel(
     [ObservableProperty]
     private bool _enfocarContrasena;
 
-    /// <summary>Mientras se arrastra un archivo sobre la zona (borde en tinta y fondo lavado).</summary>
-    [ObservableProperty]
-    private bool _arrastrando;
-
     /// <summary>Recordar el certificado en este equipo (cifrado; la contraseña nunca se guarda). Viene marcada.</summary>
     [ObservableProperty]
     private bool _recordar = true;

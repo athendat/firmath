@@ -204,13 +204,5 @@ public sealed partial class CrearFirmaPage : Page
 
     // ----- Imagen -----
 
-    private void ZonaImagen_DragOver(object sender, DragEventArgs e) => ZonaDeArrastre.Aceptar(e);
-
-    private async void ZonaImagen_Drop(object sender, DragEventArgs e)
-    {
-        if (await ZonaDeArrastre.RutaSoltadaAsync(e) is { } ruta)
-        {
-            await ViewModel.AbrirImagenAsync(ruta);
-        }
-    }
+    private async void ImageZone_FileDropped(object? sender, string path) => await ViewModel.AbrirImagenAsync(path);
 }

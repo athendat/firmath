@@ -62,10 +62,11 @@
     </Page.Resources>
 
     <ScrollViewer>
-        <!-- Alineado a la izquierda con el margen de sección; la tarjeta mide como mucho 760 (760 + 48 + 48 de margen). -->
+        <!-- Centrado en el área de contenido, por decisión del dueño: estirado hasta como mucho 856 (tarjeta de 760 + 48 + 48
+             de margen), WinUI centra lo que sobra; en una ventana estrecha ocupa el ancho disponible. -->
         <StackPanel
             MaxWidth="856"
-            HorizontalAlignment="Left"
+            HorizontalAlignment="Stretch"
             Padding="{StaticResource margen-de-seccion}"
             Spacing="{StaticResource esp-6}">
 

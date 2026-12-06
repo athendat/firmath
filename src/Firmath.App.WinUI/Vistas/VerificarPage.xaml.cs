@@ -31,4 +31,6 @@ public sealed partial class VerificarPage : Page
 
         base.OnNavigatedTo(e);
     }
+
+    private async void Zone_FileDropped(object? sender, string path) => await ViewModel.OpenAsync(path);
 }

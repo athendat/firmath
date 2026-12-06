@@ -35,62 +35,17 @@
                 </InfoBar.ActionButton>
             </InfoBar>
 
-            <!-- 1. Zona de arrastre -->
-            <Grid
-                x:Name="Zona"
+            <!-- 1. Zona de arrastre: el componente común DropZone. -->
+            <local:DropZone
                 MinHeight="200"
-                AllowDrop="True"
-                DragLeave="Zona_DragLeave"
-                DragOver="Zona_DragOver"
-                Drop="Zona_Drop"
-                Visibility="{x:Bind ViewModel.MuestraZona, Mode=OneWay}">
-                <Rectangle
-                    RadiusX="8"
-                    RadiusY="8"
-                    Stroke="{ThemeResource grafito-suave}"
-                    StrokeDashArray="4 3"
-                    StrokeThickness="1.5"
-                    Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}" />
-                <Rectangle
-                    Fill="{ThemeResource tinta-lavada}"
-                    RadiusX="8"
-                    RadiusY="8"
-                    Stroke="{ThemeResource tinta}"
-                    StrokeThickness="2"
-                    Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
-                <StackPanel
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Spacing="{StaticResource esp-1}">
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        Style="{StaticResource subtitulo}"
-                        Text="{x:Bind ViewModel.ZonaSoltar}"
-                        Visibility="{x:Bind ViewModel.Arrastrando, Mode=OneWay}" />
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        Style="{StaticResource subtitulo}"
-                        Text="{x:Bind ViewModel.ZonaTitulo}"
-                        Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}" />
-                    <StackPanel
-                        HorizontalAlignment="Center"
-                        Orientation="Horizontal"
-                        Visibility="{x:Bind local:Vista.Oculto(ViewModel.Arrastrando), Mode=OneWay}">
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            Style="{StaticResource cuerpo}"
-                            Text="{x:Bind ViewModel.ZonaAntes}" />
-                        <HyperlinkButton
-                            Padding="0"
-                            Command="{x:Bind ViewModel.ElegirArchivoCommand}"
-                            Content="{x:Bind ViewModel.ZonaElegir}" />
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            Style="{StaticResource cuerpo}"
-                            Text="{x:Bind ViewModel.ZonaDespues}" />
-                    </StackPanel>
-                </StackPanel>
-            </Grid>
+                After="{x:Bind ViewModel.ZonaDespues}"
+                Before="{x:Bind ViewModel.ZonaAntes}"
+                ChooseCommand="{x:Bind ViewModel.ElegirArchivoCommand}"
+                DraggingTitle="{x:Bind ViewModel.ZonaSoltar}"
+                FileDropped="Zone_FileDropped"
+                Link="{x:Bind ViewModel.ZonaElegir}"
+                Title="{x:Bind ViewModel.ZonaTitulo}"
+                Visibility="{x:Bind ViewModel.MuestraZona, Mode=OneWay}" />
 
             <!-- 2. Contraseña -->
             <StackPanel Spacing="{StaticResource esp-3}" Visibility="{x:Bind ViewModel.MuestraContrasena, Mode=OneWay}">

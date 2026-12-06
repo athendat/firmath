@@ -55,11 +55,14 @@
                 x:Name="Lista"
                 ItemsSource="{x:Bind ViewModel.Certificados, Mode=OneWay}"
                 TabFocusNavigation="Local">
-                <!-- Una columna: cada tarjeta mide lo que necesita su contenido (no un alto común que la recorte). -->
+                <!-- Rejilla de dos columnas, como en el diseño: cada fila mide lo que su tarjeta más alta (ninguna se recorta,
+                     #37) y, en una ventana estrecha, una sola columna. -->
                 <ItemsRepeater.Layout>
-                    <StackLayout
-                        Orientation="Vertical"
-                        Spacing="16" />
+                    <local:EqualRowGridLayout
+                        ColumnSpacing="16"
+                        Columns="2"
+                        MinColumnWidth="320"
+                        RowSpacing="16" />
                 </ItemsRepeater.Layout>
                 <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="vm:CertificadoItem">
@@ -73,13 +76,18 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Spacing="2">
+                                        <!-- El titular en Fraunces de 20, como en el diseño; vencido, en grafito suave. -->
                                         <TextBlock
-                                            Style="{StaticResource subtitulo}"
+                                            FontSize="20"
+                                            LineHeight="28"
+                                            Style="{StaticResource display}"
                                             Text="{x:Bind Titular}"
                                             Visibility="{x:Bind local:Vista.Oculto(EsVencido)}" />
                                         <TextBlock
+                                            FontSize="20"
                                             Foreground="{ThemeResource grafito-suave}"
-                                            Style="{StaticResource subtitulo}"
+                                            LineHeight="28"
+                                            Style="{StaticResource display}"
                                             Text="{x:Bind Titular}"
                                             Visibility="{x:Bind EsVencido}" />
                                         <TextBlock Style="{StaticResource nota}" Text="{x:Bind TipoYEmisor}" />
@@ -140,17 +148,22 @@
                                     Orientation="Horizontal"
                                     Spacing="{StaticResource esp-4}"
                                     Visibility="{x:Bind local:Vista.Oculto(EnConfirmacion), Mode=OneWay}">
+                                    <!-- Enlaces subrayados, como en el diseño. -->
                                     <HyperlinkButton
                                         Padding="0"
+                                        AutomationProperties.Name="{x:Bind UsarPorDefectoTexto}"
                                         Command="{x:Bind UsarPorDefectoCommand}"
-                                        Content="{x:Bind UsarPorDefectoTexto}"
-                                        Visibility="{x:Bind PuedeUsarPorDefecto}" />
+                                        Visibility="{x:Bind PuedeUsarPorDefecto}">
+                                        <TextBlock Text="{x:Bind UsarPorDefectoTexto}" TextDecorations="Underline" />
+                                    </HyperlinkButton>
                                     <HyperlinkButton
                                         x:Name="BotonQuitar"
                                         Padding="0"
+                                        AutomationProperties.Name="{x:Bind QuitarTexto}"
                                         Command="{x:Bind QuitarCommand}"
-                                        Content="{x:Bind QuitarTexto}"
-                                        Foreground="{ThemeResource lacre}" />
+                                        Foreground="{ThemeResource lacre}">
+                                        <TextBlock Text="{x:Bind QuitarTexto}" TextDecorations="Underline" />
+                                    </HyperlinkButton>
                                 </StackPanel>
 
                                 <!-- Confirmación en la propia fila (sin ventanas emergentes). Enfoca «Cancelar» al abrirse. -->

@@ -315,49 +315,16 @@
 
                     <!-- Imagen: una foto o un escaneo, y el aviso de que no es una firma digital. -->
                     <StackPanel Spacing="{StaticResource esp-3}" Visibility="{x:Bind ViewModel.EsImagen, Mode=OneWay}">
-                        <Grid
-                            x:Name="ZonaImagen"
-                            Height="180"
-                            AllowDrop="True"
-                            Background="{ThemeResource papel-hoja}"
-                            CornerRadius="8"
-                            DragOver="ZonaImagen_DragOver"
-                            Drop="ZonaImagen_Drop">
-                            <Rectangle
-                                RadiusX="8"
-                                RadiusY="8"
-                                Stroke="{ThemeResource grafito-suave}"
-                                StrokeDashArray="4 3"
-                                StrokeThickness="1.5" />
-                            <Button
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch"
-                                HorizontalContentAlignment="Center"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                Command="{x:Bind ViewModel.ElegirImagenCommand}">
-                                <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
-                                    <FontIcon
-                                        HorizontalAlignment="Center"
-                                        FontSize="32"
-                                        Foreground="{ThemeResource tinta}"
-                                        Glyph="&#xEB9F;" />
-                                    <TextBlock
-                                        HorizontalAlignment="Center"
-                                        Style="{StaticResource cuerpo-fuerte}"
-                                        Text="{x:Bind ViewModel.ImagenZona}" />
-                                    <TextBlock
-                                        HorizontalAlignment="Center"
-                                        Style="{StaticResource nota}"
-                                        Text="{x:Bind ViewModel.ImagenFormatos}" />
-                                    <TextBlock
-                                        HorizontalAlignment="Center"
-                                        Style="{StaticResource cuerpo-fuerte}"
-                                        Foreground="{ThemeResource tinta}"
-                                        Text="{x:Bind ViewModel.NombreDeLaImagen, Mode=OneWay}" />
-                                </StackPanel>
-                            </Button>
-                        </Grid>
+                        <!-- La zona común DropZone, con el icono de imagen, los formatos y el archivo elegido. -->
+                        <local:DropZone
+                            MinHeight="180"
+                            ChooseCommand="{x:Bind ViewModel.ElegirImagenCommand}"
+                            DraggingTitle="{x:Bind ViewModel.ImagenZona}"
+                            FileDropped="ImageZone_FileDropped"
+                            IconData="{x:Bind local:DropZone.ImageIcon}"
+                            Note="{x:Bind ViewModel.ImagenFormatos}"
+                            Selected="{x:Bind ViewModel.NombreDeLaImagen, Mode=OneWay}"
+                            Title="{x:Bind ViewModel.ImagenZona}" />
                         <Border Padding="14,12" Style="{StaticResource superficie}">
                             <Grid ColumnSpacing="{StaticResource esp-3}">
                                 <Grid.ColumnDefinitions>

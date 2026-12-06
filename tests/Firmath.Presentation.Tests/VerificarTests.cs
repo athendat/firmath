@@ -210,6 +210,27 @@ public sealed class VerificarTests : IDisposable
     }
 
     [Fact]
+    public async Task From_the_sidebar_without_a_file_it_shows_the_drop_zone_and_verifies_a_dropped_PDF_there()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await _e.Navegacion.IrADestinoAsync(Navegacion.DestinoPrincipal.Verificar);
+        var vm = Assert.IsType<VerificarViewModel>(_e.Navegacion.Visible);
+
+        Assert.True(vm.HasNoFile);
+        Assert.Equal("Arrastra aquí el PDF que quieres verificar", vm.DropZoneTitle);
+        Assert.Equal("o ", vm.DropZoneBefore);
+        Assert.Equal("elige un archivo", vm.DropZoneChoose);
+        Assert.Equal("Suéltalo para abrirlo", vm.DropZoneRelease);
+
+        await vm.OpenAsync(_e.Firmar(_e.Confiable, "Soltado.pdf"));
+
+        Assert.False(vm.HasNoFile);
+        Assert.Same(vm, _e.Navegacion.Visible);
+        Assert.Equal("Soltado.pdf · 1 firma: 1 no comprobada", vm.Subtitulo);
+        Assert.True(vm.HayFirmas);
+    }
+
+    [Fact]
     public async Task Un_pdf_danado_muestra_el_error_en_la_pantalla_con_su_salida()
     {
         var ruta = _e.Entorno.Ruta("Roto.pdf");

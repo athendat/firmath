@@ -39,24 +39,7 @@ public sealed partial class ImportarCertificadoPage : Page
         base.OnNavigatedFrom(e);
     }
 
-    private void Zona_DragOver(object sender, DragEventArgs e)
-    {
-        if (ZonaDeArrastre.Aceptar(e))
-        {
-            ViewModel.Arrastrando = true;
-        }
-    }
-
-    private void Zona_DragLeave(object sender, DragEventArgs e) => ViewModel.Arrastrando = false;
-
-    private async void Zona_Drop(object sender, DragEventArgs e)
-    {
-        ViewModel.Arrastrando = false;
-        if (await ZonaDeArrastre.RutaSoltadaAsync(e) is { } ruta)
-        {
-            await ViewModel.AbrirArchivoAsync(ruta);
-        }
-    }
+    private async void Zone_FileDropped(object? sender, string path) => await ViewModel.AbrirArchivoAsync(path);
 
     // Un certificado recibido de fuera llega ya en la fase de la contraseña, antes de que exista el campo: enfocarlo
     // antes de la carga no hace nada, así que se enfoca al cargar la página.
