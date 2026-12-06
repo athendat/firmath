@@ -428,7 +428,7 @@ public abstract class ContratoDelMotorPdf : IDisposable
     [Fact]
     public void Opens_a_pdf_encrypted_by_another_tool_with_the_user_password_and_reports_it_as_encrypted()
     {
-        var doc = CrearMotor().Abrir(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword);
+        var doc = CrearMotor().Abrir(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyUserPassword);
 
         Assert.True(doc.Cifrado);
         Assert.Single(doc.Paginas);
@@ -438,31 +438,41 @@ public abstract class ContratoDelMotorPdf : IDisposable
     public void Signs_a_pdf_encrypted_by_another_tool_and_reads_back_the_returned_field()
     {
         using var c = Abrir(CertificadosDePrueba.Pkcs12());
-        var destination = e.Ruta("terceros-firmado.pdf");
+        var destination = e.Ruta("third-party-signed.pdf");
 
         var result = CrearMotor().Firmar(Peticion(Fixtures.ThirdPartyEncryptedPdf, destination, c) with
         {
-            ContrasenaPdf = Fixtures.ThirdPartyPassword,
+            ContrasenaPdf = Fixtures.ThirdPartyUserPassword,
             Colocacion = new Colocacion(1, CajaPdf.DesdeTamano(72, 100, 200, 70)),
             AparienciaPng = Entorno.Png(),
         });
 
-        var signature = CrearMotor().LeerFirma(destination, result.NombreDelCampo, Fixtures.ThirdPartyPassword);
+        var signature = CrearMotor().LeerFirma(destination, result.NombreDelCampo, Fixtures.ThirdPartyUserPassword);
         Assert.True(Comprobar(destination, signature).Integra);
+
+        // Lo que FirmarDocumento.EsCorrecto exige del archivo firmado, además del campo leído.
+        var signed = File.ReadAllBytes(destination);
+        var original = File.ReadAllBytes(Fixtures.ThirdPartyEncryptedPdf);
+        Assert.True(signed.AsSpan(0, original.Length).SequenceEqual(original), "El firmado debe empezar con los bytes del original.");
+        Assert.Equal((long)signed.Length, signature.FinFirmado);
+        var reopened = CrearMotor().Abrir(destination, Fixtures.ThirdPartyUserPassword);
+        Assert.False(reopened.Reparado);
+        Assert.True(reopened.Cifrado);
+        Assert.Equal(FalloPdf.Protegido, Assert.Throws<PdfEngineException>(() => CrearMotor().Abrir(destination)).Fallo);
     }
 
     [Fact]
     public void Decrypts_a_pdf_to_memory_that_opens_without_a_password_with_the_same_pages()
     {
         var engine = CrearMotor();
-        var copy = engine.DecryptToMemory(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword);
-        var path = e.Ruta("descifrado.pdf");
+        var copy = engine.DecryptToMemory(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyUserPassword);
+        var path = e.Ruta("decrypted.pdf");
         File.WriteAllBytes(path, copy);
 
         var doc = engine.Abrir(path);
 
         Assert.False(doc.Cifrado);
-        Assert.Equal(engine.Abrir(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword).Paginas.Count, doc.Paginas.Count);
+        Assert.Equal(engine.Abrir(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyUserPassword).Paginas.Count, doc.Paginas.Count);
     }
 
     [Theory]

@@ -2,6 +2,7 @@
 // Copyright © 2026 ATHENDAT S.R.L.
 
 using System.Globalization;
+using System.Reflection;
 using System.Text;
 
 using Firmath.Core.Pdf;
@@ -27,6 +28,9 @@ public sealed partial class ITextPdfEngine : IPdfEngine
 {
     private const int ReservaSinSello = 16 * 1024;
     private const int ReservaConSello = 32 * 1024;
+
+    /// <summary>Campo privado <c>crypto</c> del escritor de iText (<see cref="MakeEncryptDictionaryIndirect"/>); null si iText lo renombró.</summary>
+    private static readonly FieldInfo? CryptoField = typeof(PdfWriter).GetField("crypto", BindingFlags.NonPublic | BindingFlags.Instance);
 
     /// <summary>
     /// iText registra los valores por defecto de su contenedor (DIContainer) con <c>Assembly.Load("iText.Layout")</c> y
@@ -187,30 +191,32 @@ public sealed partial class ITextPdfEngine : IPdfEngine
     }
 
     /// <summary>
-    /// Un PDF cifrado cuyo /Encrypt es un diccionario directo en el trailer (lo escriben herramientas como MuPDF/PyMuPDF)
-    /// queda, al firmarlo en modo incremental, con <c>/Encrypt N 0 R</c> apuntando a un objeto que iText no escribe: el
-    /// lector no puede descifrar las cadenas nuevas (/T, /M, /Reason...) y el nombre del campo vuelve cifrado. Aquí el
-    /// diccionario se convierte en objeto indirecto y se escribe en la misma revisión de la firma. Con un /Encrypt que ya
-    /// es indirecto no hace nada. Se lee el campo privado <c>crypto</c> del escritor porque iText no lo expone.
+    /// Un PDF cifrado cuyo <c>/Encrypt</c> es un diccionario directo en el trailer (lo escriben herramientas como MuPDF o
+    /// PyMuPDF) deja, al firmarlo en modo incremental, una referencia <c>/Encrypt N 0 R</c> a un objeto que iText no
+    /// escribe. El lector no puede descifrar entonces las cadenas nuevas (<c>/T</c>, <c>/M</c>, <c>/Reason</c>…) y el
+    /// nombre del campo vuelve cifrado. Aquí el diccionario se convierte en objeto indirecto dentro de la misma revisión
+    /// de la firma. Si <c>/Encrypt</c> ya es indirecto o el PDF no está cifrado, no hace nada. Lee el campo privado
+    /// <c>crypto</c> del escritor porque iText no lo expone: si una versión futura lo renombra, la búsqueda da null y la
+    /// firma sigue como antes, sin fallar.
     /// </summary>
-    private static void MakeEncryptDictionaryIndirect(PdfDocument documento)
+    private static void MakeEncryptDictionaryIndirect(PdfDocument document)
     {
-        var writer = documento.GetWriter();
-        var cryptoField = typeof(PdfWriter).GetField("crypto", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-        var encryption = cryptoField.GetValue(writer) as PdfEncryption;
+        if (CryptoField is null || document.GetReader()?.IsEncrypted() != true) return;
+        var writer = document.GetWriter();
+        var encryption = CryptoField.GetValue(writer) as PdfEncryption;
         var encryptDictionary = encryption?.GetPdfObject();
         if (encryptDictionary is null || encryptDictionary.GetIndirectReference() is not null) return;
-        // El encryptDictionary se vuelca sin cifrar (su /O, /U, /OE y /UE ya son hashes y claves): el writer se desengancha
-        // del encryption solo mientras se vuelca, y luego recupera el suyo para cifrar las cadenas nuevas de la firma.
-        cryptoField.SetValue(writer, null);
+        // El diccionario se vuelca sin cifrar (sus /O, /U, /OE y /UE ya son hashes y claves). El escritor se desengancha
+        // del cifrado solo mientras se vuelca y luego recupera el suyo para cifrar las cadenas nuevas de la firma.
+        CryptoField.SetValue(writer, null);
         try
         {
-            encryptDictionary.MakeIndirect(documento);
+            encryptDictionary.MakeIndirect(document);
             encryptDictionary.Flush();
         }
         finally
         {
-            cryptoField.SetValue(writer, encryption);
+            CryptoField.SetValue(writer, encryption);
         }
     }
 
@@ -330,7 +336,7 @@ public sealed partial class ITextPdfEngine : IPdfEngine
         {
             using var reader = Lector(bytes, pdfPassword);
             using var copy = new MemoryStream();
-            var document = new PdfDocument(reader, new PdfWriter(copy));
+            using var document = new PdfDocument(reader, new PdfWriter(copy));
             document.Close();
             return copy.ToArray();
         });

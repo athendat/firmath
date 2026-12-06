@@ -25,7 +25,7 @@ public static class Fixtures
     public const string ContrasenaDePropietario = "propietario-de-prueba";
 
     /// <summary>Contraseña de usuario del PDF de terceros (<see cref="ThirdPartyEncryptedPdf"/>).</summary>
-    public const string ThirdPartyPassword = "1234";
+    public const string ThirdPartyUserPassword = "1234";
 
     /// <summary>
     /// PDF cifrado con AES-256 por una herramienta ajena a miPDFlib (PyMuPDF/MuPDF, generado una vez con

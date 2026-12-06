@@ -136,6 +136,8 @@ public sealed class RenderizadorDePaginasWindows : IPdfPageRenderer, IDisposable
         catch (COMException) when (!string.IsNullOrEmpty(contrasena))
         {
             // Windows.Data.Pdf no abre este cifrado: se dibuja la copia sin cifrar que deja el motor, solo en memoria.
+            // Se captura cualquier COMException y no solo 0x80048040: otros cifrados de terceros pueden fallar con otro
+            // código, y el único coste de reintentar es un descifrado de más.
             flujo?.Dispose();
             await archivo.DisposeAsync().ConfigureAwait(false);
             return await OpenDecryptedInMemoryAsync(ruta, contrasena).ConfigureAwait(false);
@@ -166,7 +168,7 @@ public sealed class RenderizadorDePaginasWindows : IPdfPageRenderer, IDisposable
         }
     }
 
-    private sealed class DocumentoAbierto(string ruta, string? contrasena, PdfDocument documento, params IDisposable[] recursos) : IDisposable
+    private sealed class DocumentoAbierto(string ruta, string? contrasena, PdfDocument documento, params IDisposable[] resources) : IDisposable
     {
         private readonly DateTime _modificado = File.GetLastWriteTimeUtc(ruta);
 
@@ -180,7 +182,7 @@ public sealed class RenderizadorDePaginasWindows : IPdfPageRenderer, IDisposable
 
         public void Dispose()
         {
-            foreach (var recurso in recursos) recurso.Dispose();
+            foreach (var resource in resources) resource.Dispose();
         }
     }
 }

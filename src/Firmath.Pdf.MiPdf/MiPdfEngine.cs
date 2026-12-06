@@ -44,7 +44,7 @@ public sealed partial class MiPdfEngine : IPdfEngine
     {
         using var doc = PdfDocument.Open(File.ReadAllBytes(path), pdfPassword);
         _ = doc.PageCount; // la contraseña se comprueba al tocar el contenido
-        // Se abrió con la contraseña de usuario: sin esto miPDFlib exige la de propietario para quitar el cifrado. La copy
+        // Se abrió con la contraseña de usuario: sin esto miPDFlib exige la de propietario para quitar el cifrado. La copia
         // solo sirve para dibujar páginas en memoria, así que no se hace nada con los permisos del PDF original.
         doc.IgnorePermissions = true;
         doc.RemoveEncryption();

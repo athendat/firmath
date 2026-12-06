@@ -4,6 +4,8 @@
 using System.Buffers.Binary;
 
 using Firmath.Pdf.IText;
+
+using Imaging = global::Windows.Graphics.Imaging;
 using Firmath.Pruebas.Comun;
 
 namespace Firmath.Windows.Common.Tests;
@@ -63,13 +65,13 @@ public sealed class RenderizadorDePaginasWindowsTests : IDisposable
     private static async Task<int> CountNonWhitePixelsAsync(byte[] png)
     {
         using var stream = new MemoryStream(png).AsRandomAccessStream();
-        var decoder = await global::Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(stream).AsTask();
+        var decoder = await Imaging.BitmapDecoder.CreateAsync(stream).AsTask();
         var pixels = (await decoder.GetPixelDataAsync(
-            global::Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8,
-            global::Windows.Graphics.Imaging.BitmapAlphaMode.Premultiplied,
-            new global::Windows.Graphics.Imaging.BitmapTransform(),
-            global::Windows.Graphics.Imaging.ExifOrientationMode.IgnoreExifOrientation,
-            global::Windows.Graphics.Imaging.ColorManagementMode.DoNotColorManage).AsTask()).DetachPixelData();
+            Imaging.BitmapPixelFormat.Bgra8,
+            Imaging.BitmapAlphaMode.Premultiplied,
+            new Imaging.BitmapTransform(),
+            Imaging.ExifOrientationMode.IgnoreExifOrientation,
+            Imaging.ColorManagementMode.DoNotColorManage).AsTask()).DetachPixelData();
         int nonWhite = 0;
         for (int i = 0; i + 3 < pixels.Length; i += 4)
         {
@@ -81,7 +83,7 @@ public sealed class RenderizadorDePaginasWindowsTests : IDisposable
     [Fact]
     public async Task Renders_a_pdf_encrypted_by_another_tool_with_visible_content()
     {
-        var png = await _renderizador.RenderizarPngAsync(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyPassword, 1, 300);
+        var png = await _renderizador.RenderizarPngAsync(Fixtures.ThirdPartyEncryptedPdf, Fixtures.ThirdPartyUserPassword, 1, 300);
 
         Assert.True(await CountNonWhitePixelsAsync(png) > 0, "La página sale en blanco.");
     }
