@@ -43,7 +43,27 @@
                             Width="20"
                             Height="20"
                             IsActive="{x:Bind ViewModel.Verificando, Mode=OneWay}" />
-                        <Button Command="{x:Bind ViewModel.AbrirOtroCommand}" Content="{x:Bind ViewModel.AbrirOtroTexto}" />
+                        <!-- Botón secundario del diseño: papel, borde grafito suave, texto tinta en negrita; al pasar, tinta lavada. -->
+                        <Button
+                            Height="40"
+                            Padding="18,0"
+                            BorderThickness="1"
+                            Command="{x:Bind ViewModel.AbrirOtroCommand}"
+                            Content="{x:Bind ViewModel.AbrirOtroTexto}"
+                            CornerRadius="6"
+                            FontWeight="SemiBold">
+                            <Button.Resources>
+                                <SolidColorBrush x:Key="ButtonBackground" Color="{ThemeResource papel-hoja-color}" />
+                                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{ThemeResource tinta-lavada-color}" />
+                                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{ThemeResource tinta-lavada-color}" />
+                                <SolidColorBrush x:Key="ButtonForeground" Color="{ThemeResource tinta-color}" />
+                                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{ThemeResource tinta-profunda-color}" />
+                                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{ThemeResource tinta-profunda-color}" />
+                                <SolidColorBrush x:Key="ButtonBorderBrush" Color="{ThemeResource grafito-suave-color}" />
+                                <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="{ThemeResource grafito-suave-color}" />
+                                <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="{ThemeResource grafito-suave-color}" />
+                            </Button.Resources>
+                        </Button>
                     </StackPanel>
                 </local:CabeceraDeSeccion.Accion>
             </local:CabeceraDeSeccion>
@@ -201,16 +221,30 @@
                 Padding="40"
                 Style="{StaticResource superficie}"
                 Visibility="{x:Bind ViewModel.SinFirmas, Mode=OneWay}">
-                <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource esp-2}">
-                    <FontIcon
-                        HorizontalAlignment="Center"
-                        FontSize="40"
-                        Foreground="{ThemeResource grafito-suave}"
-                        Glyph="&#xE8A5;" />
+                <StackPanel HorizontalAlignment="Center" Spacing="10">
+                    <!-- El icono del diseño: una hoja con la esquina doblada y una raya (sin firmas); Segoe no lo tiene. -->
+                    <Viewbox
+                        Width="40"
+                        Height="40"
+                        HorizontalAlignment="Center">
+                        <Canvas Width="24" Height="24">
+                            <Path
+                                Data="M6,3 L14,3 L18,7 L18,21 L6,21 Z M14,3 L14,7 L18,7 M9,15 L15,15"
+                                Stroke="{ThemeResource grafito-suave}"
+                                StrokeLineJoin="Round"
+                                StrokeStartLineCap="Round"
+                                StrokeEndLineCap="Round"
+                                StrokeThickness="1.5" />
+                        </Canvas>
+                    </Viewbox>
                     <TextBlock
                         HorizontalAlignment="Center"
-                        Style="{StaticResource subtitulo}"
-                        Text="{x:Bind ViewModel.SinFirmasTitulo}" />
+                        FontFamily="{StaticResource fuente-serif}"
+                        FontSize="22"
+                        Foreground="{ThemeResource tinta-profunda}"
+                        Text="{x:Bind ViewModel.SinFirmasTitulo}"
+                        TextAlignment="Center"
+                        TextWrapping="WrapWholeWords" />
                     <TextBlock
                         MaxWidth="460"
                         HorizontalAlignment="Center"
@@ -220,9 +254,11 @@
                         TextAlignment="Center"
                         TextWrapping="WrapWholeWords" />
                     <HyperlinkButton
+                        Margin="0,6,0,0"
                         HorizontalAlignment="Center"
-                        Command="{x:Bind ViewModel.FirmarEsteCommand}"
-                        Content="{x:Bind ViewModel.FirmarEsteTexto}" />
+                        Command="{x:Bind ViewModel.FirmarEsteCommand}">
+                        <TextBlock Text="{x:Bind ViewModel.FirmarEsteTexto}" TextDecorations="Underline" />
+                    </HyperlinkButton>
                 </StackPanel>
             </Border>
         </StackPanel>
