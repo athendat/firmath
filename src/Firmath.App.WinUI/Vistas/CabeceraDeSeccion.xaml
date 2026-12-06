@@ -23,6 +23,7 @@
                 x:Name="LineaDelSubtitulo"
                 FontSize="15"
                 Foreground="{ThemeResource grafito-suave}"
+                TextWrapping="Wrap"
                 Visibility="Collapsed" />
         </StackPanel>
 

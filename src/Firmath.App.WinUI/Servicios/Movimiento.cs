@@ -24,4 +24,15 @@ public sealed class Movimiento
     public NavigationTransitionInfo TransicionDePaso() => Reducido
         ? new SuppressNavigationTransitionInfo()
         : new DrillInNavigationTransitionInfo();
+
+    /// <summary>
+    /// La transición entre pasos del flujo de firma, bajo la franja de pasos que no se mueve: el contenido se desliza
+    /// desde la derecha al avanzar y desde la izquierda al volver; ninguna con movimiento reducido.
+    /// </summary>
+    public NavigationTransitionInfo TransicionDentroDelFlujo(bool adelante) => Reducido
+        ? new SuppressNavigationTransitionInfo()
+        : new SlideNavigationTransitionInfo
+        {
+            Effect = adelante ? SlideNavigationTransitionEffect.FromRight : SlideNavigationTransitionEffect.FromLeft,
+        };
 }

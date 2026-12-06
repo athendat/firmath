@@ -78,7 +78,7 @@ public sealed partial class ColocarViewModel(
     ITextosDeColocar textos,
     IAppearanceRenderer renderizador,
     IClock reloj,
-    CertificadoEnSesion sesion) : ObservableObject, INavegable, IAlVolver
+    CertificadoEnSesion sesion) : ObservableObject, INavegable, IAlVolver, IPasoDeLaFirma
 {
     /// <summary>Ancho con el que aparece la apariencia al hacer clic (2,5 pulgadas).</summary>
     internal const double AnchoInicial = 180;
@@ -110,17 +110,8 @@ public sealed partial class ColocarViewModel(
 
     public string Etapa { get; } = textos.Etapa;
 
-    public string PasosAccesible { get; } = Textos.Colocar_Pasos;
-
-    public string PasoAbrir { get; } = Textos.Colocar_PasoAbrir;
-
-    public string PasoAbrirAccesible { get; } = Textos.Colocar_PasoAbrir + Textos.Colocar_PasoHecho;
-
-    public string PasoColocar { get; } = Textos.Colocar_PasoColocar;
-
-    public string PasoFirmar { get; } = Textos.Colocar_PasoFirmar;
-
-    public string CancelarTexto { get; } = Textos.Colocar_Cancelar;
+    /// <inheritdoc />
+    public int NumeroDePaso => 2;
 
     public string PaginasAccesible { get; } = Textos.Colocar_Paginas;
 

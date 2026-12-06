@@ -58,13 +58,16 @@ public sealed partial class ConfirmarViewModel(
     ISettingsStore almacen,
     IGuardadoDeFirmados guardado,
     CrearApariencia apariencias,
-    IAppearanceRenderer renderizador) : ObservableObject, INavegable
+    IAppearanceRenderer renderizador) : ObservableObject, INavegable, IPasoDeLaFirma
 {
     private string _rutaPdf = string.Empty;
     private PdfParaFirmar _pdf = new(string.Empty);
     private SalidaDeError _salida;
 
     public string Etapa { get; } = Textos.Confirmar_Etapa;
+
+    /// <inheritdoc />
+    public int NumeroDePaso => 3;
 
     public string Titulo { get; } = Textos.Confirmar_Titulo;
 
@@ -88,7 +91,7 @@ public sealed partial class ConfirmarViewModel(
 
     public string ErrorDeContrasenaSalida { get; } = Textos.Salida_VolverAEscribirla;
 
-    /// <summary>El nombre del PDF que se firma (cabecera móvil).</summary>
+    /// <summary>El nombre del PDF que se firma (cabecera móvil y franja de pasos de Windows).</summary>
     [ObservableProperty]
     private string _nombreDelDocumento = string.Empty;
 
@@ -490,4 +493,8 @@ public sealed partial class ConfirmarViewModel(
 
     [RelayCommand]
     private Task AtrasAsync() => navegacion.VolverAsync();
+
+    /// <summary>"Cancelar", en la franja de pasos de Windows: deja la firma y vuelve a la Mesa.</summary>
+    [RelayCommand]
+    private Task CancelarAsync() => navegacion.VolverALaMesaAsync();
 }

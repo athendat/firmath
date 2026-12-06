@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Confirmar ("Paso 3 de 3"): resumen, contraseña, nombre del firmado y errores en la propia pantalla. -->
+<!--
+    Confirmar, el paso 3 dentro de FlujoDeFirmaPage (la franja de pasos va encima). Columna de 680: el título «Revisa y
+    firma» con su línea; los errores de la firma en la propia pantalla; una tarjeta de papel con sombra que reúne el
+    resumen (con «Cambiar»), el certificado, la contraseña y «Guardar como»; y abajo «Atrás» y «Firmar documento».
+-->
 <Page
     x:Class="Firmath.App.WinUI.Vistas.ConfirmarPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -10,52 +14,17 @@
     <ScrollViewer>
         <StackPanel
             MaxWidth="680"
-            Padding="{StaticResource esp-8-margen}"
+            Padding="32,40"
             Spacing="{StaticResource esp-6}">
 
-            <StackPanel Spacing="{StaticResource esp-2}">
-                <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.Etapa}" />
-                <TextBlock Style="{StaticResource display}" Text="{x:Bind ViewModel.Titulo}" />
-                <TextBlock Style="{StaticResource cuerpo}" Text="{x:Bind ViewModel.Indicacion}" />
-            </StackPanel>
+            <local:CabeceraDeSeccion Subtitulo="{x:Bind ViewModel.Indicacion}" Titulo="{x:Bind ViewModel.Titulo}" />
 
-            <!-- "Firmarás Contrato.pdf en la página 3, con el certificado de…", con la apariencia si es visible y "Cambiar" para volver a Colocar. -->
-            <Grid ColumnSpacing="{StaticResource esp-4}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <!-- Papel real: la apariencia de la firma se ve sobre papel claro en los dos temas (#55). -->
-                <Border
-                    RequestedTheme="Light"
-                    Width="112"
-                    Background="{ThemeResource papel-hoja}"
-                    Height="52"
-                    Padding="{StaticResource esp-1-margen}"
-                    BorderBrush="{ThemeResource tinta-lavada}"
-                    BorderThickness="1"
-                    CornerRadius="6"
-                    Visibility="{x:Bind local:Vista.SiHayImagen(ViewModel.AparienciaPng), Mode=OneWay}">
-                    <Image Source="{x:Bind local:Vista.ImagenDe(ViewModel.AparienciaPng), Mode=OneWay}" Stretch="Uniform" />
-                </Border>
-                <TextBlock
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource cuerpo-fuerte}"
-                    Text="{x:Bind ViewModel.Resumen, Mode=OneWay}" />
-                <HyperlinkButton
-                    Grid.Column="2"
-                    VerticalAlignment="Center"
-                    Command="{x:Bind ViewModel.CambiarColocacionCommand}"
-                    Content="{x:Bind ViewModel.CambiarTexto}"
-                    Visibility="{x:Bind ViewModel.PuedeCambiarColocacion, Mode=OneWay}" />
-            </Grid>
-
-            <!-- Errores de la firma, con su frase y su salida. Nunca una ventana emergente. -->
+            <!-- Errores de la firma, con su frase y su salida. Nunca una ventana emergente. Cerrado no ocupa sitio:
+                 Visibility además de IsOpen, porque un InfoBar cerrado sigue sumando el espaciado del StackPanel. -->
             <InfoBar
                 IsClosable="False"
                 IsOpen="{x:Bind ViewModel.HayError, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.HayError, Mode=OneWay}"
                 Message="{x:Bind ViewModel.ErrorFrase, Mode=OneWay}"
                 Severity="{x:Bind local:Vista.SeveridadDe(ViewModel.ErrorGravedad), Mode=OneWay}"
                 Title="{x:Bind ViewModel.ErrorPalabra, Mode=OneWay}">
@@ -64,69 +33,127 @@
                 </InfoBar.ActionButton>
             </InfoBar>
 
-            <Border Style="{StaticResource superficie}">
-                <Grid ColumnSpacing="{StaticResource esp-4}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="{StaticResource esp-1}">
-                        <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.CertificadoEtiqueta}" />
-                        <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.CertificadoLinea, Mode=OneWay}" />
-                        <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.Vigencia, Mode=OneWay}" />
+            <!-- La tarjeta: papel-hoja con la sombra de la hoja. -->
+            <Border
+                Shadow="{StaticResource sombra-hoja}"
+                Style="{StaticResource superficie}"
+                Translation="0,0,16">
+                <StackPanel Spacing="{StaticResource esp-6}">
+
+                    <!-- "Firmarás Contrato.pdf en la página 3, con el certificado de…", con la apariencia si es visible y "Cambiar" para volver a Colocar. -->
+                    <!-- Sin ColumnSpacing: las columnas vacías (sin apariencia o sin "Cambiar") no dejan hueco. -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <!-- Papel real: la apariencia de la firma se ve sobre papel claro en los dos temas (#55). -->
+                        <Border
+                            Width="112"
+                            Height="52"
+                            Margin="0,0,16,0"
+                            Padding="{StaticResource esp-1-margen}"
+                            Background="{ThemeResource papel-hoja}"
+                            BorderBrush="{ThemeResource tinta-lavada}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            RequestedTheme="Light"
+                            Visibility="{x:Bind local:Vista.SiHayImagen(ViewModel.AparienciaPng), Mode=OneWay}">
+                            <Image Source="{x:Bind local:Vista.ImagenDe(ViewModel.AparienciaPng), Mode=OneWay}" Stretch="Uniform" />
+                        </Border>
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource cuerpo-fuerte}"
+                            Text="{x:Bind ViewModel.Resumen, Mode=OneWay}" />
+                        <HyperlinkButton
+                            Grid.Column="2"
+                            Margin="16,0,0,0"
+                            VerticalAlignment="Center"
+                            Command="{x:Bind ViewModel.CambiarColocacionCommand}"
+                            Content="{x:Bind ViewModel.CambiarTexto}"
+                            Visibility="{x:Bind ViewModel.PuedeCambiarColocacion, Mode=OneWay}" />
+                    </Grid>
+
+                    <Rectangle Height="1" Fill="{ThemeResource pliegue}" />
+
+                    <!-- El certificado, con "Elegir otro". -->
+                    <Grid ColumnSpacing="{StaticResource esp-4}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="{StaticResource esp-1}">
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.CertificadoEtiqueta}" />
+                            <TextBlock Style="{StaticResource cuerpo-fuerte}" Text="{x:Bind ViewModel.CertificadoLinea, Mode=OneWay}" />
+                            <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.Vigencia, Mode=OneWay}" />
+                        </StackPanel>
+                        <HyperlinkButton
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Command="{x:Bind ViewModel.ElegirOtroCertificadoCommand}"
+                            Content="{x:Bind ViewModel.ElegirOtroTexto}" />
+                    </Grid>
+
+                    <StackPanel Spacing="{StaticResource esp-2}">
+                        <PasswordBox
+                            x:Name="CampoContrasena"
+                            Header="{x:Bind ViewModel.ContrasenaEtiqueta}"
+                            Password="{x:Bind ViewModel.Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <InfoBar
+                            IsClosable="False"
+                            IsOpen="{x:Bind ViewModel.HayErrorDeContrasena, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.HayErrorDeContrasena, Mode=OneWay}"
+                            Message="{x:Bind ViewModel.ErrorDeContrasena, Mode=OneWay}"
+                            Severity="Error"
+                            Title="{x:Bind ViewModel.ErrorDeContrasenaPalabra}">
+                            <InfoBar.ActionButton>
+                                <Button Command="{x:Bind ViewModel.VolverAEscribirContrasenaCommand}" Content="{x:Bind ViewModel.ErrorDeContrasenaSalida}" />
+                            </InfoBar.ActionButton>
+                        </InfoBar>
+                        <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.ContrasenaAyuda}" />
                     </StackPanel>
-                    <HyperlinkButton
-                        Grid.Column="1"
-                        VerticalAlignment="Center"
-                        Command="{x:Bind ViewModel.ElegirOtroCertificadoCommand}"
-                        Content="{x:Bind ViewModel.ElegirOtroTexto}" />
-                </Grid>
+
+                    <PasswordBox
+                        Header="{x:Bind ViewModel.ContrasenaPdfEtiqueta}"
+                        Password="{x:Bind ViewModel.ContrasenaPdf, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        Visibility="{x:Bind ViewModel.PideContrasenaPdf, Mode=OneWay}" />
+
+                    <StackPanel Spacing="{StaticResource esp-2}">
+                        <TextBox
+                            Header="{x:Bind ViewModel.GuardarComoEtiqueta}"
+                            Text="{x:Bind ViewModel.NombreDelFirmado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.GuardarAyuda, Mode=OneWay}" />
+                    </StackPanel>
+                </StackPanel>
             </Border>
 
-            <StackPanel Spacing="{StaticResource esp-2}">
-                <PasswordBox
-                    x:Name="CampoContrasena"
-                    Header="{x:Bind ViewModel.ContrasenaEtiqueta}"
-                    Password="{x:Bind ViewModel.Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <InfoBar
-                    IsClosable="False"
-                    IsOpen="{x:Bind ViewModel.HayErrorDeContrasena, Mode=OneWay}"
-                    Message="{x:Bind ViewModel.ErrorDeContrasena, Mode=OneWay}"
-                    Severity="Error"
-                    Title="{x:Bind ViewModel.ErrorDeContrasenaPalabra}">
-                    <InfoBar.ActionButton>
-                        <Button Command="{x:Bind ViewModel.VolverAEscribirContrasenaCommand}" Content="{x:Bind ViewModel.ErrorDeContrasenaSalida}" />
-                    </InfoBar.ActionButton>
-                </InfoBar>
-                <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.ContrasenaAyuda}" />
-            </StackPanel>
-
-            <PasswordBox
-                Header="{x:Bind ViewModel.ContrasenaPdfEtiqueta}"
-                Password="{x:Bind ViewModel.ContrasenaPdf, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                Visibility="{x:Bind ViewModel.PideContrasenaPdf, Mode=OneWay}" />
-
-            <StackPanel Spacing="{StaticResource esp-2}">
-                <TextBox
-                    Header="{x:Bind ViewModel.GuardarComoEtiqueta}"
-                    Text="{x:Bind ViewModel.NombreDelFirmado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Style="{StaticResource nota}" Text="{x:Bind ViewModel.GuardarAyuda, Mode=OneWay}" />
-            </StackPanel>
-
-            <StackPanel
-                HorizontalAlignment="Right"
-                Orientation="Horizontal"
-                Spacing="{StaticResource esp-3}">
+            <!-- "Atrás" a la izquierda; "Firmar documento" (44 px) a la derecha, con el anillo mientras firma. -->
+            <Grid ColumnSpacing="{StaticResource esp-3}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button
+                    VerticalAlignment="Center"
+                    Command="{x:Bind ViewModel.AtrasCommand}"
+                    Content="{x:Bind ViewModel.AtrasTexto}" />
                 <ProgressRing
+                    Grid.Column="2"
                     Width="20"
                     Height="20"
                     IsActive="{x:Bind ViewModel.Firmando, Mode=OneWay}" />
-                <Button Command="{x:Bind ViewModel.AtrasCommand}" Content="{x:Bind ViewModel.AtrasTexto}" />
                 <Button
+                    Grid.Column="3"
+                    Height="44"
+                    Padding="20,0"
                     Command="{x:Bind ViewModel.FirmarCommand}"
                     Content="{x:Bind ViewModel.TextoDelBoton, Mode=OneWay}"
                     Style="{StaticResource AccentButtonStyle}" />
-            </StackPanel>
+            </Grid>
         </StackPanel>
     </ScrollViewer>
 </Page>

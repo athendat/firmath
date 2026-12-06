@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    La franja «Abrir ✓ — Colocar — Firmar» del flujo de firma. Un paso hecho lleva un círculo de 24 en tinta lavada con
+    un check; el actual, el círculo en tinta con su número en blanco y el nombre en tinta semibold; el pendiente, solo el
+    borde en grafito suave. Entre pasos, una línea de 40 × 1. El estado «EnColocar» es el de partida; «EnConfirmar» da
+    Colocar por hecho y Firmar por actual. El control no se vuelve a montar al cambiar de paso: solo cambia de estado.
+-->
+<UserControl
+    x:Class="Firmath.App.WinUI.Vistas.IndicadorDePasos"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel
+        x:Name="Franja"
+        Orientation="Horizontal"
+        Spacing="{StaticResource esp-3}">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="Paso">
+                <VisualState x:Name="EnColocar" />
+                <VisualState x:Name="EnConfirmar">
+                    <VisualState.Setters>
+                        <!-- Colocar, hecho. -->
+                        <Setter Target="CirculoColocar.Background" Value="{ThemeResource tinta-lavada}" />
+                        <Setter Target="CheckColocar.Visibility" Value="Visible" />
+                        <Setter Target="NumeroColocar.Visibility" Value="Collapsed" />
+                        <Setter Target="NombreColocar.FontWeight" Value="Normal" />
+                        <Setter Target="NombreColocar.Foreground" Value="{ThemeResource grafito}" />
+                        <!-- Firmar, el paso actual. -->
+                        <Setter Target="CirculoFirmar.Background" Value="{ThemeResource tinta}" />
+                        <Setter Target="CirculoFirmar.BorderThickness" Value="0" />
+                        <Setter Target="NumeroFirmar.Foreground" Value="{ThemeResource sobre-tinta}" />
+                        <Setter Target="NombreFirmar.FontWeight" Value="SemiBold" />
+                        <Setter Target="NombreFirmar.Foreground" Value="{ThemeResource tinta}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <!-- 1 Abrir: siempre hecho (es la Mesa). -->
+        <StackPanel
+            x:Name="PasoAbrir"
+            Orientation="Horizontal"
+            Spacing="{StaticResource esp-2}">
+            <Border
+                Width="24"
+                Height="24"
+                Background="{ThemeResource tinta-lavada}"
+                CornerRadius="12">
+                <FontIcon
+                    FontSize="12"
+                    Foreground="{ThemeResource tinta}"
+                    Glyph="&#xE73E;" />
+            </Border>
+            <TextBlock
+                x:Name="NombreAbrir"
+                VerticalAlignment="Center"
+                Style="{StaticResource cuerpo}" />
+        </StackPanel>
+
+        <Rectangle
+            Width="40"
+            Height="1"
+            VerticalAlignment="Center"
+            Fill="{ThemeResource grafito-suave}" />
+
+        <!-- 2 Colocar: actual en Colocar, hecho en Confirmar. -->
+        <StackPanel
+            x:Name="PasoColocar"
+            Orientation="Horizontal"
+            Spacing="{StaticResource esp-2}">
+            <Border
+                x:Name="CirculoColocar"
+                Width="24"
+                Height="24"
+                Background="{ThemeResource tinta}"
+                CornerRadius="12">
+                <Grid>
+                    <FontIcon
+                        x:Name="CheckColocar"
+                        FontSize="12"
+                        Foreground="{ThemeResource tinta}"
+                        Glyph="&#xE73E;"
+                        Visibility="Collapsed" />
+                    <TextBlock
+                        x:Name="NumeroColocar"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        Foreground="{ThemeResource sobre-tinta}"
+                        Text="2" />
+                </Grid>
+            </Border>
+            <TextBlock
+                x:Name="NombreColocar"
+                VerticalAlignment="Center"
+                FontWeight="SemiBold"
+                Foreground="{ThemeResource tinta}"
+                Style="{StaticResource cuerpo}" />
+        </StackPanel>
+
+        <Rectangle
+            Width="40"
+            Height="1"
+            VerticalAlignment="Center"
+            Fill="{ThemeResource grafito-suave}" />
+
+        <!-- 3 Firmar: pendiente en Colocar, actual en Confirmar. -->
+        <StackPanel
+            x:Name="PasoFirmar"
+            Orientation="Horizontal"
+            Spacing="{StaticResource esp-2}">
+            <Border
+                x:Name="CirculoFirmar"
+                Width="24"
+                Height="24"
+                BorderBrush="{ThemeResource grafito-suave}"
+                BorderThickness="1"
+                CornerRadius="12">
+                <TextBlock
+                    x:Name="NumeroFirmar"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="13"
+                    Foreground="{ThemeResource grafito-suave}"
+                    Text="3" />
+            </Border>
+            <TextBlock
+                x:Name="NombreFirmar"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource grafito-suave}"
+                Style="{StaticResource cuerpo}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>
