@@ -156,6 +156,18 @@ public sealed partial class RecursosXamlDeWinUiTests
         Assert.Equal(("Double", "56"), recursos["alto-fila-reciente"]);
         Assert.Equal(("Double", "280"), recursos["alto-zona-con-recientes"]);
         Assert.Equal(("Double", "420"), recursos["alto-zona-sin-recientes"]);
+        // El margen del diseño (padding 40px 56px) y sin ancho máximo: la Mesa ocupa todo el ancho junto a la barra.
+        Assert.Equal(("Thickness", "56,40,56,40"), recursos["margen-de-la-mesa"]);
+    }
+
+    [Fact]
+    public void La_Mesa_no_limita_el_ancho_del_contenido()
+    {
+        var conAnchoMaximo = XDocument.Load(Path.Combine(CarpetaWinUi(), "Vistas", "MesaPage.xaml")).Descendants()
+            .Where(e => e.Attribute("MaxWidth") is not null)
+            .Select(e => e.Name.LocalName);
+
+        Assert.Empty(conAnchoMaximo);
     }
 
     [Fact]
