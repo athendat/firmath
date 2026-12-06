@@ -677,20 +677,25 @@ public sealed partial class TemasDeAndroidTests
     }
 
     [Fact]
-    public void Los_radios_del_Tema_usan_un_estilo_con_plantilla_hecha_solo_de_tokens()
+    public void Los_segmentos_del_Tema_usan_un_estilo_con_plantilla_hecha_solo_de_tokens()
     {
-        // El círculo, el punto y el texto del radio salen de tokens (y del enlace de la plantilla), no del acento nativo de Android:
-        // sin esto, el punto sale azul marino sobre Papel nocturno y el círculo desaparece al cambiar de tema.
+        // El Tema es un control segmentado: cada opción es un RadioButton sin círculo, en su columna, y el elegido lleva el
+        // texto sobre-tinta encima del indicador tinta. Los colores salen de tokens, no del acento nativo de Android.
         var pagina = XDocument.Load(Path.Combine(CarpetaMaui(), "Vistas", "AjustesPage.xaml")).Root!;
         var radios = pagina.Descendants().Where(e => e.Name.LocalName == "RadioButton").ToList();
         Assert.Equal(3, radios.Count);
-        Assert.All(radios, r => Assert.Equal("{StaticResource seleccion-tema}", (string?)r.Attribute("Style")));
+        Assert.All(radios, r => Assert.Equal("{StaticResource segmento-tema}", (string?)r.Attribute("Style")));
+        Assert.Equal(new[] { null, "1", "2" }, radios.Select(r => (string?)r.Attribute("Grid.Column")).ToArray());
 
         var estilos = XDocument.Load(Path.Combine(CarpetaTemas(), "Estilos.xaml")).Root!;
-        var estilo = estilos.Descendants().Single(e => e.Name.LocalName == "Style" && (string?)e.Attribute(EspacioXaml + "Key") == "seleccion-tema");
+        var estilo = estilos.Descendants().Single(e => e.Name.LocalName == "Style" && (string?)e.Attribute(EspacioXaml + "Key") == "segmento-tema");
         Assert.Equal("RadioButton", (string?)estilo.Attribute("TargetType"));
         var plantilla = estilo.Descendants().Single(e => e.Name.LocalName == "ControlTemplate");
-        Assert.Contains("{TemplateBinding IsChecked}", plantilla.ToString());
+
+        // El texto cambia de color con el estado Checked del RadioButton.
+        var marcado = estilo.Descendants().Single(e => e.Name.LocalName == "VisualState" && (string?)e.Attribute(EspacioXaml + "Name") == "Checked");
+        var colorMarcado = marcado.Descendants().Single(e => e.Name.LocalName == "Setter" && (string?)e.Attribute("Property") == "TextColor");
+        Assert.Equal("{t:Token sobre-tinta}", (string?)colorMarcado.Attribute("Value"));
 
         // Área táctil de 48 dp como mínimo, en el estilo y en la raíz de la plantilla.
         var alto = estilo.Elements().Single(s => s.Name.LocalName == "Setter" && (string?)s.Attribute("Property") == "MinimumHeightRequest");
@@ -722,7 +727,27 @@ public sealed partial class TemasDeAndroidTests
             v.Valor.StartsWith("{t:Token", StringComparison.Ordinal)
             || v.Valor.StartsWith("{TemplateBinding", StringComparison.Ordinal)
             || v.Valor == "Transparent",
-            $"Color escrito a mano en el estilo de los radios: {v.Nombre}=\"{v.Valor}\""));
+            $"Color escrito a mano en el estilo de los segmentos: {v.Nombre}=\"{v.Valor}\""));
+    }
+
+    [Fact]
+    public void El_indicador_del_Tema_es_de_tinta_y_se_desliza_con_animacion_al_segmento_elegido()
+    {
+        // El indicador (IndicadorDeTema) va detrás de los segmentos, en la columna 0, y el código lo desliza con
+        // TranslateToAsync al cambiar de opción; al cambiar el ancho, lo coloca sin animar.
+        var pagina = XDocument.Load(Path.Combine(CarpetaMaui(), "Vistas", "AjustesPage.xaml")).Root!;
+        var indicador = pagina.Descendants().Single(e => (string?)e.Attribute(EspacioXaml + "Name") == "IndicadorDeTema");
+        Assert.Equal("{t:Token tinta}", (string?)indicador.Attribute("BackgroundColor"));
+        Assert.Equal("False", (string?)indicador.Attribute("AutomationProperties.IsInAccessibleTree"));
+        Assert.True(indicador.ElementsAfterSelf().Count(e => e.Name.LocalName == "RadioButton") == 3, "El indicador debe ir antes (detrás) de los tres segmentos.");
+
+        var codigo = File.ReadAllText(Path.Combine(CarpetaMaui(), "Vistas", "AjustesPage.xaml.cs"));
+        Assert.Contains("IndicadorDeTema.TranslateToAsync(", codigo);
+        Assert.Contains("Easing.CubicOut", codigo);
+        var segmentos = pagina.Descendants().Single(e => (string?)e.Attribute(EspacioXaml + "Name") == "SegmentosDeTema");
+        Assert.Equal("AlCambiarElAnchoDelTema", (string?)segmentos.Attribute("SizeChanged"));
+        Assert.Contains("void AlCambiarElAnchoDelTema(", codigo);
+        Assert.Contains("void AlElegirTema(", codigo);
     }
 
     private static bool EsNombreDeColor(string nombre) =>

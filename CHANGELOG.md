@@ -10,6 +10,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Android: con el teléfono en modo noche, la pantalla de inicio es azul tinta con la pluma y «Desarrollado por ATHENDAT» en blanco, como el icono de la app.
 
+- Android: en Ajustes, el Tema se elige con un control segmentado (Claro, Oscuro, Sistema) cuyo indicador se desliza hasta la opción elegida, en lugar de tres botones de opción.
+
 ### Corregido
 
 - Android: la pluma de la pantalla de inicio ya no sale dentro de un cuadrado (antes de Android 12) o un círculo (Android 12 o posterior) de color papel.

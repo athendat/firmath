@@ -57,23 +57,50 @@
                                     Text="{Binding TemaAyuda}"
                                     TextColor="{t:Token grafito-suave}" />
                             </VerticalStackLayout>
-                            <VerticalStackLayout SemanticProperties.Description="{Binding TemaEtiqueta}" Spacing="4">
-                                <RadioButton
-                                    Content="{Binding ClaroTexto}"
-                                    GroupName="Tema"
-                                    IsChecked="{Binding EsClaro, Mode=TwoWay}"
-                                    Style="{StaticResource seleccion-tema}" />
-                                <RadioButton
-                                    Content="{Binding OscuroTexto}"
-                                    GroupName="Tema"
-                                    IsChecked="{Binding EsOscuro, Mode=TwoWay}"
-                                    Style="{StaticResource seleccion-tema}" />
-                                <RadioButton
-                                    Content="{Binding SistemaTexto}"
-                                    GroupName="Tema"
-                                    IsChecked="{Binding EsSistema, Mode=TwoWay}"
-                                    Style="{StaticResource seleccion-tema}" />
-                            </VerticalStackLayout>
+                            <!-- Control segmentado: una cápsula con las tres opciones en columnas iguales. Detrás de ellas, el
+                                 indicador tinta se desliza hasta la elegida (AjustesPage.xaml.cs). Cada opción sigue siendo un
+                                 RadioButton del grupo «Tema», así que el lector de pantalla las anuncia como antes. -->
+                            <Border
+                                Padding="3"
+                                BackgroundColor="{t:Token papel}"
+                                Stroke="{t:Token pliegue}"
+                                StrokeShape="RoundRectangle 12"
+                                StrokeThickness="1">
+                                <Grid
+                                    x:Name="SegmentosDeTema"
+                                    ColumnDefinitions="*,*,*"
+                                    SemanticProperties.Description="{Binding TemaEtiqueta}"
+                                    SizeChanged="AlCambiarElAnchoDelTema">
+                                    <Border
+                                        x:Name="IndicadorDeTema"
+                                        AutomationProperties.IsInAccessibleTree="False"
+                                        BackgroundColor="{t:Token tinta}"
+                                        InputTransparent="True"
+                                        Stroke="Transparent"
+                                        StrokeShape="RoundRectangle 9"
+                                        StrokeThickness="0" />
+                                    <RadioButton
+                                        CheckedChanged="AlElegirTema"
+                                        Content="{Binding ClaroTexto}"
+                                        GroupName="Tema"
+                                        IsChecked="{Binding EsClaro, Mode=TwoWay}"
+                                        Style="{StaticResource segmento-tema}" />
+                                    <RadioButton
+                                        Grid.Column="1"
+                                        CheckedChanged="AlElegirTema"
+                                        Content="{Binding OscuroTexto}"
+                                        GroupName="Tema"
+                                        IsChecked="{Binding EsOscuro, Mode=TwoWay}"
+                                        Style="{StaticResource segmento-tema}" />
+                                    <RadioButton
+                                        Grid.Column="2"
+                                        CheckedChanged="AlElegirTema"
+                                        Content="{Binding SistemaTexto}"
+                                        GroupName="Tema"
+                                        IsChecked="{Binding EsSistema, Mode=TwoWay}"
+                                        Style="{StaticResource segmento-tema}" />
+                                </Grid>
+                            </Border>
                         </VerticalStackLayout>
                         <BoxView HeightRequest="1" Color="{t:Token pliegue}" />
 
