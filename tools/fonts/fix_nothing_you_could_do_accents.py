@@ -5,12 +5,13 @@
 En la fuente original las tildes tocan o se funden con la letra: a tamaño de firma parecen no existir.
 Este script lee la fuente ORIGINAL y reposiciona cada acento para que quede claro sobre la letra:
 
-- Minúsculas (á é í ó ú ñ ü): el acento se escala x1,4 y su punto más bajo queda 62 unidades por encima
+- Minúsculas (á é í ó ú ñ ü): el acento se escala x1,3 y su punto más bajo queda 62 unidades por encima
   de la parte superior de la letra.
 - Mayúsculas (Á É Í Ó Ú Ñ Ü): el acento conserva su tamaño y queda 31 unidades por encima de la letra;
   si con esa separación se sale del ascender (959), la separación se reduce lo justo, sin bajar de 0,025 em.
 
-El acento queda centrado horizontalmente sobre la tinta de la letra. Las demás tablas y glifos no se tocan.
+El acento queda centrado horizontalmente sobre la tinta de la letra y después se desplaza hacia la derecha según
+la inclinación de la letra manuscrita (HANDWRITING_SLANT). Las demás tablas y glifos no se tocan.
 
 Uso (desde la raíz del repositorio), con la fuente original sacada del historial:
 
@@ -34,7 +35,12 @@ ACCENT_TO_BASE = {
 
 # Medidas en unidades de fuente (1024 por em).
 ASCENDER = 959  # hhea.ascent = OS/2 winAscent
-LOWERCASE_SCALE = 1.4
+# Inclinación de la letra manuscrita: la escritura se inclina a la derecha unas 0,25 unidades horizontales por unidad
+# vertical. post.italicAngle es 0, así que no lo declara la fuente. Sin esta corrección, el acento centrado queda a la
+# izquierda de lo que la letra inclinada necesita: en la é de «Pérez» choca con la panza de la P, y en la í de «Díaz»,
+# con la D.
+HANDWRITING_SLANT = 0.25
+LOWERCASE_SCALE = 1.3
 LOWERCASE_GAP = 62  # ~0,06 em
 LOWERCASE_MIN_GAP = math.ceil(0.06 * 1024)  # 62: no se acepta menos en minúsculas
 CAPITAL_SCALE = 1.0
@@ -80,6 +86,9 @@ def _fix_composite(glyf, glyph, accented: str, base_glyph_name: str) -> str:
     # Con transformación escalada: punto = escala * punto_del_acento + desplazamiento.
     offset_y = base_top + gap - scale * accent.yMin
     offset_x = base_center_x - scale * (accent.xMin + accent.xMax) / 2
+    # El acento está encima de la letra: su altura sobre el centro de la letra determina cuánto hay que desplazarlo.
+    base_middle_y = (base.yMin + base.yMax) / 2 + base_comp.y
+    offset_x += HANDWRITING_SLANT * (base_top + gap - base_middle_y)
     accent_comp.x = round(offset_x)
     accent_comp.y = round(offset_y)
     if scale != 1.0:
@@ -111,6 +120,8 @@ def _fix_simple_iacute(glyf, glyph, accented: str) -> str:
     anchor_y = accent_c["yMin"]
     target_x = (stem_c["xMin"] + stem_c["xMax"]) / 2
     target_y = stem_c["yMax"] + gap
+    # Igual que en los compuestos: el acento se desplaza según la inclinación, medida desde el centro del tallo.
+    target_x += HANDWRITING_SLANT * (target_y - (stem_c["yMin"] + stem_c["yMax"]) / 2)
 
     for i in accent_c["idx"]:
         x, y = coords[i]

@@ -8,14 +8,14 @@ namespace Firmath.Windows.Common.Tests;
 
 /// <summary>
 /// Mide el propio archivo de la fuente Nothing You Could Do, no la app: cada tilde del español tiene que quedar
-/// clara por encima de su letra y ningún acento puede superar la línea del ascender. Si el acento toca la letra
-/// o casi, a tamaño de firma se lee como si faltara (#93). Las dos copias del TTF, la de WinUI y la de MAUI,
-/// se miden con la misma regla.
+/// clara por encima de su letra, inclinada como la escritura, y ningún acento puede superar la línea del ascender.
+/// Si el acento toca la letra o casi, a tamaño de firma se lee como si faltara (#93). Las dos copias del TTF, la de
+/// WinUI y la de MAUI, se miden con la misma regla.
 /// </summary>
 public sealed class NothingYouCouldDoFontTests
 {
-    // Separación mínima entre la letra y el acento, en em. Las minúsculas llevan el acento escalado x1,4 y las
-    // mayúsculas el tamaño original, porque con x1,4 no cabrían bajo el ascender (decisión del dueño, #93).
+    // Separación mínima entre la letra y el acento, en em. Las minúsculas llevan el acento escalado x1,3 y las
+    // mayúsculas el tamaño original, porque con más tamaño no cabrían bajo el ascender (decisión del dueño, #93).
     private const double MinimumGapLowercaseInEm = 0.05;
     private const double MinimumGapCapitalInEm = 0.025;
 
@@ -74,16 +74,15 @@ public sealed class NothingYouCouldDoFontTests
         && Math.Abs((a.Max(p => p.Y) - a.Min(p => p.Y)) - (b.Max(p => p.Y) - b.Min(p => p.Y))) < FigureSizeTolerance;
 
     /// <summary>
-    /// Devuelve la distancia en em entre la parte superior de la letra y la parte inferior del acento, o null si no
-    /// hay ningún trazo del acento que quede entero por encima de la letra.
+    /// Separa el glifo acentuado en los trazos de la letra y los del acento. Los trazos de la letra son los que tienen la
+    /// forma de un trazo de la letra base: en la í el punto de la i se sustituye por la tilde, así que la tinta de la letra
+    /// es solo el tallo. Devuelve null si ningún trazo del acento queda entero por encima de la letra.
     /// </summary>
-    private static double? AccentGapInEm(GlyphTypeface font, char baseChar, char accentedChar)
+    private static (List<Point> Letter, List<Point> Accent)? SplitLetterAndAccent(GlyphTypeface font, char baseChar, char accentedChar)
     {
         var baseFigures = Figures(font.GetGlyphOutline(font.CharacterToGlyphMap[baseChar], MeasureEmSize, MeasureEmSize));
         var accentedFigures = Figures(font.GetGlyphOutline(font.CharacterToGlyphMap[accentedChar], MeasureEmSize, MeasureEmSize));
 
-        // Los trazos de la letra son los del glifo acentuado que tienen la forma de un trazo de la letra base. En la í
-        // el punto de la i se sustituye por la tilde, así que la tinta de la letra es solo el tallo.
         var letterFigures = accentedFigures
             .Where(figure => baseFigures.Any(baseFigure => SameSize(figure, baseFigure)))
             .ToList();
@@ -103,9 +102,12 @@ public sealed class NothingYouCouldDoFontTests
             return null;
         }
 
-        var accentBottom = accentFigures.SelectMany(f => f).Max(p => p.Y);
-        return (letterTop - accentBottom) / MeasureEmSize;
+        return (letterFigures.SelectMany(f => f).ToList(), accentFigures.SelectMany(f => f).ToList());
     }
+
+    /// <summary>Centro horizontal de la tinta de un conjunto de puntos, en em.</summary>
+    private static double CenterXInEm(List<Point> points) =>
+        (points.Min(p => p.X) + points.Max(p => p.X)) / 2 / MeasureEmSize;
 
     /// <summary>Altura del punto más alto del glifo, en em por encima de la línea base.</summary>
     private static double InkTopInEm(GlyphTypeface font, char c)
@@ -124,15 +126,27 @@ public sealed class NothingYouCouldDoFontTests
         var problems = new List<string>();
         foreach (var (baseChar, accentedChar) in SpanishAccentPairs)
         {
-            var minimumGap = char.IsUpper(baseChar) ? MinimumGapCapitalInEm : MinimumGapLowercaseInEm;
-            var gap = AccentGapInEm(font, baseChar, accentedChar);
-            if (gap is null)
+            var parts = SplitLetterAndAccent(font, baseChar, accentedChar);
+            if (parts is null)
             {
                 problems.Add($"{accentedChar}: no accent figure lies entirely above '{baseChar}'");
+                continue;
             }
-            else if (gap < minimumGap)
+
+            var (letter, accent) = parts.Value;
+            var minimumGap = char.IsUpper(baseChar) ? MinimumGapCapitalInEm : MinimumGapLowercaseInEm;
+            var gap = (letter.Min(p => p.Y) - accent.Max(p => p.Y)) / MeasureEmSize;
+            if (gap < minimumGap)
             {
-                problems.Add($"{accentedChar}: gap {gap.Value:0.000} em over '{baseChar}' is below {minimumGap:0.000} em");
+                problems.Add($"{accentedChar}: gap {gap:0.000} em over '{baseChar}' is below {minimumGap:0.000} em");
+            }
+
+            // La escritura se inclina a la derecha: el acento, que está arriba, tiene que quedar a la derecha del centro
+            // de la letra. Centrado a secas, la é de «Pérez» choca con la P.
+            var lean = CenterXInEm(accent) - CenterXInEm(letter);
+            if (lean <= 0)
+            {
+                problems.Add($"{accentedChar}: accent centre is not right of the centre of '{baseChar}' (lean {lean:0.000} em)");
             }
 
             var top = InkTopInEm(font, accentedChar);
