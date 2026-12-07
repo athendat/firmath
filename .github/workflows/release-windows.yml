@@ -230,3 +230,16 @@ jobs:
             if [[ $intento -eq 5 ]]; then echo "::error::No se pudo publicar el Release."; exit 1; fi
             echo "Reintentando ($intento)..."; sleep $((intento * 5))
           done
+
+      # Cada plataforma avisa por separado a propósito: Windows y Android tienen cada una su versión vigente. El
+      # client_payload[tag] es solo informativo (la landing no lo lee); sirve para rastrear el aviso en el Actions.
+      # Solo en releases estables: avisa a la landing (athendat/firmath-landing) para que se redespliegue con la
+      # versión nueva. Usa el secreto LANDING_DISPATCH_TOKEN (token fino con Contents: Read and write sobre
+      # firmath-landing). Si el aviso falla, no falla la release: la landing se puede desplegar a mano.
+      - name: Avisar a la landing
+        if: needs.build.outputs.prerelease != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.LANDING_DISPATCH_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: gh api repos/athendat/firmath-landing/dispatches -f event_type=firmath-release -f "client_payload[tag]=$TAG"
