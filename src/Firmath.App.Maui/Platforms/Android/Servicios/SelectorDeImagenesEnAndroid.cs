@@ -16,8 +16,8 @@ namespace Firmath.App.Maui.Servicios;
 /// </summary>
 public sealed class SelectorDeImagenesEnAndroid : ISelectorDeImagenes
 {
-    // Misma carpeta que las demás copias elegidas por el usuario: se borra al arrancar.
-    private const string CopiasDelSelector = "2203693cc04e0be7f4f024d5f9499e13";
+    // Misma carpeta que las demás copias elegidas por el usuario: se borra al arrancar. También la usa SystemCamera.
+    internal const string CopiasDelSelector = "2203693cc04e0be7f4f024d5f9499e13";
 
     /// <inheritdoc />
     public async Task<string?> ElegirImagenAsync()
@@ -25,18 +25,6 @@ public sealed class SelectorDeImagenesEnAndroid : ISelectorDeImagenes
         #pragma warning disable CS0618 // PickPhotosAsync admite varias fotos; aquí solo se necesita una.
         var foto = await MediaPicker.Default.PickPhotoAsync().ConfigureAwait(true);
 #pragma warning restore CS0618
-        return await CopiarAsync(foto).ConfigureAwait(true);
-    }
-
-    /// <summary>Abre la cámara y devuelve la foto, o <see langword="null"/> si el usuario cancela o no hay cámara.</summary>
-    public static async Task<string?> FotografiarAsync()
-    {
-        if (!MediaPicker.Default.IsCaptureSupported)
-        {
-            return null;
-        }
-
-        var foto = await MediaPicker.Default.CapturePhotoAsync().ConfigureAwait(true);
         return await CopiarAsync(foto).ConfigureAwait(true);
     }
 

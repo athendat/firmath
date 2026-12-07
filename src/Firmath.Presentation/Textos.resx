@@ -414,6 +414,9 @@
   <data name="CrearFirma_ErrorImagen" xml:space="preserve">
     <value>No pudimos leer esta imagen. Elige una foto o un escaneo en PNG o JPG.</value>
   </data>
+  <data name="CreateSignature_CameraError" xml:space="preserve">
+    <value>No pudimos usar la cámara. Prueba otra vez o elige una foto de la galería.</value>
+  </data>
   <data name="CrearFirma_ErrorLogo" xml:space="preserve">
     <value>No pudimos usar este logo. Elige una imagen PNG.</value>
   </data>

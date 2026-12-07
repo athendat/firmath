@@ -29,7 +29,8 @@ public sealed partial class CrearFirmaViewModel(
     ISelectorDeImagenes selector,
     INavigationService navegacion,
     ITextosDeCrearFirma textos,
-    Inicio.AbrirParaFirmar abrirParaFirmar) : ObservableObject, INavegable
+    Inicio.AbrirParaFirmar abrirParaFirmar,
+    ICamera? camera = null) : ObservableObject, INavegable
 {
     private static readonly byte[] FirmaPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
@@ -342,6 +343,35 @@ public sealed partial class CrearFirmaViewModel(
         if (await selector.ElegirImagenAsync().ConfigureAwait(true) is { } ruta)
         {
             await AbrirImagenAsync(ruta).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>
+    /// «Fotografiar mi firma» (Android): la foto pasa a ser la imagen de la firma. Si la cámara falla, el error se ve
+    /// en la pantalla en lugar de cerrar la app (#104).
+    /// </summary>
+    [RelayCommand]
+    private async Task TakePhotoAsync()
+    {
+        if (camera is null)
+        {
+            return;
+        }
+
+        string? photo;
+        try
+        {
+            photo = await camera.TakePhotoAsync().ConfigureAwait(true);
+        }
+        catch (Exception)
+        {
+            Error = Textos.CreateSignature_CameraError;
+            return;
+        }
+
+        if (photo is not null)
+        {
+            await AbrirImagenAsync(photo).ConfigureAwait(true);
         }
     }
 

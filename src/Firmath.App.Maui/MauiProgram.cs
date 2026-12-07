@@ -56,7 +56,9 @@ public static class MauiProgram
                 .OnCreate((actividad, _) =>
                     IPlatformApplication.Current?.Services.GetService<ArchivosRecibidos>()?.Recibir(actividad, actividad.Intent))
                 .OnNewIntent((actividad, intent) =>
-                    IPlatformApplication.Current?.Services.GetService<ArchivosRecibidos>()?.Recibir(actividad, intent)));
+                    IPlatformApplication.Current?.Services.GetService<ArchivosRecibidos>()?.Recibir(actividad, intent))
+                // La foto de «Fotografiar mi firma» vuelve de la app de cámara por aquí (#104).
+                .OnActivityResult((_, codigo, resultado, _) => SystemCamera.OnActivityResult(codigo, resultado)));
 #endif
         });
 
@@ -98,6 +100,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IPdfPageRenderer, RenderizadorDePaginasEnAndroid>();
         builder.Services.AddSingleton<SelectorDeImagenesEnAndroid>();
         builder.Services.AddSingleton<ISelectorDeImagenes>(s => s.GetRequiredService<SelectorDeImagenesEnAndroid>());
+        builder.Services.AddSingleton<ICamera, SystemCamera>();
         builder.Services.AddSingleton<IAparienciaStore>(_ => new AparienciaEnArchivo(
             Path.Combine(FileSystem.AppDataDirectory, "apariencia.json")));
         builder.Services.AddSingleton<ITextosDeBienvenida, TextosDeBienvenidaMovil>();

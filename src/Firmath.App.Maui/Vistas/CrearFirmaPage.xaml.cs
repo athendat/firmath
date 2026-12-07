@@ -54,9 +54,10 @@ public partial class CrearFirmaPage : ContentPage
         {
             await _vm!.ElegirImagenCommand.ExecuteAsync(null).ConfigureAwait(true);
         }
-        else if (elegido == camara && await SelectorDeImagenesEnAndroid.FotografiarAsync().ConfigureAwait(true) is { } ruta)
+        else if (elegido == camara)
         {
-            await _vm!.AbrirImagenAsync(ruta).ConfigureAwait(true);
+            // Si la cámara falla, el ViewModel lo dice en la pantalla (#104).
+            await _vm!.TakePhotoCommand.ExecuteAsync(null).ConfigureAwait(true);
         }
     }
 
