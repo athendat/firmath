@@ -6,11 +6,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [1.0.1] - 2026-12-06
+
+Versión de parche de la 1.0.0 con cuatro correcciones encontradas al revisarla (#91 a #94).
+
 ### Corregido
 
-- Windows: Crear firma ya no se corre a la derecha en Dibujar e Imagen ni salta al cambiar de pestaña o al empezar a dibujar. Usa el mismo margen que la Mesa (sin ancho máximo, el contenido centrado por los márgenes) y la vista previa tiene un alto fijo.
+- Windows: Crear firma ya no se corre a la derecha en Dibujar e Imagen ni salta al cambiar de pestaña o al empezar a dibujar. Usa el mismo margen que la Mesa (sin ancho máximo, el contenido centrado por los márgenes) y la vista previa tiene un alto fijo (#91).
 
-- Windows y firma: un PDF cifrado con AES-256 por otra herramienta (como MuPDF) se ve en Colocar en lugar de en blanco, y se firma sin «No se pudo firmar». El visor dibuja una copia sin cifrar que solo existe en memoria, y la firma con iText vuelve a leer bien el nombre del campo que escribe.
+- Windows y firma: un PDF cifrado con AES-256 por otra herramienta (como MuPDF) se ve en Colocar en lugar de en blanco, y se firma sin «No se pudo firmar». El visor dibuja una copia sin cifrar que solo existe en memoria, y la firma con iText vuelve a leer bien el nombre del campo que escribe (#92).
 
 - Windows y Android: las tildes de la fuente Nothing You Could Do (Crear firma → Escribir) se ven separadas de la letra. Antes «María Pérez Díaz» se leía sin tildes; ahora el acento queda claro sobre la letra en la tarjeta del estilo y en la firma estampada en el PDF (#93).
 
@@ -162,7 +166,8 @@ Primera versión: la fase 1 completa (Windows y Android). Quedan pendientes las 
 - Esqueleto de la app WPF (fase 2).
 - Integración continua (compila y prueba en Linux) y lanzamiento de Android: al subir la etiqueta `v0.1.0` se publica dos APK firmados (arm64-v8a y armeabi-v7a) y sus sumas SHA-256 en un GitHub Release.
 
-[Sin publicar]: https://github.com/athendat/firmath/compare/v1.0.0...HEAD
+[Sin publicar]: https://github.com/athendat/firmath/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/athendat/firmath/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/athendat/firmath/compare/v1.0.0-rc.2...v1.0.0
 [1.0.0-rc.2]: https://github.com/athendat/firmath/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/athendat/firmath/compare/v0.2.1...v1.0.0-rc.1
