@@ -449,7 +449,7 @@ public sealed partial class ConfirmarViewModel(
         switch (salida)
         {
             case SalidaDeError.ElegirCertificado:
-                await navegacion.NavigateTo<ImportarCertificadoViewModel>(new Importar.SwitchCertificate(_pdf)).ConfigureAwait(true);
+                await navegacion.NavigateTo<ImportarCertificadoViewModel>(new CertificateSwitchRequest(_pdf)).ConfigureAwait(true);
                 break;
             case SalidaDeError.ElegirPdf:
                 await navegacion.VolverALaMesaAsync().ConfigureAwait(true);
@@ -485,7 +485,7 @@ public sealed partial class ConfirmarViewModel(
     [RelayCommand]
     private Task ElegirOtroCertificadoAsync() => gestion.Listar().Count > 1
         ? navegacion.NavigateTo<CertificadosViewModel>(_pdf)
-        : navegacion.NavigateTo<ImportarCertificadoViewModel>(new Importar.SwitchCertificate(_pdf));
+        : navegacion.NavigateTo<ImportarCertificadoViewModel>(new CertificateSwitchRequest(_pdf));
 
     /// <summary>"Cambiar": de vuelta a Colocar, que conserva el recuadro o la firma invisible.</summary>
     [RelayCommand]

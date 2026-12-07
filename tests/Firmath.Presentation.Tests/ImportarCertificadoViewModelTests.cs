@@ -290,7 +290,7 @@ public sealed class ImportarCertificadoViewModelTests : IDisposable
     {
         await _e.Navegacion.IniciarAsync();
         await ImportCertificateAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", remember: true);
-        await _e.Navegacion.NavigateTo<ImportarCertificadoViewModel>(new SwitchCertificate(new PdfParaFirmar(_e.Entorno.Pdf())));
+        await _e.Navegacion.NavigateTo<ImportarCertificadoViewModel>(new CertificateSwitchRequest(new PdfParaFirmar(_e.Entorno.Pdf())));
         var vm = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
         await vm.AbrirArchivoAsync(_e.Certificado("ana.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU"));
         vm.Contrasena = CertificadosDePrueba.Contrasena;

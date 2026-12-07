@@ -35,7 +35,7 @@ public sealed record CertificadoRecibido(string Ruta);
 
 /// <summary>Parámetro de Importar cuando el usuario pidió firmar con otro certificado desde Confirmar.</summary>
 /// <param name="Pdf">El PDF que se estaba firmando, al que se vuelve al terminar.</param>
-public sealed record SwitchCertificate(PdfParaFirmar Pdf);
+public sealed record CertificateSwitchRequest(PdfParaFirmar Pdf);
 
 /// <summary>
 /// Importar certificado. El certificado se abre para comprobarlo y mostrar sus datos, pero solo se
@@ -61,8 +61,8 @@ public sealed partial class ImportarCertificadoViewModel(
     private PdfParaFirmar? _pdfPendiente;
     private Inicio.PdfTrasLaPrimeraVez? _pdfTrasLaPrimeraVez;
 
-    /// <summary>Si llegamos desde Confirmar con «Elegir otro certificado»: el certificado importado pasa a ser el predeterminado.</summary>
-    private bool _isExplicitSwitch;
+    /// <summary>La petición de Confirmar con «Elegir otro certificado», o null si no llegamos desde allí.</summary>
+    private CertificateSwitchRequest? _switchRequest;
 
     public string Etapa { get; } = Textos.Importar_Etapa;
 
@@ -185,15 +185,26 @@ public sealed partial class ImportarCertificadoViewModel(
             return AbrirArchivoAsync(recibido.Ruta);
         }
 
-        _pdfTrasLaPrimeraVez = parametro as Inicio.PdfTrasLaPrimeraVez;
-        _isExplicitSwitch = parametro is SwitchCertificate;
-        _pdfPendiente = parametro switch
+        _pdfTrasLaPrimeraVez = null;
+        _switchRequest = null;
+        _pdfPendiente = null;
+        switch (parametro)
         {
-            PdfParaFirmar pdf => pdf,
-            SwitchCertificate cambio => cambio.Pdf,
-            string ruta => new PdfParaFirmar(ruta),
-            _ => null,
-        };
+            case CertificateSwitchRequest request:
+                _switchRequest = request;
+                _pdfPendiente = request.Pdf;
+                break;
+            case Inicio.PdfTrasLaPrimeraVez trasLaPrimeraVez:
+                _pdfTrasLaPrimeraVez = trasLaPrimeraVez;
+                break;
+            case PdfParaFirmar pdf:
+                _pdfPendiente = pdf;
+                break;
+            case string ruta:
+                _pdfPendiente = new PdfParaFirmar(ruta);
+                break;
+        }
+
         return Task.CompletedTask;
     }
 
@@ -319,7 +330,7 @@ public sealed partial class ImportarCertificadoViewModel(
             try
             {
                 gestion.Recordar(_pkcs12!, _datos!);
-                if (_isExplicitSwitch)
+                if (_switchRequest is not null)
                 {
                     // Pidió firmar con este: la tarjeta y la sesión deben mostrar el mismo certificado.
                     gestion.MarcarPredeterminado(_datos!.Huella);
