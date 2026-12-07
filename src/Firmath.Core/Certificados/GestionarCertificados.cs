@@ -43,6 +43,10 @@ public sealed class GestionarCertificados(ICertificateStore almacen, IClock relo
     /// <summary>El certificado predeterminado, o null si no hay ninguno recordado.</summary>
     public CertificadoListado? Predeterminado() => Listar().FirstOrDefault(c => c.Predeterminado);
 
+    /// <summary>El predeterminado que no ha vencido, o null si no hay ninguno (sin predeterminado o vencido).</summary>
+    public CertificadoListado? UsableDefault() =>
+        Listar().FirstOrDefault(c => c.Predeterminado && c.Estado != EstadoDeCertificado.Vencido);
+
     /// <summary>Recuerda el certificado. Es el predeterminado si aún no había otro.</summary>
     public void Recordar(byte[] pkcs12, DatosDelCertificado datos)
     {

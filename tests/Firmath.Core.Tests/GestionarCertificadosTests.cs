@@ -56,6 +56,27 @@ public sealed class GestionarCertificadosTests
     }
 
     [Fact]
+    public void El_predeterminado_utilizable_es_el_predeterminado_si_no_ha_vencido()
+    {
+        var caso = Caso();
+        caso.Recordar([1], Datos("A", Hoy.AddDays(90)));
+
+        Assert.Equal("A", caso.UsableDefault()!.Datos.Huella);
+    }
+
+    [Fact]
+    public void Sin_predeterminado_utilizable_si_el_predeterminado_ha_vencido_o_no_hay_ninguno()
+    {
+        var caso = Caso();
+        Assert.Null(caso.UsableDefault());
+
+        caso.Recordar([1], Datos("A", Hoy.AddDays(31)));
+        _reloj.Ahora = Hoy.AddDays(40);
+
+        Assert.Null(caso.UsableDefault());
+    }
+
+    [Fact]
     public void Recordar_dos_veces_el_mismo_certificado_no_lo_duplica()
     {
         var caso = Caso();

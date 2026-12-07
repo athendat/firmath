@@ -146,9 +146,8 @@ public sealed partial class MesaViewModel(
     /// </summary>
     public void Actualizar()
     {
-        var lista = certificados.Listar();
         if (!sesion.HayCertificado
-            && lista.FirstOrDefault(c => c.Predeterminado && c.Estado != EstadoDeCertificado.Vencido) is { } predeterminado)
+            && certificados.UsableDefault() is { } predeterminado)
         {
             sesion.Elegir(predeterminado.Guardado.Pkcs12, predeterminado.Datos);
         }
