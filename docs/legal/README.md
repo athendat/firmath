@@ -15,4 +15,4 @@ Para cambiar un texto:
 3. Regenera el RTF del instalador con `generar-textos.py`.
 4. Publica el cambio en firmath.cu al menos 3 meses antes de la versión de la app que lo incluya (Términos §15).
 
-Solo falta la fecha de entrada en vigor (`[FECHA DE PUBLICACIÓN DE FIRMATH 1.0]`): se pone en los tres textos al publicar la versión 1.0, y después se regenera el RTF.
+La versión 1.0 está en vigor desde el 7 de diciembre de 2026, la misma fecha que publica firmath.cu (`LEGAL_EFFECTIVE_DATE` en `firmath-landing/src/lib/legal.ts`). Si cambia una, hay que cambiar la otra.

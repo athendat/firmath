@@ -1,6 +1,6 @@
 # Descargo de responsabilidad de FIRMATH
 
-Versión 1.0 · Vigente desde el [FECHA DE PUBLICACIÓN DE FIRMATH 1.0]
+Versión 1.0 · Vigente desde el 7 de diciembre de 2026
 
 **En corto:** FIRMATH es la herramienta con la que firmas. Lo que hace válida tu firma es tu certificado, su vigencia y las normas que se apliquen al documento, no la imagen que se ve en la página.
 

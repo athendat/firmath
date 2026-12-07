@@ -34,6 +34,31 @@ public sealed class TextosLegalesEnElRepositorioTests
         Assert.Contains($"Versión {TextosLegales.Version} · {vigente} desde", texto, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// #101: la versión 1.0 entró en vigor el 7 de diciembre de 2026, como publica firmath.cu
+    /// (<c>LEGAL_EFFECTIVE_DATE</c> de firmath-landing). Ningún texto puede llevar ya el hueco de la fecha.
+    /// </summary>
+    [Theory]
+    [InlineData("terminos.md", "Vigentes")]
+    [InlineData("privacidad.md", "Vigente")]
+    [InlineData("descargo.md", "Vigente")]
+    public void Each_legal_text_states_its_effective_date(string archivo, string vigente)
+    {
+        var texto = File.ReadAllText(Path.Combine(RaizDelRepositorio(), "docs", "legal", archivo));
+
+        Assert.Contains($"Versión {TextosLegales.Version} · {vigente} desde el 7 de diciembre de 2026", texto, StringComparison.Ordinal);
+        Assert.DoesNotContain("[FECHA DE PUBLICACI", texto, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_installer_RTF_has_no_pending_effective_date()
+    {
+        var rtf = File.ReadAllText(Path.Combine(RaizDelRepositorio(), "tools", "instalador-windows", "textos-legales.rtf"));
+
+        Assert.DoesNotContain("[FECHA", rtf, StringComparison.Ordinal);
+        Assert.Equal(3, rtf.Split("desde el 7 de diciembre de 2026").Length - 1);
+    }
+
     [Fact]
     public void El_RTF_del_instalador_lleva_los_tres_textos_de_esa_version()
     {
