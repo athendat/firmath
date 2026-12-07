@@ -56,7 +56,16 @@ public static class MauiProgram
                 .OnCreate((actividad, _) =>
                     IPlatformApplication.Current?.Services.GetService<ArchivosRecibidos>()?.Recibir(actividad, actividad.Intent))
                 .OnNewIntent((actividad, intent) =>
-                    IPlatformApplication.Current?.Services.GetService<ArchivosRecibidos>()?.Recibir(actividad, intent)));
+                    IPlatformApplication.Current?.Services.GetService<ArchivosRecibidos>()?.Recibir(actividad, intent))
+                // La foto de «Fotografiar mi firma» vuelve de la app de cámara por aquí (#104).
+                // Si Android reinició la app mientras la cámara estaba abierta, la foto recuperada se abre en Crear mi firma.
+                .OnActivityResult((_, codigo, resultado, _) =>
+                {
+                    if (SystemCamera.OnActivityResult(codigo, resultado) is { } foto)
+                    {
+                        IPlatformApplication.Current?.Services.GetService<ArchivosRecibidos>()?.ReceivePhoto(foto);
+                    }
+                }));
 #endif
         });
 
@@ -75,6 +84,7 @@ public static class MauiProgram
         builder.Services.AddTransient<AceptacionPage>();
         builder.Services.AddTransient<BienvenidaPage>();
         builder.Services.AddTransient<CrearFirmaPage>();
+        builder.Services.AddTransient<CropImagePage>();
         builder.Services.AddTransient<ColocarPage>();
         builder.Services.AddTransient<AjustesPage>();
         builder.Services.AddTransient<VerificarPage>();
@@ -98,6 +108,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<IPdfPageRenderer, RenderizadorDePaginasEnAndroid>();
         builder.Services.AddSingleton<SelectorDeImagenesEnAndroid>();
         builder.Services.AddSingleton<ISelectorDeImagenes>(s => s.GetRequiredService<SelectorDeImagenesEnAndroid>());
+        builder.Services.AddSingleton<ICamera, SystemCamera>();
+        builder.Services.AddSingleton<IImageCropper, AndroidImageCropper>();
+        builder.Services.AddTransient<CropImageViewModel>();
         builder.Services.AddSingleton<IAparienciaStore>(_ => new AparienciaEnArchivo(
             Path.Combine(FileSystem.AppDataDirectory, "apariencia.json")));
         builder.Services.AddSingleton<ITextosDeBienvenida, TextosDeBienvenidaMovil>();

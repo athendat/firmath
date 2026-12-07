@@ -414,6 +414,27 @@
   <data name="CrearFirma_ErrorImagen" xml:space="preserve">
     <value>No pudimos leer esta imagen. Elige una foto o un escaneo en PNG o JPG.</value>
   </data>
+  <data name="CreateSignature_CameraError" xml:space="preserve">
+    <value>No pudimos usar la cámara. Prueba otra vez o elige una foto de la galería.</value>
+  </data>
+  <data name="CropImage_Title" xml:space="preserve">
+    <value>Recorta tu firma</value>
+  </data>
+  <data name="CropImage_Hint" xml:space="preserve">
+    <value>Ajusta el recuadro a tu firma: arrástralo para moverlo y usa las esquinas para cambiar su tamaño.</value>
+  </data>
+  <data name="CropImage_Use" xml:space="preserve">
+    <value>Usar recorte</value>
+  </data>
+  <data name="CropImage_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="CropImage_PrepareError" xml:space="preserve">
+    <value>No pudimos abrir esta imagen. Prueba con otra foto.</value>
+  </data>
+  <data name="CropImage_CropError" xml:space="preserve">
+    <value>No pudimos recortar la imagen. Prueba otra vez.</value>
+  </data>
   <data name="CrearFirma_ErrorLogo" xml:space="preserve">
     <value>No pudimos usar este logo. Elige una imagen PNG.</value>
   </data>

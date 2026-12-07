@@ -5,6 +5,7 @@ using Android.App;
 using Android.Content;
 using Android.Provider;
 
+using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Inicio;
 
 using AndroidUri = Android.Net.Uri;
@@ -17,7 +18,7 @@ namespace Firmath.App.Maui.Servicios;
 /// RecibirArchivo, la entrada única para los archivos recibidos, que lo clasifica por su contenido. Si la copia falla,
 /// se entrega ese fallo para que la Mesa lo explique. En un arranque en frío la Mesa aún no existe: se guarda como pendiente.
 /// </summary>
-public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
+public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo, RecoveredPhotoOpener photoOpener)
 {
     private const string Procesado = "firmath.procesado";
     private const string Etiqueta = "FIRMATH";
@@ -59,6 +60,12 @@ public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
         Entregar(() => recibirArchivo.RecibirAsync(ruta), legible: true);
     }
 
+    /// <summary>
+    /// La foto de «Fotografiar mi firma» que llegó después de que Android reiniciara la app: se abre en Crear mi firma
+    /// en cuanto la Mesa esté lista (#104).
+    /// </summary>
+    public void ReceivePhoto(string path) => Entregar(() => photoOpener.OpenAsync(path), legible: true);
+
     /// <summary>La navegación ya mostró la Mesa: entrega lo que llegó durante el arranque.</summary>
     public void MesaLista()
     {
@@ -79,7 +86,7 @@ public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo)
     /// <summary>Borra las copias de archivos recibidos y elegidos de sesiones anteriores (pueden contener un .p12).</summary>
     public static void LimpiarCopias()
     {
-        foreach (var carpeta in new[] { CarpetaDeRecibidos, Path.Combine(FileSystem.CacheDirectory, CopiasDelSelector), Path.Combine(FileSystem.CacheDirectory, "firmando") })
+        foreach (var carpeta in new[] { CarpetaDeRecibidos, Path.Combine(FileSystem.CacheDirectory, CopiasDelSelector), Path.Combine(FileSystem.CacheDirectory, "firmando"), AndroidImageCropper.Folder })
         {
             try
             {

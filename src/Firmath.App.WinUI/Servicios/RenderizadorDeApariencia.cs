@@ -6,6 +6,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 
 using Firmath.Core.Firma;
 using Firmath.Infrastructure.Imagenes;
+using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Servicios;
 
 using Microsoft.Graphics.Canvas;
@@ -226,8 +227,8 @@ public sealed class RenderizadorDeApariencia : IAppearanceRenderer
     }
 
     /// <summary>
-    /// De una foto o un escaneo sobre papel blanco, deja solo la tinta: lo claro pasa a transparente y lo
-    /// oscuro se pinta con el color de tinta, para que quede como un trazo más.
+    /// De una foto o un escaneo sobre papel blanco, deja solo el trazo: lo claro pasa a transparente y el trazo conserva
+    /// su color real (<see cref="SignatureImageInk"/>, #105).
     /// </summary>
     private static async Task<CanvasBitmap> TintaDesdeImagenAsync(CanvasDevice dispositivo, byte[] bytes)
     {
@@ -235,18 +236,23 @@ public sealed class RenderizadorDeApariencia : IAppearanceRenderer
         var pixeles = origen.GetPixelBytes();
         for (var i = 0; i + 3 < pixeles.Length; i += 4)
         {
-            var luz = (0.114 * pixeles[i]) + (0.587 * pixeles[i + 1]) + (0.299 * pixeles[i + 2]);
-            var tinta = Math.Clamp((235 - luz) / 75, 0, 1) * (pixeles[i + 3] / 255.0);
-
-            // Píxeles premultiplicados (B, G, R, A).
-            pixeles[i] = (byte)Math.Round(Tinta.B * tinta);
-            pixeles[i + 1] = (byte)Math.Round(Tinta.G * tinta);
-            pixeles[i + 2] = (byte)Math.Round(Tinta.R * tinta);
-            pixeles[i + 3] = (byte)Math.Round(255 * tinta);
+            // Píxeles premultiplicados (B, G, R, A): se despremultiplican, se calcula la opacidad y se premultiplican de nuevo.
+            var a = pixeles[i + 3];
+            var b = Despremultiplicar(pixeles[i], a);
+            var g = Despremultiplicar(pixeles[i + 1], a);
+            var r = Despremultiplicar(pixeles[i + 2], a);
+            var alfa = SignatureImageInk.Alpha(r, g, b, a);
+            pixeles[i] = (byte)Math.Round(b * alfa / 255.0);
+            pixeles[i + 1] = (byte)Math.Round(g * alfa / 255.0);
+            pixeles[i + 2] = (byte)Math.Round(r * alfa / 255.0);
+            pixeles[i + 3] = (byte)alfa;
         }
 
         return CanvasBitmap.CreateFromBytes(
             dispositivo, pixeles, (int)origen.SizeInPixels.Width, (int)origen.SizeInPixels.Height,
             DirectXPixelFormat.B8G8R8A8UIntNormalized, origen.Dpi);
     }
+
+    private static byte Despremultiplicar(byte canal, byte alfa) =>
+        alfa == 0 ? (byte)0 : (byte)Math.Min(255, (int)Math.Round(canal * 255.0 / alfa));
 }

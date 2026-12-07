@@ -7,6 +7,7 @@ using Android.Media;
 using Firmath.App.Maui.Temas;
 using Firmath.Core.Firma;
 using Firmath.Infrastructure.Imagenes;
+using Firmath.Presentation.CrearFirma;
 using Firmath.Presentation.Servicios;
 
 using Microsoft.Maui.Platform;
@@ -294,8 +295,8 @@ public sealed class RenderizadorDeAparienciaEnAndroid : IAppearanceRenderer
     }
 
     /// <summary>
-    /// De una foto o un escaneo sobre papel blanco, deja solo la tinta: lo claro pasa a transparente y lo oscuro se
-    /// pinta con el color de tinta, para que quede como un trazo más.
+    /// De una foto o un escaneo sobre papel blanco, deja solo el trazo: lo claro pasa a transparente y el trazo conserva
+    /// su color real (<see cref="SignatureImageInk"/>, #105).
     /// </summary>
     private static Bitmap? TintaDesdeImagen(byte[] bytes)
     {
@@ -311,11 +312,13 @@ public sealed class RenderizadorDeAparienciaEnAndroid : IAppearanceRenderer
         origen.GetPixels(pixeles, 0, ancho, 0, 0, ancho, alto);
         for (var i = 0; i < pixeles.Length; i++)
         {
+            // ARGB sin premultiplicar: el color se queda y solo cambia la opacidad.
             var p = pixeles[i];
-            var luz = (0.299 * ((p >> 16) & 0xFF)) + (0.587 * ((p >> 8) & 0xFF)) + (0.114 * (p & 0xFF));
-            var tinta = Math.Clamp((235 - luz) / 75, 0, 1) * (((p >> 24) & 0xFF) / 255.0);
-            var alfa = (int)Math.Round(255 * tinta);
-            pixeles[i] = (alfa << 24) | (Tinta.R << 16) | (Tinta.G << 8) | Tinta.B;
+            var r = (byte)((p >> 16) & 0xFF);
+            var g = (byte)((p >> 8) & 0xFF);
+            var b = (byte)(p & 0xFF);
+            var alfa = SignatureImageInk.Alpha(r, g, b, (byte)((p >> 24) & 0xFF));
+            pixeles[i] = (alfa << 24) | (r << 16) | (g << 8) | b;
         }
 
         var destino = Bitmap.CreateBitmap(ancho, alto, Bitmap.Config.Argb8888!)!;

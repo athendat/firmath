@@ -37,6 +37,7 @@ public sealed class NavegacionConShell : NavegacionBase
         [typeof(AceptacionViewModel)] = typeof(AceptacionPage),
         [typeof(BienvenidaViewModel)] = typeof(BienvenidaPage),
         [typeof(CrearFirmaViewModel)] = typeof(CrearFirmaPage),
+        [typeof(CropImageViewModel)] = typeof(CropImagePage),
         [typeof(ColocarViewModel)] = typeof(ColocarPage),
         [typeof(AjustesViewModel)] = typeof(AjustesPage),
         [typeof(VerificarViewModel)] = typeof(VerificarPage),

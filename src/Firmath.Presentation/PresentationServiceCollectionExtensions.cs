@@ -62,6 +62,9 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<FirmadoViewModel>();
         services.AddTransient<BienvenidaViewModel>();
         services.AddTransient<CrearFirmaViewModel>();
+        // Recortar (#105): la pantalla (CropImageViewModel) la registra solo la plataforma que recorta (Android), junto con
+        // su IImageCropper; sin él, ImageCropRequest deja pasar la imagen tal cual.
+        services.AddSingleton<CrearFirma.ImageCropRequest>();
 
         // Qué pantalla ve el usuario al abrir la app: antes de todo, la aceptación de los textos legales. La aceptación
         // en memoria por defecto; cada plataforma registra la suya en un archivo.
@@ -77,6 +80,8 @@ public static class PresentationServiceCollectionExtensions
 
         // La entrada única de los archivos recibidos (Android y Windows): pasa antes por las comprobaciones del arranque.
         services.AddSingleton<RecibirArchivo>();
+        // La foto de «Fotografiar mi firma» que llega tras reiniciar Android la app (#104).
+        services.AddSingleton<CrearFirma.RecoveredPhotoOpener>();
         services.TryAddSingleton<Ajustes.ISettingsStore, Ajustes.AlmacenDeAjustesEnMemoria>();
         // El reciente es una ruta; Android la sustituye por una que lee MediaStore.
         services.TryAddSingleton<IResolutorDeDocumentos, ResolutorDeRutaLocal>();

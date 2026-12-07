@@ -29,7 +29,9 @@ public sealed partial class CrearFirmaViewModel(
     ISelectorDeImagenes selector,
     INavigationService navegacion,
     ITextosDeCrearFirma textos,
-    Inicio.AbrirParaFirmar abrirParaFirmar) : ObservableObject, INavegable
+    Inicio.AbrirParaFirmar abrirParaFirmar,
+    ImageCropRequest cropRequest,
+    ICamera? camera = null) : ObservableObject, INavegable
 {
     private static readonly byte[] FirmaPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
@@ -265,6 +267,13 @@ public sealed partial class CrearFirmaViewModel(
         OnPropertyChanged(nameof(HayTrazo));
         OnPropertyChanged(nameof(Trazos));
         GuardarCommand.NotifyCanExecuteChanged();
+        if (parametro is RecoveredPhoto photo)
+        {
+            // La foto que llegó tras reiniciar Android la app (#104): se abre en la pestaña Imagen.
+            Pestana = PestanaDeFirma.Imagen;
+            return AbrirImagenAsync(photo.Path);
+        }
+
         return ActualizarVistaPrevia();
     }
 
@@ -339,9 +348,40 @@ public sealed partial class CrearFirmaViewModel(
     [RelayCommand]
     private async Task ElegirImagenAsync()
     {
-        if (await selector.ElegirImagenAsync().ConfigureAwait(true) is { } ruta)
+        if (await selector.ElegirImagenAsync().ConfigureAwait(true) is { } ruta
+            && await cropRequest.RequestAsync(ruta).ConfigureAwait(true) is { } recorte)
         {
-            await AbrirImagenAsync(ruta).ConfigureAwait(true);
+            // En Android pasa antes por Recortar (#105); en Windows llega tal cual.
+            await AbrirImagenAsync(recorte).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>
+    /// «Fotografiar mi firma» (Android): la foto pasa a ser la imagen de la firma. Si la cámara falla, el error se ve
+    /// en la pantalla en lugar de cerrar la app (#104).
+    /// </summary>
+    [RelayCommand]
+    private async Task TakePhotoAsync()
+    {
+        if (camera is null)
+        {
+            return;
+        }
+
+        string? photo;
+        try
+        {
+            photo = await camera.TakePhotoAsync().ConfigureAwait(true);
+        }
+        catch (Exception)
+        {
+            Error = Textos.CreateSignature_CameraError;
+            return;
+        }
+
+        if (photo is not null && await cropRequest.RequestAsync(photo).ConfigureAwait(true) is { } cropped)
+        {
+            await AbrirImagenAsync(cropped).ConfigureAwait(true);
         }
     }
 
