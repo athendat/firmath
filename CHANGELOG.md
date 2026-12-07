@@ -14,6 +14,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Windows y Android: las tildes de la fuente Nothing You Could Do (Crear firma → Escribir) se ven separadas de la letra. Antes «María Pérez Díaz» se leía sin tildes; ahora el acento queda claro sobre la letra en la tarjeta del estilo y en la firma estampada en el PDF (#93).
 
+- Windows: al importar un segundo certificado con «Recordar» marcado, la sesión sigue firmando con el predeterminado que ya había (si está vigente), como muestra Mis certificados y la tarjeta de la barra. Antes firmaba con el importado (#94).
+
 ## [1.0.0] - 2026-12-06
 
 Primera versión estable de FIRMATH para Windows y Android. Reúne todo lo de las versiones candidatas 1.0.0-rc.1 y 1.0.0-rc.2, más los cambios de abajo, hechos tras la revisión pantalla a pantalla.
