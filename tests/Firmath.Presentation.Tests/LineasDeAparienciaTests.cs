@@ -11,7 +11,9 @@ namespace Firmath.Presentation.Tests;
 /// </summary>
 public sealed class LineasDeAparienciaTests
 {
-    private static readonly DateTimeOffset Ahora = new(2026, 11, 10, 18, 24, 0, TimeSpan.Zero);
+    // El 10/11/2026 a las 18:24 en la hora del equipo, sea cual sea su zona: así las pruebas no dependen de ella.
+    private static readonly TimeSpan DesfaseLocal = TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 11, 10, 18, 24, 0));
+    private static readonly DateTimeOffset Ahora = new(2026, 11, 10, 18, 24, 0, DesfaseLocal);
 
     private static IReadOnlyList<string> Componer(
         bool nombre = false, string? titular = "María Pérez Díaz", bool fecha = false,
@@ -43,6 +45,18 @@ public sealed class LineasDeAparienciaTests
     public void La_fecha_y_hora_sola_añade_Firmado_digitalmente_y_la_fecha()
     {
         Assert.Equal(["Firmado digitalmente", "10/11/2026 18:24"], Componer(fecha: true));
+    }
+
+    [Fact]
+    public void The_date_and_time_are_shown_in_the_local_time_of_the_device()
+    {
+        // #100: el reloj de la app da la hora en UTC. Un instante 5 horas por delante de la hora local tiene que
+        // salir con la hora local (13:24), no con la del desfase en que viene (18:24).
+        var instante = new DateTimeOffset(2026, 11, 10, 18, 24, 0, DesfaseLocal + TimeSpan.FromHours(5));
+
+        var lineas = LineasDeApariencia.Componer(false, null, true, instante, false, string.Empty, false, string.Empty);
+
+        Assert.Equal(["Firmado digitalmente", "10/11/2026 13:24"], lineas);
     }
 
     [Fact]

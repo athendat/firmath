@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Corregido
+
+- Windows y Android: la fecha y hora de la apariencia de la firma (vista previa, Colocar, Confirmar y sello estampado en el PDF) es la hora del equipo. Antes salía la hora UTC sin decirlo: en Cuba, cuatro o cinco horas más tarde que la real. La hora firmada y la que muestra Verificar ya eran correctas (#100).
+
 ## [1.0.1] - 2026-12-06
 
 Versión de parche de la 1.0.0 con cuatro correcciones encontradas al revisarla (#91 a #94).

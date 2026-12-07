@@ -150,7 +150,9 @@ public sealed class CrearFirmaViewModelTests : IDisposable
     public async Task Las_lineas_de_la_vista_previa_siguen_las_opciones_marcadas()
     {
         var vm = await LlegarAsync();
-        _e.Reloj.Ahora = new DateTimeOffset(2026, 11, 10, 18, 24, 0, TimeSpan.Zero);
+        // Las 18:24 en la hora del equipo: la apariencia muestra la hora local (#100).
+        _e.Reloj.Ahora = new DateTimeOffset(
+            2026, 11, 10, 18, 24, 0, TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 11, 10, 18, 24, 0)));
         await DibujarAsync(vm);
 
         // Nombre, fecha y lugar marcados; el lugar sin escribir todavía no añade línea.
