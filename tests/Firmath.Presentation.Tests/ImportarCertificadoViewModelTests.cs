@@ -316,7 +316,7 @@ public sealed class ImportarCertificadoViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Importing_a_remembered_certificate_when_the_default_is_expired_puts_the_new_one_in_the_session()
+    public async Task Importing_a_remembered_certificate_when_the_default_is_expired_makes_it_the_default_in_the_session()
     {
         await _e.Navegacion.IniciarAsync();
         var vencido = new DatosDelCertificado(
@@ -329,6 +329,7 @@ public sealed class ImportarCertificadoViewModelTests : IDisposable
 
         Assert.Equal("Ana Gómez Ruiz", _e.Sesion.Datos!.Titular);
         Assert.Equal(2, _e.Almacen.Listar().Count);
-        Assert.False(_e.Almacen.Listar().Single(g => g.Datos.Titular == "Ana Gómez Ruiz").Predeterminado);
+        Assert.True(_e.Almacen.Listar().Single(g => g.Datos.Titular == "Ana Gómez Ruiz").Predeterminado);
+        Assert.False(_e.Almacen.Listar().Single(g => g.Datos.Titular == "María Pérez Díaz").Predeterminado);
     }
 }

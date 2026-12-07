@@ -325,14 +325,22 @@ public sealed partial class ImportarCertificadoViewModel(
     [RelayCommand(CanExecute = nameof(PuedeContinuar))]
     private async Task ContinuarAsync()
     {
+        // Lo que la sesión usa tiene que coincidir con lo que la tarjeta muestra como predeterminado.
+        CertificadoListado? otroPredeterminado = null;
         if (Recordar)
         {
             try
             {
                 gestion.Recordar(_pkcs12!, _datos!);
-                if (_switchRequest is not null)
+                var usable = gestion.UsableDefault();
+                if (_switchRequest is null && usable is { } otro && otro.Datos.Huella != _datos!.Huella)
                 {
-                    // Pidió firmar con este: la tarjeta y la sesión deben mostrar el mismo certificado.
+                    // Ya hay un predeterminado vigente y no se pidió firmar con este: la sesión sigue con él; este solo se guarda.
+                    otroPredeterminado = otro;
+                }
+                else
+                {
+                    // Se pidió firmar con este (Elegir otro certificado), o no hay predeterminado vigente: este pasa a serlo.
                     gestion.MarcarPredeterminado(_datos!.Huella);
                 }
             }
@@ -343,14 +351,9 @@ public sealed partial class ImportarCertificadoViewModel(
             }
         }
 
-        // Si al recordar este certificado ya había un predeterminado vigente (distinto de él), la sesión sigue con ese:
-        // lo que la app muestra como predeterminado es lo que se firma. Si no, la sesión toma el certificado importado.
-        var predeterminado = Recordar
-            ? gestion.Listar().FirstOrDefault(c => c.Predeterminado && c.Estado != EstadoDeCertificado.Vencido && c.Datos.Huella != _datos!.Huella)
-            : null;
-        if (predeterminado is { } vigente)
+        if (otroPredeterminado is { } predeterminado)
         {
-            sesion.Elegir(vigente.Guardado.Pkcs12, vigente.Datos);
+            sesion.Elegir(predeterminado.Guardado.Pkcs12, predeterminado.Datos);
         }
         else
         {
