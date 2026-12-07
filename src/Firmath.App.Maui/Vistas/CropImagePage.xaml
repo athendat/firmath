@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Recortar (#105): la foto o la imagen de la galería, derecha, con un recuadro que se arrastra y se ajusta por las
+     esquinas para encuadrar la firma. «Usar recorte» y «Cancelar» al pie, al alcance del pulgar. -->
+<ContentPage
+    x:Class="Firmath.App.Maui.Vistas.CropImagePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:t="clr-namespace:Firmath.App.Maui.Temas"
+    xmlns:crear="clr-namespace:Firmath.Presentation.CrearFirma;assembly=Firmath.Presentation"
+    x:DataType="crear:CropImageViewModel">
+
+    <Grid RowDefinitions="56,Auto,*,Auto">
+
+        <!-- Cabecera: Atrás (cancela el recorte). -->
+        <Grid Padding="8,0" ColumnDefinitions="Auto,*">
+            <Button
+                Command="{Binding CancelCommand}"
+                SemanticProperties.Description="{Binding CancelText}"
+                Style="{StaticResource icono}"
+                Text="‹" />
+        </Grid>
+
+        <VerticalStackLayout
+            Grid.Row="1"
+            Padding="24,0,24,12"
+            Spacing="6">
+            <Label Style="{StaticResource titulo}" Text="{Binding Title}" />
+            <Label FontSize="15" Text="{Binding Hint}" />
+            <Border IsVisible="{Binding HasError}" Style="{StaticResource aviso-de-error}">
+                <Label Text="{Binding Error}" TextColor="{t:Token lacre}" />
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- La imagen y el recuadro, dibujados juntos; los toques mueven el recuadro o sus esquinas. -->
+        <GraphicsView
+            x:Name="Area"
+            Grid.Row="2"
+            Margin="16,0"
+            SemanticProperties.Description="{Binding Hint}" />
+
+        <Grid
+            Grid.Row="3"
+            Margin="24,12,24,32"
+            ColumnDefinitions="*,*"
+            ColumnSpacing="12">
+            <Button
+                Command="{Binding CancelCommand}"
+                Style="{StaticResource secundario}"
+                Text="{Binding CancelText}" />
+            <Button
+                Grid.Column="1"
+                Command="{Binding UseCropCommand}"
+                Text="{Binding UseCropText}" />
+        </Grid>
+    </Grid>
+</ContentPage>

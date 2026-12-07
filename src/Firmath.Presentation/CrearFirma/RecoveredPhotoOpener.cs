@@ -11,11 +11,17 @@ public sealed record RecoveredPhoto(string Path);
 
 /// <summary>
 /// En teléfonos con poca memoria, Android cierra FIRMATH mientras la app de cámara está abierta y le entrega la foto a
-/// la app ya reiniciada, que arranca en la Mesa. Esto la lleva a Crear mi firma, en la pestaña Imagen, con esa foto
-/// (#104).
+/// la app ya reiniciada, que arranca en la Mesa (#104). Esto la pasa por Recortar (#105) y abre Crear mi firma, en la
+/// pestaña Imagen, con el recorte. Si el usuario cancela el recorte, se queda en la Mesa.
 /// </summary>
-public sealed class RecoveredPhotoOpener(INavigationService navigation)
+public sealed class RecoveredPhotoOpener(INavigationService navigation, ImageCropRequest cropRequest)
 {
-    /// <summary>Abre Crear mi firma con la foto recuperada.</summary>
-    public Task OpenAsync(string path) => navigation.NavigateTo<CrearFirmaViewModel>(new RecoveredPhoto(path));
+    /// <summary>Recorta la foto recuperada y abre Crear mi firma con ella.</summary>
+    public async Task OpenAsync(string path)
+    {
+        if (await cropRequest.RequestAsync(path).ConfigureAwait(true) is { } cropped)
+        {
+            await navigation.NavigateTo<CrearFirmaViewModel>(new RecoveredPhoto(cropped)).ConfigureAwait(true);
+        }
+    }
 }

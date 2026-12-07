@@ -84,6 +84,7 @@ public static class MauiProgram
         builder.Services.AddTransient<AceptacionPage>();
         builder.Services.AddTransient<BienvenidaPage>();
         builder.Services.AddTransient<CrearFirmaPage>();
+        builder.Services.AddTransient<CropImagePage>();
         builder.Services.AddTransient<ColocarPage>();
         builder.Services.AddTransient<AjustesPage>();
         builder.Services.AddTransient<VerificarPage>();
@@ -108,6 +109,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<SelectorDeImagenesEnAndroid>();
         builder.Services.AddSingleton<ISelectorDeImagenes>(s => s.GetRequiredService<SelectorDeImagenesEnAndroid>());
         builder.Services.AddSingleton<ICamera, SystemCamera>();
+        builder.Services.AddSingleton<IImageCropper, AndroidImageCropper>();
+        builder.Services.AddTransient<CropImageViewModel>();
         builder.Services.AddSingleton<IAparienciaStore>(_ => new AparienciaEnArchivo(
             Path.Combine(FileSystem.AppDataDirectory, "apariencia.json")));
         builder.Services.AddSingleton<ITextosDeBienvenida, TextosDeBienvenidaMovil>();

@@ -30,6 +30,7 @@ public sealed partial class CrearFirmaViewModel(
     INavigationService navegacion,
     ITextosDeCrearFirma textos,
     Inicio.AbrirParaFirmar abrirParaFirmar,
+    ImageCropRequest cropRequest,
     ICamera? camera = null) : ObservableObject, INavegable
 {
     private static readonly byte[] FirmaPng = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
@@ -347,9 +348,11 @@ public sealed partial class CrearFirmaViewModel(
     [RelayCommand]
     private async Task ElegirImagenAsync()
     {
-        if (await selector.ElegirImagenAsync().ConfigureAwait(true) is { } ruta)
+        if (await selector.ElegirImagenAsync().ConfigureAwait(true) is { } ruta
+            && await cropRequest.RequestAsync(ruta).ConfigureAwait(true) is { } recorte)
         {
-            await AbrirImagenAsync(ruta).ConfigureAwait(true);
+            // En Android pasa antes por Recortar (#105); en Windows llega tal cual.
+            await AbrirImagenAsync(recorte).ConfigureAwait(true);
         }
     }
 
@@ -376,9 +379,9 @@ public sealed partial class CrearFirmaViewModel(
             return;
         }
 
-        if (photo is not null)
+        if (photo is not null && await cropRequest.RequestAsync(photo).ConfigureAwait(true) is { } cropped)
         {
-            await AbrirImagenAsync(photo).ConfigureAwait(true);
+            await AbrirImagenAsync(cropped).ConfigureAwait(true);
         }
     }
 

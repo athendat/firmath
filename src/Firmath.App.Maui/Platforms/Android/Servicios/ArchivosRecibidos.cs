@@ -86,7 +86,7 @@ public sealed class ArchivosRecibidos(RecibirArchivo recibirArchivo, RecoveredPh
     /// <summary>Borra las copias de archivos recibidos y elegidos de sesiones anteriores (pueden contener un .p12).</summary>
     public static void LimpiarCopias()
     {
-        foreach (var carpeta in new[] { CarpetaDeRecibidos, Path.Combine(FileSystem.CacheDirectory, CopiasDelSelector), Path.Combine(FileSystem.CacheDirectory, "firmando") })
+        foreach (var carpeta in new[] { CarpetaDeRecibidos, Path.Combine(FileSystem.CacheDirectory, CopiasDelSelector), Path.Combine(FileSystem.CacheDirectory, "firmando"), AndroidImageCropper.Folder })
         {
             try
             {

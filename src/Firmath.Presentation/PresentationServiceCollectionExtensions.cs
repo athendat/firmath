@@ -62,6 +62,9 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<FirmadoViewModel>();
         services.AddTransient<BienvenidaViewModel>();
         services.AddTransient<CrearFirmaViewModel>();
+        // Recortar (#105): la pantalla (CropImageViewModel) la registra solo la plataforma que recorta (Android), junto con
+        // su IImageCropper; sin él, ImageCropRequest deja pasar la imagen tal cual.
+        services.AddSingleton<CrearFirma.ImageCropRequest>();
 
         // Qué pantalla ve el usuario al abrir la app: antes de todo, la aceptación de los textos legales. La aceptación
         // en memoria por defecto; cada plataforma registra la suya en un archivo.
