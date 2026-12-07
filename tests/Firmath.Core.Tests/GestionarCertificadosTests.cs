@@ -56,6 +56,27 @@ public sealed class GestionarCertificadosTests
     }
 
     [Fact]
+    public void UsableDefault_is_the_default_when_it_has_not_expired()
+    {
+        var manager = Caso();
+        manager.Recordar([1], Datos("A", Hoy.AddDays(90)));
+
+        Assert.Equal("A", manager.UsableDefault()!.Datos.Huella);
+    }
+
+    [Fact]
+    public void UsableDefault_is_null_when_the_default_has_expired_or_there_is_none()
+    {
+        var manager = Caso();
+        Assert.Null(manager.UsableDefault());
+
+        manager.Recordar([1], Datos("A", Hoy.AddDays(31)));
+        _reloj.Ahora = Hoy.AddDays(40);
+
+        Assert.Null(manager.UsableDefault());
+    }
+
+    [Fact]
     public void Recordar_dos_veces_el_mismo_certificado_no_lo_duplica()
     {
         var caso = Caso();

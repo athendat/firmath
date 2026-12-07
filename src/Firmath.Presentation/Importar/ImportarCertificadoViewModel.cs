@@ -33,6 +33,10 @@ public enum FaseDeImportacion
 /// <param name="Ruta">La copia local del archivo recibido.</param>
 public sealed record CertificadoRecibido(string Ruta);
 
+/// <summary>Parámetro de Importar cuando el usuario pidió firmar con otro certificado desde Confirmar.</summary>
+/// <param name="Pdf">El PDF que se estaba firmando, al que se vuelve al terminar.</param>
+public sealed record CertificateSwitchRequest(PdfParaFirmar Pdf);
+
 /// <summary>
 /// Importar certificado. El certificado se abre para comprobarlo y mostrar sus datos, pero solo se
 /// recuerda al pulsar Continuar (en esta sesión y, si la casilla sigue marcada, en el equipo), y sin la contraseña. Recibe como parámetro la ruta del PDF
@@ -56,6 +60,9 @@ public sealed partial class ImportarCertificadoViewModel(
     private DatosDelCertificado? _datos;
     private PdfParaFirmar? _pdfPendiente;
     private Inicio.PdfTrasLaPrimeraVez? _pdfTrasLaPrimeraVez;
+
+    /// <summary>La petición de Confirmar con «Elegir otro certificado», o null si no llegamos desde allí.</summary>
+    private CertificateSwitchRequest? _switchRequest;
 
     public string Etapa { get; } = Textos.Importar_Etapa;
 
@@ -178,13 +185,26 @@ public sealed partial class ImportarCertificadoViewModel(
             return AbrirArchivoAsync(recibido.Ruta);
         }
 
-        _pdfTrasLaPrimeraVez = parametro as Inicio.PdfTrasLaPrimeraVez;
-        _pdfPendiente = parametro switch
+        _pdfTrasLaPrimeraVez = null;
+        _switchRequest = null;
+        _pdfPendiente = null;
+        switch (parametro)
         {
-            PdfParaFirmar pdf => pdf,
-            string ruta => new PdfParaFirmar(ruta),
-            _ => null,
-        };
+            case CertificateSwitchRequest request:
+                _switchRequest = request;
+                _pdfPendiente = request.Pdf;
+                break;
+            case Inicio.PdfTrasLaPrimeraVez trasLaPrimeraVez:
+                _pdfTrasLaPrimeraVez = trasLaPrimeraVez;
+                break;
+            case PdfParaFirmar pdf:
+                _pdfPendiente = pdf;
+                break;
+            case string ruta:
+                _pdfPendiente = new PdfParaFirmar(ruta);
+                break;
+        }
+
         return Task.CompletedTask;
     }
 
@@ -305,11 +325,24 @@ public sealed partial class ImportarCertificadoViewModel(
     [RelayCommand(CanExecute = nameof(PuedeContinuar))]
     private async Task ContinuarAsync()
     {
+        // Lo que la sesión usa tiene que coincidir con lo que la tarjeta muestra como predeterminado.
+        CertificadoListado? otherDefault = null;
         if (Recordar)
         {
             try
             {
                 gestion.Recordar(_pkcs12!, _datos!);
+                var usable = gestion.UsableDefault();
+                if (_switchRequest is null && usable is { } other && other.Datos.Huella != _datos!.Huella)
+                {
+                    // Ya hay un predeterminado vigente y no se pidió firmar con este: la sesión sigue con él; este solo se guarda.
+                    otherDefault = other;
+                }
+                else
+                {
+                    // Se pidió firmar con este (Elegir otro certificado), o no hay predeterminado vigente: este pasa a serlo.
+                    gestion.MarcarPredeterminado(_datos!.Huella);
+                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -318,7 +351,14 @@ public sealed partial class ImportarCertificadoViewModel(
             }
         }
 
-        sesion.Elegir(_pkcs12!, _datos!);
+        if (otherDefault is { } defaultCertificate)
+        {
+            sesion.Elegir(defaultCertificate.Guardado.Pkcs12, defaultCertificate.Datos);
+        }
+        else
+        {
+            sesion.Elegir(_pkcs12!, _datos!);
+        }
 
         // Con un PDF esperando se sigue con él; sin firma creada todavía, se pasa a crearla (2 de 2), con el PDF de la
         // configuración inicial si lo hay; si no, se vuelve a donde se estaba.

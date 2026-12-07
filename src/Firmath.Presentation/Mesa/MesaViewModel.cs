@@ -146,11 +146,10 @@ public sealed partial class MesaViewModel(
     /// </summary>
     public void Actualizar()
     {
-        var lista = certificados.Listar();
         if (!sesion.HayCertificado
-            && lista.FirstOrDefault(c => c.Predeterminado && c.Estado != EstadoDeCertificado.Vencido) is { } predeterminado)
+            && certificados.UsableDefault() is { } usableDefault)
         {
-            sesion.Elegir(predeterminado.Guardado.Pkcs12, predeterminado.Datos);
+            sesion.Elegir(usableDefault.Guardado.Pkcs12, usableDefault.Datos);
         }
 
         Tarjeta.Actualizar();

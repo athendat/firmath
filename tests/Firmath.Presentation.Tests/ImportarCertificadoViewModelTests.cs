@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright © 2026 ATHENDAT S.R.L.
 
+using Firmath.Core.Certificados;
+using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Tests.Dobles;
@@ -240,5 +242,94 @@ public sealed class ImportarCertificadoViewModelTests : IDisposable
 
         Assert.Equal("Archivo no válido", vm.ErrorDelArchivoPalabra);
         Assert.Equal("Elegir otro certificado", vm.ErrorDelArchivoSalida);
+    }
+
+    /// <summary>Importa un certificado como lo hace el usuario, con la casilla de recordar dada, y pulsa Continuar.</summary>
+    private async Task ImportCertificateAsync(string fileName, string subject, bool remember)
+    {
+        var vm = Importar();
+        await vm.AbrirArchivoAsync(_e.Certificado(fileName, subject));
+        vm.Contrasena = CertificadosDePrueba.Contrasena;
+        await vm.AbrirCertificadoCommand.ExecuteAsync(null);
+        vm.Recordar = remember;
+        await vm.ContinuarCommand.ExecuteAsync(null);
+    }
+
+    [Fact]
+    public async Task Importing_a_second_remembered_certificate_keeps_the_default_in_the_session()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await ImportCertificateAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", remember: true);
+        var thumbprintOfA = _e.Sesion.Datos!.Huella;
+        var pkcs12OfA = _e.Sesion.Pkcs12;
+
+        await ImportCertificateAsync("ana.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU", remember: true);
+
+        Assert.Equal(thumbprintOfA, _e.Sesion.Datos!.Huella);
+        Assert.Equal(pkcs12OfA, _e.Sesion.Pkcs12);
+        var saved = _e.Almacen.Listar();
+        Assert.Equal(2, saved.Count);
+        Assert.True(saved.Single(g => g.Datos.Titular == "María Pérez Díaz").Predeterminado);
+        Assert.False(saved.Single(g => g.Datos.Titular == "Ana Gómez Ruiz").Predeterminado);
+    }
+
+    [Fact]
+    public async Task Importing_a_second_certificate_without_remembering_it_puts_it_in_the_session()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await ImportCertificateAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", remember: true);
+
+        await ImportCertificateAsync("ana.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU", remember: false);
+
+        Assert.Equal("Ana Gómez Ruiz", _e.Sesion.Datos!.Titular);
+        Assert.Single(_e.Almacen.Listar());
+    }
+
+    [Fact]
+    public async Task Importing_with_an_explicit_switch_makes_the_new_certificate_the_default()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await ImportCertificateAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", remember: true);
+        await _e.Navegacion.NavigateTo<ImportarCertificadoViewModel>(new CertificateSwitchRequest(new PdfParaFirmar(_e.Entorno.Pdf())));
+        var vm = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+        await vm.AbrirArchivoAsync(_e.Certificado("ana.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU"));
+        vm.Contrasena = CertificadosDePrueba.Contrasena;
+        await vm.AbrirCertificadoCommand.ExecuteAsync(null);
+        vm.Recordar = true;
+
+        await vm.ContinuarCommand.ExecuteAsync(null);
+
+        Assert.Equal("Ana Gómez Ruiz", _e.Sesion.Datos!.Titular);
+        Assert.Equal("Ana Gómez Ruiz", _e.Crear<GestionarCertificados>().Predeterminado()!.Datos.Titular);
+    }
+
+    [Fact]
+    public async Task Importing_a_remembered_certificate_when_none_was_remembered_makes_it_the_default_in_the_session()
+    {
+        await _e.Navegacion.IniciarAsync();
+
+        await ImportCertificateAsync("ana.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU", remember: true);
+
+        Assert.Equal("Ana Gómez Ruiz", _e.Sesion.Datos!.Titular);
+        var savedCertificate = Assert.Single(_e.Almacen.Listar());
+        Assert.True(savedCertificate.Predeterminado);
+    }
+
+    [Fact]
+    public async Task Importing_a_remembered_certificate_when_the_default_is_expired_makes_it_the_default_in_the_session()
+    {
+        await _e.Navegacion.IniciarAsync();
+        var expiredCertificate = new DatosDelCertificado(
+            "María Pérez Díaz", "Segurmática", TipoDeTitular.PersonaNatural,
+            new DateTimeOffset(2024, 6, 30, 12, 0, 0, TimeSpan.Zero), new DateTimeOffset(2025, 6, 30, 12, 0, 0, TimeSpan.Zero), "VENCIDO", "01");
+        _e.Almacen.Guardar(new CertificadoGuardado(expiredCertificate, CertificadosDePrueba.Pkcs12(
+            desde: new DateTimeOffset(2024, 6, 30, 12, 0, 0, TimeSpan.Zero), hasta: new DateTimeOffset(2025, 6, 30, 12, 0, 0, TimeSpan.Zero)), Predeterminado: true));
+
+        await ImportCertificateAsync("ana.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU", remember: true);
+
+        Assert.Equal("Ana Gómez Ruiz", _e.Sesion.Datos!.Titular);
+        Assert.Equal(2, _e.Almacen.Listar().Count);
+        Assert.True(_e.Almacen.Listar().Single(g => g.Datos.Titular == "Ana Gómez Ruiz").Predeterminado);
+        Assert.False(_e.Almacen.Listar().Single(g => g.Datos.Titular == "María Pérez Díaz").Predeterminado);
     }
 }

@@ -4,6 +4,8 @@
 using System.ComponentModel;
 using System.Text.RegularExpressions;
 
+using Firmath.Core.Certificados;
+
 using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Firmado;
 using Firmath.Presentation.Importar;
@@ -281,6 +283,33 @@ public sealed partial class FirmarInvisibleTests : IDisposable
         var nuevo = Assert.IsType<ConfirmarViewModel>(_e.Navegacion.Visible);
         Assert.Contains("Ana Soto Leal", nuevo.Resumen, StringComparison.Ordinal);
         Assert.Equal([typeof(MesaViewModel), typeof(Colocar.ColocarViewModel), typeof(ConfirmarViewModel)], _e.Navegacion.Pila);
+        Assert.Equal("Ana Soto Leal", _e.Crear<GestionarCertificados>().Predeterminado()!.Datos.Titular);
+    }
+
+    [Fact]
+    public async Task Choosing_another_certificate_after_an_expired_error_makes_the_imported_one_the_default()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await _e.ElegirCertificadoAsync(_e.Certificado("maria.p12"));
+        var expiredCertificate = CertificadosDePrueba.Pkcs12(
+            desde: DateTimeOffset.UtcNow.AddYears(-3), hasta: DateTimeOffset.UtcNow.AddYears(-1));
+        _e.Sesion.Elegir(expiredCertificate, MesaViewModelTests.DatosDe("María Pérez Díaz"));
+        _e.Picker.Pdf = _e.Entorno.Pdf();
+        await _e.Mesa.ElegirPdfCommand.ExecuteAsync(null);
+        var vm = await _e.SeguirSinFirmaVisibleAsync();
+        vm.Contrasena = CertificadosDePrueba.Contrasena;
+        await vm.FirmarCommand.ExecuteAsync(null);
+        await vm.SalidaCommand.ExecuteAsync(null);
+        var importVm = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+        await importVm.AbrirArchivoAsync(_e.Certificado("ana.p12", "CN=Ana Soto Leal, O=Tecnomática, C=CU"));
+        importVm.Contrasena = CertificadosDePrueba.Contrasena;
+        await importVm.AbrirCertificadoCommand.ExecuteAsync(null);
+        importVm.Recordar = true;
+
+        await importVm.ContinuarCommand.ExecuteAsync(null);
+
+        Assert.Equal("Ana Soto Leal", _e.Sesion.Datos!.Titular);
+        Assert.Equal("Ana Soto Leal", _e.Crear<GestionarCertificados>().Predeterminado()!.Datos.Titular);
     }
 
     [Fact]

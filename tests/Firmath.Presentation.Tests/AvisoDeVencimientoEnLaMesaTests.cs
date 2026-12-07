@@ -146,12 +146,12 @@ public sealed class AvisoDeVencimientoEnLaMesaTests : IDisposable
     {
         await _e.Navegacion.IniciarAsync();
         await ImportarAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", Ahora.AddDays(10));
-        // Juan queda como activo (la última importación) y también vence dentro de los 30 días.
+        // Juan también vence dentro de los 30 días, pero importarlo no cambia el predeterminado: María sigue activa.
         await ImportarAsync("juan.p12", "CN=Juan Pérez Ruiz, O=Softel, C=CU", Ahora.AddDays(20));
 
         _e.Mesa.Actualizar();
 
-        Assert.Equal("Tu certificado de Juan Pérez Ruiz vence el 22 de diciembre de 2026. Renuévalo antes para seguir firmando.", _e.Mesa.AvisoDeVencimiento);
+        Assert.Equal("Tu certificado de María Pérez Díaz vence el 12 de diciembre de 2026. Renuévalo antes para seguir firmando.", _e.Mesa.AvisoDeVencimiento);
     }
 
     [Fact]
