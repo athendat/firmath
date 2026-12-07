@@ -77,6 +77,8 @@ public static class PresentationServiceCollectionExtensions
 
         // La entrada única de los archivos recibidos (Android y Windows): pasa antes por las comprobaciones del arranque.
         services.AddSingleton<RecibirArchivo>();
+        // La foto de «Fotografiar mi firma» que llega tras reiniciar Android la app (#104).
+        services.AddSingleton<CrearFirma.RecoveredPhotoOpener>();
         services.TryAddSingleton<Ajustes.ISettingsStore, Ajustes.AlmacenDeAjustesEnMemoria>();
         // El reciente es una ruta; Android la sustituye por una que lee MediaStore.
         services.TryAddSingleton<IResolutorDeDocumentos, ResolutorDeRutaLocal>();

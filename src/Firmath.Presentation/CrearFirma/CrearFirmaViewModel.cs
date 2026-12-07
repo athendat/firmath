@@ -266,6 +266,13 @@ public sealed partial class CrearFirmaViewModel(
         OnPropertyChanged(nameof(HayTrazo));
         OnPropertyChanged(nameof(Trazos));
         GuardarCommand.NotifyCanExecuteChanged();
+        if (parametro is RecoveredPhoto photo)
+        {
+            // La foto que llegó tras reiniciar Android la app (#104): se abre en la pestaña Imagen.
+            Pestana = PestanaDeFirma.Imagen;
+            return AbrirImagenAsync(photo.Path);
+        }
+
         return ActualizarVistaPrevia();
     }
 

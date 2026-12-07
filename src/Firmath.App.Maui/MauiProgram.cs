@@ -58,7 +58,14 @@ public static class MauiProgram
                 .OnNewIntent((actividad, intent) =>
                     IPlatformApplication.Current?.Services.GetService<ArchivosRecibidos>()?.Recibir(actividad, intent))
                 // La foto de «Fotografiar mi firma» vuelve de la app de cámara por aquí (#104).
-                .OnActivityResult((_, codigo, resultado, _) => SystemCamera.OnActivityResult(codigo, resultado)));
+                // Si Android reinició la app mientras la cámara estaba abierta, la foto recuperada se abre en Crear mi firma.
+                .OnActivityResult((_, codigo, resultado, _) =>
+                {
+                    if (SystemCamera.OnActivityResult(codigo, resultado) is { } foto)
+                    {
+                        IPlatformApplication.Current?.Services.GetService<ArchivosRecibidos>()?.ReceivePhoto(foto);
+                    }
+                }));
 #endif
         });
 

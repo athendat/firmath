@@ -89,6 +89,25 @@ public sealed class TakePhotoTests : IDisposable
         Assert.Null(vm.NombreDeLaImagen);
     }
 
+    [Fact]
+    public async Task A_photo_recovered_after_Android_restarted_the_app_opens_in_the_Image_tab_of_Crear_mi_firma()
+    {
+        // En teléfonos con poca memoria, Android cierra FIRMATH mientras la cámara está abierta; la foto llega a la app
+        // ya reiniciada, que la abre en Crear mi firma (#104).
+        var photo = Path.Combine(_folder, "foto.png");
+        await File.WriteAllBytesAsync(photo, Png);
+        await _e.Navegacion.IniciarAsync();
+        await _e.ElegirCertificadoAsync();
+
+        await _e.Crear<RecoveredPhotoOpener>().OpenAsync(photo);
+
+        var vm = Assert.IsType<CrearFirmaViewModel>(_e.Navegacion.Visible);
+        Assert.True(vm.EsImagen);
+        Assert.Equal("foto.png", vm.NombreDeLaImagen);
+        Assert.True(vm.GuardarCommand.CanExecute(null));
+        Assert.Null(vm.Error);
+    }
+
     private sealed class CameraDouble : ICamera
     {
         public string? Photo { get; set; }
