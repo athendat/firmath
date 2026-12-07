@@ -6,6 +6,23 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [1.0.3] - 2026-12-07
+
+Versión de parche de la 1.0.2: fotografiar la firma en Android y su recorte (#104 y #105).
+
+### Añadido
+
+- Android: pantalla **Recortar**. Al fotografiar la firma o elegirla de la galería, la imagen se muestra derecha con un recuadro que se arrastra y se ajusta por las esquinas para encuadrar la firma. «Usar recorte» la lleva a Crear mi firma sin perder lo que ya estaba puesto; «Cancelar» o Atrás vuelven sin imagen (#105).
+
+### Cambiado
+
+- Windows y Android: una firma tomada de una imagen conserva sus colores reales; solo el papel claro pasa a transparente. Antes todo lo oscuro se pintaba de azul tinta (#105).
+
+### Corregido
+
+- Android: «Fotografiar mi firma» cerraba la app. Ahora abre la app de cámara del teléfono sin pedir permiso de cámara y, si algo falla, lo dice en la pantalla (#104).
+- Android: en teléfonos con poca memoria, Android puede cerrar FIRMATH mientras la cámara está abierta. Al volver, la foto ya no se pierde: la app la recupera y abre Recortar con ella (#104).
+
 ## [1.0.2] - 2026-12-07
 
 Versión de parche de la 1.0.1 con dos correcciones encontradas al preparar el expediente de registro (#100 y #101).
