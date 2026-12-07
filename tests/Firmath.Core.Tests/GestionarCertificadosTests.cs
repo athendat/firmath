@@ -56,24 +56,24 @@ public sealed class GestionarCertificadosTests
     }
 
     [Fact]
-    public void El_predeterminado_utilizable_es_el_predeterminado_si_no_ha_vencido()
+    public void UsableDefault_is_the_default_when_it_has_not_expired()
     {
-        var caso = Caso();
-        caso.Recordar([1], Datos("A", Hoy.AddDays(90)));
+        var manager = Caso();
+        manager.Recordar([1], Datos("A", Hoy.AddDays(90)));
 
-        Assert.Equal("A", caso.UsableDefault()!.Datos.Huella);
+        Assert.Equal("A", manager.UsableDefault()!.Datos.Huella);
     }
 
     [Fact]
-    public void Sin_predeterminado_utilizable_si_el_predeterminado_ha_vencido_o_no_hay_ninguno()
+    public void UsableDefault_is_null_when_the_default_has_expired_or_there_is_none()
     {
-        var caso = Caso();
-        Assert.Null(caso.UsableDefault());
+        var manager = Caso();
+        Assert.Null(manager.UsableDefault());
 
-        caso.Recordar([1], Datos("A", Hoy.AddDays(31)));
+        manager.Recordar([1], Datos("A", Hoy.AddDays(31)));
         _reloj.Ahora = Hoy.AddDays(40);
 
-        Assert.Null(caso.UsableDefault());
+        Assert.Null(manager.UsableDefault());
     }
 
     [Fact]

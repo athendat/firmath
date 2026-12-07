@@ -147,9 +147,9 @@ public sealed partial class MesaViewModel(
     public void Actualizar()
     {
         if (!sesion.HayCertificado
-            && certificados.UsableDefault() is { } predeterminado)
+            && certificados.UsableDefault() is { } usableDefault)
         {
-            sesion.Elegir(predeterminado.Guardado.Pkcs12, predeterminado.Datos);
+            sesion.Elegir(usableDefault.Guardado.Pkcs12, usableDefault.Datos);
         }
 
         Tarjeta.Actualizar();
