@@ -1,6 +1,6 @@
 # Política de privacidad de FIRMATH
 
-Versión 1.0 · Vigente desde el [FECHA DE PUBLICACIÓN DE FIRMATH 1.0]
+Versión 1.0 · Vigente desde el 7 de diciembre de 2026
 
 **En corto:** FIRMATH firma en tu equipo. No necesitas cuenta, no hay telemetría y ATHENDAT no recibe tus documentos, tu certificado ni tu contraseña. La única conexión es opcional: el sello de tiempo, si lo activas.
 

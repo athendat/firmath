@@ -1,6 +1,6 @@
 # Términos y condiciones de FIRMATH
 
-Versión 1.0 · Vigentes desde el [FECHA DE PUBLICACIÓN DE FIRMATH 1.0]
+Versión 1.0 · Vigentes desde el 7 de diciembre de 2026
 
 **En corto:** FIRMATH es gratuita y de código abierto (AGPL-3.0). Firma tus PDF en tu equipo con tu propio certificado. Tú cuidas tu certificado y su contraseña. El nombre y el logo de FIRMATH son de ATHENDAT.
 
