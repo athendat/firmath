@@ -2,6 +2,7 @@
 // Copyright © 2026 ATHENDAT S.R.L.
 
 using Firmath.Core.Certificados;
+using Firmath.Presentation.Confirmar;
 using Firmath.Presentation.Importar;
 using Firmath.Presentation.Mesa;
 using Firmath.Presentation.Tests.Dobles;
@@ -282,6 +283,24 @@ public sealed class ImportarCertificadoViewModelTests : IDisposable
 
         Assert.Equal("Ana Gómez Ruiz", _e.Sesion.Datos!.Titular);
         Assert.Single(_e.Almacen.Listar());
+    }
+
+    [Fact]
+    public async Task Importing_with_an_explicit_switch_makes_the_new_certificate_the_default()
+    {
+        await _e.Navegacion.IniciarAsync();
+        await ImportCertificateAsync("maria.p12", "CN=María Pérez Díaz, O=Softel, C=CU", remember: true);
+        await _e.Navegacion.NavigateTo<ImportarCertificadoViewModel>(new SwitchCertificate(new PdfParaFirmar(_e.Entorno.Pdf())));
+        var vm = Assert.IsType<ImportarCertificadoViewModel>(_e.Navegacion.Visible);
+        await vm.AbrirArchivoAsync(_e.Certificado("ana.p12", "CN=Ana Gómez Ruiz, O=Softel, C=CU"));
+        vm.Contrasena = CertificadosDePrueba.Contrasena;
+        await vm.AbrirCertificadoCommand.ExecuteAsync(null);
+        vm.Recordar = true;
+
+        await vm.ContinuarCommand.ExecuteAsync(null);
+
+        Assert.Equal("Ana Gómez Ruiz", _e.Sesion.Datos!.Titular);
+        Assert.Equal("Ana Gómez Ruiz", _e.Crear<GestionarCertificados>().Predeterminado()!.Datos.Titular);
     }
 
     [Fact]
