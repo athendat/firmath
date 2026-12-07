@@ -318,7 +318,19 @@ public sealed partial class ImportarCertificadoViewModel(
             }
         }
 
-        sesion.Elegir(_pkcs12!, _datos!);
+        // Si al recordar este certificado ya había un predeterminado vigente (distinto de él), la sesión sigue con ese:
+        // lo que la app muestra como predeterminado es lo que se firma. Si no, la sesión toma el certificado importado.
+        var predeterminado = Recordar
+            ? gestion.Listar().FirstOrDefault(c => c.Predeterminado && c.Estado != EstadoDeCertificado.Vencido && c.Datos.Huella != _datos!.Huella)
+            : null;
+        if (predeterminado is { } vigente)
+        {
+            sesion.Elegir(vigente.Guardado.Pkcs12, vigente.Datos);
+        }
+        else
+        {
+            sesion.Elegir(_pkcs12!, _datos!);
+        }
 
         // Con un PDF esperando se sigue con él; sin firma creada todavía, se pasa a crearla (2 de 2), con el PDF de la
         // configuración inicial si lo hay; si no, se vuelve a donde se estaba.
