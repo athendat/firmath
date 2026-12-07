@@ -326,17 +326,17 @@ public sealed partial class ImportarCertificadoViewModel(
     private async Task ContinuarAsync()
     {
         // Lo que la sesión usa tiene que coincidir con lo que la tarjeta muestra como predeterminado.
-        CertificadoListado? otroPredeterminado = null;
+        CertificadoListado? otherDefault = null;
         if (Recordar)
         {
             try
             {
                 gestion.Recordar(_pkcs12!, _datos!);
                 var usable = gestion.UsableDefault();
-                if (_switchRequest is null && usable is { } otro && otro.Datos.Huella != _datos!.Huella)
+                if (_switchRequest is null && usable is { } other && other.Datos.Huella != _datos!.Huella)
                 {
                     // Ya hay un predeterminado vigente y no se pidió firmar con este: la sesión sigue con él; este solo se guarda.
-                    otroPredeterminado = otro;
+                    otherDefault = other;
                 }
                 else
                 {
@@ -351,9 +351,9 @@ public sealed partial class ImportarCertificadoViewModel(
             }
         }
 
-        if (otroPredeterminado is { } predeterminado)
+        if (otherDefault is { } defaultCertificate)
         {
-            sesion.Elegir(predeterminado.Guardado.Pkcs12, predeterminado.Datos);
+            sesion.Elegir(defaultCertificate.Guardado.Pkcs12, defaultCertificate.Datos);
         }
         else
         {
