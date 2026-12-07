@@ -34,7 +34,8 @@ internal static class LineasDeApariencia
 
         if (fecha)
         {
-            datos.Add(ahora.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
+            // El reloj de la app da la hora en UTC (#100): en la firma se ve la hora del equipo.
+            datos.Add(ahora.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture));
         }
 
         if (motivo && !string.IsNullOrWhiteSpace(motivoTexto))
