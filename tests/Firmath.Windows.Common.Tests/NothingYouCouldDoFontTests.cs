@@ -14,13 +14,16 @@ namespace Firmath.Windows.Common.Tests;
 /// </summary>
 public sealed class NothingYouCouldDoFontTests
 {
-    // Separación mínima entre la letra y el acento, en em. Las minúsculas llevan el acento escalado x1,3 y las
-    // mayúsculas el tamaño original, porque con más tamaño no cabrían bajo el ascender (decisión del dueño, #93).
-    private const double MinimumGapLowercaseInEm = 0.05;
-    private const double MinimumGapCapitalInEm = 0.025;
+    // Medidas de la fuente, en unidades (1024 por em), tal como las fija tools/fonts/fix_nothing_you_could_do_accents.py.
+    private const double UnitsPerEm = 1024;
+    private const double LowercaseGapUnits = 62; // 0,06 em por encima de la letra (acento de minúscula, escalado x1,3)
+    private const double CapitalGapUnits = 31; // 0,03 em por encima de la letra (acento de mayúscula, tamaño original)
+    // Las separaciones se miden sobre la tinta real de la letra, no sobre su caja: en las mayúsculas la tinta queda algo
+    // más baja que la caja (los puntos de control de la caja la inflan), así que el mínimo se cumple con margen.
+    private const double AscenderUnits = 959; // hhea.ascent, igual que OS/2 winAscent: ningún acento lo supera
 
-    // hhea.ascent (igual que OS/2 winAscent) de la fuente: 959 unidades sobre 1024 por em.
-    private const double AscenderInEm = 959.0 / 1024.0;
+    // WPF redondea al aplanar las curvas: la tolerancia de medio punto absorbe ese redondeo y nada más.
+    private const double GapToleranceUnits = 0.5;
 
     // Medimos con 1 em = 1000 unidades de render para tener precisión de sobra antes de pasar a em.
     private const double MeasureEmSize = 1000;
@@ -38,14 +41,14 @@ public sealed class NothingYouCouldDoFontTests
 
     private static string RepositoryRoot()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "src", "Firmath.App.WinUI")))
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "src", "Firmath.App.WinUI")))
         {
-            dir = dir.Parent;
+            directory = directory.Parent;
         }
 
-        Assert.NotNull(dir);
-        return dir.FullName;
+        Assert.NotNull(directory);
+        return directory.FullName;
     }
 
     private static List<List<Point>> Figures(Geometry geometry)
@@ -65,13 +68,13 @@ public sealed class NothingYouCouldDoFontTests
         return figures;
     }
 
-    private static List<Point> Points(Geometry geometry) => Figures(geometry).SelectMany(f => f).ToList();
+    private static List<Point> Points(Geometry geometry) => Figures(geometry).SelectMany(figure => figure).ToList();
 
     // Dos trazos tienen la misma forma si miden lo mismo, sin mirar dónde están: al componer el glifo acentuado,
     // WPF puede desplazar el trazo de la letra unas unidades, y eso no cambia su tamaño.
-    private static bool SameSize(List<Point> a, List<Point> b) =>
-        Math.Abs((a.Max(p => p.X) - a.Min(p => p.X)) - (b.Max(p => p.X) - b.Min(p => p.X))) < FigureSizeTolerance
-        && Math.Abs((a.Max(p => p.Y) - a.Min(p => p.Y)) - (b.Max(p => p.Y) - b.Min(p => p.Y))) < FigureSizeTolerance;
+    private static bool SameSize(List<Point> first, List<Point> second) =>
+        Math.Abs((first.Max(point => point.X) - first.Min(point => point.X)) - (second.Max(point => point.X) - second.Min(point => point.X))) < FigureSizeTolerance
+        && Math.Abs((first.Max(point => point.Y) - first.Min(point => point.Y)) - (second.Max(point => point.Y) - second.Min(point => point.Y))) < FigureSizeTolerance;
 
     /// <summary>
     /// Separa el glifo acentuado en los trazos de la letra y los del acento. Los trazos de la letra son los que tienen la
@@ -92,28 +95,28 @@ public sealed class NothingYouCouldDoFontTests
         }
 
         // En WPF el eje Y crece hacia abajo: "arriba" es un Y menor.
-        var letterTop = letterFigures.SelectMany(f => f).Min(p => p.Y);
+        var letterTop = letterFigures.SelectMany(figure => figure).Min(point => point.Y);
 
         var accentFigures = accentedFigures
-            .Where(figure => !letterFigures.Contains(figure) && figure.All(p => p.Y < letterTop))
+            .Where(figure => !letterFigures.Contains(figure) && figure.All(point => point.Y < letterTop))
             .ToList();
         if (accentFigures.Count == 0)
         {
             return null;
         }
 
-        return (letterFigures.SelectMany(f => f).ToList(), accentFigures.SelectMany(f => f).ToList());
+        return (letterFigures.SelectMany(figure => figure).ToList(), accentFigures.SelectMany(figure => figure).ToList());
     }
 
     /// <summary>Centro horizontal de la tinta de un conjunto de puntos, en em.</summary>
     private static double CenterXInEm(List<Point> points) =>
-        (points.Min(p => p.X) + points.Max(p => p.X)) / 2 / MeasureEmSize;
+        (points.Min(point => point.X) + points.Max(point => point.X)) / 2 / MeasureEmSize;
 
-    /// <summary>Altura del punto más alto del glifo, en em por encima de la línea base.</summary>
-    private static double InkTopInEm(GlyphTypeface font, char c)
+    /// <summary>Altura del punto más alto del glifo, en unidades por encima de la línea base.</summary>
+    private static double InkTopInUnits(GlyphTypeface font, char character)
     {
-        var outline = font.GetGlyphOutline(font.CharacterToGlyphMap[c], MeasureEmSize, MeasureEmSize);
-        return -Points(outline).Min(p => p.Y) / MeasureEmSize;
+        var outline = font.GetGlyphOutline(font.CharacterToGlyphMap[character], MeasureEmSize, MeasureEmSize);
+        return -Points(outline).Min(point => point.Y) / MeasureEmSize * UnitsPerEm;
     }
 
     [Theory]
@@ -134,11 +137,11 @@ public sealed class NothingYouCouldDoFontTests
             }
 
             var (letter, accent) = parts.Value;
-            var minimumGap = char.IsUpper(baseChar) ? MinimumGapCapitalInEm : MinimumGapLowercaseInEm;
-            var gap = (letter.Min(p => p.Y) - accent.Max(p => p.Y)) / MeasureEmSize;
-            if (gap < minimumGap)
+            var requiredGapUnits = char.IsUpper(baseChar) ? CapitalGapUnits : LowercaseGapUnits;
+            var gapUnits = (letter.Min(point => point.Y) - accent.Max(point => point.Y)) / MeasureEmSize * UnitsPerEm;
+            if (gapUnits < requiredGapUnits - GapToleranceUnits)
             {
-                problems.Add($"{accentedChar}: gap {gap:0.000} em over '{baseChar}' is below {minimumGap:0.000} em");
+                problems.Add($"{accentedChar}: gap {gapUnits:0.0} units over '{baseChar}' is below {requiredGapUnits} units");
             }
 
             // La escritura se inclina a la derecha: el acento, que está arriba, tiene que quedar a la derecha del centro
@@ -149,10 +152,10 @@ public sealed class NothingYouCouldDoFontTests
                 problems.Add($"{accentedChar}: accent centre is not right of the centre of '{baseChar}' (lean {lean:0.000} em)");
             }
 
-            var top = InkTopInEm(font, accentedChar);
-            if (top > AscenderInEm)
+            var topUnits = InkTopInUnits(font, accentedChar);
+            if (topUnits > AscenderUnits)
             {
-                problems.Add($"{accentedChar}: ink top {top:0.000} em is above the ascender {AscenderInEm:0.000} em");
+                problems.Add($"{accentedChar}: ink top {topUnits:0.0} units is above the ascender {AscenderUnits} units");
             }
         }
 

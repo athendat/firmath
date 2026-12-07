@@ -1,8 +1,15 @@
-NothingYouCouldDo.ttf (Nothing You Could Do, de Kimberly Geswein), licencia SIL OFL 1.1: ver OFL-NothingYouCouldDo.txt.
+NothingYouCouldDo.ttf (Nothing You Could Do, de Kimberly Geswein), licencia SIL OFL 1.1:
+ver OFL-NothingYouCouldDo.txt.
 
-Modificación hecha por FIRMATH (#93): los acentos del español (á é í ó ú Á É Í Ó Ú ñ Ñ ü Ü) se han
-reposicionado para que se vean separados de la letra. Las minúsculas se escalan x1,3 y las mayúsculas
-conservan su tamaño. Todos los acentos se desplazan a la derecha para seguir la inclinación de la escritura. El resto de glifos es el original. La fuente no tiene nombre reservado en su licencia,
-así que la versión modificada conserva el nombre.
+Modificación hecha por FIRMATH (#93): los acentos del español (á é í ó ú Á É Í Ó Ú ñ Ñ ü Ü)
+se han reposicionado para que se vean separados de la letra. Los acentos de las minúsculas se
+escalan ×1,3 y los de las mayúsculas conservan su tamaño. Todos se desplazan a la derecha para
+seguir la inclinación de la escritura. El resto de glifos es el original. La fuente no tiene
+nombre reservado en su licencia, así que la versión modificada conserva el nombre.
 
-El script que hace el cambio es tools/fonts/fix_nothing_you_could_do_accents.py, y se ejecuta sobre la fuente original.
+Para regenerarla, desde la raíz del repositorio, con la fuente original del commit abd5599:
+
+    git show abd5599:src/Firmath.App.WinUI/Assets/Fuentes/NothingYouCouldDo.ttf > original.ttf
+    python -I tools/fonts/fix_nothing_you_could_do_accents.py original.ttf NothingYouCouldDo.ttf
+
+El script es tools/fonts/fix_nothing_you_could_do_accents.py.

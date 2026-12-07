@@ -55,6 +55,7 @@ Fuentes Caveat, Fraunces, Nothing You Could Do y Reenie Beanie
   Licencia: SIL Open Font License 1.1
   Textos completos en src/Firmath.App.WinUI/Assets/Fuentes/Licencias
   y en los recursos de la app de Android.
+  Nothing You Could Do: FIRMATH ha modificado sus acentos; ver LEEME.txt en esa carpeta.
 
 miPDFlib (Apache-2.0) está en el repositorio como motor alternativo, pero no
 se incluye en las apps publicadas.

@@ -5,29 +5,31 @@
 En la fuente original las tildes tocan o se funden con la letra: a tamaño de firma parecen no existir.
 Este script lee la fuente ORIGINAL y reposiciona cada acento para que quede claro sobre la letra:
 
-- Minúsculas (á é í ó ú ñ ü): el acento se escala x1,3 y su punto más bajo queda 62 unidades por encima
+- Acentos de las minúsculas (á é í ó ú ñ ü): se escalan x1,3 y su punto más bajo queda 62 unidades por encima
   de la parte superior de la letra.
-- Mayúsculas (Á É Í Ó Ú Ñ Ü): el acento conserva su tamaño y queda 31 unidades por encima de la letra;
-  si con esa separación se sale del ascender (959), la separación se reduce lo justo, sin bajar de 0,025 em.
+- Acentos de las mayúsculas (Á É Í Ó Ú Ñ Ü): conservan su tamaño y quedan 31 unidades por encima de la letra.
+- Todos se centran horizontalmente sobre la tinta de la letra y después se desplazan a la derecha según la
+  inclinación de la escritura (HANDWRITING_SLANT).
+- Si un acento no cabe bajo el ascender (959), el script termina con error: no reduce la separación en silencio.
 
-El acento queda centrado horizontalmente sobre la tinta de la letra y después se desplaza hacia la derecha según
-la inclinación de la letra manuscrita (HANDWRITING_SLANT). Las demás tablas y glifos no se tocan.
+Sobre los glifos: el contorno y el avance de los demás glifos no cambian. Al guardar, fontTools recalcula las cajas
+(bounding boxes) guardadas de todos los glifos y algunos campos de head y hhea; en la fuente original esas cajas
+estaban desfasadas respecto a sus puntos.
 
-Uso (desde la raíz del repositorio), con la fuente original sacada del historial:
+Uso (desde la raíz del repositorio), con la fuente original sacada de un commit anterior a la corrección:
 
-    git show main:src/Firmath.App.WinUI/Assets/Fuentes/NothingYouCouldDo.ttf > original.ttf
+    git show abd5599:src/Firmath.App.WinUI/Assets/Fuentes/NothingYouCouldDo.ttf > original.ttf
     python -I tools/fonts/fix_nothing_you_could_do_accents.py original.ttf NothingYouCouldDo.ttf
 
 Requiere fontTools. No ejecutar sobre una fuente ya corregida: el resultado se calcularía dos veces.
 """
 
 import argparse
-import math
 import sys
 
 from fontTools.ttLib import TTFont
 
-# Pares acento -> letra base que se corrigen. Las mayúsculas usan las reglas de mayúscula.
+# Acento -> letra base que se corrigen. Las mayúsculas usan las reglas de mayúscula.
 ACCENT_TO_BASE = {
     "á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ñ": "n", "ü": "u",
     "Á": "A", "É": "E", "Í": "I", "Ó": "O", "Ú": "U", "Ñ": "N", "Ü": "U",
@@ -35,60 +37,56 @@ ACCENT_TO_BASE = {
 
 # Medidas en unidades de fuente (1024 por em).
 ASCENDER = 959  # hhea.ascent = OS/2 winAscent
+LOWERCASE_SCALE = 1.3
+LOWERCASE_GAP = 62  # 0,06 em por encima de la letra
+CAPITAL_SCALE = 1.0
+CAPITAL_GAP = 31  # 0,03 em por encima de la letra
+
 # Inclinación de la letra manuscrita: la escritura se inclina a la derecha unas 0,25 unidades horizontales por unidad
 # vertical. post.italicAngle es 0, así que no lo declara la fuente. Sin esta corrección, el acento centrado queda a la
 # izquierda de lo que la letra inclinada necesita: en la é de «Pérez» choca con la panza de la P, y en la í de «Díaz»,
 # con la D.
 HANDWRITING_SLANT = 0.25
-LOWERCASE_SCALE = 1.3
-LOWERCASE_GAP = 62  # ~0,06 em
-LOWERCASE_MIN_GAP = math.ceil(0.06 * 1024)  # 62: no se acepta menos en minúsculas
-CAPITAL_SCALE = 1.0
-CAPITAL_GAP = 31  # ~0,03 em
-CAPITAL_MIN_GAP = math.ceil(0.025 * 1024)  # 26: mínimo absoluto en mayúsculas
 
 
 def _rules_for(accented: str):
-    """Devuelve (escala, separación deseada, separación mínima) según sea minúscula o mayúscula."""
+    """Devuelve (escala, separación) según sea minúscula o mayúscula."""
     if accented.isupper():
-        return CAPITAL_SCALE, CAPITAL_GAP, CAPITAL_MIN_GAP
-    return LOWERCASE_SCALE, LOWERCASE_GAP, LOWERCASE_MIN_GAP
+        return CAPITAL_SCALE, CAPITAL_GAP
+    return LOWERCASE_SCALE, LOWERCASE_GAP
 
 
-def _fit_gap(desired: int, minimum: int, base_top: float, scale: float, accent_height: float, name: str) -> int:
-    """Reduce la separación solo si el acento se saldría del ascender, y falla si no cabe el mínimo."""
-    allowed = ASCENDER - base_top - scale * accent_height
-    gap = min(desired, math.floor(allowed))
-    if gap < minimum:
-        raise SystemExit(
-            f"{name}: no cabe el acento bajo el ascender ({ASCENDER}) con separación >= {minimum} unidades "
-            f"(máximo posible {math.floor(allowed)})."
-        )
-    return gap
+def _check_ascender(accented: str, top: float) -> None:
+    """Termina con error si el acento colocado sobrepasa el ascender."""
+    if top > ASCENDER:
+        raise SystemExit(f"{accented}: el acento llega a {top:.0f} unidades, por encima del ascender ({ASCENDER}).")
+
+
+def _slant_shift(accent_bottom_y: float, base_middle_y: float) -> float:
+    """Desplazamiento horizontal del acento: crece con su altura sobre el centro de la letra."""
+    return HANDWRITING_SLANT * (accent_bottom_y - base_middle_y)
 
 
 def _fix_composite(glyf, glyph, accented: str, base_glyph_name: str) -> str:
     """Reposiciona el acento de un glifo compuesto: el primer componente es la letra, el segundo el acento."""
-    scale, desired, minimum = _rules_for(accented)
+    scale, gap = _rules_for(accented)
     base_comp, accent_comp = glyph.components[0], glyph.components[1]
 
     base = glyf[base_comp.glyphName]
     base.recalcBounds(glyf)
     base_top = base.yMax + base_comp.y
+    base_middle_y = (base.yMin + base.yMax) / 2 + base_comp.y
     base_center_x = (base.xMin + base.xMax) / 2 + base_comp.x
 
     accent = glyf[accent_comp.glyphName]
     accent.recalcBounds(glyf)
-    accent_height = accent.yMax - accent.yMin
-
-    gap = _fit_gap(desired, minimum, base_top, scale, accent_height, accented)
+    accent_bottom_y = base_top + gap
+    _check_ascender(accented, accent_bottom_y + scale * (accent.yMax - accent.yMin))
 
     # Con transformación escalada: punto = escala * punto_del_acento + desplazamiento.
-    offset_y = base_top + gap - scale * accent.yMin
+    offset_y = accent_bottom_y - scale * accent.yMin
     offset_x = base_center_x - scale * (accent.xMin + accent.xMax) / 2
-    # El acento está encima de la letra: su altura sobre el centro de la letra determina cuánto hay que desplazarlo.
-    base_middle_y = (base.yMin + base.yMax) / 2 + base_comp.y
-    offset_x += HANDWRITING_SLANT * (base_top + gap - base_middle_y)
+    offset_x += _slant_shift(accent_bottom_y, base_middle_y)
     accent_comp.x = round(offset_x)
     accent_comp.y = round(offset_y)
     if scale != 1.0:
@@ -100,7 +98,7 @@ def _fix_composite(glyf, glyph, accented: str, base_glyph_name: str) -> str:
 
 def _fix_simple_iacute(glyf, glyph, accented: str) -> str:
     """Reposiciona el acento de un glifo simple (í): el contorno con el yMin mayor es el acento."""
-    scale, desired, minimum = _rules_for(accented)
+    scale, gap = _rules_for(accented)
     coords = glyph.coordinates
     ends = glyph.endPtsOfContours
 
@@ -113,15 +111,14 @@ def _fix_simple_iacute(glyf, glyph, accented: str) -> str:
         contours.append({"idx": indices, "xMin": min(xs), "xMax": max(xs), "yMin": min(ys), "yMax": max(ys)})
         start = end + 1
 
-    accent_c, stem_c = sorted(contours, key=lambda c: c["yMin"], reverse=True)[:2]
-    gap = _fit_gap(desired, minimum, stem_c["yMax"], scale, accent_c["yMax"] - accent_c["yMin"], accented)
+    accent_c, stem_c = sorted(contours, key=lambda contour: contour["yMin"], reverse=True)[:2]
+    accent_bottom_y = stem_c["yMax"] + gap
+    _check_ascender(accented, accent_bottom_y + scale * (accent_c["yMax"] - accent_c["yMin"]))
 
     anchor_x = (accent_c["xMin"] + accent_c["xMax"]) / 2
     anchor_y = accent_c["yMin"]
-    target_x = (stem_c["xMin"] + stem_c["xMax"]) / 2
-    target_y = stem_c["yMax"] + gap
-    # Igual que en los compuestos: el acento se desplaza según la inclinación, medida desde el centro del tallo.
-    target_x += HANDWRITING_SLANT * (target_y - (stem_c["yMin"] + stem_c["yMax"]) / 2)
+    target_x = (stem_c["xMin"] + stem_c["xMax"]) / 2 + _slant_shift(accent_bottom_y, (stem_c["yMin"] + stem_c["yMax"]) / 2)
+    target_y = accent_bottom_y
 
     for i in accent_c["idx"]:
         x, y = coords[i]
@@ -133,6 +130,7 @@ def _fix_simple_iacute(glyf, glyph, accented: str) -> str:
 
 
 def fix_font(input_path: str, output_path: str) -> None:
+    """Lee la fuente original, reposiciona los acentos del español y guarda la fuente corregida en output_path."""
     font = TTFont(input_path, recalcTimestamp=False)
     cmap = font.getBestCmap()
     glyf = font["glyf"]
@@ -161,7 +159,7 @@ def fix_font(input_path: str, output_path: str) -> None:
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Corrige los acentos del español de Nothing You Could Do (#93).")
-    parser.add_argument("input", help="TTF original (sacado de git: git show main:... > original.ttf)")
+    parser.add_argument("input", help="TTF original (sacado de git: git show abd5599:... > original.ttf)")
     parser.add_argument("output", help="TTF corregido de salida")
     args = parser.parse_args()
     fix_font(args.input, args.output)

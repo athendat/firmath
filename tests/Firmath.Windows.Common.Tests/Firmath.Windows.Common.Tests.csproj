@@ -3,6 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
     <IsPackable>false</IsPackable>
+    <!-- GlyphTypeface es de WPF y mide la fuente Nothing You Could Do (#93): por eso UseWPF. -->
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
@@ -15,6 +16,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <!-- WPF deja de incluir System.IO entre los using implícitos, así que se declara a mano. -->
     <Using Include="System.IO" />
   </ItemGroup>
 
